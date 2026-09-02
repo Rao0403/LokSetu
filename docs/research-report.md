@@ -1,0 +1,49 @@
+# LokSetu Research Report
+
+## Research Questions
+
+- Does a structured multi-agent workflow improve task completion over a single retrieval-and-answer baseline?
+- Which retrieval configuration gives the best service discovery accuracy for short citizen queries?
+- How much do deterministic eligibility rules reduce unsupported or unsafe answers?
+- Does state-aware routing improve Maharashtra/Karnataka service selection?
+- What is the latency/cost tradeoff of adding specialist workflow steps?
+
+## Current V1 Baseline
+
+The initial implementation uses a framework-neutral orchestrator, deterministic rule engine, curated catalog, Qdrant-ready indexing script, SQLite audit/application state, and simulated transactional adapters.
+
+Run:
+
+```powershell
+py -3.11 scripts\run_eval.py --dataset data\eval\gold_queries.jsonl
+```
+
+## Planned Experiment Matrix
+
+| Experiment | Variants | Primary Metrics |
+| --- | --- | --- |
+| Orchestration | Single-RAG, custom workflow, LangGraph, CrewAI/LlamaIndex candidate | Task completion, latency, audit coverage |
+| Retrieval | Keyword, dense Qdrant, hybrid Qdrant, metadata-filtered, reranked | Top-1 service accuracy, hit rate |
+| Chunking | Full service record, section chunks, source-page chunks | Retrieval precision, citation quality |
+| Eligibility | LLM-only, deterministic-only, deterministic + explanation | Eligibility accuracy, hallucination rate |
+| Language | Translate-then-retrieve, multilingual aliases, multilingual embeddings | Cross-language consistency |
+| Submission | No transaction, form draft only, simulated adapter | Completion rate, validation accuracy |
+
+## Acceptance Targets
+
+- Service discovery hit rate: at least 0.85 on curated v1 gold cases.
+- Eligibility accuracy: at least 0.90 where gold labels exist.
+- Citation presence: 1.00 for factual service answers.
+- Audit coverage: at least two meaningful audit events per query.
+- No real protected government submission, OTP, captcha, or payment action in v1.
+
+## Results
+
+Results should be committed only after running a stable evaluation snapshot. Store generated JSON or CSV under `experiments/results/` when a result is intentionally published.
+
+## Architecture Decision Summary
+
+- Use a custom state-machine workflow first because it is easier to inspect, test, and compare.
+- Use Qdrant as the default vector DB target because it supports production-like vector search while remaining easy to run locally through Docker.
+- Use SQLite for application and audit state to avoid unnecessary infrastructure in v1.
+- Use simulated transactional adapters so the project can demonstrate complete journeys without unsafe or unavailable integrations.

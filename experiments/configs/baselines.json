@@ -1,0 +1,27 @@
+{
+  "version": "0.1.0",
+  "baselines": [
+    {
+      "id": "keyword_single_step",
+      "description": "Single-step keyword retrieval over curated records, no agent routing, no deterministic eligibility."
+    },
+    {
+      "id": "single_rag_answer",
+      "description": "Retrieve top-k service records and compose one grounded answer without specialist workflow steps."
+    },
+    {
+      "id": "loksetu_multi_agent_v1",
+      "description": "Framework-neutral routed workflow with discovery, deterministic eligibility, form drafting, simulated application adapter, and audit trail."
+    }
+  ],
+  "metrics": [
+    "service_discovery_hit_rate",
+    "top1_service_accuracy",
+    "eligibility_accuracy",
+    "document_recall",
+    "form_required_field_recall",
+    "citation_presence_rate",
+    "audit_event_coverage",
+    "latency_ms"
+  ]
+}

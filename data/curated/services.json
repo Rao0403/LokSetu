@@ -1,0 +1,630 @@
+{
+  "version": "0.1.0",
+  "updated_on": "2026-09-02",
+  "services": [
+    {
+      "id": "central-pm-kisan",
+      "title": "PM-KISAN Income Support",
+      "kind": "scheme",
+      "jurisdiction": "central",
+      "state": null,
+      "department": "Ministry of Agriculture and Farmers Welfare",
+      "summary": "Income support scheme for eligible landholding farmer families, discovered through official scheme and agriculture portals.",
+      "tags": ["farmer", "agriculture", "income support", "kisan", "dbt", "scheme"],
+      "eligibility_rules": [
+        {"field": "occupation", "operator": "in", "values": ["farmer", "agriculturist"], "message": "Applicant should be part of an eligible farmer family."},
+        {"field": "has_bank_account", "operator": "equals", "value": true, "message": "A bank account is needed for DBT transfer."}
+      ],
+      "required_documents": ["Aadhaar number", "Land ownership or cultivation details", "Bank account details", "Mobile number"],
+      "form_fields": [
+        {"id": "full_name", "label": "Applicant full name", "type": "text", "required": true, "profile_key": "full_name"},
+        {"id": "aadhaar_last4", "label": "Aadhaar last 4 digits", "type": "text", "required": true, "profile_key": "aadhaar_last4"},
+        {"id": "bank_account_last4", "label": "Bank account last 4 digits", "type": "text", "required": true, "profile_key": "bank_account_last4"},
+        {"id": "land_district", "label": "Land district", "type": "text", "required": true, "profile_key": "district"}
+      ],
+      "source_urls": [
+        {"title": "PM-KISAN Portal", "url": "https://pmkisan.gov.in/", "publisher": "Government of India"},
+        {"title": "myScheme", "url": "https://www.myscheme.gov.in/", "publisher": "NeGD, MeitY"}
+      ],
+      "apply_url": "https://pmkisan.gov.in/",
+      "simulated_status_flow": ["submitted", "land_record_verification", "bank_validation", "approved", "dbt_scheduled"]
+    },
+    {
+      "id": "central-national-scholarship-portal",
+      "title": "National Scholarship Portal Scholarships",
+      "kind": "scheme",
+      "jurisdiction": "central",
+      "state": null,
+      "department": "Ministry of Electronics and Information Technology",
+      "summary": "Single portal for many central and state scholarship applications and renewals.",
+      "tags": ["scholarship", "education", "student", "minority", "merit", "scheme"],
+      "eligibility_rules": [
+        {"field": "is_student", "operator": "equals", "value": true, "message": "Applicant should be a student."},
+        {"field": "annual_income", "operator": "lte", "value": 250000, "message": "Many scholarship schemes require family income under the scheme threshold."}
+      ],
+      "required_documents": ["Student ID or admission proof", "Income certificate", "Bank account details", "Caste/category certificate if applicable", "Previous marksheet"],
+      "form_fields": [
+        {"id": "full_name", "label": "Student full name", "type": "text", "required": true, "profile_key": "full_name"},
+        {"id": "institution_name", "label": "Institution name", "type": "text", "required": true, "profile_key": "institution_name"},
+        {"id": "annual_income", "label": "Family annual income", "type": "number", "required": true, "profile_key": "annual_income"},
+        {"id": "bank_account_last4", "label": "Bank account last 4 digits", "type": "text", "required": true, "profile_key": "bank_account_last4"}
+      ],
+      "source_urls": [
+        {"title": "National Scholarship Portal", "url": "https://scholarships.gov.in/", "publisher": "Government of India"},
+        {"title": "myScheme", "url": "https://www.myscheme.gov.in/", "publisher": "NeGD, MeitY"}
+      ],
+      "apply_url": "https://scholarships.gov.in/",
+      "simulated_status_flow": ["submitted", "institute_verification", "district_verification", "state_verification", "payment_processed"]
+    },
+    {
+      "id": "central-pmjay",
+      "title": "Ayushman Bharat PM-JAY Health Cover",
+      "kind": "scheme",
+      "jurisdiction": "central",
+      "state": null,
+      "department": "National Health Authority",
+      "summary": "Health assurance scheme for eligible families identified through official PM-JAY criteria and beneficiary systems.",
+      "tags": ["health", "insurance", "hospital", "ayushman", "pmjay", "scheme"],
+      "eligibility_rules": [
+        {"field": "annual_income", "operator": "lte", "value": 300000, "message": "Demo v1 uses income as a preliminary screening attribute."},
+        {"field": "state", "operator": "in", "values": ["Maharashtra", "Karnataka", "Delhi", "Odisha", "Kerala", "Uttar Pradesh"], "message": "Applicant state should be supported by the demo catalog."}
+      ],
+      "required_documents": ["Aadhaar or accepted identity proof", "Ration card or family identifier where applicable", "Mobile number"],
+      "form_fields": [
+        {"id": "full_name", "label": "Applicant full name", "type": "text", "required": true, "profile_key": "full_name"},
+        {"id": "state", "label": "State", "type": "text", "required": true, "profile_key": "state"},
+        {"id": "family_id", "label": "Family or ration card ID", "type": "text", "required": false, "profile_key": "family_id"}
+      ],
+      "source_urls": [
+        {"title": "PM-JAY", "url": "https://pmjay.gov.in/", "publisher": "National Health Authority"},
+        {"title": "myScheme", "url": "https://www.myscheme.gov.in/", "publisher": "NeGD, MeitY"}
+      ],
+      "apply_url": "https://pmjay.gov.in/",
+      "simulated_status_flow": ["submitted", "beneficiary_lookup", "identity_validation", "card_ready"]
+    },
+    {
+      "id": "central-pmayg",
+      "title": "Pradhan Mantri Awaas Yojana - Gramin",
+      "kind": "scheme",
+      "jurisdiction": "central",
+      "state": null,
+      "department": "Ministry of Rural Development",
+      "summary": "Rural housing assistance for eligible households based on deprivation and housing criteria.",
+      "tags": ["housing", "rural", "home", "shelter", "pmay", "scheme"],
+      "eligibility_rules": [
+        {"field": "residence_area", "operator": "equals", "value": "rural", "message": "PMAY-G is for rural households."},
+        {"field": "family_has_pucca_house", "operator": "equals", "value": false, "message": "Applicant household should not already own a pucca house in the demo rule."}
+      ],
+      "required_documents": ["Identity proof", "Residence proof", "Bank account details", "Household details", "Land or dwelling details if available"],
+      "form_fields": [
+        {"id": "full_name", "label": "Head of household", "type": "text", "required": true, "profile_key": "full_name"},
+        {"id": "district", "label": "District", "type": "text", "required": true, "profile_key": "district"},
+        {"id": "residence_area", "label": "Residence area", "type": "text", "required": true, "profile_key": "residence_area"}
+      ],
+      "source_urls": [
+        {"title": "PMAY-G", "url": "https://pmayg.nic.in/", "publisher": "Ministry of Rural Development"},
+        {"title": "myScheme", "url": "https://www.myscheme.gov.in/", "publisher": "NeGD, MeitY"}
+      ],
+      "apply_url": "https://pmayg.nic.in/",
+      "simulated_status_flow": ["submitted", "gram_panchayat_review", "housing_list_match", "sanctioned", "fund_release_pending"]
+    },
+    {
+      "id": "central-pmsvanidhi",
+      "title": "PM SVANidhi Street Vendor Loan",
+      "kind": "scheme",
+      "jurisdiction": "central",
+      "state": null,
+      "department": "Ministry of Housing and Urban Affairs",
+      "summary": "Working capital loan support for eligible urban street vendors.",
+      "tags": ["street vendor", "loan", "urban", "business", "livelihood", "scheme"],
+      "eligibility_rules": [
+        {"field": "street_vendor", "operator": "equals", "value": true, "message": "Applicant should be a street vendor."},
+        {"field": "residence_area", "operator": "equals", "value": "urban", "message": "PM SVANidhi focuses on urban street vendors."}
+      ],
+      "required_documents": ["Certificate of vending or recommendation letter", "Aadhaar number", "Bank account details", "Mobile number"],
+      "form_fields": [
+        {"id": "full_name", "label": "Vendor full name", "type": "text", "required": true, "profile_key": "full_name"},
+        {"id": "city", "label": "Urban local body or city", "type": "text", "required": true, "profile_key": "city"},
+        {"id": "bank_account_last4", "label": "Bank account last 4 digits", "type": "text", "required": true, "profile_key": "bank_account_last4"}
+      ],
+      "source_urls": [
+        {"title": "PM SVANidhi", "url": "https://pmsvanidhi.mohua.gov.in/", "publisher": "Ministry of Housing and Urban Affairs"},
+        {"title": "myScheme", "url": "https://www.myscheme.gov.in/", "publisher": "NeGD, MeitY"}
+      ],
+      "apply_url": "https://pmsvanidhi.mohua.gov.in/",
+      "simulated_status_flow": ["submitted", "vendor_validation", "lender_review", "loan_sanctioned", "disbursed"]
+    },
+    {
+      "id": "central-pmmvy",
+      "title": "Pradhan Mantri Matru Vandana Yojana",
+      "kind": "scheme",
+      "jurisdiction": "central",
+      "state": null,
+      "department": "Ministry of Women and Child Development",
+      "summary": "Maternity benefit support for eligible pregnant and lactating women as defined by official scheme rules.",
+      "tags": ["women", "maternity", "pregnancy", "mother", "dbt", "scheme"],
+      "eligibility_rules": [
+        {"field": "gender", "operator": "in", "values": ["female", "woman"], "message": "Applicant should be a woman for maternity benefit support."},
+        {"field": "is_pregnant_or_lactating", "operator": "equals", "value": true, "message": "Applicant should be pregnant or lactating for this benefit."}
+      ],
+      "required_documents": ["Aadhaar number", "Bank account details", "Mother and child protection card if applicable", "Mobile number"],
+      "form_fields": [
+        {"id": "full_name", "label": "Applicant full name", "type": "text", "required": true, "profile_key": "full_name"},
+        {"id": "state", "label": "State", "type": "text", "required": true, "profile_key": "state"},
+        {"id": "bank_account_last4", "label": "Bank account last 4 digits", "type": "text", "required": true, "profile_key": "bank_account_last4"}
+      ],
+      "source_urls": [
+        {"title": "PMMVY", "url": "https://pmmvy.wcd.gov.in/", "publisher": "Ministry of Women and Child Development"},
+        {"title": "myScheme", "url": "https://www.myscheme.gov.in/", "publisher": "NeGD, MeitY"}
+      ],
+      "apply_url": "https://pmmvy.wcd.gov.in/",
+      "simulated_status_flow": ["submitted", "anganwadi_verification", "bank_validation", "approved", "dbt_processed"]
+    },
+    {
+      "id": "central-pmjjby",
+      "title": "Pradhan Mantri Jeevan Jyoti Bima Yojana",
+      "kind": "scheme",
+      "jurisdiction": "central",
+      "state": null,
+      "department": "Department of Financial Services",
+      "summary": "Life insurance scheme available through participating banks for eligible account holders.",
+      "tags": ["insurance", "life cover", "bank", "jan suraksha", "scheme"],
+      "eligibility_rules": [
+        {"field": "age", "operator": "between", "min": 18, "max": 50, "message": "Applicant should be within the PMJJBY enrollment age band in the demo rule."},
+        {"field": "has_bank_account", "operator": "equals", "value": true, "message": "Applicant needs a participating bank account."}
+      ],
+      "required_documents": ["Bank account details", "Aadhaar or KYC document", "Consent for auto-debit", "Nominee details"],
+      "form_fields": [
+        {"id": "full_name", "label": "Applicant full name", "type": "text", "required": true, "profile_key": "full_name"},
+        {"id": "age", "label": "Age", "type": "number", "required": true, "profile_key": "age"},
+        {"id": "bank_account_last4", "label": "Bank account last 4 digits", "type": "text", "required": true, "profile_key": "bank_account_last4"}
+      ],
+      "source_urls": [
+        {"title": "Jan Suraksha", "url": "https://jansuraksha.gov.in/", "publisher": "Department of Financial Services"},
+        {"title": "myScheme", "url": "https://www.myscheme.gov.in/", "publisher": "NeGD, MeitY"}
+      ],
+      "apply_url": "https://jansuraksha.gov.in/",
+      "simulated_status_flow": ["submitted", "bank_kyc_check", "auto_debit_setup", "policy_active"]
+    },
+    {
+      "id": "central-pmsby",
+      "title": "Pradhan Mantri Suraksha Bima Yojana",
+      "kind": "scheme",
+      "jurisdiction": "central",
+      "state": null,
+      "department": "Department of Financial Services",
+      "summary": "Accident insurance scheme available through participating banks for eligible account holders.",
+      "tags": ["insurance", "accident cover", "bank", "jan suraksha", "scheme"],
+      "eligibility_rules": [
+        {"field": "age", "operator": "between", "min": 18, "max": 70, "message": "Applicant should be within the PMSBY enrollment age band in the demo rule."},
+        {"field": "has_bank_account", "operator": "equals", "value": true, "message": "Applicant needs a participating bank account."}
+      ],
+      "required_documents": ["Bank account details", "Aadhaar or KYC document", "Consent for auto-debit", "Nominee details"],
+      "form_fields": [
+        {"id": "full_name", "label": "Applicant full name", "type": "text", "required": true, "profile_key": "full_name"},
+        {"id": "age", "label": "Age", "type": "number", "required": true, "profile_key": "age"},
+        {"id": "bank_account_last4", "label": "Bank account last 4 digits", "type": "text", "required": true, "profile_key": "bank_account_last4"}
+      ],
+      "source_urls": [
+        {"title": "Jan Suraksha", "url": "https://jansuraksha.gov.in/", "publisher": "Department of Financial Services"},
+        {"title": "myScheme", "url": "https://www.myscheme.gov.in/", "publisher": "NeGD, MeitY"}
+      ],
+      "apply_url": "https://jansuraksha.gov.in/",
+      "simulated_status_flow": ["submitted", "bank_kyc_check", "auto_debit_setup", "policy_active"]
+    },
+    {
+      "id": "central-ration-nfsa",
+      "title": "NFSA Ration Card and Food Security Support",
+      "kind": "service",
+      "jurisdiction": "central",
+      "state": null,
+      "department": "Department of Food and Public Distribution",
+      "summary": "Guidance for food security and ration-card related support, with application handled by state food departments.",
+      "tags": ["ration", "food", "pds", "nfsa", "food security", "service"],
+      "eligibility_rules": [
+        {"field": "annual_income", "operator": "lte", "value": 300000, "message": "Demo v1 uses income as a preliminary ration support screen."},
+        {"field": "state", "operator": "in", "values": ["Maharashtra", "Karnataka", "Delhi", "Odisha", "Kerala", "Uttar Pradesh"], "message": "Applicant state should be available in the demo catalog."}
+      ],
+      "required_documents": ["Identity proof", "Residence proof", "Family member details", "Income proof if required by state", "Existing ration card if modifying"],
+      "form_fields": [
+        {"id": "full_name", "label": "Head of household", "type": "text", "required": true, "profile_key": "full_name"},
+        {"id": "state", "label": "State", "type": "text", "required": true, "profile_key": "state"},
+        {"id": "family_size", "label": "Family size", "type": "number", "required": true, "profile_key": "family_size"}
+      ],
+      "source_urls": [
+        {"title": "NFSA", "url": "https://nfsa.gov.in/", "publisher": "Department of Food and Public Distribution"},
+        {"title": "National Government Services Portal", "url": "https://services.india.gov.in/", "publisher": "NIC"}
+      ],
+      "apply_url": "https://services.india.gov.in/",
+      "simulated_status_flow": ["submitted", "household_verification", "fps_mapping", "approved", "ration_card_ready"]
+    },
+    {
+      "id": "central-cpgrams-grievance",
+      "title": "CPGRAMS Public Grievance",
+      "kind": "service",
+      "jurisdiction": "central",
+      "state": null,
+      "department": "Department of Administrative Reforms and Public Grievances",
+      "summary": "Central public grievance submission and tracking workflow for complaints related to government departments.",
+      "tags": ["grievance", "complaint", "cpgrams", "tracking", "service"],
+      "eligibility_rules": [
+        {"field": "full_name", "operator": "not_in", "values": [""], "message": "Complainant name is needed for a trackable grievance."}
+      ],
+      "required_documents": ["Complainant identity/contact details", "Department or subject", "Grievance description", "Supporting document if available"],
+      "form_fields": [
+        {"id": "full_name", "label": "Complainant full name", "type": "text", "required": true, "profile_key": "full_name"},
+        {"id": "department_subject", "label": "Department or subject", "type": "text", "required": true, "profile_key": "department_subject"},
+        {"id": "grievance_text", "label": "Grievance description", "type": "textarea", "required": true, "profile_key": "grievance_text"}
+      ],
+      "source_urls": [
+        {"title": "CPGRAMS", "url": "https://pgportal.gov.in/", "publisher": "Government of India"},
+        {"title": "UMANG", "url": "https://www.umang.gov.in/", "publisher": "NeGD, MeitY"}
+      ],
+      "apply_url": "https://pgportal.gov.in/",
+      "simulated_status_flow": ["submitted", "department_assigned", "under_examination", "reply_issued"]
+    },
+    {
+      "id": "mh-income-certificate",
+      "title": "Maharashtra Income Certificate",
+      "kind": "service",
+      "jurisdiction": "state",
+      "state": "Maharashtra",
+      "department": "Revenue Department, Government of Maharashtra",
+      "summary": "Income certificate application through Maharashtra Aaple Sarkar citizen services.",
+      "tags": ["maharashtra", "income", "certificate", "aaple sarkar", "revenue", "service"],
+      "eligibility_rules": [
+        {"field": "state", "operator": "equals", "value": "Maharashtra", "message": "Applicant should apply through the Maharashtra service route."}
+      ],
+      "required_documents": ["Identity proof", "Address proof", "Income proof or salary certificate", "Self declaration", "Passport-size photograph"],
+      "form_fields": [
+        {"id": "full_name", "label": "Applicant full name", "type": "text", "required": true, "profile_key": "full_name"},
+        {"id": "district", "label": "District", "type": "text", "required": true, "profile_key": "district"},
+        {"id": "annual_income", "label": "Annual income", "type": "number", "required": true, "profile_key": "annual_income"}
+      ],
+      "source_urls": [
+        {"title": "Aaple Sarkar", "url": "https://aaplesarkar.mahaonline.gov.in/", "publisher": "Government of Maharashtra"},
+        {"title": "National Government Services Portal", "url": "https://services.india.gov.in/", "publisher": "NIC"}
+      ],
+      "apply_url": "https://aaplesarkar.mahaonline.gov.in/",
+      "simulated_status_flow": ["submitted", "talathi_verification", "revenue_officer_review", "approved", "certificate_delivered"]
+    },
+    {
+      "id": "mh-domicile-certificate",
+      "title": "Maharashtra Age, Nationality and Domicile Certificate",
+      "kind": "service",
+      "jurisdiction": "state",
+      "state": "Maharashtra",
+      "department": "Revenue Department, Government of Maharashtra",
+      "summary": "Domicile and nationality certificate service listed through Aaple Sarkar.",
+      "tags": ["maharashtra", "domicile", "residence", "nationality", "certificate", "service"],
+      "eligibility_rules": [
+        {"field": "state", "operator": "equals", "value": "Maharashtra", "message": "Applicant should be seeking a Maharashtra domicile route."},
+        {"field": "age", "operator": "gte", "value": 0, "message": "Applicant age should be provided."}
+      ],
+      "required_documents": ["Identity proof", "Address proof", "Birth proof", "School leaving certificate if applicable", "Self declaration"],
+      "form_fields": [
+        {"id": "full_name", "label": "Applicant full name", "type": "text", "required": true, "profile_key": "full_name"},
+        {"id": "district", "label": "District", "type": "text", "required": true, "profile_key": "district"},
+        {"id": "age", "label": "Age", "type": "number", "required": true, "profile_key": "age"}
+      ],
+      "source_urls": [
+        {"title": "Aaple Sarkar", "url": "https://aaplesarkar.mahaonline.gov.in/", "publisher": "Government of Maharashtra"},
+        {"title": "National Government Services Portal", "url": "https://services.india.gov.in/", "publisher": "NIC"}
+      ],
+      "apply_url": "https://aaplesarkar.mahaonline.gov.in/",
+      "simulated_status_flow": ["submitted", "document_scrutiny", "field_verification", "approved", "certificate_delivered"]
+    },
+    {
+      "id": "mh-caste-certificate",
+      "title": "Maharashtra Caste Certificate",
+      "kind": "service",
+      "jurisdiction": "state",
+      "state": "Maharashtra",
+      "department": "Revenue Department, Government of Maharashtra",
+      "summary": "Caste certificate application route through Maharashtra Aaple Sarkar.",
+      "tags": ["maharashtra", "caste", "certificate", "sc", "st", "obc", "service"],
+      "eligibility_rules": [
+        {"field": "state", "operator": "equals", "value": "Maharashtra", "message": "Applicant should apply through Maharashtra."},
+        {"field": "category", "operator": "in", "values": ["SC", "ST", "OBC", "VJNT", "SBC", "SEBC"], "message": "Applicant category should match a supported caste-category route."}
+      ],
+      "required_documents": ["Identity proof", "Residence proof", "Caste proof of relative or family record", "School record if applicable", "Self declaration"],
+      "form_fields": [
+        {"id": "full_name", "label": "Applicant full name", "type": "text", "required": true, "profile_key": "full_name"},
+        {"id": "category", "label": "Claimed category", "type": "text", "required": true, "profile_key": "category"},
+        {"id": "district", "label": "District", "type": "text", "required": true, "profile_key": "district"}
+      ],
+      "source_urls": [
+        {"title": "Aaple Sarkar", "url": "https://aaplesarkar.mahaonline.gov.in/", "publisher": "Government of Maharashtra"},
+        {"title": "National Government Services Portal", "url": "https://services.india.gov.in/", "publisher": "NIC"}
+      ],
+      "apply_url": "https://aaplesarkar.mahaonline.gov.in/",
+      "simulated_status_flow": ["submitted", "document_scrutiny", "revenue_record_check", "approved", "certificate_delivered"]
+    },
+    {
+      "id": "mh-birth-certificate",
+      "title": "Maharashtra Birth Certificate",
+      "kind": "service",
+      "jurisdiction": "state",
+      "state": "Maharashtra",
+      "department": "Rural Development and Panchayat Raj / Local Bodies",
+      "summary": "Birth certificate application and certificate workflow through Maharashtra citizen service channels.",
+      "tags": ["maharashtra", "birth", "certificate", "local body", "service"],
+      "eligibility_rules": [
+        {"field": "state", "operator": "equals", "value": "Maharashtra", "message": "Birth should be registered through Maharashtra local body route for this demo service."}
+      ],
+      "required_documents": ["Hospital birth record or birth report", "Parent identity proof", "Address proof", "Existing registration number if available"],
+      "form_fields": [
+        {"id": "child_name", "label": "Child name", "type": "text", "required": false, "profile_key": "child_name"},
+        {"id": "date_of_birth", "label": "Date of birth", "type": "date", "required": true, "profile_key": "date_of_birth"},
+        {"id": "district", "label": "District", "type": "text", "required": true, "profile_key": "district"}
+      ],
+      "source_urls": [
+        {"title": "Aaple Sarkar", "url": "https://aaplesarkar.mahaonline.gov.in/", "publisher": "Government of Maharashtra"},
+        {"title": "ServicePlus", "url": "https://serviceonline.gov.in/", "publisher": "NIC"}
+      ],
+      "apply_url": "https://aaplesarkar.mahaonline.gov.in/",
+      "simulated_status_flow": ["submitted", "registration_lookup", "registrar_review", "certificate_delivered"]
+    },
+    {
+      "id": "mh-non-creamy-layer",
+      "title": "Maharashtra Non-Creamy Layer Certificate",
+      "kind": "service",
+      "jurisdiction": "state",
+      "state": "Maharashtra",
+      "department": "Revenue Department, Government of Maharashtra",
+      "summary": "Non-creamy layer certificate for eligible reserved-category applicants through Aaple Sarkar.",
+      "tags": ["maharashtra", "non creamy layer", "obc", "certificate", "income", "service"],
+      "eligibility_rules": [
+        {"field": "state", "operator": "equals", "value": "Maharashtra", "message": "Applicant should apply through Maharashtra."},
+        {"field": "annual_income", "operator": "lte", "value": 800000, "message": "Demo v1 applies a common non-creamy income threshold."},
+        {"field": "category", "operator": "in", "values": ["OBC", "VJNT", "SBC", "SEBC"], "message": "Applicant category should be supported for this certificate route."}
+      ],
+      "required_documents": ["Identity proof", "Residence proof", "Income proof", "Caste certificate", "Self declaration"],
+      "form_fields": [
+        {"id": "full_name", "label": "Applicant full name", "type": "text", "required": true, "profile_key": "full_name"},
+        {"id": "annual_income", "label": "Annual income", "type": "number", "required": true, "profile_key": "annual_income"},
+        {"id": "category", "label": "Category", "type": "text", "required": true, "profile_key": "category"}
+      ],
+      "source_urls": [
+        {"title": "Aaple Sarkar", "url": "https://aaplesarkar.mahaonline.gov.in/", "publisher": "Government of Maharashtra"},
+        {"title": "National Government Services Portal", "url": "https://services.india.gov.in/", "publisher": "NIC"}
+      ],
+      "apply_url": "https://aaplesarkar.mahaonline.gov.in/",
+      "simulated_status_flow": ["submitted", "income_scrutiny", "category_validation", "approved", "certificate_delivered"]
+    },
+    {
+      "id": "mh-mahadbt-scholarship",
+      "title": "MahaDBT Student Scholarship",
+      "kind": "scheme",
+      "jurisdiction": "state",
+      "state": "Maharashtra",
+      "department": "Government of Maharashtra",
+      "summary": "Maharashtra direct-benefit scholarship application workflow through MahaDBT.",
+      "tags": ["maharashtra", "scholarship", "student", "dbt", "education", "scheme"],
+      "eligibility_rules": [
+        {"field": "state", "operator": "equals", "value": "Maharashtra", "message": "Applicant should be from Maharashtra for this v1 route."},
+        {"field": "is_student", "operator": "equals", "value": true, "message": "Applicant should be a student."},
+        {"field": "annual_income", "operator": "lte", "value": 800000, "message": "Demo v1 uses income as a preliminary scholarship screen."}
+      ],
+      "required_documents": ["Aadhaar number", "Income certificate", "Caste certificate if applicable", "Domicile certificate", "Fee receipt", "Previous marksheet", "Bank account details"],
+      "form_fields": [
+        {"id": "full_name", "label": "Student full name", "type": "text", "required": true, "profile_key": "full_name"},
+        {"id": "institution_name", "label": "Institution name", "type": "text", "required": true, "profile_key": "institution_name"},
+        {"id": "annual_income", "label": "Family annual income", "type": "number", "required": true, "profile_key": "annual_income"}
+      ],
+      "source_urls": [
+        {"title": "MahaDBT", "url": "https://mahadbt.maharashtra.gov.in/", "publisher": "Government of Maharashtra"},
+        {"title": "myScheme", "url": "https://www.myscheme.gov.in/", "publisher": "NeGD, MeitY"}
+      ],
+      "apply_url": "https://mahadbt.maharashtra.gov.in/",
+      "simulated_status_flow": ["submitted", "institute_verification", "department_review", "approved", "dbt_processed"]
+    },
+    {
+      "id": "ka-income-certificate",
+      "title": "Karnataka Income Certificate",
+      "kind": "service",
+      "jurisdiction": "state",
+      "state": "Karnataka",
+      "department": "Revenue Department, Government of Karnataka",
+      "summary": "Income certificate application through Seva Sindhu and related state service channels.",
+      "tags": ["karnataka", "income", "certificate", "seva sindhu", "revenue", "service"],
+      "eligibility_rules": [
+        {"field": "state", "operator": "equals", "value": "Karnataka", "message": "Applicant should apply through Karnataka service route."}
+      ],
+      "required_documents": ["Identity proof", "Address proof", "Income proof or salary certificate", "Self declaration", "Passport-size photograph"],
+      "form_fields": [
+        {"id": "full_name", "label": "Applicant full name", "type": "text", "required": true, "profile_key": "full_name"},
+        {"id": "district", "label": "District", "type": "text", "required": true, "profile_key": "district"},
+        {"id": "annual_income", "label": "Annual income", "type": "number", "required": true, "profile_key": "annual_income"}
+      ],
+      "source_urls": [
+        {"title": "Seva Sindhu", "url": "https://sevasindhu.karnataka.gov.in/", "publisher": "Government of Karnataka"},
+        {"title": "National Government Services Portal", "url": "https://services.india.gov.in/", "publisher": "NIC"}
+      ],
+      "apply_url": "https://sevasindhu.karnataka.gov.in/",
+      "simulated_status_flow": ["submitted", "nadakacheri_review", "revenue_officer_review", "approved", "certificate_delivered"]
+    },
+    {
+      "id": "ka-caste-certificate",
+      "title": "Karnataka Caste Certificate",
+      "kind": "service",
+      "jurisdiction": "state",
+      "state": "Karnataka",
+      "department": "Revenue Department, Government of Karnataka",
+      "summary": "Caste certificate application route through Karnataka Seva Sindhu service channels.",
+      "tags": ["karnataka", "caste", "certificate", "sc", "st", "obc", "seva sindhu", "service"],
+      "eligibility_rules": [
+        {"field": "state", "operator": "equals", "value": "Karnataka", "message": "Applicant should apply through Karnataka."},
+        {"field": "category", "operator": "in", "values": ["SC", "ST", "OBC", "Category 1", "2A", "2B", "3A", "3B"], "message": "Applicant category should match a supported caste-category route."}
+      ],
+      "required_documents": ["Identity proof", "Residence proof", "Caste proof of relative or family record", "School record if applicable", "Self declaration"],
+      "form_fields": [
+        {"id": "full_name", "label": "Applicant full name", "type": "text", "required": true, "profile_key": "full_name"},
+        {"id": "category", "label": "Claimed category", "type": "text", "required": true, "profile_key": "category"},
+        {"id": "district", "label": "District", "type": "text", "required": true, "profile_key": "district"}
+      ],
+      "source_urls": [
+        {"title": "Seva Sindhu", "url": "https://sevasindhu.karnataka.gov.in/", "publisher": "Government of Karnataka"},
+        {"title": "ServicePlus", "url": "https://serviceonline.gov.in/", "publisher": "NIC"}
+      ],
+      "apply_url": "https://sevasindhu.karnataka.gov.in/",
+      "simulated_status_flow": ["submitted", "document_scrutiny", "revenue_record_check", "approved", "certificate_delivered"]
+    },
+    {
+      "id": "ka-residence-certificate",
+      "title": "Karnataka Residence Certificate",
+      "kind": "service",
+      "jurisdiction": "state",
+      "state": "Karnataka",
+      "department": "Revenue Department, Government of Karnataka",
+      "summary": "Residence certificate service through Karnataka Seva Sindhu and revenue service workflows.",
+      "tags": ["karnataka", "residence", "domicile", "certificate", "seva sindhu", "service"],
+      "eligibility_rules": [
+        {"field": "state", "operator": "equals", "value": "Karnataka", "message": "Applicant should apply through Karnataka."}
+      ],
+      "required_documents": ["Identity proof", "Address proof", "Ration card or local residence proof if available", "Self declaration"],
+      "form_fields": [
+        {"id": "full_name", "label": "Applicant full name", "type": "text", "required": true, "profile_key": "full_name"},
+        {"id": "district", "label": "District", "type": "text", "required": true, "profile_key": "district"},
+        {"id": "address", "label": "Current address", "type": "textarea", "required": true, "profile_key": "address"}
+      ],
+      "source_urls": [
+        {"title": "Seva Sindhu", "url": "https://sevasindhu.karnataka.gov.in/", "publisher": "Government of Karnataka"},
+        {"title": "National Government Services Portal", "url": "https://services.india.gov.in/", "publisher": "NIC"}
+      ],
+      "apply_url": "https://sevasindhu.karnataka.gov.in/",
+      "simulated_status_flow": ["submitted", "address_verification", "revenue_officer_review", "approved", "certificate_delivered"]
+    },
+    {
+      "id": "ka-birth-certificate",
+      "title": "Karnataka Birth Certificate",
+      "kind": "service",
+      "jurisdiction": "state",
+      "state": "Karnataka",
+      "department": "Local Bodies, Government of Karnataka",
+      "summary": "Birth certificate guidance for Karnataka service channels, including application and certificate delivery flow.",
+      "tags": ["karnataka", "birth", "certificate", "local body", "seva sindhu", "service"],
+      "eligibility_rules": [
+        {"field": "state", "operator": "equals", "value": "Karnataka", "message": "Birth should be registered through Karnataka route for this demo service."}
+      ],
+      "required_documents": ["Hospital birth record or birth report", "Parent identity proof", "Address proof", "Existing registration number if available"],
+      "form_fields": [
+        {"id": "child_name", "label": "Child name", "type": "text", "required": false, "profile_key": "child_name"},
+        {"id": "date_of_birth", "label": "Date of birth", "type": "date", "required": true, "profile_key": "date_of_birth"},
+        {"id": "district", "label": "District", "type": "text", "required": true, "profile_key": "district"}
+      ],
+      "source_urls": [
+        {"title": "Seva Sindhu", "url": "https://sevasindhu.karnataka.gov.in/", "publisher": "Government of Karnataka"},
+        {"title": "ServicePlus", "url": "https://serviceonline.gov.in/", "publisher": "NIC"}
+      ],
+      "apply_url": "https://sevasindhu.karnataka.gov.in/",
+      "simulated_status_flow": ["submitted", "registration_lookup", "registrar_review", "certificate_delivered"]
+    },
+    {
+      "id": "ka-gruha-jyothi",
+      "title": "Karnataka Gruha Jyothi",
+      "kind": "scheme",
+      "jurisdiction": "state",
+      "state": "Karnataka",
+      "department": "Government of Karnataka",
+      "summary": "Karnataka electricity benefit scheme application and status workflow surfaced through Seva Sindhu channels.",
+      "tags": ["karnataka", "electricity", "utility", "gruha jyothi", "household", "scheme"],
+      "eligibility_rules": [
+        {"field": "state", "operator": "equals", "value": "Karnataka", "message": "Applicant should be a Karnataka consumer for this route."},
+        {"field": "electricity_account_number", "operator": "not_in", "values": [""], "message": "Electricity account number is needed."}
+      ],
+      "required_documents": ["Electricity account number", "Consumer ID", "Aadhaar or identity proof", "Mobile number"],
+      "form_fields": [
+        {"id": "full_name", "label": "Consumer full name", "type": "text", "required": true, "profile_key": "full_name"},
+        {"id": "electricity_account_number", "label": "Electricity account number", "type": "text", "required": true, "profile_key": "electricity_account_number"},
+        {"id": "district", "label": "District", "type": "text", "required": true, "profile_key": "district"}
+      ],
+      "source_urls": [
+        {"title": "Seva Sindhu", "url": "https://sevasindhu.karnataka.gov.in/", "publisher": "Government of Karnataka"},
+        {"title": "Karnataka Government Services", "url": "https://services.india.gov.in/", "publisher": "NIC"}
+      ],
+      "apply_url": "https://sevasindhu.karnataka.gov.in/",
+      "simulated_status_flow": ["submitted", "consumer_validation", "energy_department_review", "approved", "benefit_active"]
+    },
+    {
+      "id": "ka-gruha-lakshmi",
+      "title": "Karnataka Gruha Lakshmi",
+      "kind": "scheme",
+      "jurisdiction": "state",
+      "state": "Karnataka",
+      "department": "Government of Karnataka",
+      "summary": "Women-focused household benefit workflow routed through Karnataka service channels.",
+      "tags": ["karnataka", "women", "household", "dbt", "gruha lakshmi", "scheme"],
+      "eligibility_rules": [
+        {"field": "state", "operator": "equals", "value": "Karnataka", "message": "Applicant should be in Karnataka."},
+        {"field": "gender", "operator": "in", "values": ["female", "woman"], "message": "Demo route expects a woman applicant."},
+        {"field": "has_bank_account", "operator": "equals", "value": true, "message": "Bank account is needed for DBT support."}
+      ],
+      "required_documents": ["Aadhaar or identity proof", "Ration card or family details", "Bank account details", "Mobile number"],
+      "form_fields": [
+        {"id": "full_name", "label": "Applicant full name", "type": "text", "required": true, "profile_key": "full_name"},
+        {"id": "family_id", "label": "Family or ration card ID", "type": "text", "required": true, "profile_key": "family_id"},
+        {"id": "bank_account_last4", "label": "Bank account last 4 digits", "type": "text", "required": true, "profile_key": "bank_account_last4"}
+      ],
+      "source_urls": [
+        {"title": "Seva Sindhu", "url": "https://sevasindhu.karnataka.gov.in/", "publisher": "Government of Karnataka"},
+        {"title": "National Government Services Portal", "url": "https://services.india.gov.in/", "publisher": "NIC"}
+      ],
+      "apply_url": "https://sevasindhu.karnataka.gov.in/",
+      "simulated_status_flow": ["submitted", "family_record_validation", "bank_validation", "approved", "dbt_processed"]
+    },
+    {
+      "id": "ka-yuva-nidhi",
+      "title": "Karnataka Yuva Nidhi",
+      "kind": "scheme",
+      "jurisdiction": "state",
+      "state": "Karnataka",
+      "department": "Government of Karnataka",
+      "summary": "Unemployment assistance workflow for eligible Karnataka youth, represented as a v1 simulated service adapter.",
+      "tags": ["karnataka", "youth", "employment", "unemployment", "dbt", "scheme"],
+      "eligibility_rules": [
+        {"field": "state", "operator": "equals", "value": "Karnataka", "message": "Applicant should be in Karnataka."},
+        {"field": "age", "operator": "between", "min": 18, "max": 35, "message": "Demo route targets youth applicants."},
+        {"field": "employment_status", "operator": "equals", "value": "unemployed", "message": "Applicant should be unemployed for this demo route."}
+      ],
+      "required_documents": ["Education certificate", "Aadhaar or identity proof", "Residence proof", "Bank account details", "Employment status declaration"],
+      "form_fields": [
+        {"id": "full_name", "label": "Applicant full name", "type": "text", "required": true, "profile_key": "full_name"},
+        {"id": "qualification", "label": "Qualification", "type": "text", "required": true, "profile_key": "qualification"},
+        {"id": "bank_account_last4", "label": "Bank account last 4 digits", "type": "text", "required": true, "profile_key": "bank_account_last4"}
+      ],
+      "source_urls": [
+        {"title": "Seva Sindhu", "url": "https://sevasindhu.karnataka.gov.in/", "publisher": "Government of Karnataka"},
+        {"title": "myScheme", "url": "https://www.myscheme.gov.in/", "publisher": "NeGD, MeitY"}
+      ],
+      "apply_url": "https://sevasindhu.karnataka.gov.in/",
+      "simulated_status_flow": ["submitted", "education_validation", "employment_status_check", "approved", "dbt_processed"]
+    },
+    {
+      "id": "ka-social-security-pension",
+      "title": "Karnataka Social Security Pension",
+      "kind": "scheme",
+      "jurisdiction": "state",
+      "state": "Karnataka",
+      "department": "Revenue Department, Government of Karnataka",
+      "summary": "Social security pension guidance for old age, widow, and disability pension routes through state service channels.",
+      "tags": ["karnataka", "pension", "senior", "widow", "disability", "scheme"],
+      "eligibility_rules": [
+        {"field": "state", "operator": "equals", "value": "Karnataka", "message": "Applicant should be in Karnataka."},
+        {"field": "annual_income", "operator": "lte", "value": 120000, "message": "Demo v1 uses income as a preliminary pension support screen."}
+      ],
+      "required_documents": ["Identity proof", "Residence proof", "Age proof or relevant category proof", "Income certificate", "Bank account details"],
+      "form_fields": [
+        {"id": "full_name", "label": "Applicant full name", "type": "text", "required": true, "profile_key": "full_name"},
+        {"id": "age", "label": "Age", "type": "number", "required": true, "profile_key": "age"},
+        {"id": "pension_type", "label": "Pension type", "type": "text", "required": true, "profile_key": "pension_type"}
+      ],
+      "source_urls": [
+        {"title": "Seva Sindhu", "url": "https://sevasindhu.karnataka.gov.in/", "publisher": "Government of Karnataka"},
+        {"title": "National Government Services Portal", "url": "https://services.india.gov.in/", "publisher": "NIC"}
+      ],
+      "apply_url": "https://sevasindhu.karnataka.gov.in/",
+      "simulated_status_flow": ["submitted", "revenue_verification", "treasury_mapping", "approved", "pension_active"]
+    }
+  ]
+}

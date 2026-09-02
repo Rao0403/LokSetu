@@ -1,0 +1,72 @@
+{
+  "version": "0.1.0",
+  "updated_on": "2026-09-02",
+  "sources": [
+    {
+      "name": "myScheme",
+      "url": "https://www.myscheme.gov.in/",
+      "owner": "National e-Governance Division, Ministry of Electronics and Information Technology",
+      "use": "Primary source for scheme discovery, eligibility summaries, document requirements, and application links."
+    },
+    {
+      "name": "National Government Services Portal",
+      "url": "https://services.india.gov.in/",
+      "owner": "National Informatics Centre, Ministry of Electronics and Information Technology",
+      "use": "Primary source for online service discovery across central, state, district, and local government entities."
+    },
+    {
+      "name": "API Setu",
+      "url": "https://apisetu.gov.in/",
+      "owner": "National e-Governance Division, Ministry of Electronics and Information Technology",
+      "use": "Reference source for government API marketplace patterns and future real API integrations."
+    },
+    {
+      "name": "API Setu Documentation",
+      "url": "https://docs.apisetu.gov.in/",
+      "owner": "National e-Governance Division",
+      "use": "Reference for API categories, subscription flow, and integration constraints."
+    },
+    {
+      "name": "DigiLocker",
+      "url": "https://www.digilocker.gov.in/",
+      "owner": "Government of India",
+      "use": "Reference for consent-driven document exchange and digital certificate patterns."
+    },
+    {
+      "name": "UMANG",
+      "url": "https://www.umang.gov.in/",
+      "owner": "National e-Governance Division, Ministry of Electronics and Information Technology",
+      "use": "Reference for unified service access, multilingual service delivery, and status-oriented citizen journeys."
+    },
+    {
+      "name": "ServicePlus",
+      "url": "https://serviceonline.gov.in/",
+      "owner": "National Informatics Centre",
+      "use": "Reference for application, tracking, service delivery, and state onboarding workflows."
+    },
+    {
+      "name": "Aaple Sarkar",
+      "url": "https://aaplesarkar.mahaonline.gov.in/",
+      "owner": "Government of Maharashtra",
+      "use": "Primary Maharashtra service source for certificates, application tracking, and citizen service patterns."
+    },
+    {
+      "name": "MahaDBT",
+      "url": "https://mahadbt.maharashtra.gov.in/",
+      "owner": "Government of Maharashtra",
+      "use": "Maharashtra direct-benefit transfer and scholarship workflow reference."
+    },
+    {
+      "name": "Seva Sindhu",
+      "url": "https://sevasindhu.karnataka.gov.in/",
+      "owner": "Government of Karnataka",
+      "use": "Primary Karnataka service source for certificates, schemes, application, and tracking flows."
+    },
+    {
+      "name": "Open Government Data Platform India",
+      "url": "https://data.gov.in/",
+      "owner": "National Informatics Centre",
+      "use": "Open datasets and API catalog for research, evaluation, and auxiliary public statistics."
+    }
+  ]
+}

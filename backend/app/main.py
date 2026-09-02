@@ -1,0 +1,121 @@
+from __future__ import annotations
+
+from typing import Any
+
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.core.catalog import get_catalog
+from app.db.sqlite import LokSetuStore
+from app.integrations.simulated_government import SimulatedGovernmentAdapter
+from app.orchestrator.workflow import LokSetuWorkflow
+from app.schemas.api import ChatRequest, SubmitApplicationRequest
+
+
+catalog = get_catalog()
+store = LokSetuStore()
+adapter = SimulatedGovernmentAdapter(store)
+workflow = LokSetuWorkflow(catalog=catalog, store=store, application_adapter=adapter)
+
+app = FastAPI(
+    title="LokSetu API",
+    version="0.1.0",
+    description="Multi-agent prototype for government services, schemes, simulated applications, and tracking.",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.get("/health")
+def health() -> dict[str, Any]:
+    return {
+        "status": "ok",
+        "service_count": len(catalog.records),
+        "transaction_mode": "simulated",
+    }
+
+
+@app.get("/sources")
+def sources() -> dict[str, Any]:
+    source_map: dict[str, dict[str, str]] = {}
+    for service in catalog.records:
+        for source in service.source_urls:
+            source_map[source.url] = source.to_dict()
+    return {"sources": list(source_map.values())}
+
+
+@app.get("/services")
+def services(
+    q: str | None = None,
+    jurisdiction: str | None = Query(default=None),
+    kind: str | None = Query(default=None),
+    state: str | None = Query(default=None),
+) -> dict[str, Any]:
+    if q:
+        results = catalog.search(q, jurisdiction=jurisdiction, kind=kind, state=state, limit=20)
+        return {"services": [record.to_dict(score=score) for record, score in results]}
+    return {
+        "services": [
+            service.to_dict()
+            for service in catalog.list_services(jurisdiction=jurisdiction, kind=kind, state=state)
+        ]
+    }
+
+
+@app.get("/services/{service_id}")
+def service_detail(service_id: str) -> dict[str, Any]:
+    service = catalog.get(service_id)
+    if service is None:
+        raise HTTPException(status_code=404, detail="Service not found")
+    return service.to_dict()
+
+
+@app.post("/chat")
+def chat(request: ChatRequest) -> dict[str, Any]:
+    return workflow.run(
+        message=request.message,
+        profile=request.profile,
+        session_id=request.session_id,
+        selected_service_id=request.selected_service_id,
+        application_id=request.application_id,
+        form=request.form,
+        submit=request.submit,
+    )
+
+
+@app.post("/applications/{service_id}/submit")
+def submit_application(service_id: str, request: SubmitApplicationRequest) -> dict[str, Any]:
+    service = catalog.get(service_id)
+    if service is None:
+        raise HTTPException(status_code=404, detail="Service not found")
+    result = adapter.submit_application(service, profile=request.profile, form=request.form or request.profile)
+    if request.session_id:
+        store.log_audit(
+            request.session_id,
+            "application_submitted_direct",
+            {
+                "service_id": service_id,
+                "accepted": result.get("accepted", False),
+                "application_id": result.get("application_id"),
+            },
+        )
+    return result
+
+
+@app.get("/applications/{application_id}")
+def track_application(application_id: str) -> dict[str, Any]:
+    result = adapter.track_application(application_id)
+    if result is None:
+        raise HTTPException(status_code=404, detail="Application not found")
+    return result
+
+
+@app.get("/audit/{session_id}")
+def audit_events(session_id: str) -> dict[str, Any]:
+    return {"events": store.list_audit(session_id)}
