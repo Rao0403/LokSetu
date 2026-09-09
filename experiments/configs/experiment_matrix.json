@@ -1,0 +1,41 @@
+{
+  "version": "0.1.0",
+  "experiments": [
+    {
+      "id": "E1",
+      "question": "Does specialist delegation improve completion?",
+      "variants": ["B1-single-rag", "B2-llm-tools", "B3-supervised-multi-agent"],
+      "metrics": ["task_completion", "unsupported_claim_rate", "latency_ms", "estimated_cost"]
+    },
+    {
+      "id": "E2",
+      "question": "Does bounded planning choose better next actions?",
+      "variants": ["fixed_graph", "supervisor_plan", "supervisor_plan_with_critic"],
+      "metrics": ["unnecessary_steps", "missing_information_rate", "task_completion", "loop_rate"]
+    },
+    {
+      "id": "E3",
+      "question": "Which retrieval configuration gives the best evidence?",
+      "variants": ["keyword", "dense_qdrant", "hybrid", "hybrid_reranked"],
+      "metrics": ["recall_at_k", "mrr", "citation_correctness", "latency_ms"]
+    },
+    {
+      "id": "E4",
+      "question": "Which eligibility architecture is safest?",
+      "variants": ["llm_only", "rules_only", "hybrid_with_abstention"],
+      "metrics": ["eligibility_accuracy", "false_eligible_rate", "false_ineligible_rate", "abstention_quality"]
+    },
+    {
+      "id": "E5",
+      "question": "How does multilingual input affect the same workflow?",
+      "variants": ["translate_then_retrieve", "curated_aliases", "multilingual_embeddings"],
+      "metrics": ["intent_parity", "service_parity", "numeric_preservation", "citation_correctness"]
+    },
+    {
+      "id": "E6",
+      "question": "Can provider failures be recovered without duplicate actions?",
+      "variants": ["success", "timeout", "malformed_response", "duplicate_request", "stale_status"],
+      "metrics": ["recovery_rate", "idempotency_correctness", "audit_event_coverage", "handoff_rate"]
+    }
+  ]
+}

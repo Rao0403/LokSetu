@@ -15,6 +15,16 @@ The v1 scope covers central Indian services/schemes plus Maharashtra and Karnata
 - React UI for chat, profile input, service candidates, eligibility, documents, form review, status timeline, and audit inspection.
 - Evaluation harness for comparing the multi-agent workflow with simpler baselines.
 
+## Target Product And Research Plan
+
+V1 is the deterministic control workflow. The target product adds bounded LLM planning, typed tool calling, specialist delegation, live official-source evidence, consented data access, and one provider-approved application or tracking integration. Development and evaluation proceed together: each capability keeps a baseline, an implementation, a reproducible experiment, and an acceptance gate.
+
+- [Product contract](docs/product-spec.md)
+- [Delivery roadmap](docs/roadmap.md)
+- [Research and experiment plan](docs/research-plan.md)
+- [Official integration strategy](docs/integration-strategy.md)
+- [Architecture decisions](docs/architecture.md)
+
 ## Source Strategy
 
 The curated v1 catalog references:

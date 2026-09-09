@@ -2,16 +2,29 @@
   "version": "0.1.0",
   "baselines": [
     {
-      "id": "keyword_single_step",
-      "description": "Single-step keyword retrieval over curated records, no agent routing, no deterministic eligibility."
+      "id": "B0-current",
+      "description": "Current deterministic control: router, keyword catalog retrieval, deterministic eligibility, form validation, simulated adapter, and audit trail.",
+      "status": "implemented"
     },
     {
-      "id": "single_rag_answer",
-      "description": "Retrieve top-k service records and compose one grounded answer without specialist workflow steps."
+      "id": "B1-single-rag",
+      "description": "One model call over retrieved service evidence with no specialist delegation.",
+      "status": "planned"
     },
     {
-      "id": "loksetu_multi_agent_v1",
-      "description": "Framework-neutral routed workflow with discovery, deterministic eligibility, form drafting, simulated application adapter, and audit trail."
+      "id": "B2-llm-tools",
+      "description": "One model with allow-listed tools and a bounded execution loop.",
+      "status": "planned"
+    },
+    {
+      "id": "B3-supervised-multi-agent",
+      "description": "Target supervisor with typed case state, specialist delegation, deterministic policy gates, and external-action confirmation.",
+      "status": "planned"
+    },
+    {
+      "id": "B4-framework-runtime",
+      "description": "Equivalent supervised workflow implemented with one selected orchestration framework.",
+      "status": "planned"
     }
   ],
   "metrics": [
