@@ -3,9 +3,10 @@ from __future__ import annotations
 import json
 import os
 import sqlite3
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
 
 DEFAULT_DB_PATH = Path(__file__).resolve().parents[2] / ".data" / "loksetu.sqlite3"
@@ -27,8 +28,17 @@ class LokSetuStore:
         connection.row_factory = sqlite3.Row
         return connection
 
+    @contextmanager
+    def session(self) -> Iterator[sqlite3.Connection]:
+        connection = self.connect()
+        try:
+            with connection:
+                yield connection
+        finally:
+            connection.close()
+
     def init_schema(self) -> None:
-        with self.connect() as connection:
+        with self.session() as connection:
             connection.executescript(
                 """
                 CREATE TABLE IF NOT EXISTS applications (
@@ -59,7 +69,7 @@ class LokSetuStore:
 
     def save_application(self, record: dict[str, Any]) -> None:
         now = utc_now()
-        with self.connect() as connection:
+        with self.session() as connection:
             connection.execute(
                 """
                 INSERT INTO applications (
@@ -82,7 +92,7 @@ class LokSetuStore:
             )
 
     def update_application_status(self, application_id: str, status: str, timeline: list[dict[str, Any]]) -> None:
-        with self.connect() as connection:
+        with self.session() as connection:
             connection.execute(
                 """
                 UPDATE applications
@@ -93,7 +103,7 @@ class LokSetuStore:
             )
 
     def get_application(self, application_id: str) -> dict[str, Any] | None:
-        with self.connect() as connection:
+        with self.session() as connection:
             row = connection.execute(
                 "SELECT * FROM applications WHERE application_id = ?",
                 (application_id,),
@@ -114,7 +124,7 @@ class LokSetuStore:
         }
 
     def log_audit(self, session_id: str, event_type: str, payload: dict[str, Any]) -> None:
-        with self.connect() as connection:
+        with self.session() as connection:
             connection.execute(
                 """
                 INSERT INTO audit_events (session_id, event_type, payload_json, created_at)
@@ -124,7 +134,7 @@ class LokSetuStore:
             )
 
     def list_audit(self, session_id: str) -> list[dict[str, Any]]:
-        with self.connect() as connection:
+        with self.session() as connection:
             rows = connection.execute(
                 """
                 SELECT id, session_id, event_type, payload_json, created_at

@@ -67,6 +67,7 @@ class EvaluationModelTests(unittest.TestCase):
         result = CaseEvaluationResult(
             case_id="en.discovery.002",
             runtime_mode="deterministic",
+            split=EvalSplit.DEVELOPMENT,
             language=EvalLanguage.ENGLISH,
             task=EvalTask.DISCOVERY,
             expected=expected,

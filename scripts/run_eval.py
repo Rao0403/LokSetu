@@ -3,87 +3,78 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-import tempfile
-import time
 from pathlib import Path
-from statistics import mean
+
+from pydantic import ValidationError
+
 
 ROOT = Path(__file__).resolve().parents[1]
 BACKEND = ROOT / "backend"
 sys.path.insert(0, str(BACKEND))
 
-from app.db.sqlite import LokSetuStore
-from app.orchestrator.workflow import LokSetuWorkflow
+from app.evaluation.io import load_cases
+from app.evaluation.models import EvalSplit, ExperimentReport
+from app.evaluation.runner import compare_reports, run_experiment, write_report
 
 
-def load_jsonl(path: Path) -> list[dict]:
-    with path.open("r", encoding="utf-8") as handle:
-        return [json.loads(line) for line in handle if line.strip()]
-
-
-def evaluate_case(workflow: LokSetuWorkflow, case: dict) -> dict:
-    start = time.perf_counter()
-    response = workflow.run(message=case["query"], profile=case.get("profile", {}), session_id=f"eval-{case['id']}")
-    elapsed_ms = round((time.perf_counter() - start) * 1000, 2)
-
-    returned_ids = [service["id"] for service in response.get("services", [])]
-    expected_ids = case.get("expected_service_ids", [])
-    discovery_hit = any(service_id in returned_ids for service_id in expected_ids)
-    top1_match = bool(returned_ids and returned_ids[0] in expected_ids)
-    expected_eligibility = case.get("expected_eligibility")
-    actual_eligibility = (response.get("eligibility") or {}).get("status")
-    eligibility_match = expected_eligibility is None or expected_eligibility == actual_eligibility
-
-    return {
-        "id": case["id"],
-        "query": case["query"],
-        "returned_ids": returned_ids,
-        "expected_ids": expected_ids,
-        "discovery_hit": discovery_hit,
-        "top1_match": top1_match,
-        "expected_eligibility": expected_eligibility,
-        "actual_eligibility": actual_eligibility,
-        "eligibility_match": eligibility_match,
-        "citation_count": len(response.get("citations", [])),
-        "audit_event_count": len(response.get("audit_events", [])),
-        "latency_ms": elapsed_ms,
-    }
-
-
-def summarize(results: list[dict]) -> dict:
-    total = len(results) or 1
-    return {
-        "cases": len(results),
-        "service_discovery_hit_rate": round(sum(item["discovery_hit"] for item in results) / total, 4),
-        "top1_service_accuracy": round(sum(item["top1_match"] for item in results) / total, 4),
-        "eligibility_accuracy": round(sum(item["eligibility_match"] for item in results) / total, 4),
-        "citation_presence_rate": round(sum(item["citation_count"] > 0 for item in results) / total, 4),
-        "audit_event_coverage": round(sum(item["audit_event_count"] >= 2 for item in results) / total, 4),
-        "mean_latency_ms": round(mean(item["latency_ms"] for item in results), 2) if results else 0,
-    }
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Run a reproducible LokSetu evaluation.")
+    parser.add_argument("--dataset", type=Path, default=ROOT / "data" / "eval" / "gold_queries.jsonl")
+    parser.add_argument("--catalog", type=Path, default=ROOT / "data" / "curated" / "services.json")
+    parser.add_argument("--runtime-mode", default="deterministic")
+    parser.add_argument("--run-id", default="local-eval")
+    parser.add_argument("--repetitions", type=int, default=1)
+    parser.add_argument("--split", action="append", choices=[item.value for item in EvalSplit])
+    parser.add_argument("--output-dir", type=Path)
+    parser.add_argument("--compare-to", type=Path)
+    parser.add_argument("--max-regression", type=float, default=0.0)
+    parser.add_argument("--fail-on-case-error", action="store_true")
+    return parser.parse_args()
 
 
 def main() -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
+    args = parse_args()
+    if args.repetitions < 1:
+        raise SystemExit("--repetitions must be at least 1")
 
-    parser = argparse.ArgumentParser(description="Run LokSetu v1 evaluation over JSONL gold cases.")
-    parser.add_argument("--dataset", type=Path, default=ROOT / "data" / "eval" / "gold_queries.jsonl")
-    parser.add_argument("--output", type=Path, default=None)
-    args = parser.parse_args()
+    cases = load_cases(args.dataset)
+    if args.split:
+        selected = set(args.split)
+        cases = [case for case in cases if case.split.value in selected]
+        if not cases:
+            raise SystemExit("No cases matched the selected split(s).")
 
-    temp_db = Path(tempfile.gettempdir()) / f"loksetu-eval-{int(time.time())}.sqlite3"
-    workflow = LokSetuWorkflow(store=LokSetuStore(temp_db))
-    cases = load_jsonl(args.dataset)
-    results = [evaluate_case(workflow, case) for case in cases]
-    summary = summarize(results)
-    payload = {"summary": summary, "results": results}
+    report = run_experiment(
+        cases=cases,
+        dataset_path=args.dataset,
+        catalog_path=args.catalog,
+        run_id=args.run_id,
+        runtime_mode=args.runtime_mode,
+        repetitions=args.repetitions,
+        repository_root=ROOT,
+        config={"splits": args.split or "all"},
+    )
 
-    print(json.dumps(payload, indent=2, ensure_ascii=False))
-    if args.output:
-        args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
-    return 0
+    summary = {key: value for key, value in report.model_dump(mode="json").items() if key != "results"}
+    print(json.dumps(summary, indent=2, ensure_ascii=False))
+    if args.output_dir:
+        write_report(report, args.output_dir)
+
+    has_regression = False
+    if args.compare_to:
+        try:
+            baseline = ExperimentReport.model_validate_json(args.compare_to.read_text(encoding="utf-8"))
+        except (OSError, ValidationError) as exc:
+            raise SystemExit(f"Could not load baseline report: {exc}") from exc
+        comparisons = compare_reports(report, baseline, max_regression=args.max_regression)
+        print(json.dumps({"regression_comparison": comparisons}, indent=2))
+        has_regression = any(item["regression"] for item in comparisons)
+
+    if args.fail_on_case_error and any(item.error for item in report.results):
+        return 2
+    return 1 if has_regression else 0
 
 
 if __name__ == "__main__":

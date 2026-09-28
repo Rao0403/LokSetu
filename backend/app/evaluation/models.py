@@ -147,6 +147,7 @@ class CaseEvaluationResult(StrictModel):
     case_id: str
     repetition: int = Field(default=1, ge=1)
     runtime_mode: str
+    split: EvalSplit
     language: EvalLanguage
     task: EvalTask
     expected: ExpectedOutcome
