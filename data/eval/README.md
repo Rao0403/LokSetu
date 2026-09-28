@@ -6,4 +6,8 @@ Each JSONL row is an `EvaluationCase` with an immutable ID, split, language, tas
 
 The core dataset uses `development`, `validation`, and `test` splits. Stress cases use the separate `stress` split and do not contribute to ordinary quality metrics unless explicitly selected.
 
+`core_cases.jsonl` contains 160 reviewed cases over ten representative services. Each supported language has 20 development, 10 validation, and 10 locked-test cases. Expected outcomes were reviewed against the curated v1 records and are evaluation labels, not official government eligibility determinations. `core_manifest.json` records the distribution and SHA-256 digest.
+
+`gold_queries.jsonl` is retained only as the original eight-case smoke fixture.
+
 Run outputs use the same versioned contracts for metadata, traces, case results, aggregate metrics, and slices. Raw citizen PII, provider credentials, and unredacted production traces must never be added to evaluation fixtures.

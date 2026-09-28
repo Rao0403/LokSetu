@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "dataset_version": "1.0.0",
+  "review_status": "reviewed",
+  "review_basis": "Expected outcomes were reviewed against the curated v1 catalog; they are not official eligibility determinations.",
+  "case_count": 160,
+  "sha256": "8837bde03eeb22ff32befba942ec1fa74f09420939e89e36e01a36ca327fedb0",
+  "splits": {
+    "test": 40,
+    "validation": 40,
+    "development": 80
+  },
+  "languages": {
+    "en": 40,
+    "hi": 40,
+    "mr": 40,
+    "kn": 40
+  },
+  "tasks": {
+    "service_discovery": 40,
+    "eligibility": 56,
+    "documents": 40,
+    "form": 16,
+    "submission": 4,
+    "tracking": 4
+  },
+  "service_ids": [
+    "central-pm-kisan",
+    "central-national-scholarship-portal",
+    "central-pmjay",
+    "central-pmayg",
+    "mh-income-certificate",
+    "mh-caste-certificate",
+    "mh-mahadbt-scholarship",
+    "ka-income-certificate",
+    "ka-caste-certificate",
+    "ka-gruha-lakshmi"
+  ]
+}

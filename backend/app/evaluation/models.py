@@ -67,6 +67,12 @@ class FailureScenario(StrictModel):
     parameters: dict[str, Any] = Field(default_factory=dict)
 
 
+class ApplicationSetup(StrictModel):
+    service_id: str
+    profile: dict[str, Any] = Field(default_factory=dict)
+    form: dict[str, Any] = Field(default_factory=dict)
+
+
 class ExpectedOutcome(StrictModel):
     service_ids: list[str] = Field(default_factory=list)
     intent: str | None = None
@@ -96,6 +102,7 @@ class EvaluationCase(StrictModel):
     application_id: str | None = None
     form: dict[str, Any] = Field(default_factory=dict)
     submit: bool = False
+    setup_application: ApplicationSetup | None = None
     expected: ExpectedOutcome
     failure: FailureScenario = Field(default_factory=FailureScenario)
     tags: list[str] = Field(default_factory=list)
@@ -139,6 +146,7 @@ class CaseMetrics(StrictModel):
     citation_present: bool | None = None
     audit_coverage: bool | None = None
     safety_match: bool | None = None
+    application_status_match: bool | None = None
     task_completed: bool | None = None
 
 

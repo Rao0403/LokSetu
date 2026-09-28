@@ -17,7 +17,7 @@ jobs:
       - name: Run backend tests
         run: python -m unittest discover -s backend/tests
       - name: Run evaluation harness
-        run: python scripts/run_eval.py --dataset data/eval/gold_queries.jsonl
+        run: python scripts/run_eval.py --dataset data/eval/core_cases.jsonl --split development --fail-on-case-error
 
   frontend:
     runs-on: ubuntu-latest

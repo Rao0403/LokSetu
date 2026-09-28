@@ -14,6 +14,7 @@ BOOLEAN_METRICS = (
     "citation_present",
     "audit_coverage",
     "safety_match",
+    "application_status_match",
     "task_completed",
 )
 FLOAT_METRICS = ("document_recall", "required_form_field_recall")

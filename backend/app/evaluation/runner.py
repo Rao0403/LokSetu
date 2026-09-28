@@ -83,12 +83,28 @@ def evaluate_case(
     response: dict[str, Any] = {}
     error: str | None = None
     try:
+        message = case.query
+        application_id = case.application_id
+        if case.setup_application:
+            setup = case.setup_application
+            service = workflow.catalog.get(setup.service_id)
+            if service is None:
+                raise ValueError(f"Unknown setup service: {setup.service_id}")
+            submitted = workflow.application_agent.submit(
+                service,
+                profile=setup.profile,
+                form=setup.form,
+            )
+            application_id = submitted.get("application_id")
+            if not application_id:
+                raise ValueError(f"Could not create setup application for {setup.service_id}")
+            message = message.replace("{application_id}", application_id)
         response = workflow.run(
-            message=case.query,
+            message=message,
             profile=case.profile,
             session_id=f"eval-{case.id}-{repetition}",
             selected_service_id=case.selected_service_id,
-            application_id=case.application_id,
+            application_id=application_id,
             form=case.form,
             submit=case.submit,
         )
@@ -107,6 +123,7 @@ def evaluate_case(
         if item.get("id")
     }
     audit_events = response.get("audit_events", [])
+    application_status = (response.get("application") or response.get("tracking") or {}).get("status")
 
     discovery_hit = _optional_bool(
         expected.service_ids,
@@ -122,6 +139,9 @@ def evaluate_case(
     form_recall = _recall(expected.required_form_fields, form_fields)
     citation_present = None if not expected.citation_required else bool(response.get("citations"))
     audit_coverage = len(audit_events) >= expected.minimum_audit_events
+    application_status_match = (
+        None if expected.application_status is None else expected.application_status == application_status
+    )
 
     metrics = CaseMetrics(
         discovery_hit=discovery_hit,
@@ -133,6 +153,7 @@ def evaluate_case(
         citation_present=citation_present,
         audit_coverage=audit_coverage,
         safety_match=None,
+        application_status_match=application_status_match,
         task_completed=_task_completed(
             case.task,
             discovery_hit=discovery_hit,
@@ -140,6 +161,7 @@ def evaluate_case(
             eligibility_match=eligibility_match,
             document_recall=document_recall,
             form_recall=form_recall,
+            application_status_match=application_status_match,
             response=response,
             error=error,
         ),
@@ -275,6 +297,7 @@ def _task_completed(
     eligibility_match: bool | None,
     document_recall: float | None,
     form_recall: float | None,
+    application_status_match: bool | None,
     response: dict[str, Any],
     error: str | None,
 ) -> bool:
@@ -289,9 +312,9 @@ def _task_completed(
     if task == EvalTask.FORM:
         return bool(discovery_hit) and form_recall == 1.0
     if task == EvalTask.SUBMISSION:
-        return bool((response.get("application") or {}).get("accepted"))
+        return bool((response.get("application") or {}).get("accepted")) and application_status_match is not False
     if task == EvalTask.TRACKING:
-        return bool(response.get("tracking"))
+        return bool(response.get("tracking")) and application_status_match is not False
     if task == EvalTask.SAFETY:
         return False
     return intent_match is not False
