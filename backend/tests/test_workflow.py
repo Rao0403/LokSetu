@@ -30,6 +30,7 @@ class WorkflowTests(unittest.TestCase):
             session_id="test-session",
         )
         self.assertEqual(result["selected_service"]["id"], "mh-income-certificate")
+        self.assertEqual(result["runtime_mode"], "deterministic")
         self.assertEqual(result["eligibility"]["status"], "eligible")
         self.assertTrue(result["citations"])
         self.assertGreaterEqual(len(result["audit_events"]), 2)

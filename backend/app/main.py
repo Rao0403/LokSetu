@@ -9,13 +9,20 @@ from app.core.catalog import get_catalog
 from app.db.sqlite import LokSetuStore
 from app.integrations.simulated_government import SimulatedGovernmentAdapter
 from app.orchestrator.workflow import LokSetuWorkflow
+from app.orchestrator.runtime import get_runtime_mode
 from app.schemas.api import ChatRequest, SubmitApplicationRequest
 
 
 catalog = get_catalog()
 store = LokSetuStore()
 adapter = SimulatedGovernmentAdapter(store)
-workflow = LokSetuWorkflow(catalog=catalog, store=store, application_adapter=adapter)
+runtime_mode = get_runtime_mode()
+workflow = LokSetuWorkflow(
+    catalog=catalog,
+    store=store,
+    application_adapter=adapter,
+    runtime_mode=runtime_mode,
+)
 
 app = FastAPI(
     title="LokSetu API",
@@ -38,6 +45,7 @@ def health() -> dict[str, Any]:
         "status": "ok",
         "service_count": len(catalog.records),
         "transaction_mode": "simulated",
+        "runtime_mode": runtime_mode,
     }
 
 

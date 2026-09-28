@@ -19,6 +19,8 @@ The v1 scope covers central Indian services/schemes plus Maharashtra and Karnata
 
 V1 is the deterministic control workflow. The target product adds bounded LLM planning, typed tool calling, specialist delegation, live official-source evidence, consented data access, and one provider-approved application or tracking integration. Development and evaluation proceed together: each capability keeps a baseline, an implementation, a reproducible experiment, and an acceptance gate.
 
+The frozen control is tagged as `baseline-v1`. Set `LOKSETU_RUNTIME_MODE=deterministic` to select it explicitly; this remains the default until an evaluated candidate is promoted.
+
 - [Product contract](docs/product-spec.md)
 - [Delivery roadmap](docs/roadmap.md)
 - [Research and experiment plan](docs/research-plan.md)

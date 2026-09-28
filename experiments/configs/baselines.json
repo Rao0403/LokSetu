@@ -4,7 +4,10 @@
     {
       "id": "B0-current",
       "description": "Current deterministic control: router, keyword catalog retrieval, deterministic eligibility, form validation, simulated adapter, and audit trail.",
-      "status": "implemented"
+      "status": "frozen",
+      "runtime_mode": "deterministic",
+      "frozen_commit": "ac96d611fdeca1b77d0696a6e0b76a9a0b092780",
+      "git_tag": "baseline-v1"
     },
     {
       "id": "B1-single-rag",

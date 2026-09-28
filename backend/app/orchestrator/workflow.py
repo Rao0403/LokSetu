@@ -13,6 +13,7 @@ from app.core.catalog import Catalog, get_catalog, service_payloads
 from app.core.models import ServiceRecord
 from app.db.sqlite import LokSetuStore
 from app.integrations.simulated_government import SimulatedGovernmentAdapter
+from app.orchestrator.runtime import get_runtime_mode
 
 
 class LokSetuWorkflow:
@@ -22,7 +23,9 @@ class LokSetuWorkflow:
         catalog: Catalog | None = None,
         store: LokSetuStore | None = None,
         application_adapter: SimulatedGovernmentAdapter | None = None,
+        runtime_mode: str | None = None,
     ):
+        self.runtime_mode = get_runtime_mode(runtime_mode)
         self.catalog = catalog or get_catalog()
         self.store = store or LokSetuStore()
         self.router = IntentRouter()
@@ -146,6 +149,7 @@ class LokSetuWorkflow:
 
     def _response(self, **kwargs: Any) -> dict[str, Any]:
         defaults = {
+            "runtime_mode": self.runtime_mode,
             "services": [],
             "selected_service": None,
             "eligibility": None,
