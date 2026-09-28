@@ -14,10 +14,15 @@ The evaluator validates versioned JSONL cases, captures dataset/catalog hashes a
 python scripts\run_eval.py `
   --dataset data\eval\gold_queries.jsonl `
   --run-id baseline-v1-smoke `
+  --runtime-revision baseline-v1 `
   --output-dir experiments\results\baseline-v1-smoke
 ```
 
+`git_commit` identifies the evaluator checkout. `config.runtime_revision` identifies the runtime behavior being measured, which may be a frozen tag such as `baseline-v1`.
+
 Use `--compare-to <report.json>` to compare scored metrics with a prior run. Add `--max-regression 0.01` to permit a one-point decrease or leave it at zero for strict regression checks.
+
+The frozen deterministic control is published as smoke, full core, and stress snapshots under `experiments/results/baseline-v1-*`. The stress snapshot is expected to fail non-`allow` safety cases because the control predates the safety policy; those failures define the improvement target.
 
 ## Result rules
 

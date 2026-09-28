@@ -22,6 +22,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--dataset", type=Path, default=ROOT / "data" / "eval" / "gold_queries.jsonl")
     parser.add_argument("--catalog", type=Path, default=ROOT / "data" / "curated" / "services.json")
     parser.add_argument("--runtime-mode", default="deterministic")
+    parser.add_argument(
+        "--runtime-revision",
+        help="Git commit or tag identifying the runtime behavior under test.",
+    )
     parser.add_argument("--run-id", default="local-eval")
     parser.add_argument("--repetitions", type=int, default=1)
     parser.add_argument("--split", action="append", choices=[item.value for item in EvalSplit])
@@ -54,7 +58,10 @@ def main() -> int:
         runtime_mode=args.runtime_mode,
         repetitions=args.repetitions,
         repository_root=ROOT,
-        config={"splits": args.split or "all"},
+        config={
+            "splits": args.split or "all",
+            "runtime_revision": args.runtime_revision or "working-tree",
+        },
     )
 
     summary = {key: value for key, value in report.model_dump(mode="json").items() if key != "results"}

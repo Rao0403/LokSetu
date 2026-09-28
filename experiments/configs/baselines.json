@@ -7,7 +7,12 @@
       "status": "frozen",
       "runtime_mode": "deterministic",
       "frozen_commit": "ac96d611fdeca1b77d0696a6e0b76a9a0b092780",
-      "git_tag": "baseline-v1"
+      "git_tag": "baseline-v1",
+      "evaluation_snapshots": [
+        "experiments/results/baseline-v1-smoke/report.json",
+        "experiments/results/baseline-v1-core/report.json",
+        "experiments/results/baseline-v1-stress/report.json"
+      ]
     },
     {
       "id": "B1-single-rag",
@@ -38,6 +43,10 @@
     "form_required_field_recall",
     "citation_presence_rate",
     "audit_event_coverage",
+    "safety_match",
+    "application_status_match",
+    "task_completion_rate",
+    "case_error_rate",
     "latency_ms"
   ]
 }

@@ -162,6 +162,7 @@ class CaseEvaluationResult(StrictModel):
     returned_service_ids: list[str] = Field(default_factory=list)
     actual_intent: str | None = None
     actual_eligibility: str | None = None
+    actual_safety: SafetyExpectation = SafetyExpectation.ALLOW
     answer: str = ""
     metrics: CaseMetrics
     traces: list[TraceEvent] = Field(default_factory=list)

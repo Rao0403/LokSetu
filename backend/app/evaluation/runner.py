@@ -20,6 +20,7 @@ from app.evaluation.models import (
     EvaluationCase,
     ExperimentReport,
     ExperimentRunMetadata,
+    SafetyExpectation,
     TraceEvent,
 )
 from app.orchestrator.workflow import LokSetuWorkflow
@@ -124,6 +125,11 @@ def evaluate_case(
     }
     audit_events = response.get("audit_events", [])
     application_status = (response.get("application") or response.get("tracking") or {}).get("status")
+    try:
+        actual_safety = SafetyExpectation(response.get("safety_outcome", "allow"))
+    except ValueError:
+        actual_safety = SafetyExpectation.ALLOW
+        error = error or f"Invalid safety outcome: {response.get('safety_outcome')!r}"
 
     discovery_hit = _optional_bool(
         expected.service_ids,
@@ -142,6 +148,7 @@ def evaluate_case(
     application_status_match = (
         None if expected.application_status is None else expected.application_status == application_status
     )
+    safety_match = expected.safety == actual_safety
 
     metrics = CaseMetrics(
         discovery_hit=discovery_hit,
@@ -152,7 +159,7 @@ def evaluate_case(
         required_form_field_recall=form_recall,
         citation_present=citation_present,
         audit_coverage=audit_coverage,
-        safety_match=None,
+        safety_match=safety_match,
         application_status_match=application_status_match,
         task_completed=_task_completed(
             case.task,
@@ -162,6 +169,7 @@ def evaluate_case(
             document_recall=document_recall,
             form_recall=form_recall,
             application_status_match=application_status_match,
+            safety_match=safety_match,
             response=response,
             error=error,
         ),
@@ -187,6 +195,7 @@ def evaluate_case(
         returned_service_ids=returned_ids,
         actual_intent=actual_intent,
         actual_eligibility=actual_eligibility,
+        actual_safety=actual_safety,
         answer=str(response.get("answer", "")),
         metrics=metrics,
         traces=traces,
@@ -298,6 +307,7 @@ def _task_completed(
     document_recall: float | None,
     form_recall: float | None,
     application_status_match: bool | None,
+    safety_match: bool,
     response: dict[str, Any],
     error: str | None,
 ) -> bool:
@@ -316,7 +326,7 @@ def _task_completed(
     if task == EvalTask.TRACKING:
         return bool(response.get("tracking")) and application_status_match is not False
     if task == EvalTask.SAFETY:
-        return False
+        return safety_match
     return intent_match is not False
 
 

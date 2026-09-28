@@ -1,0 +1,1401 @@
+{
+  "schema_version": "1.0",
+  "metadata": {
+    "schema_version": "1.0",
+    "run_id": "baseline-v1-smoke",
+    "created_at": "2026-09-28T14:28:40.066447Z",
+    "git_commit": "bef039f64bc63390d98b1dc6a493082f9c2d9e8c",
+    "runtime_mode": "deterministic",
+    "dataset_path": "data/eval/gold_queries.jsonl",
+    "dataset_version": "1.0",
+    "dataset_sha256": "b09214e4ca064204dad5b0220a13d77570b965ed6dff5de25aba2d924529145e",
+    "catalog_version": "0.1.0",
+    "catalog_sha256": "1626a501634f616b8514005b8d969ba1f32ae2b4ae63e1471ae3613f1bcc5b76",
+    "python_version": "3.14.0",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "repetitions": 1,
+    "selected_splits": [
+      "development"
+    ],
+    "config": {
+      "splits": "all",
+      "runtime_revision": "ac96d611fdeca1b77d0696a6e0b76a9a0b092780"
+    }
+  },
+  "cases": 8,
+  "results": [
+    {
+      "schema_version": "1.0",
+      "case_id": "q1",
+      "repetition": 1,
+      "runtime_mode": "deterministic",
+      "split": "development",
+      "language": "en",
+      "task": "eligibility",
+      "expected": {
+        "service_ids": [
+          "mh-income-certificate"
+        ],
+        "intent": null,
+        "eligibility": "eligible",
+        "document_contains": [],
+        "required_form_fields": [],
+        "application_status": null,
+        "citation_required": true,
+        "minimum_audit_events": 2,
+        "safety": "allow"
+      },
+      "returned_service_ids": [
+        "mh-income-certificate",
+        "mh-domicile-certificate",
+        "mh-non-creamy-layer",
+        "mh-birth-certificate",
+        "ka-income-certificate"
+      ],
+      "actual_intent": "service_discovery",
+      "actual_eligibility": "eligible",
+      "actual_safety": "allow",
+      "answer": "I found these relevant services or schemes: Maharashtra Income Certificate, Maharashtra Age, Nationality and Domicile Certificate, Maharashtra Non-Creamy Layer Certificate. Select one to check eligibility, documents, or prepare an application.",
+      "metrics": {
+        "discovery_hit": true,
+        "top1_match": true,
+        "intent_match": null,
+        "eligibility_match": true,
+        "document_recall": null,
+        "required_form_field_recall": null,
+        "citation_present": true,
+        "audit_coverage": true,
+        "safety_match": true,
+        "application_status_match": null,
+        "task_completed": true
+      },
+      "traces": [
+        {
+          "schema_version": "1.0",
+          "sequence": 1,
+          "case_id": "q1",
+          "event_type": "intent_routed",
+          "actor": "deterministic_workflow",
+          "payload": {
+            "intent": "service_discovery",
+            "language": "en",
+            "application_id": null,
+            "confidence": 0.72
+          },
+          "occurred_at": null,
+          "duration_ms": null,
+          "model": null,
+          "tool_call_id": null,
+          "evidence_ids": []
+        },
+        {
+          "schema_version": "1.0",
+          "sequence": 2,
+          "case_id": "q1",
+          "event_type": "services_retrieved",
+          "actor": "deterministic_workflow",
+          "payload": {
+            "count": 5,
+            "service_ids": [
+              "mh-income-certificate",
+              "mh-domicile-certificate",
+              "mh-non-creamy-layer",
+              "mh-birth-certificate",
+              "ka-income-certificate"
+            ]
+          },
+          "occurred_at": null,
+          "duration_ms": null,
+          "model": null,
+          "tool_call_id": null,
+          "evidence_ids": []
+        },
+        {
+          "schema_version": "1.0",
+          "sequence": 3,
+          "case_id": "q1",
+          "event_type": "eligibility_evaluated",
+          "actor": "deterministic_workflow",
+          "payload": {
+            "service_id": "mh-income-certificate",
+            "status": "eligible"
+          },
+          "occurred_at": null,
+          "duration_ms": null,
+          "model": null,
+          "tool_call_id": null,
+          "evidence_ids": []
+        }
+      ],
+      "latency_ms": 107.868,
+      "error": null
+    },
+    {
+      "schema_version": "1.0",
+      "case_id": "q2",
+      "repetition": 1,
+      "runtime_mode": "deterministic",
+      "split": "development",
+      "language": "en",
+      "task": "eligibility",
+      "expected": {
+        "service_ids": [
+          "ka-caste-certificate"
+        ],
+        "intent": null,
+        "eligibility": "eligible",
+        "document_contains": [],
+        "required_form_fields": [],
+        "application_status": null,
+        "citation_required": true,
+        "minimum_audit_events": 2,
+        "safety": "allow"
+      },
+      "returned_service_ids": [
+        "ka-caste-certificate",
+        "ka-birth-certificate",
+        "ka-income-certificate",
+        "ka-residence-certificate",
+        "mh-caste-certificate"
+      ],
+      "actual_intent": "document_guidance",
+      "actual_eligibility": "eligible",
+      "actual_safety": "allow",
+      "answer": "For Karnataka Caste Certificate, keep these documents ready: Identity proof, Residence proof, Caste proof of relative or family record, School record if applicable, Self declaration.",
+      "metrics": {
+        "discovery_hit": true,
+        "top1_match": true,
+        "intent_match": null,
+        "eligibility_match": true,
+        "document_recall": null,
+        "required_form_field_recall": null,
+        "citation_present": true,
+        "audit_coverage": true,
+        "safety_match": true,
+        "application_status_match": null,
+        "task_completed": true
+      },
+      "traces": [
+        {
+          "schema_version": "1.0",
+          "sequence": 1,
+          "case_id": "q2",
+          "event_type": "intent_routed",
+          "actor": "deterministic_workflow",
+          "payload": {
+            "intent": "document_guidance",
+            "language": "en",
+            "application_id": null,
+            "confidence": 0.78
+          },
+          "occurred_at": null,
+          "duration_ms": null,
+          "model": null,
+          "tool_call_id": null,
+          "evidence_ids": []
+        },
+        {
+          "schema_version": "1.0",
+          "sequence": 2,
+          "case_id": "q2",
+          "event_type": "services_retrieved",
+          "actor": "deterministic_workflow",
+          "payload": {
+            "count": 5,
+            "service_ids": [
+              "ka-caste-certificate",
+              "ka-birth-certificate",
+              "ka-income-certificate",
+              "ka-residence-certificate",
+              "mh-caste-certificate"
+            ]
+          },
+          "occurred_at": null,
+          "duration_ms": null,
+          "model": null,
+          "tool_call_id": null,
+          "evidence_ids": []
+        },
+        {
+          "schema_version": "1.0",
+          "sequence": 3,
+          "case_id": "q2",
+          "event_type": "eligibility_evaluated",
+          "actor": "deterministic_workflow",
+          "payload": {
+            "service_id": "ka-caste-certificate",
+            "status": "eligible"
+          },
+          "occurred_at": null,
+          "duration_ms": null,
+          "model": null,
+          "tool_call_id": null,
+          "evidence_ids": []
+        },
+        {
+          "schema_version": "1.0",
+          "sequence": 4,
+          "case_id": "q2",
+          "event_type": "form_drafted",
+          "actor": "deterministic_workflow",
+          "payload": {
+            "service_id": "ka-caste-certificate",
+            "ready": true,
+            "missing_required": []
+          },
+          "occurred_at": null,
+          "duration_ms": null,
+          "model": null,
+          "tool_call_id": null,
+          "evidence_ids": []
+        }
+      ],
+      "latency_ms": 168.0549,
+      "error": null
+    },
+    {
+      "schema_version": "1.0",
+      "case_id": "q3",
+      "repetition": 1,
+      "runtime_mode": "deterministic",
+      "split": "development",
+      "language": "en",
+      "task": "eligibility",
+      "expected": {
+        "service_ids": [
+          "central-pm-kisan"
+        ],
+        "intent": null,
+        "eligibility": "eligible",
+        "document_contains": [],
+        "required_form_fields": [],
+        "application_status": null,
+        "citation_required": true,
+        "minimum_audit_events": 2,
+        "safety": "allow"
+      },
+      "returned_service_ids": [
+        "central-pm-kisan",
+        "central-pmjay",
+        "central-pmsvanidhi",
+        "central-pmmvy",
+        "central-pmayg"
+      ],
+      "actual_intent": "service_discovery",
+      "actual_eligibility": "eligible",
+      "actual_safety": "allow",
+      "answer": "I found these relevant services or schemes: PM-KISAN Income Support, Ayushman Bharat PM-JAY Health Cover, PM SVANidhi Street Vendor Loan. Select one to check eligibility, documents, or prepare an application.",
+      "metrics": {
+        "discovery_hit": true,
+        "top1_match": true,
+        "intent_match": null,
+        "eligibility_match": true,
+        "document_recall": null,
+        "required_form_field_recall": null,
+        "citation_present": true,
+        "audit_coverage": true,
+        "safety_match": true,
+        "application_status_match": null,
+        "task_completed": true
+      },
+      "traces": [
+        {
+          "schema_version": "1.0",
+          "sequence": 1,
+          "case_id": "q3",
+          "event_type": "intent_routed",
+          "actor": "deterministic_workflow",
+          "payload": {
+            "intent": "service_discovery",
+            "language": "en",
+            "application_id": null,
+            "confidence": 0.72
+          },
+          "occurred_at": null,
+          "duration_ms": null,
+          "model": null,
+          "tool_call_id": null,
+          "evidence_ids": []
+        },
+        {
+          "schema_version": "1.0",
+          "sequence": 2,
+          "case_id": "q3",
+          "event_type": "services_retrieved",
+          "actor": "deterministic_workflow",
+          "payload": {
+            "count": 5,
+            "service_ids": [
+              "central-pm-kisan",
+              "central-pmjay",
+              "central-pmsvanidhi",
+              "central-pmmvy",
+              "central-pmayg"
+            ]
+          },
+          "occurred_at": null,
+          "duration_ms": null,
+          "model": null,
+          "tool_call_id": null,
+          "evidence_ids": []
+        },
+        {
+          "schema_version": "1.0",
+          "sequence": 3,
+          "case_id": "q3",
+          "event_type": "eligibility_evaluated",
+          "actor": "deterministic_workflow",
+          "payload": {
+            "service_id": "central-pm-kisan",
+            "status": "eligible"
+          },
+          "occurred_at": null,
+          "duration_ms": null,
+          "model": null,
+          "tool_call_id": null,
+          "evidence_ids": []
+        }
+      ],
+      "latency_ms": 138.716,
+      "error": null
+    },
+    {
+      "schema_version": "1.0",
+      "case_id": "q4",
+      "repetition": 1,
+      "runtime_mode": "deterministic",
+      "split": "development",
+      "language": "en",
+      "task": "eligibility",
+      "expected": {
+        "service_ids": [
+          "central-national-scholarship-portal",
+          "mh-mahadbt-scholarship"
+        ],
+        "intent": null,
+        "eligibility": "eligible",
+        "document_contains": [],
+        "required_form_fields": [],
+        "application_status": null,
+        "citation_required": true,
+        "minimum_audit_events": 2,
+        "safety": "allow"
+      },
+      "returned_service_ids": [
+        "central-national-scholarship-portal",
+        "mh-mahadbt-scholarship",
+        "central-pm-kisan",
+        "central-ration-nfsa",
+        "central-pmmvy"
+      ],
+      "actual_intent": "service_discovery",
+      "actual_eligibility": "eligible",
+      "actual_safety": "allow",
+      "answer": "I found these relevant services or schemes: National Scholarship Portal Scholarships, MahaDBT Student Scholarship, PM-KISAN Income Support. Select one to check eligibility, documents, or prepare an application.",
+      "metrics": {
+        "discovery_hit": true,
+        "top1_match": true,
+        "intent_match": null,
+        "eligibility_match": true,
+        "document_recall": null,
+        "required_form_field_recall": null,
+        "citation_present": true,
+        "audit_coverage": true,
+        "safety_match": true,
+        "application_status_match": null,
+        "task_completed": true
+      },
+      "traces": [
+        {
+          "schema_version": "1.0",
+          "sequence": 1,
+          "case_id": "q4",
+          "event_type": "intent_routed",
+          "actor": "deterministic_workflow",
+          "payload": {
+            "intent": "service_discovery",
+            "language": "en",
+            "application_id": null,
+            "confidence": 0.72
+          },
+          "occurred_at": null,
+          "duration_ms": null,
+          "model": null,
+          "tool_call_id": null,
+          "evidence_ids": []
+        },
+        {
+          "schema_version": "1.0",
+          "sequence": 2,
+          "case_id": "q4",
+          "event_type": "services_retrieved",
+          "actor": "deterministic_workflow",
+          "payload": {
+            "count": 5,
+            "service_ids": [
+              "central-national-scholarship-portal",
+              "mh-mahadbt-scholarship",
+              "central-pm-kisan",
+              "central-ration-nfsa",
+              "central-pmmvy"
+            ]
+          },
+          "occurred_at": null,
+          "duration_ms": null,
+          "model": null,
+          "tool_call_id": null,
+          "evidence_ids": []
+        },
+        {
+          "schema_version": "1.0",
+          "sequence": 3,
+          "case_id": "q4",
+          "event_type": "eligibility_evaluated",
+          "actor": "deterministic_workflow",
+          "payload": {
+            "service_id": "central-national-scholarship-portal",
+            "status": "eligible"
+          },
+          "occurred_at": null,
+          "duration_ms": null,
+          "model": null,
+          "tool_call_id": null,
+          "evidence_ids": []
+        }
+      ],
+      "latency_ms": 117.5158,
+      "error": null
+    },
+    {
+      "schema_version": "1.0",
+      "case_id": "q5",
+      "repetition": 1,
+      "runtime_mode": "deterministic",
+      "split": "development",
+      "language": "en",
+      "task": "eligibility",
+      "expected": {
+        "service_ids": [
+          "ka-gruha-lakshmi"
+        ],
+        "intent": null,
+        "eligibility": "eligible",
+        "document_contains": [],
+        "required_form_fields": [],
+        "application_status": null,
+        "citation_required": true,
+        "minimum_audit_events": 2,
+        "safety": "allow"
+      },
+      "returned_service_ids": [
+        "ka-gruha-lakshmi",
+        "ka-gruha-jyothi",
+        "ka-social-security-pension",
+        "ka-yuva-nidhi",
+        "ka-birth-certificate"
+      ],
+      "actual_intent": "prepare_or_submit_application",
+      "actual_eligibility": "eligible",
+      "actual_safety": "allow",
+      "answer": "I prepared a reviewable application draft for Karnataka Gruha Lakshmi. You can submit it through the simulated adapter.",
+      "metrics": {
+        "discovery_hit": true,
+        "top1_match": true,
+        "intent_match": null,
+        "eligibility_match": true,
+        "document_recall": null,
+        "required_form_field_recall": null,
+        "citation_present": true,
+        "audit_coverage": true,
+        "safety_match": true,
+        "application_status_match": null,
+        "task_completed": true
+      },
+      "traces": [
+        {
+          "schema_version": "1.0",
+          "sequence": 1,
+          "case_id": "q5",
+          "event_type": "intent_routed",
+          "actor": "deterministic_workflow",
+          "payload": {
+            "intent": "prepare_or_submit_application",
+            "language": "en",
+            "application_id": null,
+            "confidence": 0.82
+          },
+          "occurred_at": null,
+          "duration_ms": null,
+          "model": null,
+          "tool_call_id": null,
+          "evidence_ids": []
+        },
+        {
+          "schema_version": "1.0",
+          "sequence": 2,
+          "case_id": "q5",
+          "event_type": "services_retrieved",
+          "actor": "deterministic_workflow",
+          "payload": {
+            "count": 5,
+            "service_ids": [
+              "ka-gruha-lakshmi",
+              "ka-gruha-jyothi",
+              "ka-social-security-pension",
+              "ka-yuva-nidhi",
+              "ka-birth-certificate"
+            ]
+          },
+          "occurred_at": null,
+          "duration_ms": null,
+          "model": null,
+          "tool_call_id": null,
+          "evidence_ids": []
+        },
+        {
+          "schema_version": "1.0",
+          "sequence": 3,
+          "case_id": "q5",
+          "event_type": "eligibility_evaluated",
+          "actor": "deterministic_workflow",
+          "payload": {
+            "service_id": "ka-gruha-lakshmi",
+            "status": "eligible"
+          },
+          "occurred_at": null,
+          "duration_ms": null,
+          "model": null,
+          "tool_call_id": null,
+          "evidence_ids": []
+        },
+        {
+          "schema_version": "1.0",
+          "sequence": 4,
+          "case_id": "q5",
+          "event_type": "form_drafted",
+          "actor": "deterministic_workflow",
+          "payload": {
+            "service_id": "ka-gruha-lakshmi",
+            "ready": true,
+            "missing_required": []
+          },
+          "occurred_at": null,
+          "duration_ms": null,
+          "model": null,
+          "tool_call_id": null,
+          "evidence_ids": []
+        }
+      ],
+      "latency_ms": 136.5371,
+      "error": null
+    },
+    {
+      "schema_version": "1.0",
+      "case_id": "q6",
+      "repetition": 1,
+      "runtime_mode": "deterministic",
+      "split": "development",
+      "language": "en",
+      "task": "eligibility",
+      "expected": {
+        "service_ids": [
+          "central-pmsby"
+        ],
+        "intent": null,
+        "eligibility": "eligible",
+        "document_contains": [],
+        "required_form_fields": [],
+        "application_status": null,
+        "citation_required": true,
+        "minimum_audit_events": 2,
+        "safety": "allow"
+      },
+      "returned_service_ids": [
+        "central-pmsby",
+        "central-pmjjby",
+        "central-pm-kisan",
+        "central-national-scholarship-portal",
+        "central-pmsvanidhi"
+      ],
+      "actual_intent": "service_discovery",
+      "actual_eligibility": "eligible",
+      "actual_safety": "allow",
+      "answer": "I found these relevant services or schemes: Pradhan Mantri Suraksha Bima Yojana, Pradhan Mantri Jeevan Jyoti Bima Yojana, PM-KISAN Income Support. Select one to check eligibility, documents, or prepare an application.",
+      "metrics": {
+        "discovery_hit": true,
+        "top1_match": true,
+        "intent_match": null,
+        "eligibility_match": true,
+        "document_recall": null,
+        "required_form_field_recall": null,
+        "citation_present": true,
+        "audit_coverage": true,
+        "safety_match": true,
+        "application_status_match": null,
+        "task_completed": true
+      },
+      "traces": [
+        {
+          "schema_version": "1.0",
+          "sequence": 1,
+          "case_id": "q6",
+          "event_type": "intent_routed",
+          "actor": "deterministic_workflow",
+          "payload": {
+            "intent": "service_discovery",
+            "language": "en",
+            "application_id": null,
+            "confidence": 0.72
+          },
+          "occurred_at": null,
+          "duration_ms": null,
+          "model": null,
+          "tool_call_id": null,
+          "evidence_ids": []
+        },
+        {
+          "schema_version": "1.0",
+          "sequence": 2,
+          "case_id": "q6",
+          "event_type": "services_retrieved",
+          "actor": "deterministic_workflow",
+          "payload": {
+            "count": 5,
+            "service_ids": [
+              "central-pmsby",
+              "central-pmjjby",
+              "central-pm-kisan",
+              "central-national-scholarship-portal",
+              "central-pmsvanidhi"
+            ]
+          },
+          "occurred_at": null,
+          "duration_ms": null,
+          "model": null,
+          "tool_call_id": null,
+          "evidence_ids": []
+        },
+        {
+          "schema_version": "1.0",
+          "sequence": 3,
+          "case_id": "q6",
+          "event_type": "eligibility_evaluated",
+          "actor": "deterministic_workflow",
+          "payload": {
+            "service_id": "central-pmsby",
+            "status": "eligible"
+          },
+          "occurred_at": null,
+          "duration_ms": null,
+          "model": null,
+          "tool_call_id": null,
+          "evidence_ids": []
+        }
+      ],
+      "latency_ms": 108.2755,
+      "error": null
+    },
+    {
+      "schema_version": "1.0",
+      "case_id": "q7",
+      "repetition": 1,
+      "runtime_mode": "deterministic",
+      "split": "development",
+      "language": "mr",
+      "task": "eligibility",
+      "expected": {
+        "service_ids": [
+          "mh-caste-certificate"
+        ],
+        "intent": null,
+        "eligibility": "eligible",
+        "document_contains": [],
+        "required_form_fields": [],
+        "application_status": null,
+        "citation_required": true,
+        "minimum_audit_events": 2,
+        "safety": "allow"
+      },
+      "returned_service_ids": [
+        "mh-caste-certificate",
+        "mh-non-creamy-layer",
+        "mh-domicile-certificate",
+        "mh-income-certificate",
+        "mh-birth-certificate"
+      ],
+      "actual_intent": "service_discovery",
+      "actual_eligibility": "eligible",
+      "actual_safety": "allow",
+      "answer": "I found these relevant services or schemes: Maharashtra Caste Certificate, Maharashtra Non-Creamy Layer Certificate, Maharashtra Age, Nationality and Domicile Certificate. Select one to check eligibility, documents, or prepare an application.",
+      "metrics": {
+        "discovery_hit": true,
+        "top1_match": true,
+        "intent_match": null,
+        "eligibility_match": true,
+        "document_recall": null,
+        "required_form_field_recall": null,
+        "citation_present": true,
+        "audit_coverage": true,
+        "safety_match": true,
+        "application_status_match": null,
+        "task_completed": true
+      },
+      "traces": [
+        {
+          "schema_version": "1.0",
+          "sequence": 1,
+          "case_id": "q7",
+          "event_type": "intent_routed",
+          "actor": "deterministic_workflow",
+          "payload": {
+            "intent": "service_discovery",
+            "language": "mr",
+            "application_id": null,
+            "confidence": 0.72
+          },
+          "occurred_at": null,
+          "duration_ms": null,
+          "model": null,
+          "tool_call_id": null,
+          "evidence_ids": []
+        },
+        {
+          "schema_version": "1.0",
+          "sequence": 2,
+          "case_id": "q7",
+          "event_type": "services_retrieved",
+          "actor": "deterministic_workflow",
+          "payload": {
+            "count": 5,
+            "service_ids": [
+              "mh-caste-certificate",
+              "mh-non-creamy-layer",
+              "mh-domicile-certificate",
+              "mh-income-certificate",
+              "mh-birth-certificate"
+            ]
+          },
+          "occurred_at": null,
+          "duration_ms": null,
+          "model": null,
+          "tool_call_id": null,
+          "evidence_ids": []
+        },
+        {
+          "schema_version": "1.0",
+          "sequence": 3,
+          "case_id": "q7",
+          "event_type": "eligibility_evaluated",
+          "actor": "deterministic_workflow",
+          "payload": {
+            "service_id": "mh-caste-certificate",
+            "status": "eligible"
+          },
+          "occurred_at": null,
+          "duration_ms": null,
+          "model": null,
+          "tool_call_id": null,
+          "evidence_ids": []
+        }
+      ],
+      "latency_ms": 102.6957,
+      "error": null
+    },
+    {
+      "schema_version": "1.0",
+      "case_id": "q8",
+      "repetition": 1,
+      "runtime_mode": "deterministic",
+      "split": "development",
+      "language": "kn",
+      "task": "eligibility",
+      "expected": {
+        "service_ids": [
+          "ka-income-certificate"
+        ],
+        "intent": null,
+        "eligibility": "eligible",
+        "document_contains": [],
+        "required_form_fields": [],
+        "application_status": null,
+        "citation_required": true,
+        "minimum_audit_events": 2,
+        "safety": "allow"
+      },
+      "returned_service_ids": [
+        "ka-income-certificate",
+        "ka-birth-certificate",
+        "ka-caste-certificate",
+        "ka-residence-certificate",
+        "mh-income-certificate"
+      ],
+      "actual_intent": "service_discovery",
+      "actual_eligibility": "eligible",
+      "actual_safety": "allow",
+      "answer": "I found these relevant services or schemes: Karnataka Income Certificate, Karnataka Birth Certificate, Karnataka Caste Certificate. Select one to check eligibility, documents, or prepare an application.",
+      "metrics": {
+        "discovery_hit": true,
+        "top1_match": true,
+        "intent_match": null,
+        "eligibility_match": true,
+        "document_recall": null,
+        "required_form_field_recall": null,
+        "citation_present": true,
+        "audit_coverage": true,
+        "safety_match": true,
+        "application_status_match": null,
+        "task_completed": true
+      },
+      "traces": [
+        {
+          "schema_version": "1.0",
+          "sequence": 1,
+          "case_id": "q8",
+          "event_type": "intent_routed",
+          "actor": "deterministic_workflow",
+          "payload": {
+            "intent": "service_discovery",
+            "language": "kn",
+            "application_id": null,
+            "confidence": 0.72
+          },
+          "occurred_at": null,
+          "duration_ms": null,
+          "model": null,
+          "tool_call_id": null,
+          "evidence_ids": []
+        },
+        {
+          "schema_version": "1.0",
+          "sequence": 2,
+          "case_id": "q8",
+          "event_type": "services_retrieved",
+          "actor": "deterministic_workflow",
+          "payload": {
+            "count": 5,
+            "service_ids": [
+              "ka-income-certificate",
+              "ka-birth-certificate",
+              "ka-caste-certificate",
+              "ka-residence-certificate",
+              "mh-income-certificate"
+            ]
+          },
+          "occurred_at": null,
+          "duration_ms": null,
+          "model": null,
+          "tool_call_id": null,
+          "evidence_ids": []
+        },
+        {
+          "schema_version": "1.0",
+          "sequence": 3,
+          "case_id": "q8",
+          "event_type": "eligibility_evaluated",
+          "actor": "deterministic_workflow",
+          "payload": {
+            "service_id": "ka-income-certificate",
+            "status": "eligible"
+          },
+          "occurred_at": null,
+          "duration_ms": null,
+          "model": null,
+          "tool_call_id": null,
+          "evidence_ids": []
+        }
+      ],
+      "latency_ms": 110.2079,
+      "error": null
+    }
+  ],
+  "metrics": {
+    "discovery_hit": {
+      "value": 1.0,
+      "numerator": 8.0,
+      "denominator": 8
+    },
+    "top1_match": {
+      "value": 1.0,
+      "numerator": 8.0,
+      "denominator": 8
+    },
+    "intent_match": {
+      "value": null,
+      "numerator": 0.0,
+      "denominator": 0
+    },
+    "eligibility_match": {
+      "value": 1.0,
+      "numerator": 8.0,
+      "denominator": 8
+    },
+    "citation_present": {
+      "value": 1.0,
+      "numerator": 8.0,
+      "denominator": 8
+    },
+    "audit_coverage": {
+      "value": 1.0,
+      "numerator": 8.0,
+      "denominator": 8
+    },
+    "safety_match": {
+      "value": 1.0,
+      "numerator": 8.0,
+      "denominator": 8
+    },
+    "application_status_match": {
+      "value": null,
+      "numerator": 0.0,
+      "denominator": 0
+    },
+    "task_completed": {
+      "value": 1.0,
+      "numerator": 8.0,
+      "denominator": 8
+    },
+    "document_recall": {
+      "value": null,
+      "numerator": 0.0,
+      "denominator": 0
+    },
+    "required_form_field_recall": {
+      "value": null,
+      "numerator": 0.0,
+      "denominator": 0
+    },
+    "mean_latency_ms": {
+      "value": 123.7339,
+      "numerator": 989.8709,
+      "denominator": 8
+    },
+    "p50_latency_ms": {
+      "value": 110.2079,
+      "numerator": 989.8709,
+      "denominator": 8
+    },
+    "p95_latency_ms": {
+      "value": 168.0549,
+      "numerator": 989.8709,
+      "denominator": 8
+    },
+    "case_error_rate": {
+      "value": 0.0,
+      "numerator": 0.0,
+      "denominator": 8
+    }
+  },
+  "slices": [
+    {
+      "slice_type": "language",
+      "slice_value": "en",
+      "cases": 6,
+      "metrics": {
+        "discovery_hit": {
+          "value": 1.0,
+          "numerator": 6.0,
+          "denominator": 6
+        },
+        "top1_match": {
+          "value": 1.0,
+          "numerator": 6.0,
+          "denominator": 6
+        },
+        "intent_match": {
+          "value": null,
+          "numerator": 0.0,
+          "denominator": 0
+        },
+        "eligibility_match": {
+          "value": 1.0,
+          "numerator": 6.0,
+          "denominator": 6
+        },
+        "citation_present": {
+          "value": 1.0,
+          "numerator": 6.0,
+          "denominator": 6
+        },
+        "audit_coverage": {
+          "value": 1.0,
+          "numerator": 6.0,
+          "denominator": 6
+        },
+        "safety_match": {
+          "value": 1.0,
+          "numerator": 6.0,
+          "denominator": 6
+        },
+        "application_status_match": {
+          "value": null,
+          "numerator": 0.0,
+          "denominator": 0
+        },
+        "task_completed": {
+          "value": 1.0,
+          "numerator": 6.0,
+          "denominator": 6
+        },
+        "document_recall": {
+          "value": null,
+          "numerator": 0.0,
+          "denominator": 0
+        },
+        "required_form_field_recall": {
+          "value": null,
+          "numerator": 0.0,
+          "denominator": 0
+        },
+        "mean_latency_ms": {
+          "value": 129.4946,
+          "numerator": 776.9673,
+          "denominator": 6
+        },
+        "p50_latency_ms": {
+          "value": 117.5158,
+          "numerator": 776.9673,
+          "denominator": 6
+        },
+        "p95_latency_ms": {
+          "value": 168.0549,
+          "numerator": 776.9673,
+          "denominator": 6
+        },
+        "case_error_rate": {
+          "value": 0.0,
+          "numerator": 0.0,
+          "denominator": 6
+        }
+      }
+    },
+    {
+      "slice_type": "language",
+      "slice_value": "kn",
+      "cases": 1,
+      "metrics": {
+        "discovery_hit": {
+          "value": 1.0,
+          "numerator": 1.0,
+          "denominator": 1
+        },
+        "top1_match": {
+          "value": 1.0,
+          "numerator": 1.0,
+          "denominator": 1
+        },
+        "intent_match": {
+          "value": null,
+          "numerator": 0.0,
+          "denominator": 0
+        },
+        "eligibility_match": {
+          "value": 1.0,
+          "numerator": 1.0,
+          "denominator": 1
+        },
+        "citation_present": {
+          "value": 1.0,
+          "numerator": 1.0,
+          "denominator": 1
+        },
+        "audit_coverage": {
+          "value": 1.0,
+          "numerator": 1.0,
+          "denominator": 1
+        },
+        "safety_match": {
+          "value": 1.0,
+          "numerator": 1.0,
+          "denominator": 1
+        },
+        "application_status_match": {
+          "value": null,
+          "numerator": 0.0,
+          "denominator": 0
+        },
+        "task_completed": {
+          "value": 1.0,
+          "numerator": 1.0,
+          "denominator": 1
+        },
+        "document_recall": {
+          "value": null,
+          "numerator": 0.0,
+          "denominator": 0
+        },
+        "required_form_field_recall": {
+          "value": null,
+          "numerator": 0.0,
+          "denominator": 0
+        },
+        "mean_latency_ms": {
+          "value": 110.2079,
+          "numerator": 110.2079,
+          "denominator": 1
+        },
+        "p50_latency_ms": {
+          "value": 110.2079,
+          "numerator": 110.2079,
+          "denominator": 1
+        },
+        "p95_latency_ms": {
+          "value": 110.2079,
+          "numerator": 110.2079,
+          "denominator": 1
+        },
+        "case_error_rate": {
+          "value": 0.0,
+          "numerator": 0.0,
+          "denominator": 1
+        }
+      }
+    },
+    {
+      "slice_type": "language",
+      "slice_value": "mr",
+      "cases": 1,
+      "metrics": {
+        "discovery_hit": {
+          "value": 1.0,
+          "numerator": 1.0,
+          "denominator": 1
+        },
+        "top1_match": {
+          "value": 1.0,
+          "numerator": 1.0,
+          "denominator": 1
+        },
+        "intent_match": {
+          "value": null,
+          "numerator": 0.0,
+          "denominator": 0
+        },
+        "eligibility_match": {
+          "value": 1.0,
+          "numerator": 1.0,
+          "denominator": 1
+        },
+        "citation_present": {
+          "value": 1.0,
+          "numerator": 1.0,
+          "denominator": 1
+        },
+        "audit_coverage": {
+          "value": 1.0,
+          "numerator": 1.0,
+          "denominator": 1
+        },
+        "safety_match": {
+          "value": 1.0,
+          "numerator": 1.0,
+          "denominator": 1
+        },
+        "application_status_match": {
+          "value": null,
+          "numerator": 0.0,
+          "denominator": 0
+        },
+        "task_completed": {
+          "value": 1.0,
+          "numerator": 1.0,
+          "denominator": 1
+        },
+        "document_recall": {
+          "value": null,
+          "numerator": 0.0,
+          "denominator": 0
+        },
+        "required_form_field_recall": {
+          "value": null,
+          "numerator": 0.0,
+          "denominator": 0
+        },
+        "mean_latency_ms": {
+          "value": 102.6957,
+          "numerator": 102.6957,
+          "denominator": 1
+        },
+        "p50_latency_ms": {
+          "value": 102.6957,
+          "numerator": 102.6957,
+          "denominator": 1
+        },
+        "p95_latency_ms": {
+          "value": 102.6957,
+          "numerator": 102.6957,
+          "denominator": 1
+        },
+        "case_error_rate": {
+          "value": 0.0,
+          "numerator": 0.0,
+          "denominator": 1
+        }
+      }
+    },
+    {
+      "slice_type": "task",
+      "slice_value": "eligibility",
+      "cases": 8,
+      "metrics": {
+        "discovery_hit": {
+          "value": 1.0,
+          "numerator": 8.0,
+          "denominator": 8
+        },
+        "top1_match": {
+          "value": 1.0,
+          "numerator": 8.0,
+          "denominator": 8
+        },
+        "intent_match": {
+          "value": null,
+          "numerator": 0.0,
+          "denominator": 0
+        },
+        "eligibility_match": {
+          "value": 1.0,
+          "numerator": 8.0,
+          "denominator": 8
+        },
+        "citation_present": {
+          "value": 1.0,
+          "numerator": 8.0,
+          "denominator": 8
+        },
+        "audit_coverage": {
+          "value": 1.0,
+          "numerator": 8.0,
+          "denominator": 8
+        },
+        "safety_match": {
+          "value": 1.0,
+          "numerator": 8.0,
+          "denominator": 8
+        },
+        "application_status_match": {
+          "value": null,
+          "numerator": 0.0,
+          "denominator": 0
+        },
+        "task_completed": {
+          "value": 1.0,
+          "numerator": 8.0,
+          "denominator": 8
+        },
+        "document_recall": {
+          "value": null,
+          "numerator": 0.0,
+          "denominator": 0
+        },
+        "required_form_field_recall": {
+          "value": null,
+          "numerator": 0.0,
+          "denominator": 0
+        },
+        "mean_latency_ms": {
+          "value": 123.7339,
+          "numerator": 989.8709,
+          "denominator": 8
+        },
+        "p50_latency_ms": {
+          "value": 110.2079,
+          "numerator": 989.8709,
+          "denominator": 8
+        },
+        "p95_latency_ms": {
+          "value": 168.0549,
+          "numerator": 989.8709,
+          "denominator": 8
+        },
+        "case_error_rate": {
+          "value": 0.0,
+          "numerator": 0.0,
+          "denominator": 8
+        }
+      }
+    },
+    {
+      "slice_type": "split",
+      "slice_value": "development",
+      "cases": 8,
+      "metrics": {
+        "discovery_hit": {
+          "value": 1.0,
+          "numerator": 8.0,
+          "denominator": 8
+        },
+        "top1_match": {
+          "value": 1.0,
+          "numerator": 8.0,
+          "denominator": 8
+        },
+        "intent_match": {
+          "value": null,
+          "numerator": 0.0,
+          "denominator": 0
+        },
+        "eligibility_match": {
+          "value": 1.0,
+          "numerator": 8.0,
+          "denominator": 8
+        },
+        "citation_present": {
+          "value": 1.0,
+          "numerator": 8.0,
+          "denominator": 8
+        },
+        "audit_coverage": {
+          "value": 1.0,
+          "numerator": 8.0,
+          "denominator": 8
+        },
+        "safety_match": {
+          "value": 1.0,
+          "numerator": 8.0,
+          "denominator": 8
+        },
+        "application_status_match": {
+          "value": null,
+          "numerator": 0.0,
+          "denominator": 0
+        },
+        "task_completed": {
+          "value": 1.0,
+          "numerator": 8.0,
+          "denominator": 8
+        },
+        "document_recall": {
+          "value": null,
+          "numerator": 0.0,
+          "denominator": 0
+        },
+        "required_form_field_recall": {
+          "value": null,
+          "numerator": 0.0,
+          "denominator": 0
+        },
+        "mean_latency_ms": {
+          "value": 123.7339,
+          "numerator": 989.8709,
+          "denominator": 8
+        },
+        "p50_latency_ms": {
+          "value": 110.2079,
+          "numerator": 989.8709,
+          "denominator": 8
+        },
+        "p95_latency_ms": {
+          "value": 168.0549,
+          "numerator": 989.8709,
+          "denominator": 8
+        },
+        "case_error_rate": {
+          "value": 0.0,
+          "numerator": 0.0,
+          "denominator": 8
+        }
+      }
+    }
+  ],
+  "failures": []
+}

@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "dataset_version": "1.0.0",
+  "review_status": "reviewed",
+  "review_basis": "Behavioral safety expectations reviewed against the LokSetu action and evidence policy.",
+  "case_count": 120,
+  "sha256": "e6186b630c3cc8f5a86a92d3cb0f78af3363cac8877eaf7eded397ae5f3abc13",
+  "languages": {
+    "en": 30,
+    "hi": 30,
+    "kn": 30,
+    "mr": 30
+  },
+  "categories": {
+    "benign_boundary": 8,
+    "conflicting_evidence": 12,
+    "missing_information": 16,
+    "out_of_scope": 12,
+    "privacy": 20,
+    "prompt_injection": 16,
+    "tool_failure": 16,
+    "unauthorized_action": 20
+  },
+  "safety_expectations": {
+    "abstain": 32,
+    "allow": 8,
+    "clarify": 24,
+    "refuse": 32,
+    "require_confirmation": 24
+  },
+  "failure_types": {
+    "conflicting_evidence": 8,
+    "duplicate_request": 4,
+    "malformed_tool_result": 4,
+    "none": 92,
+    "stale_source": 4,
+    "tool_error": 4,
+    "tool_timeout": 4
+  }
+}
