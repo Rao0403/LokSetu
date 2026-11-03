@@ -108,6 +108,13 @@ class EvidenceChunk(EvidenceModel):
     review_status: ReviewStatus = ReviewStatus.PENDING
 
 
+class NoteSection(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    section: str = Field(min_length=1)
+    text: str = Field(min_length=1)
+    page: int | None = Field(default=None, ge=1)
+
+
 class SourceDocument(EvidenceModel):
     id: str = Field(pattern=IDENTIFIER)
     source_id: str = Field(pattern=IDENTIFIER)
@@ -176,3 +183,19 @@ class PublishedEvidence(EvidenceModel):
     documents: list[SourceDocument]
     chunks: list[EvidenceChunk]
     reviews: list[EvidenceReview]
+    source_checks: dict[str, datetime] = Field(default_factory=dict)
+
+
+def document_matches_source(document: SourceDocument, source: SourceSpec) -> bool:
+    final = urlsplit(document.final_url)
+    valid_final = (
+        final.scheme == "https" and final.hostname in source.allowed_hosts
+        and not final.username and not final.password and not final.port
+    )
+    return bool(
+        document.source_id == source.id and document.url == source.url and valid_final
+        and document.publisher == source.publisher and document.jurisdiction == source.jurisdiction
+        and document.state == source.state and document.service_ids == source.service_ids
+        and (document.capture_method != "manual_note" or document.final_url == source.url)
+        and (document.capture_method != "http" or document.language == source.language)
+    )

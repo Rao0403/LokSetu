@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import time
 from datetime import datetime, timedelta
 from typing import Any
 from uuid import uuid4
@@ -9,7 +10,7 @@ from uuid import uuid4
 from app.db.sqlite import LokSetuStore
 from app.evidence.models import (
     EvidenceChunk, EvidenceReview, PublishedEvidence, RefreshJob, ReviewStatus,
-    SourceDocument, SourceRegistry, now_utc,
+    SourceDocument, SourceRegistry, document_matches_source, now_utc,
 )
 
 
@@ -34,6 +35,9 @@ class EvidenceStore:
                 );
                 CREATE TABLE IF NOT EXISTS evidence_jobs (
                     id TEXT PRIMARY KEY, status TEXT NOT NULL, payload TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS evidence_host_requests (
+                    host TEXT PRIMARY KEY, next_allowed_at REAL NOT NULL, interval_seconds REAL NOT NULL
                 );
             """)
 
@@ -61,9 +65,9 @@ class EvidenceStore:
             rows = connection.execute("SELECT payload FROM evidence_chunks WHERE document_id = ?", (document_id,)).fetchall()
         return sorted((EvidenceChunk.model_validate_json(row["payload"]) for row in rows), key=lambda item: item.ordinal)
 
-    def record_check(self, source_id: str, **values: Any) -> None:
+    def record_check(self, source_id: str, *, checked_at: datetime | None = None, **values: Any) -> None:
         state = self.state(source_id)
-        state.update(values, last_checked_at=now_utc().isoformat())
+        state.update(values, last_checked_at=(checked_at or now_utc()).isoformat())
         with self.database.session() as connection:
             self._state(connection, source_id, state)
 
@@ -142,7 +146,8 @@ class EvidenceStore:
             # A detected unreviewed change invalidates the old revision for current answers.
             current = active == state.get("latest_document_id") and not state.get("error")
             permitted = source.reuse_allowed if document.capture_method == "http" else source.factual_notes_allowed
-            if permitted and document.review_status == ReviewStatus.APPROVED and (include_stale or (fresh and current)):
+            identity_matches = document_matches_source(document, source)
+            if identity_matches and permitted and document.review_status == ReviewStatus.APPROVED and (include_stale or (fresh and current)):
                 documents.append(document)
         return documents
 
@@ -156,7 +161,25 @@ class EvidenceStore:
             registry_sha256=hashlib.sha256(registry_bytes).hexdigest(), documents=documents,
             chunks=[chunk for document in documents for chunk in self.chunks(document.id)],
             reviews=[review for row in rows if (review := EvidenceReview.model_validate_json(row["payload"])).document_id in ids],
+            source_checks={document.source_id: self.state(document.source_id)["last_success_at"] for document in documents},
         )
+
+    def reserve_request(self, host: str, interval: float) -> float:
+        timestamp = time.time()
+        with self.database.session() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            row = connection.execute("SELECT next_allowed_at, interval_seconds FROM evidence_host_requests WHERE host = ?", (host,)).fetchone()
+            interval = max(interval, row["interval_seconds"] if row else 0)
+            previous_deadline = row["next_allowed_at"] + max(0, interval - row["interval_seconds"]) if row else timestamp
+            scheduled = max(timestamp, previous_deadline)
+            if scheduled - timestamp > 60:
+                raise ValueError("Host rate-limit reservation exceeds refresh budget")
+            connection.execute(
+                "INSERT INTO evidence_host_requests(host, next_allowed_at, interval_seconds) VALUES (?, ?, ?) "
+                "ON CONFLICT(host) DO UPDATE SET next_allowed_at = excluded.next_allowed_at, interval_seconds = excluded.interval_seconds",
+                (host, scheduled + interval, interval),
+            )
+        return scheduled - timestamp
 
     def create_job(self, source_ids: list[str]) -> RefreshJob:
         job = RefreshJob(id=uuid4().hex, source_ids=source_ids, status="queued", created_at=now_utc())

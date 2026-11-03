@@ -54,7 +54,7 @@ def main() -> int:
         payload = registry.model_dump(mode="json")
     else:
         store = EvidenceStore(LokSetuStore(args.db))
-        fetcher = OfficialFetcher()
+        fetcher = OfficialFetcher(rate_limit=store.reserve_request)
         pipeline = EvidencePipeline(store, configured_snapshots(), fetcher)
         sources = {source.id: source for source in registry.sources}
         try:

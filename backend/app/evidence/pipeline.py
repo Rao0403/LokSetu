@@ -7,7 +7,7 @@ from typing import Any
 from uuid import uuid4
 
 from app.evidence.fetch import FetchBlocked, OfficialFetcher
-from app.evidence.models import EvidenceChunk, SourceDocument, SourceRegistry, SourceSpec, now_utc
+from app.evidence.models import EvidenceChunk, NoteSection, SourceDocument, SourceRegistry, SourceSpec, document_matches_source, now_utc
 from app.evidence.parsers import ExtractedSection, ManualReviewRequired, PARSER_VERSION, ParsedDocument, parse_document
 from app.evidence.storage import SnapshotStore
 from app.evidence.store import EvidenceStore
@@ -48,18 +48,20 @@ class EvidencePipeline:
     def refresh(self, source: SourceSpec) -> dict[str, Any]:
         state = self.store.state(source.id)
         previous = self.store.document(state["latest_document_id"]) if state.get("latest_document_id") else None
+        same_resource = previous is not None and document_matches_source(previous, source) and previous.capture_method == "http"
+        conditional_baseline = same_resource and previous.final_url == source.url and bool(previous.etag or previous.last_modified)
         try:
             result = self.fetcher.fetch(
-                source, etag=previous.etag if previous and previous.capture_method == "http" else None,
-                last_modified=previous.last_modified if previous and previous.capture_method == "http" else None,
+                source, etag=previous.etag if conditional_baseline else None,
+                last_modified=previous.last_modified if conditional_baseline else None,
             )
             if result.status_code == 304:
-                if previous is None:
-                    raise FetchBlocked("Received 304 without a previous source snapshot")
+                if not conditional_baseline or result.url != source.url:
+                    raise FetchBlocked("Received 304 without a matching conditional HTTP source snapshot")
                 self.store.record_check(source.id, last_success_at=now_utc().isoformat(), last_status="unchanged", error=None)
                 return {"source_id": source.id, "status": "unchanged", "document_id": previous.id}
             digest = hashlib.sha256(result.content).hexdigest()
-            if previous and digest == previous.content_sha256:
+            if same_resource and digest == previous.content_sha256:
                 self.store.record_check(source.id, last_success_at=now_utc().isoformat(), last_status="unchanged", error=None)
                 return {"source_id": source.id, "status": "unchanged", "document_id": previous.id}
             raw_uri = self.snapshots.put(result.content, result.media_type)
@@ -90,6 +92,7 @@ class EvidencePipeline:
             raise ValueError("This source does not permit factual-note imports")
         if verified_at.tzinfo is None or verified_at > now_utc():
             raise ValueError("Verification time must be timezone-aware and not in the future")
+        sections = [NoteSection.model_validate(item).model_dump(exclude_none=True) for item in sections]
         parsed = ParsedDocument(
             [ExtractedSection(section=item["section"], text=item["text"], page=item.get("page")) for item in sections],
             ["Manual factual note: hashes identify the research note, not original government response bytes."],
@@ -105,8 +108,14 @@ class EvidencePipeline:
         )
         document.fetched_at = verified_at
         document.checked_at = verified_at
-        if any(item.id == document.id for item in self.store.documents()):
-            return self.store.document(document.id)
+        existing = next((item for item in self.store.documents() if item.id == document.id), None)
+        if existing:
+            if self.store.state(source.id).get("latest_document_id") == existing.id and document_matches_source(existing, source):
+                return existing
+            document.id += ".r" + uuid4().hex
+            for chunk in chunks:
+                chunk.document_id = document.id
+                chunk.id = f"{document.id}.{chunk.ordinal}"
         self.store.save_document(document, chunks)
         return document
 

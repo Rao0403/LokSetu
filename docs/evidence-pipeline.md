@@ -15,7 +15,7 @@ Local snapshot names and S3 keys are content-addressed. HTTP captures hash origi
 
 ## Fetch And Parse
 
-Only `fetch` sources with reviewed reuse policy can perform requests. The connector verifies exact HTTPS hosts, public DNS addresses, robots directives, redirect destinations and target-path permissions. It identifies itself, rate-limits per host, honors crawl delays, uses conditional requests, limits snapshots to 20 MiB and bounds retries/timeouts. robots failures, login/challenge responses and policy restrictions produce explicit blocked/manual states. There is no CAPTCHA or authentication bypass.
+Only `fetch` sources with reviewed reuse policy can perform requests. The connector verifies exact HTTPS hosts, public DNS addresses, robots directives, redirect destinations and target-path permissions. Connections use the validated public IP with the original Host header and TLS hostname verification; keep-alive reuse is disabled. It identifies itself, rate-limits per host in SQLite across refresh jobs, honors crawl delays, uses conditional requests, limits snapshots to 20 MiB and bounds retries/timeouts. robots failures, login/challenge responses and policy restrictions produce explicit blocked/manual states. There is no CAPTCHA or authentication bypass.
 
 HTML extraction removes navigation and form controls while retaining article headings, lists and table rows. ASP.NET form wrappers are unwrapped. PDF extraction retains one-based page references; encrypted, malformed and image-only documents require manual handling. No OCR accuracy is implied. All content changes require review, even if a parser cannot classify their importance.
 
@@ -38,7 +38,7 @@ Only one refresh job may be queued/running in a database. Jobs run sequentially 
 
 ## API
 
-`GET /evidence?service_id=...` returns approved, current, fresh evidence only. It excludes private snapshot URIs and retains verification scope. The committed publication seeds a new default database after its manifest, extraction and review bindings validate. It does not overwrite existing source state. Custom registries are not seeded from the default publication.
+`GET /evidence?service_id=...` returns approved, current, fresh evidence only. It excludes private snapshot URIs and retains verification scope. The committed publication seeds a new default database after its manifest claims, source identities, note/extraction hashes, verification dates and review bindings validate. Exported source checks preserve successful revalidation dates when a database is restored. Registry identity changes withhold old evidence and cannot reuse another resource's HTTP validators. Custom registries are not seeded from the default publication.
 
 Set `LOKSETU_ADMIN_TOKEN` and send `Authorization: Bearer TOKEN` for all administrative operations. With no configured token the routes return 503; invalid credentials return 401. This local administrative control is replaced by the planned authentication/RBAC system before deployment.
 

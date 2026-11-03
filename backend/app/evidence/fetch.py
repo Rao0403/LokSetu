@@ -7,12 +7,13 @@ import threading
 import time
 from dataclasses import dataclass
 from datetime import date
+from email.utils import parsedate_to_datetime
 from urllib.parse import urljoin, urlsplit
 from urllib.robotparser import RobotFileParser
 
 import httpx
 
-from app.evidence.models import AccessMode, SourceSpec
+from app.evidence.models import AccessMode, SourceSpec, now_utc
 
 
 USER_AGENT = "LokSetuEvidence/1.0 (+https://github.com/Rao0403/LokSetu)"
@@ -33,10 +34,11 @@ class FetchResult:
 
 
 class OfficialFetcher:
-    def __init__(self, *, client: httpx.Client | None = None, sleep=time.sleep, clock=time.monotonic, resolver=socket.getaddrinfo):
-        self.client = client or httpx.Client(timeout=httpx.Timeout(25, connect=10), trust_env=False, follow_redirects=False)
+    def __init__(self, *, client: httpx.Client | None = None, sleep=time.sleep, clock=time.monotonic, resolver=socket.getaddrinfo, rate_limit=None):
+        self.client = client or httpx.Client(timeout=httpx.Timeout(25, connect=10), trust_env=False, follow_redirects=False, limits=httpx.Limits(max_keepalive_connections=0))
         self.owns_client = client is None
         self.sleep, self.clock, self.resolver = sleep, clock, resolver
+        self.rate_limit = rate_limit
         self.last_request: dict[str, float] = {}
         self.host_intervals: dict[str, float] = {}
         self.lock = threading.Lock()
@@ -45,7 +47,7 @@ class OfficialFetcher:
         if self.owns_client:
             self.client.close()
 
-    def validate_url(self, url: str, source: SourceSpec) -> None:
+    def validate_url(self, url: str, source: SourceSpec) -> list[str]:
         parsed = urlsplit(url)
         if parsed.scheme != "https" or parsed.hostname not in source.allowed_hosts or parsed.username or parsed.password or parsed.port:
             raise FetchBlocked("URL or redirect is outside the approved HTTPS hosts")
@@ -55,8 +57,12 @@ class OfficialFetcher:
             raise FetchBlocked("Source DNS resolution failed") from exc
         if not addresses or any(not ipaddress.ip_address(item[4][0]).is_global for item in addresses):
             raise FetchBlocked("Source must resolve exclusively to public IP addresses")
+        return list(dict.fromkeys(item[4][0] for item in addresses))
 
     def _pace(self, host: str, seconds: float) -> None:
+        if self.rate_limit:
+            self.sleep(self.rate_limit(host, seconds))
+            return
         with self.lock:
             remaining = seconds - (self.clock() - self.last_request.get(host, float("-inf")))
             if remaining > 0:
@@ -65,22 +71,34 @@ class OfficialFetcher:
 
     def _request(self, url: str, source: SourceSpec, headers: dict[str, str], *, max_bytes: int, authorize=None) -> FetchResult:
         for redirect in range(5):
-            self.validate_url(url, source)
+            addresses = self.validate_url(url, source)
             if authorize:
                 authorize(url)
             for attempt in range(3):
                 host = urlsplit(url).hostname or ""
                 self._pace(host, max(source.minimum_interval_seconds, self.host_intervals.get(host, 0)))
                 try:
-                    with self.client.stream("GET", url, headers={"User-Agent": USER_AGENT, **headers}, follow_redirects=False) as response:
+                    # Connect to the validated IP while retaining hostname certificate verification.
+                    target = httpx.URL(url).copy_with(host=addresses[attempt % len(addresses)])
+                    request_headers = {"User-Agent": USER_AGENT, "Host": host, "Connection": "close", **headers}
+                    with self.client.stream("GET", target, headers=request_headers, extensions={"sni_hostname": host}, follow_redirects=False) as response:
                         status = response.status_code
                         if status in (429, 500, 502, 503, 504):
                             if attempt == 2:
                                 raise FetchBlocked(f"Source unavailable (HTTP {status})")
                             retry_after = response.headers.get("Retry-After", "")
-                            delay = float(retry_after) if retry_after.isdigit() else 2 ** attempt
+                            if retry_after.isdigit():
+                                delay = float(retry_after)
+                            elif retry_after:
+                                try:
+                                    delay = max(0, (parsedate_to_datetime(retry_after) - now_utc()).total_seconds())
+                                except (TypeError, ValueError):
+                                    delay = 2 ** attempt
+                            else:
+                                delay = 2 ** attempt
                             if delay > 30:
                                 raise FetchBlocked("Server Retry-After exceeds interactive retry budget")
+                            response.close()
                             self.sleep(max(delay, 1))
                             continue
                         if status in (301, 302, 303, 307, 308):

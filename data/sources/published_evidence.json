@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "version": "1.0.0",
-  "exported_at": "2026-11-03T18:11:00.643944Z",
+  "exported_at": "2026-11-03T18:19:36.706648Z",
   "registry_sha256": "eb3b230be464395be200886395103a878d96297dd985982cb3fd44ca3dc22722",
   "documents": [
     {
@@ -532,5 +532,16 @@
       "notes": "Source checked on 2026-11-03. Approve only the independently worded factual note with its verification limits; no full-document reuse permission, deadline, or individual eligibility determination is asserted. Explanatory government publication; neither an individual eligibility determination nor a complete list of treatment packages.",
       "reviewed_at": "2026-11-03T18:09:29Z"
     }
-  ]
+  ],
+  "source_checks": {
+    "pib-pm-kisan": "2026-11-03T18:06:00Z",
+    "pib-pm-usp": "2026-11-03T18:06:00Z",
+    "pib-pmjay": "2026-11-03T18:06:00Z",
+    "pib-pmayg": "2026-11-03T18:06:00Z",
+    "mumbai-income": "2026-11-03T18:06:00Z",
+    "mumbai-caste": "2026-11-03T18:06:00Z",
+    "maharashtra-sc-scholarship": "2026-11-03T18:06:00Z",
+    "koppal-ajsk": "2026-11-03T18:06:00Z",
+    "chamarajanagar-gruha-lakshmi": "2026-11-03T18:06:00Z"
+  }
 }

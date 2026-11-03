@@ -25,3 +25,13 @@ The absence of downloadable snapshots must not be reported as successful ingesti
 - Commission independent domain review before treating the notes as production policy evidence.
 
 The ingestion/parser alternatives will be compared with recorded fixtures and provenance assertions in backend tests. Retrieval quality comparisons begin in Section 3.
+
+## Final Section Checks
+
+Backend and frontend checks were run after Section 2 implementation, not after individual commits:
+
+- 55 backend tests passed, including 33 evidence tests using synthetic fixtures and fake transports/storage.
+- Frontend production build passed.
+- All 80 development evaluation cases ran without case errors. Every non-latency metric matched the corresponding development slice of the frozen baseline report.
+- Publication verification covers all ten service IDs and validates source identity, document/chunk/note digests, review methods, manifest counts, and freshness restoration.
+- The locked evaluation test split was not rerun or tuned in Section 2.

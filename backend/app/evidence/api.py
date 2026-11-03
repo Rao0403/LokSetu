@@ -86,7 +86,7 @@ def create_evidence_router(store: EvidenceStore, *, registry: SourceRegistry | N
 
     @admin.get("/documents/{document_id}/diff")
     def diff(document_id: str):
-        fetcher = OfficialFetcher()
+        fetcher = OfficialFetcher(rate_limit=store.reserve_request)
         try:
             return pipeline(fetcher).diff(document_id)
         except KeyError:
@@ -106,7 +106,7 @@ def create_evidence_router(store: EvidenceStore, *, registry: SourceRegistry | N
         return item.model_dump(mode="json")
 
     def execute(job_id: str, registered: SourceRegistry) -> None:
-        fetcher = OfficialFetcher()
+        fetcher = OfficialFetcher(rate_limit=store.reserve_request)
         try:
             pipeline(fetcher).run_job(job_id, registered)
         finally:
