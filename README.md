@@ -42,6 +42,8 @@ The curated v1 catalog references:
 
 See [docs/source-registry.md](docs/source-registry.md) for the registry used by v1.
 
+Section 2 adds a separate [official evidence pipeline](docs/evidence-pipeline.md), with access-policy gates, HTML/PDF parsing, private local/S3 snapshots, freshness checks, review history, and administrative APIs. The [published evidence](data/sources/README.md) contains source-checked factual notes for ten services with explicit capture methods and limitations. It does not replace the frozen catalog. Live PIB fetch attempts were blocked at robots verification; see the [recorded findings](docs/evidence-ingestion-findings.md).
+
 ## Repo Layout
 
 ```text

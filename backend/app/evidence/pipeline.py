@@ -2,13 +2,18 @@ from __future__ import annotations
 
 import difflib
 import hashlib
+import logging
 from typing import Any
+from uuid import uuid4
 
 from app.evidence.fetch import FetchBlocked, OfficialFetcher
 from app.evidence.models import EvidenceChunk, SourceDocument, SourceRegistry, SourceSpec, now_utc
 from app.evidence.parsers import ExtractedSection, ManualReviewRequired, PARSER_VERSION, ParsedDocument, parse_document
 from app.evidence.storage import SnapshotStore
 from app.evidence.store import EvidenceStore
+
+
+logger = logging.getLogger(__name__)
 
 
 def make_document(source: SourceSpec, content: bytes, parsed: ParsedDocument, *, raw_uri: str, media_type: str, final_url: str, **metadata: Any) -> tuple[SourceDocument, list[EvidenceChunk]]:
@@ -63,6 +68,12 @@ class EvidencePipeline:
                 source, result.content, parsed, raw_uri=raw_uri, media_type=result.media_type,
                 final_url=result.url, etag=result.etag, last_modified=result.last_modified,
             )
+            # A return to an older byte-identical revision still requires a new review.
+            if any(item.id == document.id for item in self.store.documents()):
+                document.id += ".r" + uuid4().hex
+                for chunk in chunks:
+                    chunk.document_id = document.id
+                    chunk.id = f"{document.id}.{chunk.ordinal}"
             self.store.save_document(document, chunks)
             return {"source_id": source.id, "status": "pending_review", "document_id": document.id, "chunks": len(chunks)}
         except (FetchBlocked, ManualReviewRequired) as exc:
@@ -70,6 +81,7 @@ class EvidencePipeline:
             self.store.record_check(source.id, last_status=status, error=str(exc), last_fetch_status=status, last_fetch_error=str(exc))
             return {"source_id": source.id, "status": status, "error": str(exc)}
         except Exception:
+            logger.exception("Evidence refresh failed for registered source %s", source.id)
             self.store.record_check(source.id, last_status="failed", error="Source refresh failed; inspect server logs", last_fetch_status="failed")
             return {"source_id": source.id, "status": "failed", "error": "Source refresh failed"}
 

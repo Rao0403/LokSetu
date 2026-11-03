@@ -152,6 +152,13 @@ class EvidenceReview(EvidenceModel):
     notes: str = Field(min_length=10, max_length=4000)
     reviewed_at: datetime
 
+    @field_validator("reviewed_at")
+    @classmethod
+    def valid_review_time(cls, value: datetime) -> datetime:
+        if value.tzinfo is None or value > now_utc():
+            raise ValueError("Review time must be timezone-aware and not in the future")
+        return value
+
 
 class RefreshJob(EvidenceModel):
     id: str

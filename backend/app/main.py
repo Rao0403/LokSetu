@@ -7,6 +7,10 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.catalog import get_catalog
 from app.db.sqlite import LokSetuStore
+from app.evidence.api import create_evidence_router
+from app.evidence.publication import DEFAULT_PUBLICATION, load_publication, seed_publication
+from app.evidence.registry import DEFAULT_REGISTRY, configured_registry_path, load_registry
+from app.evidence.store import EvidenceStore
 from app.integrations.simulated_government import SimulatedGovernmentAdapter
 from app.orchestrator.workflow import LokSetuWorkflow
 from app.orchestrator.runtime import get_runtime_mode
@@ -15,6 +19,10 @@ from app.schemas.api import ChatRequest, SubmitApplicationRequest
 
 catalog = get_catalog()
 store = LokSetuStore()
+evidence_store = EvidenceStore(store)
+evidence_registry = load_registry()
+if configured_registry_path().resolve() == DEFAULT_REGISTRY.resolve():
+    seed_publication(evidence_store, load_publication(DEFAULT_PUBLICATION, evidence_registry, DEFAULT_REGISTRY.read_bytes()))
 adapter = SimulatedGovernmentAdapter(store)
 runtime_mode = get_runtime_mode()
 workflow = LokSetuWorkflow(
@@ -37,6 +45,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.include_router(create_evidence_router(evidence_store))
 
 
 @app.get("/health")

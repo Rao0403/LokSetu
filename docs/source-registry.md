@@ -1,5 +1,7 @@
 # Official Source Registry
 
+The table below is the original v1 reference list, not an ingestion allow-list or proof of permissions. The Section 2 connector registry is `data/sources/evidence_registry.json`; see [the evidence pipeline](evidence-pipeline.md). myScheme automated access requires written authorization. Prior-permission department/district sources remain manual-only. No provider authorization has been obtained.
+
 LokSetu v1 uses public official sources for service and scheme knowledge. Protected transactional flows are represented through simulated adapters.
 
 | Source | URL | V1 Use |

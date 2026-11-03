@@ -60,8 +60,11 @@ def parse_html(content: bytes) -> ParsedDocument:
     title = soup.title.get_text(" ", strip=True) if soup.title else "Document"
     if re.search(r"access denied|just a moment|security check|verify.*human|request rejected", title, re.I):
         raise ManualReviewRequired("Protected or challenge page requires official handoff")
-    for element in soup.select("script, style, noscript, nav, header, footer, form, aside, [hidden], [aria-hidden='true']"):
+    for element in soup.select("script, style, noscript, nav, header, footer, input, button, select, textarea, aside, [hidden], [aria-hidden='true']"):
         element.decompose()
+    # ASP.NET government pages often wrap their entire public article in a form.
+    for form in soup.find_all("form"):
+        form.unwrap()
     root = soup.select_one("main, article, #main-content, #mainContent, #content, .entry-content") or soup.body or soup
     sections: list[ExtractedSection] = []
     heading = title

@@ -46,6 +46,8 @@ def main() -> int:
     diff = commands.add_parser("diff")
     diff.add_argument("document_id")
     commands.add_parser("export")
+    recovery = commands.add_parser("recover-job")
+    recovery.add_argument("job_id", help="Mark an interrupted job failed; stop its worker first")
     args = parser.parse_args()
     registry = load_registry(args.registry)
     if args.command in (None, "list"):
@@ -96,6 +98,8 @@ def main() -> int:
                 payload = {"reviews": [item.model_dump(mode="json") for item in reviews]}
             elif args.command == "diff":
                 payload = pipeline.diff(args.document_id)
+            elif args.command == "recover-job":
+                payload = store.recover_job(args.job_id).model_dump(mode="json")
             else:
                 if args.out is None:
                     parser.error("export requires --out before the subcommand")

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import ipaddress
+import re
 import socket
 import threading
 import time
@@ -37,6 +38,7 @@ class OfficialFetcher:
         self.owns_client = client is None
         self.sleep, self.clock, self.resolver = sleep, clock, resolver
         self.last_request: dict[str, float] = {}
+        self.host_intervals: dict[str, float] = {}
         self.lock = threading.Lock()
 
     def close(self) -> None:
@@ -61,11 +63,14 @@ class OfficialFetcher:
                 self.sleep(remaining)
             self.last_request[host] = self.clock()
 
-    def _request(self, url: str, source: SourceSpec, headers: dict[str, str], *, max_bytes: int) -> FetchResult:
+    def _request(self, url: str, source: SourceSpec, headers: dict[str, str], *, max_bytes: int, authorize=None) -> FetchResult:
         for redirect in range(5):
             self.validate_url(url, source)
+            if authorize:
+                authorize(url)
             for attempt in range(3):
-                self._pace(urlsplit(url).hostname or "", source.minimum_interval_seconds)
+                host = urlsplit(url).hostname or ""
+                self._pace(host, max(source.minimum_interval_seconds, self.host_intervals.get(host, 0)))
                 try:
                     with self.client.stream("GET", url, headers={"User-Agent": USER_AGENT, **headers}, follow_redirects=False) as response:
                         status = response.status_code
@@ -109,27 +114,40 @@ class OfficialFetcher:
             raise FetchBlocked(f"Source requires {source.access_mode.value}")
         if source.policy_checked_on is None or (date.today() - source.policy_checked_on).days > 180:
             raise FetchBlocked("Source policy review is missing or older than 180 days")
-        origin = "https://" + (urlsplit(source.url).hostname or "")
-        robots = self._request(origin + "/robots.txt", source, {}, max_bytes=1024 * 1024)
-        if robots.status_code == 200:
-            rules = RobotFileParser()
-            rules.parse(robots.content.decode("utf-8", errors="replace").splitlines())
-            if not rules.can_fetch(USER_AGENT, source.url):
+        policies: dict[str, RobotFileParser | None] = {}
+
+        def authorize(url: str) -> None:
+            host = urlsplit(url).hostname or ""
+            if host not in policies:
+                robots = self._request("https://" + host + "/robots.txt", source, {}, max_bytes=1024 * 1024)
+                if robots.status_code == 200:
+                    text = robots.content.decode("utf-8", errors="replace")
+                    if re.search(r"<\s*(?:!doctype|html|body)", text, re.I):
+                        raise FetchBlocked("robots.txt returned an HTML challenge")
+                    rules = RobotFileParser()
+                    rules.parse(text.splitlines())
+                    policies[host] = rules
+                    delay = rules.crawl_delay(USER_AGENT) or 0
+                    rate = rules.request_rate(USER_AGENT)
+                    interval = rate.seconds / rate.requests if rate else 0
+                    if max(delay, interval) > 60:
+                        raise FetchBlocked("Robots crawl interval exceeds interactive refresh budget")
+                    self.host_intervals[host] = max(source.minimum_interval_seconds, delay, interval)
+                elif robots.status_code == 404:
+                    policies[host] = None
+                else:
+                    raise FetchBlocked("robots.txt could not be verified")
+            rules = policies[host]
+            if rules is not None and not rules.can_fetch(USER_AGENT, url):
                 raise FetchBlocked("robots.txt disallows source access")
-            crawl_delay = rules.crawl_delay(USER_AGENT)
-            request_rate = rules.request_rate(USER_AGENT)
-            if crawl_delay:
-                self._pace(urlsplit(source.url).hostname or "", max(source.minimum_interval_seconds, crawl_delay))
-            if request_rate:
-                self._pace(urlsplit(source.url).hostname or "", max(source.minimum_interval_seconds, request_rate.seconds / request_rate.requests))
-        elif robots.status_code != 404:
-            raise FetchBlocked("robots.txt could not be verified")
+
+        authorize(source.url)
         headers = {}
         if etag:
             headers["If-None-Match"] = etag
         elif last_modified:
             headers["If-Modified-Since"] = last_modified
-        result = self._request(source.url, source, headers, max_bytes=20 * 1024 * 1024)
+        result = self._request(source.url, source, headers, max_bytes=20 * 1024 * 1024, authorize=authorize)
         if result.status_code not in (200, 304):
             raise FetchBlocked(f"Source returned HTTP {result.status_code}")
         if result.status_code == 200 and result.media_type not in ("text/html", "application/xhtml+xml", "application/pdf"):

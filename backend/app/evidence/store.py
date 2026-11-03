@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Any
 from uuid import uuid4
 
@@ -108,6 +108,8 @@ class EvidenceStore:
             state = json.loads(state_row["payload"]) if state_row else {}
             if document.content_sha256 != review.content_sha256:
                 raise ValueError("Review hash does not match document")
+            if review.reviewed_at < document.checked_at:
+                raise ValueError("Review cannot predate verification of its evidence")
             if state.get("latest_document_id") != document.id:
                 raise ValueError("Only the latest source revision can be reviewed")
             if document.review_status != ReviewStatus.PENDING:
@@ -136,12 +138,11 @@ class EvidenceStore:
                 continue
             document = self.document(active)
             last_success = state.get("last_success_at")
-            from datetime import datetime
-
             fresh = last_success and now_utc() - datetime.fromisoformat(last_success) <= timedelta(hours=source.refresh_hours)
             # A detected unreviewed change invalidates the old revision for current answers.
             current = active == state.get("latest_document_id") and not state.get("error")
-            if document.review_status == ReviewStatus.APPROVED and (include_stale or (fresh and current)):
+            permitted = source.reuse_allowed if document.capture_method == "http" else source.factual_notes_allowed
+            if permitted and document.review_status == ReviewStatus.APPROVED and (include_stale or (fresh and current)):
                 documents.append(document)
         return documents
 
@@ -176,3 +177,13 @@ class EvidenceStore:
         if not row:
             raise KeyError(job_id)
         return RefreshJob.model_validate_json(row["payload"])
+
+    def recover_job(self, job_id: str) -> RefreshJob:
+        job = self.job(job_id)
+        if job.status not in ("queued", "running"):
+            raise ValueError("Only an interrupted active job can be recovered")
+        job.status = "failed"
+        job.finished_at = now_utc()
+        job.results.append({"status": "failed", "error": "Operator marked interrupted job failed"})
+        self.save_job(job)
+        return job
