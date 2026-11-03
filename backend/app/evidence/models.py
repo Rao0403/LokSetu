@@ -58,6 +58,7 @@ class SourceSpec(EvidenceModel):
     policy_checked_on: date | None = None
     policy_notes: str = "Access and reuse require review."
     reuse_allowed: bool = False
+    factual_notes_allowed: bool = False
     permission_reference: str | None = None
     refresh_hours: int = Field(default=168, ge=1, le=8760)
     minimum_interval_seconds: float = Field(default=2, ge=1, le=60)
@@ -126,6 +127,8 @@ class SourceDocument(EvidenceModel):
     raw_object_uri: str
     media_type: str
     parser_version: str
+    capture_method: str = Field(default="http", pattern=r"^(http|manual_note)$")
+    verification_scope: str = "Downloaded source bytes; policy facts require review."
     etag: str | None = None
     last_modified: str | None = None
     review_status: ReviewStatus = ReviewStatus.PENDING

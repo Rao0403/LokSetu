@@ -20,7 +20,7 @@ class LocalSnapshots:
 
     def put(self, content: bytes, media_type: str) -> str:
         self.root.mkdir(parents=True, exist_ok=True)
-        suffix = ".pdf" if media_type == "application/pdf" else ".html"
+        suffix = {"application/pdf": ".pdf", "text/plain": ".txt"}.get(media_type, ".html")
         name = hashlib.sha256(content).hexdigest() + suffix
         destination = self.root / name
         if not destination.exists():
