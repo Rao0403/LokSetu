@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.0",
+  "reviews": [
+    {
+      "schema_version": "1.0",
+      "id": "section2-pib-pm-kisan-0390ebb5bd6d",
+      "document_id": "pib-pm-kisan.0390ebb5bd6dc3eac696b7e5b3a513149e7372eca7112490beb11ccfd2e59f33",
+      "content_sha256": "0390ebb5bd6dc3eac696b7e5b3a513149e7372eca7112490beb11ccfd2e59f33",
+      "decision": "approved",
+      "reviewer": "codex-assisted-source-review",
+      "review_method": "assisted",
+      "notes": "Source checked on 2026-11-03. Approve only the independently worded factual note with its verification limits; no full-document reuse permission, deadline, or individual eligibility determination is asserted. The release establishes benefit and continuation context. It does not establish all eligibility exclusions, document requirements, or an individual entitlement.",
+      "reviewed_at": "2026-11-03T18:09:29+00:00"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "section2-pib-pm-usp-b94169b41ae6",
+      "document_id": "pib-pm-usp.b94169b41ae60f97e00c67a45fb490528e968a503713ca6a757cd142acc9dd4e",
+      "content_sha256": "b94169b41ae60f97e00c67a45fb490528e968a503713ca6a757cd142acc9dd4e",
+      "decision": "approved",
+      "reviewer": "codex-assisted-source-review",
+      "review_method": "assisted",
+      "notes": "Source checked on 2026-11-03. Approve only the independently worded factual note with its verification limits; no full-document reuse permission, deadline, or individual eligibility determination is asserted. Only PM-USP CSSS identity, administration and purpose are verified. NSP is a portal, not a single scholarship. Award rates, full eligibility and the current application deadline remain unverified.",
+      "reviewed_at": "2026-11-03T18:09:29+00:00"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "section2-pib-pmjay-9b506da4a34e",
+      "document_id": "pib-pmjay.9b506da4a34ee1ca5e6235a7dd3776c1ce8e47df5a4b6e19fdcdc76ce62d05a1",
+      "content_sha256": "9b506da4a34ee1ca5e6235a7dd3776c1ce8e47df5a4b6e19fdcdc76ce62d05a1",
+      "decision": "approved",
+      "reviewer": "codex-assisted-source-review",
+      "review_method": "assisted",
+      "notes": "Source checked on 2026-11-03. Approve only the independently worded factual note with its verification limits; no full-document reuse permission, deadline, or individual eligibility determination is asserted. Explanatory government publication; neither an individual eligibility determination nor a complete list of treatment packages.",
+      "reviewed_at": "2026-11-03T18:09:29+00:00"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "section2-pib-pmayg-ede30ccf9b8f",
+      "document_id": "pib-pmayg.ede30ccf9b8f2ac365eaffba84b4526ae3e9e548c4b8edcb212989333d411fd6",
+      "content_sha256": "ede30ccf9b8f2ac365eaffba84b4526ae3e9e548c4b8edcb212989333d411fd6",
+      "decision": "approved",
+      "reviewer": "codex-assisted-source-review",
+      "review_method": "assisted",
+      "notes": "Source checked on 2026-11-03. Approve only the independently worded factual note with its verification limits; no full-document reuse permission, deadline, or individual eligibility determination is asserted. Historical approval only. This note cannot establish current application availability or unconditional continuation after March 2026.",
+      "reviewed_at": "2026-11-03T18:09:29+00:00"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "section2-mumbai-income-3828ec695ce7",
+      "document_id": "mumbai-income.3828ec695ce7b8781d46c49809492cbd6273253c7d4ff1653ae9a55627db8851",
+      "content_sha256": "3828ec695ce7b8781d46c49809492cbd6273253c7d4ff1653ae9a55627db8851",
+      "decision": "approved",
+      "reviewer": "codex-assisted-source-review",
+      "review_method": "assisted",
+      "notes": "Source checked on 2026-11-03. Approve only the independently worded factual note with its verification limits; no full-document reuse permission, deadline, or individual eligibility determination is asserted. Independently worded English factual note from the accessible district FAQ. No original page snapshot retained. Not a statewide exhaustive checklist, verified deadline, or eligibility rule.",
+      "reviewed_at": "2026-11-03T18:09:29+00:00"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "section2-mumbai-caste-a777131948e4",
+      "document_id": "mumbai-caste.a777131948e4c0b5c11ed275e7f514e0399adae3d04b44da11e74d5822261a0e",
+      "content_sha256": "a777131948e4c0b5c11ed275e7f514e0399adae3d04b44da11e74d5822261a0e",
+      "decision": "approved",
+      "reviewer": "codex-assisted-source-review",
+      "review_method": "assisted",
+      "notes": "Source checked on 2026-11-03. Approve only the independently worded factual note with its verification limits; no full-document reuse permission, deadline, or individual eligibility determination is asserted. Independently worded English factual note from district FAQ. No original page snapshot retained. Statewide documentary sufficiency and statutory timelines require governing rules.",
+      "reviewed_at": "2026-11-03T18:09:29+00:00"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "section2-maharashtra-sc-scholarship-ac265b42daf3",
+      "document_id": "maharashtra-sc-scholarship.ac265b42daf32c9f31c132a24abb8ac1140a80950c68b9163a45910871b5ead8",
+      "content_sha256": "ac265b42daf32c9f31c132a24abb8ac1140a80950c68b9163a45910871b5ead8",
+      "decision": "approved",
+      "reviewer": "codex-assisted-source-review",
+      "review_method": "assisted",
+      "notes": "Source checked on 2026-11-03. Approve only the independently worded factual note with its verification limits; no full-document reuse permission, deadline, or individual eligibility determination is asserted. Independently worded factual note. Covers this specific SC/Navbouddha scholarship only; not all MahaDBT scholarships. The scheme date displayed is not treated as publication date. Current academic-year deadline and full document checklist remain unverified.",
+      "reviewed_at": "2026-11-03T18:09:29+00:00"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "section2-koppal-ajsk-b25d9b9f0854",
+      "document_id": "koppal-ajsk.b25d9b9f0854ed20bf05d41e863b23f535e3fb748d3ac2d932f4350293388cec",
+      "content_sha256": "b25d9b9f0854ed20bf05d41e863b23f535e3fb748d3ac2d932f4350293388cec",
+      "decision": "approved",
+      "reviewer": "codex-assisted-source-review",
+      "review_method": "assisted",
+      "notes": "Source checked on 2026-11-03. Approve only the independently worded factual note with its verification limits; no full-document reuse permission, deadline, or individual eligibility determination is asserted. Independently worded factual note; source establishes service identity and issuing department only. Documents, fees, eligibility, present portal URL and processing timelines require further authoritative evidence.",
+      "reviewed_at": "2026-11-03T18:09:29+00:00"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "section2-chamarajanagar-gruha-lakshmi-a0d72a3d7c7f",
+      "document_id": "chamarajanagar-gruha-lakshmi.a0d72a3d7c7fffcb65b791f7141c499fd3ccf346636ba9170b47693dd2543289",
+      "content_sha256": "a0d72a3d7c7fffcb65b791f7141c499fd3ccf346636ba9170b47693dd2543289",
+      "decision": "approved",
+      "reviewer": "codex-assisted-source-review",
+      "review_method": "assisted",
+      "notes": "Source checked on 2026-11-03. Approve only the independently worded factual note with its verification limits; no full-document reuse permission, deadline, or individual eligibility determination is asserted. Independently worded factual note from a district summary. The summary omits exclusions; do not infer that every woman or household qualifies. Current WCD orders and application status must be verified separately.",
+      "reviewed_at": "2026-11-03T18:09:29+00:00"
+    }
+  ]
+}

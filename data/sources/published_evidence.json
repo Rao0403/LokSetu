@@ -1,0 +1,536 @@
+{
+  "schema_version": "1.0",
+  "version": "1.0.0",
+  "exported_at": "2026-11-03T18:11:00.643944Z",
+  "registry_sha256": "eb3b230be464395be200886395103a878d96297dd985982cb3fd44ca3dc22722",
+  "documents": [
+    {
+      "schema_version": "1.0",
+      "id": "pib-pm-kisan.0390ebb5bd6dc3eac696b7e5b3a513149e7372eca7112490beb11ccfd2e59f33",
+      "source_id": "pib-pm-kisan",
+      "url": "https://www.pib.gov.in/newsite/erelcontent.aspx?lang=2&reg=48&relid=292444",
+      "final_url": "https://www.pib.gov.in/newsite/erelcontent.aspx?lang=2&reg=48&relid=292444",
+      "publisher": "Ministry of Agriculture and Farmers Welfare / PIB",
+      "jurisdiction": "central",
+      "state": null,
+      "service_ids": [
+        "central-pm-kisan"
+      ],
+      "language": "en",
+      "fetched_at": "2026-11-03T18:06:00Z",
+      "checked_at": "2026-11-03T18:06:00Z",
+      "published_on": null,
+      "effective_on": null,
+      "content_sha256": "0390ebb5bd6dc3eac696b7e5b3a513149e7372eca7112490beb11ccfd2e59f33",
+      "extracted_sha256": "50eb03156ccd4c871e56273f20e4b4c65f35175226bfc301b379e99ac247b718",
+      "raw_object_uri": "snapshot://0390ebb5bd6dc3eac696b7e5b3a513149e7372eca7112490beb11ccfd2e59f33.txt",
+      "media_type": "text/plain",
+      "parser_version": "1.0.0",
+      "capture_method": "manual_note",
+      "verification_scope": "The release establishes benefit and continuation context. It does not establish all eligibility exclusions, document requirements, or an individual entitlement.",
+      "etag": null,
+      "last_modified": null,
+      "review_status": "approved",
+      "warnings": [
+        "Manual factual note: hashes identify the research note, not original government response bytes."
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "id": "pib-pm-usp.b94169b41ae60f97e00c67a45fb490528e968a503713ca6a757cd142acc9dd4e",
+      "source_id": "pib-pm-usp",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2294003&lang=1&reg=6",
+      "final_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2294003&lang=1&reg=6",
+      "publisher": "Ministry of Education / PIB",
+      "jurisdiction": "central",
+      "state": null,
+      "service_ids": [
+        "central-national-scholarship-portal"
+      ],
+      "language": "en",
+      "fetched_at": "2026-11-03T18:06:00Z",
+      "checked_at": "2026-11-03T18:06:00Z",
+      "published_on": null,
+      "effective_on": null,
+      "content_sha256": "b94169b41ae60f97e00c67a45fb490528e968a503713ca6a757cd142acc9dd4e",
+      "extracted_sha256": "d07bb6849a42d795c048cf051d16e93df55c0f5fdbb4cda35eca7c25e71fcf12",
+      "raw_object_uri": "snapshot://b94169b41ae60f97e00c67a45fb490528e968a503713ca6a757cd142acc9dd4e.txt",
+      "media_type": "text/plain",
+      "parser_version": "1.0.0",
+      "capture_method": "manual_note",
+      "verification_scope": "Only PM-USP CSSS identity, administration and purpose are verified. NSP is a portal, not a single scholarship. Award rates, full eligibility and the current application deadline remain unverified.",
+      "etag": null,
+      "last_modified": null,
+      "review_status": "approved",
+      "warnings": [
+        "Manual factual note: hashes identify the research note, not original government response bytes."
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "id": "pib-pmjay.9b506da4a34ee1ca5e6235a7dd3776c1ce8e47df5a4b6e19fdcdc76ce62d05a1",
+      "source_id": "pib-pmjay",
+      "url": "https://www.pib.gov.in/PressNoteDetails.aspx?ModuleId=3&NoteId=160081&lang=3&reg=3",
+      "final_url": "https://www.pib.gov.in/PressNoteDetails.aspx?ModuleId=3&NoteId=160081&lang=3&reg=3",
+      "publisher": "Press Information Bureau, Government of India",
+      "jurisdiction": "central",
+      "state": null,
+      "service_ids": [
+        "central-pmjay"
+      ],
+      "language": "en",
+      "fetched_at": "2026-11-03T18:06:00Z",
+      "checked_at": "2026-11-03T18:06:00Z",
+      "published_on": null,
+      "effective_on": null,
+      "content_sha256": "9b506da4a34ee1ca5e6235a7dd3776c1ce8e47df5a4b6e19fdcdc76ce62d05a1",
+      "extracted_sha256": "4ed388a68668ed18cf3b7b2eb9826a82f1c09943b90273d021b446c87a1b1136",
+      "raw_object_uri": "snapshot://9b506da4a34ee1ca5e6235a7dd3776c1ce8e47df5a4b6e19fdcdc76ce62d05a1.txt",
+      "media_type": "text/plain",
+      "parser_version": "1.0.0",
+      "capture_method": "manual_note",
+      "verification_scope": "Explanatory government publication; neither an individual eligibility determination nor a complete list of treatment packages.",
+      "etag": null,
+      "last_modified": null,
+      "review_status": "approved",
+      "warnings": [
+        "Manual factual note: hashes identify the research note, not original government response bytes."
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "id": "pib-pmayg.ede30ccf9b8f2ac365eaffba84b4526ae3e9e548c4b8edcb212989333d411fd6",
+      "source_id": "pib-pmayg",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2043921&lang=1&reg=3",
+      "final_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2043921&lang=1&reg=3",
+      "publisher": "Ministry of Rural Development / PIB",
+      "jurisdiction": "central",
+      "state": null,
+      "service_ids": [
+        "central-pmayg"
+      ],
+      "language": "en",
+      "fetched_at": "2026-11-03T18:06:00Z",
+      "checked_at": "2026-11-03T18:06:00Z",
+      "published_on": null,
+      "effective_on": null,
+      "content_sha256": "ede30ccf9b8f2ac365eaffba84b4526ae3e9e548c4b8edcb212989333d411fd6",
+      "extracted_sha256": "9146f8a3f13e2130c23ba41736a23fdc3ada273808d5dfaf49050ffbb928ae8d",
+      "raw_object_uri": "snapshot://ede30ccf9b8f2ac365eaffba84b4526ae3e9e548c4b8edcb212989333d411fd6.txt",
+      "media_type": "text/plain",
+      "parser_version": "1.0.0",
+      "capture_method": "manual_note",
+      "verification_scope": "Historical approval only. This note cannot establish current application availability or unconditional continuation after March 2026.",
+      "etag": null,
+      "last_modified": null,
+      "review_status": "approved",
+      "warnings": [
+        "Manual factual note: hashes identify the research note, not original government response bytes."
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "id": "mumbai-income.3828ec695ce7b8781d46c49809492cbd6273253c7d4ff1653ae9a55627db8851",
+      "source_id": "mumbai-income",
+      "url": "https://mumbaicity.gov.in/en/income-certificate/",
+      "final_url": "https://mumbaicity.gov.in/en/income-certificate/",
+      "publisher": "Mumbai City District Administration",
+      "jurisdiction": "state",
+      "state": "Maharashtra",
+      "service_ids": [
+        "mh-income-certificate"
+      ],
+      "language": "en",
+      "fetched_at": "2026-11-03T18:06:00Z",
+      "checked_at": "2026-11-03T18:06:00Z",
+      "published_on": null,
+      "effective_on": null,
+      "content_sha256": "3828ec695ce7b8781d46c49809492cbd6273253c7d4ff1653ae9a55627db8851",
+      "extracted_sha256": "7c3b6020fa2096c279ef52e5514bec05c110741c2b6aa6a0c8fcfc595b49a803",
+      "raw_object_uri": "snapshot://3828ec695ce7b8781d46c49809492cbd6273253c7d4ff1653ae9a55627db8851.txt",
+      "media_type": "text/plain",
+      "parser_version": "1.0.0",
+      "capture_method": "manual_note",
+      "verification_scope": "Independently worded English factual note from the accessible district FAQ. No original page snapshot retained. Not a statewide exhaustive checklist, verified deadline, or eligibility rule.",
+      "etag": null,
+      "last_modified": null,
+      "review_status": "approved",
+      "warnings": [
+        "Manual factual note: hashes identify the research note, not original government response bytes."
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "id": "mumbai-caste.a777131948e4c0b5c11ed275e7f514e0399adae3d04b44da11e74d5822261a0e",
+      "source_id": "mumbai-caste",
+      "url": "https://mumbaicity.gov.in/en/faq-for-caste-certificate/",
+      "final_url": "https://mumbaicity.gov.in/en/faq-for-caste-certificate/",
+      "publisher": "Mumbai City District Administration",
+      "jurisdiction": "state",
+      "state": "Maharashtra",
+      "service_ids": [
+        "mh-caste-certificate"
+      ],
+      "language": "en",
+      "fetched_at": "2026-11-03T18:06:00Z",
+      "checked_at": "2026-11-03T18:06:00Z",
+      "published_on": null,
+      "effective_on": null,
+      "content_sha256": "a777131948e4c0b5c11ed275e7f514e0399adae3d04b44da11e74d5822261a0e",
+      "extracted_sha256": "5e21830f1d203c1bc6fac5696b1884ed8398ba3583e8ce218f12643c83b93d31",
+      "raw_object_uri": "snapshot://a777131948e4c0b5c11ed275e7f514e0399adae3d04b44da11e74d5822261a0e.txt",
+      "media_type": "text/plain",
+      "parser_version": "1.0.0",
+      "capture_method": "manual_note",
+      "verification_scope": "Independently worded English factual note from district FAQ. No original page snapshot retained. Statewide documentary sufficiency and statutory timelines require governing rules.",
+      "etag": null,
+      "last_modified": null,
+      "review_status": "approved",
+      "warnings": [
+        "Manual factual note: hashes identify the research note, not original government response bytes."
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "id": "maharashtra-sc-scholarship.ac265b42daf32c9f31c132a24abb8ac1140a80950c68b9163a45910871b5ead8",
+      "source_id": "maharashtra-sc-scholarship",
+      "url": "https://sjsa.maharashtra.gov.in/en/scheme/government-of-india-post-matric-scholarship-scheme/",
+      "final_url": "https://sjsa.maharashtra.gov.in/en/scheme/government-of-india-post-matric-scholarship-scheme/",
+      "publisher": "Social Justice and Special Assistance Department, Maharashtra",
+      "jurisdiction": "state",
+      "state": "Maharashtra",
+      "service_ids": [
+        "mh-mahadbt-scholarship"
+      ],
+      "language": "en",
+      "fetched_at": "2026-11-03T18:06:00Z",
+      "checked_at": "2026-11-03T18:06:00Z",
+      "published_on": null,
+      "effective_on": null,
+      "content_sha256": "ac265b42daf32c9f31c132a24abb8ac1140a80950c68b9163a45910871b5ead8",
+      "extracted_sha256": "8cb3c1aae7bad6f4ead0208f8833606c6b45a07faf2cf1f16a1cec20f671b4ef",
+      "raw_object_uri": "snapshot://ac265b42daf32c9f31c132a24abb8ac1140a80950c68b9163a45910871b5ead8.txt",
+      "media_type": "text/plain",
+      "parser_version": "1.0.0",
+      "capture_method": "manual_note",
+      "verification_scope": "Independently worded factual note. Covers this specific SC/Navbouddha scholarship only; not all MahaDBT scholarships. The scheme date displayed is not treated as publication date. Current academic-year deadline and full document checklist remain unverified.",
+      "etag": null,
+      "last_modified": null,
+      "review_status": "approved",
+      "warnings": [
+        "Manual factual note: hashes identify the research note, not original government response bytes."
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "id": "koppal-ajsk.b25d9b9f0854ed20bf05d41e863b23f535e3fb748d3ac2d932f4350293388cec",
+      "source_id": "koppal-ajsk",
+      "url": "https://koppal.nic.in/en/service/certificates-ajsk/",
+      "final_url": "https://koppal.nic.in/en/service/certificates-ajsk/",
+      "publisher": "Koppal District Administration",
+      "jurisdiction": "state",
+      "state": "Karnataka",
+      "service_ids": [
+        "ka-income-certificate",
+        "ka-caste-certificate"
+      ],
+      "language": "en",
+      "fetched_at": "2026-11-03T18:06:00Z",
+      "checked_at": "2026-11-03T18:06:00Z",
+      "published_on": null,
+      "effective_on": null,
+      "content_sha256": "b25d9b9f0854ed20bf05d41e863b23f535e3fb748d3ac2d932f4350293388cec",
+      "extracted_sha256": "929a34aeb41a12bdb46cabeb34c45151e6dc48607ae9c00535119d29ce1dc259",
+      "raw_object_uri": "snapshot://b25d9b9f0854ed20bf05d41e863b23f535e3fb748d3ac2d932f4350293388cec.txt",
+      "media_type": "text/plain",
+      "parser_version": "1.0.0",
+      "capture_method": "manual_note",
+      "verification_scope": "Independently worded factual note; source establishes service identity and issuing department only. Documents, fees, eligibility, present portal URL and processing timelines require further authoritative evidence.",
+      "etag": null,
+      "last_modified": null,
+      "review_status": "approved",
+      "warnings": [
+        "Manual factual note: hashes identify the research note, not original government response bytes."
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "id": "chamarajanagar-gruha-lakshmi.a0d72a3d7c7fffcb65b791f7141c499fd3ccf346636ba9170b47693dd2543289",
+      "source_id": "chamarajanagar-gruha-lakshmi",
+      "url": "https://chamrajnagar.nic.in/en/welfareschemes/",
+      "final_url": "https://chamrajnagar.nic.in/en/welfareschemes/",
+      "publisher": "Chamarajanagar District Administration",
+      "jurisdiction": "state",
+      "state": "Karnataka",
+      "service_ids": [
+        "ka-gruha-lakshmi"
+      ],
+      "language": "en",
+      "fetched_at": "2026-11-03T18:06:00Z",
+      "checked_at": "2026-11-03T18:06:00Z",
+      "published_on": null,
+      "effective_on": null,
+      "content_sha256": "a0d72a3d7c7fffcb65b791f7141c499fd3ccf346636ba9170b47693dd2543289",
+      "extracted_sha256": "1b612fddb9e696e295a0d384cd769eacbda40a6736aef142b5f96496ac6ece9d",
+      "raw_object_uri": "snapshot://a0d72a3d7c7fffcb65b791f7141c499fd3ccf346636ba9170b47693dd2543289.txt",
+      "media_type": "text/plain",
+      "parser_version": "1.0.0",
+      "capture_method": "manual_note",
+      "verification_scope": "Independently worded factual note from a district summary. The summary omits exclusions; do not infer that every woman or household qualifies. Current WCD orders and application status must be verified separately.",
+      "etag": null,
+      "last_modified": null,
+      "review_status": "approved",
+      "warnings": [
+        "Manual factual note: hashes identify the research note, not original government response bytes."
+      ]
+    }
+  ],
+  "chunks": [
+    {
+      "schema_version": "1.0",
+      "id": "pib-pm-kisan.0390ebb5bd6dc3eac696b7e5b3a513149e7372eca7112490beb11ccfd2e59f33.0",
+      "document_id": "pib-pm-kisan.0390ebb5bd6dc3eac696b7e5b3a513149e7372eca7112490beb11ccfd2e59f33",
+      "source_id": "pib-pm-kisan",
+      "service_ids": [
+        "central-pm-kisan"
+      ],
+      "section": "Benefit and scope",
+      "page": null,
+      "ordinal": 0,
+      "language": "en",
+      "text": "The 31 July 2026 Cabinet release describes PM-KISAN support of INR 6,000 annually for eligible landholding farmer families, paid in three equal bank transfers. The announcement covers continuation from 2026-27 to 2030-31.",
+      "text_sha256": "4f676125ae3064fb7ad7f422f363bb5252e639b538a082543894df3a16f634b5",
+      "review_status": "approved"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "pib-pm-usp.b94169b41ae60f97e00c67a45fb490528e968a503713ca6a757cd142acc9dd4e.0",
+      "document_id": "pib-pm-usp.b94169b41ae60f97e00c67a45fb490528e968a503713ca6a757cd142acc9dd4e",
+      "source_id": "pib-pm-usp",
+      "service_ids": [
+        "central-national-scholarship-portal"
+      ],
+      "section": "Specific scholarship identity",
+      "page": null,
+      "ordinal": 0,
+      "language": "en",
+      "text": "The Ministry of Education identifies the PM-USP Central Sector Scheme of Scholarship for College and University Students as a Department of Higher Education scholarship for eligible students from economically weaker families pursuing higher education.",
+      "text_sha256": "64e96a4db2556598a2bc459bfdaa3dff56cec4baa8af51401ad4b4d2ea7a84a0",
+      "review_status": "approved"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "pib-pmjay.9b506da4a34ee1ca5e6235a7dd3776c1ce8e47df5a4b6e19fdcdc76ce62d05a1.0",
+      "document_id": "pib-pmjay.9b506da4a34ee1ca5e6235a7dd3776c1ce8e47df5a4b6e19fdcdc76ce62d05a1",
+      "source_id": "pib-pmjay",
+      "service_ids": [
+        "central-pmjay"
+      ],
+      "section": "Coverage and verification",
+      "page": null,
+      "ordinal": 0,
+      "language": "en",
+      "text": "The 22 September 2026 PIB note describes PM-JAY as cashless secondary and tertiary hospital care with annual family coverage up to INR 500,000. It records coverage expansion to senior citizens aged 70 and above. Individual inclusion must be checked through official beneficiary verification.",
+      "text_sha256": "3bbe05c704c20ad15d5870fcd0e33555acadb78791ab14adca4645c09b6099a2",
+      "review_status": "approved"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "pib-pmayg.ede30ccf9b8f2ac365eaffba84b4526ae3e9e548c4b8edcb212989333d411fd6.0",
+      "document_id": "pib-pmayg.ede30ccf9b8f2ac365eaffba84b4526ae3e9e548c4b8edcb212989333d411fd6",
+      "source_id": "pib-pmayg",
+      "service_ids": [
+        "central-pmayg"
+      ],
+      "section": "Historical Cabinet decision",
+      "page": null,
+      "ordinal": 0,
+      "language": "en",
+      "text": "The 9 August 2024 Cabinet release describes two crore additional rural houses, assistance of INR 120,000 in plains and INR 130,000 in specified northeastern and hill regions, and beneficiary selection using updated Awaas+ lists and remaining eligible SECC households. Continuation beyond March 2026 was conditional on evaluation and reappraisal.",
+      "text_sha256": "8316ccfae7ac916b50f421620b187474ed54cd9ec6d8d8f00693c912ec1790ab",
+      "review_status": "approved"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "mumbai-income.3828ec695ce7b8781d46c49809492cbd6273253c7d4ff1653ae9a55627db8851.0",
+      "document_id": "mumbai-income.3828ec695ce7b8781d46c49809492cbd6273253c7d4ff1653ae9a55627db8851",
+      "source_id": "mumbai-income",
+      "service_ids": [
+        "mh-income-certificate"
+      ],
+      "section": "District service guidance",
+      "page": null,
+      "ordinal": 0,
+      "language": "en",
+      "text": "Mumbai City's Marathi FAQ describes an income certificate as government certification of annual individual or family income. It identifies Aaple Sarkar as an online application route, and tehsil offices or service centres as offline routes. Income evidence can include salary records, income-tax returns, bank statements or land records, depending on circumstances.",
+      "text_sha256": "6830f2a99ab96328a485b6df15155103f530593bedc2b3bb44da22bf721cd2c0",
+      "review_status": "approved"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "mumbai-caste.a777131948e4c0b5c11ed275e7f514e0399adae3d04b44da11e74d5822261a0e.0",
+      "document_id": "mumbai-caste.a777131948e4c0b5c11ed275e7f514e0399adae3d04b44da11e74d5822261a0e",
+      "source_id": "mumbai-caste",
+      "service_ids": [
+        "mh-caste-certificate"
+      ],
+      "section": "District service guidance",
+      "page": null,
+      "ordinal": 0,
+      "language": "en",
+      "text": "Mumbai City's Marathi FAQ identifies the Revenue Department's tehsildar, SDO or collectorate as issuing authorities. It directs applicants to revenue offices and service centres. A parent's or relative's caste certificate is listed where available. The certificate supports purposes such as education, employment and reserved benefits.",
+      "text_sha256": "04113d8ec05f52214a369fcd6c0490cb58b538c25c181ccb6589295769cf86f2",
+      "review_status": "approved"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "maharashtra-sc-scholarship.ac265b42daf32c9f31c132a24abb8ac1140a80950c68b9163a45910871b5ead8.0",
+      "document_id": "maharashtra-sc-scholarship.ac265b42daf32c9f31c132a24abb8ac1140a80950c68b9163a45910871b5ead8",
+      "source_id": "maharashtra-sc-scholarship",
+      "service_ids": [
+        "mh-mahadbt-scholarship"
+      ],
+      "section": "Specific scholarship criteria and route",
+      "page": null,
+      "ordinal": 0,
+      "language": "en",
+      "text": "The Maharashtra department page describes its Government of India Post-Matric Scholarship for SC or Navbouddha students resident in Maharashtra and studying above Class 10. It states parental or guardian annual income up to INR 250,000 for full scholarship, with maintenance allowance and approved educational fees. The application route is MahaDBT.",
+      "text_sha256": "874be48d2b32bc5893369ee4ba92dd8b14ac0664ce17def4c0f0c003019ab58b",
+      "review_status": "approved"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "koppal-ajsk.b25d9b9f0854ed20bf05d41e863b23f535e3fb748d3ac2d932f4350293388cec.0",
+      "document_id": "koppal-ajsk.b25d9b9f0854ed20bf05d41e863b23f535e3fb748d3ac2d932f4350293388cec",
+      "source_id": "koppal-ajsk",
+      "service_ids": [
+        "ka-income-certificate",
+        "ka-caste-certificate"
+      ],
+      "section": "Service identity and responsible department",
+      "page": null,
+      "ordinal": 0,
+      "language": "en",
+      "text": "Koppal's official AJSK page identifies caste certificates, income certificates and combined caste-and-income certificates as Revenue Department services delivered through Atalji Janasnehi Kendras.",
+      "text_sha256": "ca968e4f26cdbe28c8067b51dd2a8e77f33f42d8ad4a6361760be02a3e71b881",
+      "review_status": "approved"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "chamarajanagar-gruha-lakshmi.a0d72a3d7c7fffcb65b791f7141c499fd3ccf346636ba9170b47693dd2543289.0",
+      "document_id": "chamarajanagar-gruha-lakshmi.a0d72a3d7c7fffcb65b791f7141c499fd3ccf346636ba9170b47693dd2543289",
+      "source_id": "chamarajanagar-gruha-lakshmi",
+      "service_ids": [
+        "ka-gruha-lakshmi"
+      ],
+      "section": "Benefit summary and limitations",
+      "page": null,
+      "ordinal": 0,
+      "language": "en",
+      "text": "Chamarajanagar's welfare-schemes page places Gruha Lakshmi under Women and Child Development and describes monthly bank-transfer assistance of INR 2,000 for women heading households.",
+      "text_sha256": "d56094b6892486d0a275a89c8352d13a699e3b10e369b4d8926e46da6ff65037",
+      "review_status": "approved"
+    }
+  ],
+  "reviews": [
+    {
+      "schema_version": "1.0",
+      "id": "section2-chamarajanagar-gruha-lakshmi-a0d72a3d7c7f",
+      "document_id": "chamarajanagar-gruha-lakshmi.a0d72a3d7c7fffcb65b791f7141c499fd3ccf346636ba9170b47693dd2543289",
+      "content_sha256": "a0d72a3d7c7fffcb65b791f7141c499fd3ccf346636ba9170b47693dd2543289",
+      "decision": "approved",
+      "reviewer": "codex-assisted-source-review",
+      "review_method": "assisted",
+      "notes": "Source checked on 2026-11-03. Approve only the independently worded factual note with its verification limits; no full-document reuse permission, deadline, or individual eligibility determination is asserted. Independently worded factual note from a district summary. The summary omits exclusions; do not infer that every woman or household qualifies. Current WCD orders and application status must be verified separately.",
+      "reviewed_at": "2026-11-03T18:09:29Z"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "section2-koppal-ajsk-b25d9b9f0854",
+      "document_id": "koppal-ajsk.b25d9b9f0854ed20bf05d41e863b23f535e3fb748d3ac2d932f4350293388cec",
+      "content_sha256": "b25d9b9f0854ed20bf05d41e863b23f535e3fb748d3ac2d932f4350293388cec",
+      "decision": "approved",
+      "reviewer": "codex-assisted-source-review",
+      "review_method": "assisted",
+      "notes": "Source checked on 2026-11-03. Approve only the independently worded factual note with its verification limits; no full-document reuse permission, deadline, or individual eligibility determination is asserted. Independently worded factual note; source establishes service identity and issuing department only. Documents, fees, eligibility, present portal URL and processing timelines require further authoritative evidence.",
+      "reviewed_at": "2026-11-03T18:09:29Z"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "section2-maharashtra-sc-scholarship-ac265b42daf3",
+      "document_id": "maharashtra-sc-scholarship.ac265b42daf32c9f31c132a24abb8ac1140a80950c68b9163a45910871b5ead8",
+      "content_sha256": "ac265b42daf32c9f31c132a24abb8ac1140a80950c68b9163a45910871b5ead8",
+      "decision": "approved",
+      "reviewer": "codex-assisted-source-review",
+      "review_method": "assisted",
+      "notes": "Source checked on 2026-11-03. Approve only the independently worded factual note with its verification limits; no full-document reuse permission, deadline, or individual eligibility determination is asserted. Independently worded factual note. Covers this specific SC/Navbouddha scholarship only; not all MahaDBT scholarships. The scheme date displayed is not treated as publication date. Current academic-year deadline and full document checklist remain unverified.",
+      "reviewed_at": "2026-11-03T18:09:29Z"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "section2-mumbai-caste-a777131948e4",
+      "document_id": "mumbai-caste.a777131948e4c0b5c11ed275e7f514e0399adae3d04b44da11e74d5822261a0e",
+      "content_sha256": "a777131948e4c0b5c11ed275e7f514e0399adae3d04b44da11e74d5822261a0e",
+      "decision": "approved",
+      "reviewer": "codex-assisted-source-review",
+      "review_method": "assisted",
+      "notes": "Source checked on 2026-11-03. Approve only the independently worded factual note with its verification limits; no full-document reuse permission, deadline, or individual eligibility determination is asserted. Independently worded English factual note from district FAQ. No original page snapshot retained. Statewide documentary sufficiency and statutory timelines require governing rules.",
+      "reviewed_at": "2026-11-03T18:09:29Z"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "section2-mumbai-income-3828ec695ce7",
+      "document_id": "mumbai-income.3828ec695ce7b8781d46c49809492cbd6273253c7d4ff1653ae9a55627db8851",
+      "content_sha256": "3828ec695ce7b8781d46c49809492cbd6273253c7d4ff1653ae9a55627db8851",
+      "decision": "approved",
+      "reviewer": "codex-assisted-source-review",
+      "review_method": "assisted",
+      "notes": "Source checked on 2026-11-03. Approve only the independently worded factual note with its verification limits; no full-document reuse permission, deadline, or individual eligibility determination is asserted. Independently worded English factual note from the accessible district FAQ. No original page snapshot retained. Not a statewide exhaustive checklist, verified deadline, or eligibility rule.",
+      "reviewed_at": "2026-11-03T18:09:29Z"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "section2-pib-pm-kisan-0390ebb5bd6d",
+      "document_id": "pib-pm-kisan.0390ebb5bd6dc3eac696b7e5b3a513149e7372eca7112490beb11ccfd2e59f33",
+      "content_sha256": "0390ebb5bd6dc3eac696b7e5b3a513149e7372eca7112490beb11ccfd2e59f33",
+      "decision": "approved",
+      "reviewer": "codex-assisted-source-review",
+      "review_method": "assisted",
+      "notes": "Source checked on 2026-11-03. Approve only the independently worded factual note with its verification limits; no full-document reuse permission, deadline, or individual eligibility determination is asserted. The release establishes benefit and continuation context. It does not establish all eligibility exclusions, document requirements, or an individual entitlement.",
+      "reviewed_at": "2026-11-03T18:09:29Z"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "section2-pib-pm-usp-b94169b41ae6",
+      "document_id": "pib-pm-usp.b94169b41ae60f97e00c67a45fb490528e968a503713ca6a757cd142acc9dd4e",
+      "content_sha256": "b94169b41ae60f97e00c67a45fb490528e968a503713ca6a757cd142acc9dd4e",
+      "decision": "approved",
+      "reviewer": "codex-assisted-source-review",
+      "review_method": "assisted",
+      "notes": "Source checked on 2026-11-03. Approve only the independently worded factual note with its verification limits; no full-document reuse permission, deadline, or individual eligibility determination is asserted. Only PM-USP CSSS identity, administration and purpose are verified. NSP is a portal, not a single scholarship. Award rates, full eligibility and the current application deadline remain unverified.",
+      "reviewed_at": "2026-11-03T18:09:29Z"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "section2-pib-pmayg-ede30ccf9b8f",
+      "document_id": "pib-pmayg.ede30ccf9b8f2ac365eaffba84b4526ae3e9e548c4b8edcb212989333d411fd6",
+      "content_sha256": "ede30ccf9b8f2ac365eaffba84b4526ae3e9e548c4b8edcb212989333d411fd6",
+      "decision": "approved",
+      "reviewer": "codex-assisted-source-review",
+      "review_method": "assisted",
+      "notes": "Source checked on 2026-11-03. Approve only the independently worded factual note with its verification limits; no full-document reuse permission, deadline, or individual eligibility determination is asserted. Historical approval only. This note cannot establish current application availability or unconditional continuation after March 2026.",
+      "reviewed_at": "2026-11-03T18:09:29Z"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "section2-pib-pmjay-9b506da4a34e",
+      "document_id": "pib-pmjay.9b506da4a34ee1ca5e6235a7dd3776c1ce8e47df5a4b6e19fdcdc76ce62d05a1",
+      "content_sha256": "9b506da4a34ee1ca5e6235a7dd3776c1ce8e47df5a4b6e19fdcdc76ce62d05a1",
+      "decision": "approved",
+      "reviewer": "codex-assisted-source-review",
+      "review_method": "assisted",
+      "notes": "Source checked on 2026-11-03. Approve only the independently worded factual note with its verification limits; no full-document reuse permission, deadline, or individual eligibility determination is asserted. Explanatory government publication; neither an individual eligibility determination nor a complete list of treatment packages.",
+      "reviewed_at": "2026-11-03T18:09:29Z"
+    }
+  ]
+}

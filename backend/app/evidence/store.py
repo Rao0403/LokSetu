@@ -81,7 +81,8 @@ class EvidenceStore:
         state = self.state(document.source_id)
         state.update(
             latest_document_id=document.id, last_checked_at=document.checked_at.isoformat(),
-            last_success_at=document.checked_at.isoformat(), last_status="fetched", error=None,
+            last_success_at=document.checked_at.isoformat(),
+            last_status="fetched" if document.capture_method == "http" else "manual_note", error=None,
         )
         with self.database.session() as connection:
             connection.execute(

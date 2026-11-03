@@ -1,0 +1,114 @@
+{
+  "schema_version": "1.0",
+  "review_method": "assisted",
+  "notes": [
+    {
+      "source_id": "pib-pm-kisan",
+      "verified_at": "2026-11-03T18:06:00+00:00",
+      "content_language": "en",
+      "sections": [
+        {
+          "section": "Benefit and scope",
+          "text": "The 31 July 2026 Cabinet release describes PM-KISAN support of INR 6,000 annually for eligible landholding farmer families, paid in three equal bank transfers. The announcement covers continuation from 2026-27 to 2030-31."
+        }
+      ],
+      "verification_scope": "The release establishes benefit and continuation context. It does not establish all eligibility exclusions, document requirements, or an individual entitlement."
+    },
+    {
+      "source_id": "pib-pm-usp",
+      "verified_at": "2026-11-03T18:06:00+00:00",
+      "content_language": "en",
+      "sections": [
+        {
+          "section": "Specific scholarship identity",
+          "text": "The Ministry of Education identifies the PM-USP Central Sector Scheme of Scholarship for College and University Students as a Department of Higher Education scholarship for eligible students from economically weaker families pursuing higher education."
+        }
+      ],
+      "verification_scope": "Only PM-USP CSSS identity, administration and purpose are verified. NSP is a portal, not a single scholarship. Award rates, full eligibility and the current application deadline remain unverified."
+    },
+    {
+      "source_id": "pib-pmjay",
+      "verified_at": "2026-11-03T18:06:00+00:00",
+      "content_language": "en",
+      "sections": [
+        {
+          "section": "Coverage and verification",
+          "text": "The 22 September 2026 PIB note describes PM-JAY as cashless secondary and tertiary hospital care with annual family coverage up to INR 500,000. It records coverage expansion to senior citizens aged 70 and above. Individual inclusion must be checked through official beneficiary verification."
+        }
+      ],
+      "verification_scope": "Explanatory government publication; neither an individual eligibility determination nor a complete list of treatment packages."
+    },
+    {
+      "source_id": "pib-pmayg",
+      "verified_at": "2026-11-03T18:06:00+00:00",
+      "content_language": "en",
+      "sections": [
+        {
+          "section": "Historical Cabinet decision",
+          "text": "The 9 August 2024 Cabinet release describes two crore additional rural houses, assistance of INR 120,000 in plains and INR 130,000 in specified northeastern and hill regions, and beneficiary selection using updated Awaas+ lists and remaining eligible SECC households. Continuation beyond March 2026 was conditional on evaluation and reappraisal."
+        }
+      ],
+      "verification_scope": "Historical approval only. This note cannot establish current application availability or unconditional continuation after March 2026."
+    },
+    {
+      "source_id": "mumbai-income",
+      "verified_at": "2026-11-03T18:06:00+00:00",
+      "content_language": "en",
+      "sections": [
+        {
+          "section": "District service guidance",
+          "text": "Mumbai City's Marathi FAQ describes an income certificate as government certification of annual individual or family income. It identifies Aaple Sarkar as an online application route, and tehsil offices or service centres as offline routes. Income evidence can include salary records, income-tax returns, bank statements or land records, depending on circumstances."
+        }
+      ],
+      "verification_scope": "Independently worded English factual note from the accessible district FAQ. No original page snapshot retained. Not a statewide exhaustive checklist, verified deadline, or eligibility rule."
+    },
+    {
+      "source_id": "mumbai-caste",
+      "verified_at": "2026-11-03T18:06:00+00:00",
+      "content_language": "en",
+      "sections": [
+        {
+          "section": "District service guidance",
+          "text": "Mumbai City's Marathi FAQ identifies the Revenue Department's tehsildar, SDO or collectorate as issuing authorities. It directs applicants to revenue offices and service centres. A parent's or relative's caste certificate is listed where available. The certificate supports purposes such as education, employment and reserved benefits."
+        }
+      ],
+      "verification_scope": "Independently worded English factual note from district FAQ. No original page snapshot retained. Statewide documentary sufficiency and statutory timelines require governing rules."
+    },
+    {
+      "source_id": "maharashtra-sc-scholarship",
+      "verified_at": "2026-11-03T18:06:00+00:00",
+      "content_language": "en",
+      "sections": [
+        {
+          "section": "Specific scholarship criteria and route",
+          "text": "The Maharashtra department page describes its Government of India Post-Matric Scholarship for SC or Navbouddha students resident in Maharashtra and studying above Class 10. It states parental or guardian annual income up to INR 250,000 for full scholarship, with maintenance allowance and approved educational fees. The application route is MahaDBT."
+        }
+      ],
+      "verification_scope": "Independently worded factual note. Covers this specific SC/Navbouddha scholarship only; not all MahaDBT scholarships. The scheme date displayed is not treated as publication date. Current academic-year deadline and full document checklist remain unverified."
+    },
+    {
+      "source_id": "koppal-ajsk",
+      "verified_at": "2026-11-03T18:06:00+00:00",
+      "content_language": "en",
+      "sections": [
+        {
+          "section": "Service identity and responsible department",
+          "text": "Koppal's official AJSK page identifies caste certificates, income certificates and combined caste-and-income certificates as Revenue Department services delivered through Atalji Janasnehi Kendras."
+        }
+      ],
+      "verification_scope": "Independently worded factual note; source establishes service identity and issuing department only. Documents, fees, eligibility, present portal URL and processing timelines require further authoritative evidence."
+    },
+    {
+      "source_id": "chamarajanagar-gruha-lakshmi",
+      "verified_at": "2026-11-03T18:06:00+00:00",
+      "content_language": "en",
+      "sections": [
+        {
+          "section": "Benefit summary and limitations",
+          "text": "Chamarajanagar's welfare-schemes page places Gruha Lakshmi under Women and Child Development and describes monthly bank-transfer assistance of INR 2,000 for women heading households."
+        }
+      ],
+      "verification_scope": "Independently worded factual note from a district summary. The summary omits exclusions; do not infer that every woman or household qualifies. Current WCD orders and application status must be verified separately."
+    }
+  ]
+}

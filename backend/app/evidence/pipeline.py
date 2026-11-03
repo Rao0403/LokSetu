@@ -15,10 +15,11 @@ def make_document(source: SourceSpec, content: bytes, parsed: ParsedDocument, *,
     digest = hashlib.sha256(content).hexdigest()
     document_id = f"{source.id}.{digest}"
     timestamp = now_utc()
+    language = metadata.pop("language", source.language)
     document = SourceDocument(
         id=document_id, source_id=source.id, url=source.url, final_url=final_url,
         publisher=source.publisher, jurisdiction=source.jurisdiction, state=source.state,
-        service_ids=source.service_ids, language=source.language,
+        service_ids=source.service_ids, language=language,
         fetched_at=timestamp, checked_at=timestamp, content_sha256=digest,
         extracted_sha256=parsed.sha256, raw_object_uri=raw_uri, media_type=media_type,
         parser_version=PARSER_VERSION, warnings=parsed.warnings, **metadata,
@@ -27,7 +28,7 @@ def make_document(source: SourceSpec, content: bytes, parsed: ParsedDocument, *,
         EvidenceChunk(
             id=f"{document_id}.{number}", document_id=document_id, source_id=source.id,
             service_ids=source.service_ids, section=section.section, page=section.page,
-            ordinal=number, language=source.language, text=section.text,
+            ordinal=number, language=language, text=section.text,
             text_sha256=hashlib.sha256(section.text.encode("utf-8")).hexdigest(),
         )
         for number, section in enumerate(parsed.sections)
@@ -66,13 +67,13 @@ class EvidencePipeline:
             return {"source_id": source.id, "status": "pending_review", "document_id": document.id, "chunks": len(chunks)}
         except (FetchBlocked, ManualReviewRequired) as exc:
             status = "manual_review" if isinstance(exc, ManualReviewRequired) else "blocked"
-            self.store.record_check(source.id, last_status=status, error=str(exc))
+            self.store.record_check(source.id, last_status=status, error=str(exc), last_fetch_status=status, last_fetch_error=str(exc))
             return {"source_id": source.id, "status": status, "error": str(exc)}
         except Exception:
-            self.store.record_check(source.id, last_status="failed", error="Source refresh failed; inspect server logs")
+            self.store.record_check(source.id, last_status="failed", error="Source refresh failed; inspect server logs", last_fetch_status="failed")
             return {"source_id": source.id, "status": "failed", "error": "Source refresh failed"}
 
-    def import_note(self, source: SourceSpec, sections: list[dict[str, Any]], *, verified_at, scope: str) -> SourceDocument:
+    def import_note(self, source: SourceSpec, sections: list[dict[str, Any]], *, verified_at, scope: str, language: str = "en") -> SourceDocument:
         if not source.factual_notes_allowed:
             raise ValueError("This source does not permit factual-note imports")
         if verified_at.tzinfo is None or verified_at > now_utc():
@@ -85,10 +86,10 @@ class EvidencePipeline:
             raise ValueError("A factual note must contain evidence")
         import json
 
-        content = json.dumps({"verified_at": verified_at.isoformat(), "sections": sections, "scope": scope}, ensure_ascii=False, sort_keys=True).encode("utf-8")
+        content = json.dumps({"verified_at": verified_at.isoformat(), "sections": sections, "scope": scope, "language": language}, ensure_ascii=False, sort_keys=True).encode("utf-8")
         document, chunks = make_document(
             source, content, parsed, raw_uri=self.snapshots.put(content, "text/plain"),
-            media_type="text/plain", final_url=source.url, capture_method="manual_note", verification_scope=scope,
+            media_type="text/plain", final_url=source.url, capture_method="manual_note", verification_scope=scope, language=language,
         )
         document.fetched_at = verified_at
         document.checked_at = verified_at
