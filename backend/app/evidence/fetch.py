@@ -1,0 +1,137 @@
+from __future__ import annotations
+
+import ipaddress
+import socket
+import threading
+import time
+from dataclasses import dataclass
+from datetime import date
+from urllib.parse import urljoin, urlsplit
+from urllib.robotparser import RobotFileParser
+
+import httpx
+
+from app.evidence.models import AccessMode, SourceSpec
+
+
+USER_AGENT = "LokSetuEvidence/1.0 (+https://github.com/Rao0403/LokSetu)"
+
+
+class FetchBlocked(ValueError):
+    pass
+
+
+@dataclass(frozen=True)
+class FetchResult:
+    url: str
+    status_code: int
+    content: bytes
+    media_type: str
+    etag: str | None = None
+    last_modified: str | None = None
+
+
+class OfficialFetcher:
+    def __init__(self, *, client: httpx.Client | None = None, sleep=time.sleep, clock=time.monotonic, resolver=socket.getaddrinfo):
+        self.client = client or httpx.Client(timeout=httpx.Timeout(25, connect=10), trust_env=False, follow_redirects=False)
+        self.owns_client = client is None
+        self.sleep, self.clock, self.resolver = sleep, clock, resolver
+        self.last_request: dict[str, float] = {}
+        self.lock = threading.Lock()
+
+    def close(self) -> None:
+        if self.owns_client:
+            self.client.close()
+
+    def validate_url(self, url: str, source: SourceSpec) -> None:
+        parsed = urlsplit(url)
+        if parsed.scheme != "https" or parsed.hostname not in source.allowed_hosts or parsed.username or parsed.password or parsed.port:
+            raise FetchBlocked("URL or redirect is outside the approved HTTPS hosts")
+        try:
+            addresses = self.resolver(parsed.hostname, 443, type=socket.SOCK_STREAM)
+        except OSError as exc:
+            raise FetchBlocked("Source DNS resolution failed") from exc
+        if not addresses or any(not ipaddress.ip_address(item[4][0]).is_global for item in addresses):
+            raise FetchBlocked("Source must resolve exclusively to public IP addresses")
+
+    def _pace(self, host: str, seconds: float) -> None:
+        with self.lock:
+            remaining = seconds - (self.clock() - self.last_request.get(host, float("-inf")))
+            if remaining > 0:
+                self.sleep(remaining)
+            self.last_request[host] = self.clock()
+
+    def _request(self, url: str, source: SourceSpec, headers: dict[str, str], *, max_bytes: int) -> FetchResult:
+        for redirect in range(5):
+            self.validate_url(url, source)
+            for attempt in range(3):
+                self._pace(urlsplit(url).hostname or "", source.minimum_interval_seconds)
+                try:
+                    with self.client.stream("GET", url, headers={"User-Agent": USER_AGENT, **headers}, follow_redirects=False) as response:
+                        status = response.status_code
+                        if status in (429, 500, 502, 503, 504):
+                            if attempt == 2:
+                                raise FetchBlocked(f"Source unavailable (HTTP {status})")
+                            retry_after = response.headers.get("Retry-After", "")
+                            delay = float(retry_after) if retry_after.isdigit() else 2 ** attempt
+                            if delay > 30:
+                                raise FetchBlocked("Server Retry-After exceeds interactive retry budget")
+                            self.sleep(max(delay, 1))
+                            continue
+                        if status in (301, 302, 303, 307, 308):
+                            location = response.headers.get("location")
+                            if not location:
+                                raise FetchBlocked("Redirect has no Location")
+                            url = urljoin(url, location)
+                            # Do not send conditional headers to a different resource.
+                            headers = {}
+                            break
+                        content = bytearray()
+                        for chunk in response.iter_bytes():
+                            content.extend(chunk)
+                            if len(content) > max_bytes:
+                                raise FetchBlocked("Response exceeds snapshot size limit")
+                        return FetchResult(
+                            url=url, status_code=status, content=bytes(content),
+                            media_type=response.headers.get("content-type", "").split(";")[0].lower().strip(),
+                            etag=response.headers.get("etag"), last_modified=response.headers.get("last-modified"),
+                        )
+                except httpx.TransportError as exc:
+                    if attempt == 2:
+                        raise FetchBlocked("Source transport failed after three attempts") from exc
+                    self.sleep(2 ** attempt)
+            else:
+                raise FetchBlocked("Source retry budget exhausted")
+        raise FetchBlocked("Too many source redirects")
+
+    def fetch(self, source: SourceSpec, *, etag: str | None = None, last_modified: str | None = None) -> FetchResult:
+        if source.access_mode != AccessMode.FETCH or not source.reuse_allowed:
+            raise FetchBlocked(f"Source requires {source.access_mode.value}")
+        if source.policy_checked_on is None or (date.today() - source.policy_checked_on).days > 180:
+            raise FetchBlocked("Source policy review is missing or older than 180 days")
+        origin = "https://" + (urlsplit(source.url).hostname or "")
+        robots = self._request(origin + "/robots.txt", source, {}, max_bytes=1024 * 1024)
+        if robots.status_code == 200:
+            rules = RobotFileParser()
+            rules.parse(robots.content.decode("utf-8", errors="replace").splitlines())
+            if not rules.can_fetch(USER_AGENT, source.url):
+                raise FetchBlocked("robots.txt disallows source access")
+            crawl_delay = rules.crawl_delay(USER_AGENT)
+            request_rate = rules.request_rate(USER_AGENT)
+            if crawl_delay:
+                self._pace(urlsplit(source.url).hostname or "", max(source.minimum_interval_seconds, crawl_delay))
+            if request_rate:
+                self._pace(urlsplit(source.url).hostname or "", max(source.minimum_interval_seconds, request_rate.seconds / request_rate.requests))
+        elif robots.status_code != 404:
+            raise FetchBlocked("robots.txt could not be verified")
+        headers = {}
+        if etag:
+            headers["If-None-Match"] = etag
+        elif last_modified:
+            headers["If-Modified-Since"] = last_modified
+        result = self._request(source.url, source, headers, max_bytes=20 * 1024 * 1024)
+        if result.status_code not in (200, 304):
+            raise FetchBlocked(f"Source returned HTTP {result.status_code}")
+        if result.status_code == 200 and result.media_type not in ("text/html", "application/xhtml+xml", "application/pdf"):
+            raise FetchBlocked("Source is not an HTML or PDF document")
+        return result
