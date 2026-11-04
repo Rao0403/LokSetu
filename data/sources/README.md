@@ -8,7 +8,7 @@
 
 `review_decisions.json` records explicit hash-bound assisted review decisions. The reviewer is Codex; no independent human, legal or department approval is claimed. Human review is supported by the same contract.
 
-`published_evidence.json` and its manifest contain approved notes and their provenance covering ten catalog service IDs. NSP coverage is specifically PM-USP CSSS; MahaDBT coverage is specifically the SC/Navbouddha post-matric scholarship. The original catalog aliases remain unchanged for the frozen control.
+`published_evidence.json` and its manifest contain 13 approved factual notes covering ten catalog service IDs. The initial query journey enables only the two audited services in `query_scope.json`; its 4 November source review adds income-document alternatives, the notified service standard, legacy scholarship guidance and the academic-year portal notice. NSP coverage is specifically PM-USP CSSS; MahaDBT coverage is specifically the SC/Navbouddha post-matric scholarship. The original catalog aliases remain unchanged for the frozen control.
 
 Coverage is not evidence completeness. In particular, the Karnataka certificate note establishes service identity only, Gruha Lakshmi exclusions remain unverified, and current application windows are not established by these notes. Source scope limitations must accompany any later RAG answer. Eligibility rules remain a later, separate reviewed artifact.
 

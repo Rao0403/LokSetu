@@ -1,0 +1,81 @@
+# Initial Query Resolution Journey
+
+This delivery implements steps 1-5 of the agreed immediate order. The original development plan remains unchanged. Evaluation, paid benchmarking, model comparisons, and promotion decisions are deliberately deferred for joint work.
+
+## Scope And Evidence Audit
+
+| Service | Supported questions | Remaining limits |
+| --- | --- | --- |
+| Maharashtra income certificate | Purpose, application routes, district document alternatives, conditional items, published 15-day standard | District guidance is not a statewide exhaustive checklist; individual approval and completion are not guaranteed |
+| Government of India Post-Matric Scholarship for SC/Navbouddha students in Maharashtra | Scheme identity, published conditions, benefit categories, legacy checklist guidance, academic-year portal route | Current deadline and complete 2026-27 checklist are unverified; conflicting maintenance rates are withheld |
+
+Official sources were checked on 4 November 2026. Source notes preserve alternatives (one document from a group), conditional documents, district boundaries, and academic-year limitations. The MahaDBT notice directs 2026-27 applications to MahaDBT 2.0; the legacy checklist must not be represented as its current requirements. See `data/sources/query_scope.json`, the research notes, and their hash-bound assisted review records. The active publication now contains 13 documents covering the original ten catalog service IDs; the query journey enables only the two audited services.
+
+The evidence is independently worded official-source factual research, not synthetic policy. Capture methods remain `manual_note`; no new source-page snapshot or automated-download authorization is claimed. Reviews are assisted, not independent department or human approval.
+
+## Request Flow
+
+1. A citizen selects a service or describes a goal.
+2. OpenAI Responses chooses schema-validated read-only functions: `search_services`, `search_evidence`, or `read_evidence`.
+3. Evidence search uses real OpenAI embeddings and Qdrant cosine search, filtered by service.
+4. Retrieved IDs and hashes are checked against a consistent current SQLite evidence snapshot. Stale, rejected, changed or unauthorized evidence is withheld.
+5. The model asks a clarification, selects relevant evidence passages verbatim, or abstains. Each factual answer needs a retrieved evidence ID and an exact supporting passage.
+6. The server validates citations and quotes, attaches authoritative URLs, verification dates and limitations, and records tool/usage events.
+
+The initial implementation displays complete evidence passages verbatim and rejects factual paraphrases. A matching quote alone cannot establish whether a different generated claim is true. Generative paraphrasing, answer completeness, relevance, and citation support will be examined in the deferred evaluation stage. No final eligibility determination or transactional action is exposed to this agent. Academic-year clarification for scholarship documents/application questions is enforced in code.
+
+The loop is bounded to eight model steps, six tool calls, a token budget and an interactive time budget. Traces contain tool activity and validation outcomes, not private chain-of-thought. Citizen query/history text has common identifiers, email addresses and API-key patterns redacted; the profile form from the simulation is not sent to this workflow. Authentication and comprehensive production privacy controls remain in their existing later stage.
+
+## OpenAI And Qdrant Configuration
+
+Install backend requirements and configure `.env` using `.env.example`. Keep the key on the local machine; never commit it or paste it into a browser form.
+
+```dotenv
+OPENAI_API_KEY=your-local-key
+LOKSETU_QUERY_MODEL=gpt-6-luna
+LOKSETU_QUERY_REASONING_EFFORT=low
+LOKSETU_EMBEDDING_MODEL=text-embedding-3-small
+LOKSETU_EMBEDDING_DIMENSIONS=1536
+LOKSETU_EVIDENCE_QDRANT_PATH=backend/.data/evidence-qdrant
+```
+
+OpenAI model and embedding identifiers are configurable. No API key means an explicit setup-required state; the production path never silently substitutes a fake provider or hash embeddings. The Responses adapter uses strict function schemas, structured final output, usage telemetry, bounded network timeouts and `store=False`. Provider calls have automatic retries disabled so retries cannot reset the request budget. Conservative UTF-8 input bounds reserve the next call's input and output before dispatch.
+
+The default routine model uses low reasoning effort to fit the interactive output budget. Set `LOKSETU_QUERY_REASONING_EFFORT` to an empty value for models without that parameter. Encrypted reasoning items are replayed only inside the current request's tool loop; they are not written to history or displayed in traces. These are initial settings, not experimentally promoted choices.
+
+Qdrant defaults to persistent embedded mode for one local application process. Use `LOKSETU_EVIDENCE_QDRANT_URL` and optionally `LOKSETU_QDRANT_API_KEY` for a separate service or multiple workers. Server and CLI must not simultaneously open the same embedded directory. The old `scripts/build_index.py` belongs to the frozen catalog demo; it is not used by this workflow.
+
+Each evidence-index generation records the embedding model, dimensions, corpus fingerprint, chunk inventory and physical collection. A complete replacement is written before an atomic SQLite manifest-pointer update; the previous collection is retained. This approach works with embedded Qdrant without assuming server alias guarantees. Failed builds do not publish partial indexes. Search resolves one physical generation and revalidates evidence independently of copied Qdrant metadata.
+
+```powershell
+python scripts/build_evidence_index.py --describe
+# With OPENAI_API_KEY configured; this makes paid embedding calls:
+python scripts/build_evidence_index.py
+uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
+```
+
+The first query can build the index lazily. With embedded storage, stop the server before running the indexing CLI. To use the UI, start `npm.cmd run dev` under `frontend` and open the reported URL. The first screen is query assistance; the prior deterministic application simulation remains a separate view.
+
+## API
+
+- `GET /query/status`: configuration and current evidence counts; no provider requests.
+- `POST /query`: `message`, optional `selected_service_id`, optional returned `session_id`.
+- Response: answer status, supporting citations/quotes, verification limits, official portals, actual tool trace, token usage and latency.
+- Statuses: `answered`, `clarification`, `abstained`.
+- Provider setup or Qdrant-open failures use explicit 503 responses. Provider/tool/output failures during a turn return an auditable abstention.
+
+Short redacted conversation history supports clarification across turns. Each factual answer must retrieve current evidence again; prior assistant text is not authoritative evidence. `/chat` and the frozen deterministic runtime retain their original contract.
+
+## Verification Boundary
+
+Backend unit/contract checks, real embedded-Qdrant integration checks with fake embeddings, and frontend build/browser checks run only after steps 1-5 are integrated. These checks verify implementation behavior. They do not run the evaluation harness, modify locked datasets, claim measured quality improvements, or select a winning configuration. Live OpenAI calls require a locally configured API key and available account access.
+
+Implementation references: [OpenAI function calling](https://developers.openai.com/api/docs/guides/function-calling), [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs), [embeddings](https://developers.openai.com/api/docs/guides/embeddings), [Qdrant local mode](https://github.com/qdrant/qdrant-client#local-mode), [Qdrant Query API](https://api.qdrant.tech/api-reference/search/query-points).
+
+## Checks Performed
+
+- 80 backend tests passed, including real embedded-Qdrant integration with explicitly synthetic test embeddings.
+- Frontend production build passed.
+- Desktop and mobile Playwright checks passed for the actual missing-key state and mocked HTTP answer, citation, error and simulation-navigation flows; no page errors or mobile horizontal overflow were found.
+- No live OpenAI calls were made because no key was configured. Model quality, retrieval quality and research evaluation remain unmeasured.
+- The development plan and evaluation datasets are unchanged. The existing push-triggered CI runs the evaluation harness, so this delivery is committed locally without pushing or triggering that workflow.

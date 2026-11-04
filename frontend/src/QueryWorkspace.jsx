@@ -1,0 +1,150 @@
+import { useEffect, useRef, useState } from "react";
+import { ArrowUpRight, BookOpen, Check, ChevronDown, ChevronRight, CircleAlert, FileText, Landmark, Loader2, MessageSquarePlus, Search, Send, ShieldCheck, Square, Workflow } from "lucide-react";
+import { queryStatus, resolveQuery } from "./api.js";
+import "./query.css";
+
+const prompts = [
+  "What documents are listed for an income certificate?",
+  "Where can I apply for an income certificate?",
+  "What are the published conditions for the SC post-matric scholarship?",
+  "Where should I apply for the scholarship for 2026-27?"
+];
+
+export default function QueryWorkspace({ onOpenSimulation }) {
+  const [status, setStatus] = useState(null);
+  const [connectionError, setConnectionError] = useState("");
+  const [selected, setSelected] = useState(null);
+  const [messages, setMessages] = useState([]);
+  const [input, setInput] = useState("");
+  const [sessionId, setSessionId] = useState(null);
+  const [response, setResponse] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const controller = useRef(null);
+  const bottom = useRef(null);
+
+  async function refreshStatus() {
+    setConnectionError("");
+    try { setStatus(await queryStatus()); }
+    catch (err) { setConnectionError(err.message); }
+  }
+  useEffect(() => { refreshStatus(); return () => controller.current?.abort(); }, []);
+  useEffect(() => { bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [messages, busy]);
+
+  function reset() {
+    if (busy) return;
+    setMessages([]); setSessionId(null); setResponse(null); setError(""); setInput(""); setSelected(null);
+  }
+
+  async function send(text = input) {
+    if (!text.trim() || busy) return;
+    const question = text.trim();
+    const abort = new AbortController();
+    controller.current = abort;
+    setBusy(true); setError(""); setInput("");
+    setMessages((items) => [...items, { role: "user", text: question }]);
+    try {
+      const result = await resolveQuery({ message: question, session_id: sessionId, selected_service_id: selected }, abort.signal);
+      setSessionId(result.session_id); setResponse(result);
+      if (result.selected_service) setSelected(result.selected_service.id);
+      setMessages((items) => [...items, { role: "assistant", text: result.answer, result }]);
+    } catch (err) {
+      setError(err.name === "AbortError" ? "Request stopped in this browser. The server may finish the current read-only request." : err.message);
+    } finally { setBusy(false); controller.current = null; }
+  }
+
+  const configured = Boolean(status?.configured);
+  const services = status?.services || [];
+  const available = services.some((service) => service.evidence_count > 0);
+
+  return (
+    <main className="query-shell">
+      <aside className="query-sidebar">
+        <a className="query-brand" href="#" onClick={(event) => { event.preventDefault(); reset(); }}>
+          <Landmark size={29} strokeWidth={1.6} />
+          <span>LokSetu<small>Government services</small></span>
+        </a>
+        <button className="query-new" title="New conversation" aria-label="New conversation" onClick={reset} disabled={busy}><MessageSquarePlus size={17} />New conversation</button>
+        <div className="query-section-label">Services</div>
+        <nav className="query-service-list" aria-label="Service selection">
+          <button className={!selected ? "selected" : ""} disabled={busy} onClick={() => setSelected(null)}><Search size={17} /><span>Find a service</span></button>
+          {services.map((service) => (
+            <button key={service.id} className={selected === service.id ? "selected" : ""} disabled={busy} onClick={() => setSelected(service.id)}>
+              <FileText size={17} /><span>{service.title}<small>{service.evidence_count ? `${service.evidence_count} reviewed evidence items` : "Evidence needs verification"}</small></span>
+            </button>
+          ))}
+        </nav>
+        <div className="query-sidebar-bottom">
+          <span className="query-readonly"><ShieldCheck size={15} />Read-only assistance</span>
+          <button className="query-subtle" onClick={onOpenSimulation} disabled={busy}><Workflow size={16} />Application simulation<ArrowUpRight size={14} /></button>
+        </div>
+      </aside>
+
+      <section className="query-main">
+        <header className="query-header">
+          <div><h1>Service enquiries</h1><span>{services.find((item) => item.id === selected)?.title || "Maharashtra"}</span></div>
+          <span className={`query-connection ${configured && available ? "configured" : "pending"}`}><span />{configured ? "OpenAI configured" : "Setup required"}</span>
+        </header>
+        <div className="query-conversation" aria-live="polite" aria-busy={busy}>
+          {!messages.length && (
+            <div className="query-empty">
+              <Landmark size={37} strokeWidth={1.4} />
+              <h2>What service do you need?</h2>
+              <p>Ask about income certificates or the SC/Navbouddha post-matric scholarship.</p>
+              <div className="query-suggestions">{prompts.map((prompt) => <button key={prompt} disabled={busy || !configured || !available} onClick={() => send(prompt)}>{prompt}<ArrowUpRight size={16} /></button>)}</div>
+            </div>
+          )}
+          {messages.map((message, index) => (
+            <article className={`query-message ${message.role}`} key={index}>
+              <div className="query-speaker">{message.role === "user" ? "You" : "LokSetu"}{message.result?.status === "clarification" && <span>Clarification</span>}{message.result?.status === "abstained" && <span>Not verified</span>}</div>
+              <div className="query-message-text">{message.text}</div>
+              {message.result?.citations?.length > 0 && <details className="query-inline-sources"><summary><BookOpen size={14} />{message.result.citations.length} supporting sources<ChevronDown size={14} /></summary>{message.result.citations.map((citation) => <div className="query-inline-source" key={`${citation.number}-${citation.id}`}><a href={citation.url} target="_blank" rel="noreferrer">[{citation.number}] {citation.title}<ArrowUpRight size={13} /></a><blockquote>{citation.supporting_quote}</blockquote><small>{citation.section}{citation.page ? ` / Page ${citation.page}` : ""}</small></div>)}</details>}
+            </article>
+          ))}
+          {busy && <div className="query-progress"><Loader2 size={16} className="query-spinner" />Checking reviewed evidence</div>}
+          <div ref={bottom} />
+        </div>
+        <div className="query-composer-area">
+          {connectionError && <div className="query-alert" role="alert"><CircleAlert size={16} /><span>{connectionError}</span><button onClick={refreshStatus}>Retry</button></div>}
+          {status && !configured && <div className="query-alert" role="status"><CircleAlert size={16} /><span>{status.message}</span><button onClick={refreshStatus}>Refresh</button></div>}
+          {status && !available && <div className="query-alert" role="status"><CircleAlert size={16} /><span>Current reviewed evidence is unavailable. Source verification is needed.</span></div>}
+          {error && <div className="query-alert" role="alert"><CircleAlert size={16} /><span>{error}</span></div>}
+          <form className="query-composer" onSubmit={(event) => { event.preventDefault(); send(); }}>
+            <textarea rows={2} aria-label="Your question" maxLength={3000} placeholder="Ask about a service, documents, or application route..." value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); send(); } }} disabled={busy || !configured || !available} />
+            {busy ? <button type="button" title="Stop waiting" aria-label="Stop waiting" onClick={() => controller.current?.abort()}><Square size={17} /></button> : <button type="submit" title="Send question" aria-label="Send question" disabled={!input.trim() || !configured || !available}><Send size={18} /></button>}
+          </form>
+          <div className="query-composer-note">Official-source guidance. Verify individual eligibility and submission details with the responsible department.</div>
+        </div>
+      </section>
+
+      <aside className="query-evidence-sidebar">
+        <section className="query-inspector-section">
+          <header><BookOpen size={17} /><h2>Evidence</h2></header>
+          {!response?.citations?.length ? <p className="query-muted">Sources will appear with your answer.</p> : response.citations.map((citation) => (
+            <div className="query-source" key={`${citation.number}-${citation.id}`}>
+              <a href={citation.url} target="_blank" rel="noreferrer"><span>[{citation.number}] {citation.title}</span><ArrowUpRight size={15} /></a>
+              <small>{citation.publisher}</small>
+              <div className="query-source-meta"><Check size={12} />Verified {new Date(citation.verified_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</div>
+              <p>{citation.section}{citation.page ? ` / Page ${citation.page}` : ""}</p>
+              <details><summary>Source scope<ChevronRight size={13} /></summary><p>{citation.verification_scope}</p><small>{citation.capture_method === "manual_note" ? "Assisted factual research note" : "Source document capture"}</small></details>
+            </div>
+          ))}
+        </section>
+        {response?.limitations?.length > 0 && <section className="query-inspector-section"><header><CircleAlert size={17} /><h2>Verification limits</h2></header><ul className="query-limits">{response.limitations.map((item) => <li key={item}>{item}</li>)}</ul></section>}
+        <section className="query-inspector-section">
+          <header><Workflow size={17} /><h2>Activity</h2></header>
+          {!response?.audit_events?.length ? <p className="query-muted">No activity yet.</p> : <ol className="query-activity">{response.audit_events.filter((event) => ["tool_started", "tool_completed", "answer_validated", "dependency_unavailable", "answer_withheld", "completed", "budget_exhausted"].includes(event.event_type)).map((event) => <li key={event.sequence}><span className="query-event-dot" /><div>{activityLabel(event)}<small>{(event.elapsed_ms / 1000).toFixed(1)}s{event.payload.error ? ` / ${event.payload.error}` : ""}</small></div></li>)}</ol>}
+          {response?.usage && <div className="query-usage"><span>{response.usage.model_calls} model calls</span><span>{response.usage.tool_calls} tool calls</span><span>{response.usage.input_tokens + response.usage.output_tokens} model tokens</span></div>}
+        </section>
+        {response?.handoff_urls?.length > 0 && <section className="query-inspector-section"><header><ArrowUpRight size={17} /><h2>Official portals</h2></header>{response.handoff_urls.map((url) => <a className="query-handoff" key={url} href={url} target="_blank" rel="noreferrer">{new URL(url).hostname}<ArrowUpRight size={14} /></a>)}</section>}
+      </aside>
+    </main>
+  );
+}
+
+function activityLabel(event) {
+  const tools = { search_services: "Service discovery", search_evidence: "Evidence retrieval", read_evidence: "Source review" };
+  if (event.event_type === "tool_started") return `${tools[event.payload.tool] || "Tool"} started`;
+  if (event.event_type === "tool_completed") return `${tools[event.payload.tool] || "Tool"} ${event.payload.error ? "unavailable" : "completed"}`;
+  return { answer_validated: "Citation checks completed", dependency_unavailable: "Provider or retrieval unavailable", answer_withheld: "Unsupported answer withheld", completed: "Request completed", budget_exhausted: "Request budget reached" }[event.event_type] || event.event_type;
+}

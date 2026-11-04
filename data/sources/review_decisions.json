@@ -47,14 +47,14 @@
     },
     {
       "schema_version": "1.0",
-      "id": "section2-mumbai-income-3828ec695ce7",
-      "document_id": "mumbai-income.3828ec695ce7b8781d46c49809492cbd6273253c7d4ff1653ae9a55627db8851",
-      "content_sha256": "3828ec695ce7b8781d46c49809492cbd6273253c7d4ff1653ae9a55627db8851",
+      "id": "query-journey-mumbai-income-8a739e3cadb0",
+      "document_id": "mumbai-income.8a739e3cadb06da3834fe880e26bba3fb2907c79246fca520c13b09161307cff",
+      "content_sha256": "8a739e3cadb06da3834fe880e26bba3fb2907c79246fca520c13b09161307cff",
       "decision": "approved",
       "reviewer": "codex-assisted-source-review",
       "review_method": "assisted",
-      "notes": "Source checked on 2026-11-03. Approve only the independently worded factual note with its verification limits; no full-document reuse permission, deadline, or individual eligibility determination is asserted. Independently worded English factual note from the accessible district FAQ. No original page snapshot retained. Not a statewide exhaustive checklist, verified deadline, or eligibility rule.",
-      "reviewed_at": "2026-11-03T18:09:29+00:00"
+      "notes": "Official source checked for the initial query journey on 2026-11-04. Approve factual notes only, preserving district alternatives, academic-year qualifications and conflicts. No independent human review or individual eligibility determination is asserted. Independently worded English factual note from the accessible district FAQ. No original page snapshot retained. Not a statewide exhaustive checklist, verified deadline, or eligibility rule.",
+      "reviewed_at": "2026-11-04T18:29:31Z"
     },
     {
       "schema_version": "1.0",
@@ -69,14 +69,14 @@
     },
     {
       "schema_version": "1.0",
-      "id": "section2-maharashtra-sc-scholarship-ac265b42daf3",
-      "document_id": "maharashtra-sc-scholarship.ac265b42daf32c9f31c132a24abb8ac1140a80950c68b9163a45910871b5ead8",
-      "content_sha256": "ac265b42daf32c9f31c132a24abb8ac1140a80950c68b9163a45910871b5ead8",
+      "id": "query-journey-maharashtra-sc-scholarship-85cb85897e27",
+      "document_id": "maharashtra-sc-scholarship.85cb85897e276ee548dd325cc7e2c861651c37494901ddfc58e098b12f294fc8",
+      "content_sha256": "85cb85897e276ee548dd325cc7e2c861651c37494901ddfc58e098b12f294fc8",
       "decision": "approved",
       "reviewer": "codex-assisted-source-review",
       "review_method": "assisted",
-      "notes": "Source checked on 2026-11-03. Approve only the independently worded factual note with its verification limits; no full-document reuse permission, deadline, or individual eligibility determination is asserted. Independently worded factual note. Covers this specific SC/Navbouddha scholarship only; not all MahaDBT scholarships. The scheme date displayed is not treated as publication date. Current academic-year deadline and full document checklist remain unverified.",
-      "reviewed_at": "2026-11-03T18:09:29+00:00"
+      "notes": "Official source checked for the initial query journey on 2026-11-04. Approve factual notes only, preserving district alternatives, academic-year qualifications and conflicts. No independent human review or individual eligibility determination is asserted. Independently worded factual note. Covers this specific SC/Navbouddha scholarship only; not all MahaDBT scholarships. The scheme date displayed is not treated as publication date. Current academic-year deadline and full document checklist remain unverified.",
+      "reviewed_at": "2026-11-04T18:29:31Z"
     },
     {
       "schema_version": "1.0",
@@ -99,6 +99,50 @@
       "review_method": "assisted",
       "notes": "Source checked on 2026-11-03. Approve only the independently worded factual note with its verification limits; no full-document reuse permission, deadline, or individual eligibility determination is asserted. Independently worded factual note from a district summary. The summary omits exclusions; do not infer that every woman or household qualifies. Current WCD orders and application status must be verified separately.",
       "reviewed_at": "2026-11-03T18:09:29+00:00"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "query-journey-satara-income-checklist-17d6b2a4f2c0",
+      "document_id": "satara-income-checklist.17d6b2a4f2c0132c71a5fc76ae05c6ae039f56dda68be6e5cdf5f500d4e9642f",
+      "content_sha256": "17d6b2a4f2c0132c71a5fc76ae05c6ae039f56dda68be6e5cdf5f500d4e9642f",
+      "decision": "approved",
+      "reviewer": "codex-assisted-source-review",
+      "review_method": "assisted",
+      "notes": "Official source checked for the initial query journey on 2026-11-04. Approve factual notes only, preserving district alternatives, academic-year qualifications and conflicts. No independent human review or individual eligibility determination is asserted. Source-checked factual note from Satara district guidance. Alternatives must remain alternatives. It does not establish statewide documentary sufficiency or individual eligibility.",
+      "reviewed_at": "2026-11-04T18:29:31Z"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "query-journey-maharashtra-income-notified-45f680fe846d",
+      "document_id": "maharashtra-income-notified.45f680fe846d7f06c40382e93af7275066be99130d674169b14e2bbea124f4aa",
+      "content_sha256": "45f680fe846d7f06c40382e93af7275066be99130d674169b14e2bbea124f4aa",
+      "decision": "approved",
+      "reviewer": "codex-assisted-source-review",
+      "review_method": "assisted",
+      "notes": "Official source checked for the initial query journey on 2026-11-04. Approve factual notes only, preserving district alternatives, academic-year qualifications and conflicts. No independent human review or individual eligibility determination is asserted. Source-checked factual note about the notified-services table. No content-update date identified. Do not infer guaranteed approval or delivery from this standard.",
+      "reviewed_at": "2026-11-04T18:29:31Z"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "query-journey-mahadbt-sc-legacy-0e559e67fdbe",
+      "document_id": "mahadbt-sc-legacy.0e559e67fdbe15a350e7d043fddcbdb7f752bc91f4d962ef0411ce3fb4df630f",
+      "content_sha256": "0e559e67fdbe15a350e7d043fddcbdb7f752bc91f4d962ef0411ce3fb4df630f",
+      "decision": "approved",
+      "reviewer": "codex-assisted-source-review",
+      "review_method": "assisted",
+      "notes": "Official source checked for the initial query journey on 2026-11-04. Approve factual notes only, preserving district alternatives, academic-year qualifications and conflicts. No independent human review or individual eligibility determination is asserted. Source-checked factual paraphrase of a legacy scheme page. Use only with an academic-year qualification. The current 2026-27 checklist, ambiguous label and maintenance amounts are unresolved.",
+      "reviewed_at": "2026-11-04T18:29:31Z"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "query-journey-mahadbt-year-notice-ba8027578661",
+      "document_id": "mahadbt-year-notice.ba802757866145647bb11bbf57b784ab8bb3848aaa846851532f84590a3225fc",
+      "content_sha256": "ba802757866145647bb11bbf57b784ab8bb3848aaa846851532f84590a3225fc",
+      "decision": "approved",
+      "reviewer": "codex-assisted-source-review",
+      "review_method": "assisted",
+      "notes": "Official source checked for the initial query journey on 2026-11-04. Approve factual notes only, preserving district alternatives, academic-year qualifications and conflicts. No independent human review or individual eligibility determination is asserted. Notice checked on 4 November 2026. Publication date was not displayed. New portal availability and complete requirements could not be verified. Do not claim applications are currently open.",
+      "reviewed_at": "2026-11-04T18:29:31Z"
     }
   ]
 }

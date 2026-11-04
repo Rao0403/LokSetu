@@ -10,7 +10,12 @@ async function request(path, options = {}) {
   });
   if (!response.ok) {
     const text = await response.text();
-    throw new Error(text || `Request failed with ${response.status}`);
+    let message = text;
+    try {
+      const body = JSON.parse(text);
+      message = typeof body.detail === "string" ? body.detail : body.detail?.message || "The request could not be completed.";
+    } catch { /* Keep the server's plain-text error when it is not JSON. */ }
+    throw new Error(message || `Request failed with ${response.status}`);
   }
   return response.json();
 }
@@ -28,4 +33,12 @@ export function trackApplication(applicationId) {
 
 export function listServices() {
   return request("/services");
+}
+
+export function queryStatus() {
+  return request("/query/status");
+}
+
+export function resolveQuery(payload, signal) {
+  return request("/query", { method: "POST", body: JSON.stringify(payload), signal });
 }

@@ -12,6 +12,7 @@ import {
   ShieldCheck
 } from "lucide-react";
 import { listServices, sendChat, trackApplication } from "./api.js";
+import QueryWorkspace from "./QueryWorkspace.jsx";
 
 const emptyProfile = {
   full_name: "Aryan Rao",
@@ -38,6 +39,11 @@ const starterPrompts = [
 ];
 
 function App() {
+  const [view, setView] = useState("query");
+  return view === "query" ? <QueryWorkspace onOpenSimulation={() => setView("simulation")} /> : <LegacyWorkbench onOpenQueries={() => setView("query")} />;
+}
+
+function LegacyWorkbench({ onOpenQueries }) {
   const [profile, setProfile] = useState(emptyProfile);
   const [message, setMessage] = useState("");
   const [sessionId, setSessionId] = useState(null);
@@ -125,6 +131,7 @@ function App() {
   return (
     <main className="app-shell">
       <aside className="profile-panel">
+        <button type="button" className="query-back" onClick={onOpenQueries}><Search size={16} />Query assistance</button>
         <div className="brand-row">
           <div className="brand-mark">LS</div>
           <div>

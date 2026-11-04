@@ -1,6 +1,12 @@
 from __future__ import annotations
 
 from typing import Any
+from pathlib import Path
+from contextlib import asynccontextmanager
+
+from dotenv import load_dotenv
+
+load_dotenv(Path(__file__).resolve().parents[2] / ".env", override=False)
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
@@ -15,6 +21,7 @@ from app.integrations.simulated_government import SimulatedGovernmentAdapter
 from app.orchestrator.workflow import LokSetuWorkflow
 from app.orchestrator.runtime import get_runtime_mode
 from app.schemas.api import ChatRequest, SubmitApplicationRequest
+from app.query.api import QueryRuntime, create_query_router
 
 
 catalog = get_catalog()
@@ -31,11 +38,21 @@ workflow = LokSetuWorkflow(
     application_adapter=adapter,
     runtime_mode=runtime_mode,
 )
+query_runtime = QueryRuntime(store, evidence_store)
+
+
+@asynccontextmanager
+async def lifespan(application: FastAPI):
+    try:
+        yield
+    finally:
+        query_runtime.close()
 
 app = FastAPI(
     title="LokSetu API",
     version="0.1.0",
     description="Multi-agent prototype for government services, schemes, simulated applications, and tracking.",
+    lifespan=lifespan,
 )
 
 app.add_middleware(
@@ -46,6 +63,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.include_router(create_evidence_router(evidence_store))
+app.include_router(create_query_router(query_runtime))
 
 
 @app.get("/health")

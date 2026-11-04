@@ -1,0 +1,80 @@
+from __future__ import annotations
+
+import os
+import threading
+
+from fastapi import APIRouter, HTTPException
+
+from app.db.sqlite import LokSetuStore
+from app.evidence.registry import load_registry
+from app.evidence.store import EvidenceStore
+from app.llm.gateway import OpenAIGateway, ProviderUnavailable, QuerySettings
+from app.query.models import QueryRequest
+from app.query.workflow import QueryWorkflow
+from app.retrieval.dense import DenseEvidenceRetriever
+from app.retrieval.evidence import EvidenceCorpus, load_scope
+
+
+class QueryRuntime:
+    def __init__(self, database: LokSetuStore, evidence: EvidenceStore):
+        self.database = database
+        self.settings = QuerySettings.from_environment()
+        self.corpus = EvidenceCorpus(evidence, load_registry(), load_scope(), registry_loader=load_registry)
+        self.gateway = None
+        self.retriever = None
+        self.workflow = None
+        self.lock = threading.Lock()
+
+    def status(self) -> dict:
+        evidence = self.corpus.snapshot()
+        configured = bool(os.getenv("OPENAI_API_KEY"))
+        return {
+            "configured": configured, "model": self.settings.model,
+            "embedding_model": self.settings.embedding_model, "retrieval": "qdrant",
+            "message": "OpenAI is configured; the evidence index is built on the first query." if configured else "Set OPENAI_API_KEY in the local environment or .env and restart the backend to enable query assistance.",
+            "services": [{**service.model_dump(), "evidence_count": sum(service.id in hit.service_ids for hit in evidence.values())} for service in self.corpus.services.values()],
+            "read_only": True,
+        }
+
+    def get_workflow(self) -> QueryWorkflow:
+        with self.lock:
+            if self.workflow is None:
+                gateway = OpenAIGateway(self.settings)
+                try:
+                    retriever = DenseEvidenceRetriever(self.corpus, gateway, self.settings)
+                    workflow = QueryWorkflow(self.database, self.corpus, retriever, gateway, self.settings)
+                except Exception:
+                    gateway.close()
+                    raise
+                self.gateway, self.retriever, self.workflow = gateway, retriever, workflow
+            return self.workflow
+
+    def close(self) -> None:
+        if self.retriever:
+            self.retriever.close()
+        if self.gateway:
+            self.gateway.close()
+
+
+def create_query_router(runtime: QueryRuntime) -> APIRouter:
+    router = APIRouter()
+
+    @router.get("/query/status")
+    def status():
+        return runtime.status()
+
+    @router.post("/query")
+    def query(request: QueryRequest):
+        if not request.message.strip():
+            raise HTTPException(status_code=422, detail="Enter a question")
+        if request.selected_service_id and request.selected_service_id not in runtime.corpus.services:
+            raise HTTPException(status_code=422, detail="Selected service is outside the query journey scope")
+        try:
+            workflow = runtime.get_workflow()
+        except ProviderUnavailable as exc:
+            raise HTTPException(status_code=503, detail={"code": "setup_required", "message": str(exc)}) from None
+        except Exception:
+            raise HTTPException(status_code=503, detail={"code": "retrieval_unavailable", "message": "Qdrant could not be opened. Check its configuration; embedded storage supports one server process."}) from None
+        return workflow.run(request)
+
+    return router

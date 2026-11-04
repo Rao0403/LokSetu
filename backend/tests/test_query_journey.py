@@ -1,0 +1,340 @@
+from __future__ import annotations
+
+import json
+import os
+import sys
+import tempfile
+import threading
+import unittest
+from collections import deque
+from datetime import timedelta
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from qdrant_client import QdrantClient
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from app.db.sqlite import LokSetuStore
+from app.evidence.models import now_utc
+from app.evidence.publication import DEFAULT_PUBLICATION, load_publication, seed_publication
+from app.evidence.registry import DEFAULT_REGISTRY, load_registry
+from app.evidence.store import EvidenceStore
+from app.llm.gateway import EmbeddingBatch, ModelProtocolError, ModelReply, OpenAIGateway, ProviderUnavailable, QuerySettings, ScriptedGateway, validate_vectors
+from app.query.api import QueryRuntime, create_query_router
+from app.query.models import AgentAnswer, QueryRequest
+from app.query.tools import QueryTools, tool_schemas
+from app.query.workflow import QueryWorkflow, redact
+from app.retrieval.dense import DenseEvidenceRetriever, RetrievalUnavailable
+from app.retrieval.evidence import EvidenceCorpus, load_scope
+
+
+class SyntheticEmbeddings:
+    """Offline test vectors only; production always calls OpenAI embeddings."""
+    model = "synthetic-test-embedding"
+    dimensions = 4
+
+    def __init__(self):
+        self.calls = []
+
+    def embed(self, texts, *, timeout):
+        self.calls.append(texts)
+        return EmbeddingBatch([[1.0 + float("income" in text.lower()), 1.0 + float("scholarship" in text.lower()), 0.2, 0.3] for text in texts], len(texts) * 5)
+
+
+def call(name, arguments, call_id="call-1"):
+    return ModelReply(output=[{"type": "function_call", "name": name, "arguments": json.dumps(arguments), "call_id": call_id}], input_tokens=10, output_tokens=10)
+
+
+def final(payload):
+    text = json.dumps(payload)
+    return ModelReply(output=[{"type": "message", "role": "assistant", "content": [{"type": "output_text", "text": text}]}], text=text, input_tokens=10, output_tokens=10)
+
+
+class QueryFixture(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.root = Path(self.temporary.name)
+        self.database = LokSetuStore(self.root / "test.sqlite3")
+        self.store = EvidenceStore(self.database)
+        self.registry = load_registry()
+        bundle = load_publication(DEFAULT_PUBLICATION, self.registry, DEFAULT_REGISTRY.read_bytes())
+        seed_publication(self.store, bundle)
+        # Fake verification in an isolated test DB keeps freshness tests independent of fixture age.
+        for document in bundle.documents:
+            self.store.record_check(document.source_id, last_success_at=now_utc().isoformat())
+        self.corpus = EvidenceCorpus(self.store, self.registry, load_scope())
+        self.settings = QuerySettings(embedding_model="synthetic-test-embedding", embedding_dimensions=4)
+        self.embeddings = SyntheticEmbeddings()
+        self.client = QdrantClient(":memory:")
+        self.retriever = DenseEvidenceRetriever(self.corpus, self.embeddings, self.settings, client=self.client)
+
+    def tearDown(self):
+        self.retriever.close()
+        self.temporary.cleanup()
+
+    def claim(self):
+        hit = next(hit for hit in self.corpus.snapshot().values() if hit.source_id == "mumbai-income" and hit.section == "Purpose and application routes")
+        return {"text": hit.text, "evidence_id": hit.id, "supporting_quote": hit.text}
+
+    def workflow(self, replies):
+        gateway = ScriptedGateway(deque(replies))
+        return QueryWorkflow(self.database, self.corpus, self.retriever, gateway, self.settings), gateway
+
+
+class DenseRetrievalTests(QueryFixture):
+    def test_real_qdrant_index_and_service_filter(self):
+        batch = self.retriever.search("income documents", service_id="mh-income-certificate", limit=6, timeout=20)
+        self.assertTrue(batch.hits)
+        self.assertTrue(all("mh-income-certificate" in hit.service_ids for hit in batch.hits))
+        self.assertTrue(all("mh-mahadbt-scholarship" not in hit.service_ids for hit in batch.hits))
+        self.assertGreater(batch.embedding_tokens, 0)
+        self.assertEqual(self.client.count(self.retriever._manifest()["collection"], exact=True).count, len(self.corpus.snapshot()))
+
+    def test_unchanged_index_is_reused(self):
+        first = self.retriever.ensure_index(timeout=20)
+        count = len(self.embeddings.calls)
+        self.assertEqual(first, self.retriever.ensure_index(timeout=20))
+        self.assertEqual(len(self.embeddings.calls), count)
+
+    def test_embedding_model_change_builds_a_new_generation(self):
+        first = self.retriever.ensure_index(timeout=20)
+        self.embeddings.model = "synthetic-test-embedding-v2"
+        second = self.retriever.ensure_index(timeout=20)
+        self.assertNotEqual(first["collection"], second["collection"])
+        self.assertTrue(self.client.collection_exists(first["collection"]))
+
+    def test_failed_build_does_not_promote_partial_collection(self):
+        first = self.retriever.ensure_index(timeout=20)
+        self.embeddings.model = "changed-test-model"
+        with patch.object(self.client, "upsert", side_effect=RuntimeError("Synthetic storage failure")):
+            with self.assertRaises(RetrievalUnavailable):
+                self.retriever.ensure_index(timeout=20)
+        self.assertEqual(self.retriever._manifest(), first)
+
+    def test_freshness_is_rechecked_after_vector_search(self):
+        original = self.client.query_points
+        def query_and_expire(**kwargs):
+            result = original(**kwargs)
+            for source_id in self.corpus.services["mh-income-certificate"].source_ids:
+                self.store.record_check(source_id, last_success_at=(now_utc() - timedelta(days=30)).isoformat())
+            return result
+        with patch.object(self.client, "query_points", side_effect=query_and_expire):
+            self.assertEqual(self.retriever.search("income", service_id="mh-income-certificate", limit=6, timeout=20).hits, [])
+
+    def test_registry_changes_and_unreviewed_revisions_are_withheld(self):
+        self.store.record_check("mumbai-income", latest_document_id="unreviewed-revision")
+        self.assertFalse(any(hit.source_id == "mumbai-income" for hit in self.corpus.snapshot().values()))
+        changed = self.registry.model_copy(deep=True)
+        next(source for source in changed.sources if source.id == "satara-income-checklist").publisher = "Different publisher"
+        corpus = EvidenceCorpus(self.store, changed, load_scope())
+        self.assertFalse(any(hit.source_id == "satara-income-checklist" for hit in corpus.snapshot().values()))
+
+    def test_invalid_vectors_are_rejected_before_upsert(self):
+        for vectors in ([[float("nan"), 1, 1, 1]], [[0, 0, 0, 0]], [[1, 2]]):
+            with self.subTest(vectors=vectors), self.assertRaises(ModelProtocolError):
+                validate_vectors(vectors, 1, 4)
+
+    def test_contention_respects_the_original_request_deadline(self):
+        held, release = threading.Event(), threading.Event()
+        def hold_lock():
+            with self.retriever.lock:
+                held.set()
+                release.wait(2)
+        worker = threading.Thread(target=hold_lock)
+        worker.start()
+        self.assertTrue(held.wait(1))
+        try:
+            with self.assertRaises(RetrievalUnavailable):
+                self.retriever.search("income", service_id="mh-income-certificate", limit=2, timeout=0.01)
+            self.assertEqual(self.embeddings.calls, [])
+        finally:
+            release.set()
+            worker.join(1)
+
+
+class QueryWorkflowTests(QueryFixture):
+    def test_model_calls_tools_then_returns_validated_citations(self):
+        workflow, gateway = self.workflow([
+            call("search_services", {"query": "Maharashtra income certificate"}),
+            call("search_evidence", {"query": "income certificate application route", "service_id": "mh-income-certificate", "limit": 6}, "call-2"),
+            final({"status": "answered", "service_id": "mh-income-certificate", "claims": [self.claim()], "question": None}),
+        ])
+        result = workflow.run(QueryRequest(message="Where do I apply for an income certificate?"))
+        self.assertEqual(result["status"], "answered")
+        self.assertEqual(result["runtime_mode"], "openai_tools")
+        self.assertEqual(result["usage"]["tool_calls"], 2)
+        self.assertEqual(len(result["citations"]), 1)
+        self.assertTrue(gateway.requests[0]["require_tool"])
+        self.assertTrue(any(item.get("type") == "function_call_output" for item in gateway.requests[-1]["inputs"]))
+        self.assertGreater(result["usage"]["embedding_tokens"], 0)
+
+    def test_unseen_citation_is_withheld(self):
+        workflow, _ = self.workflow([final({"status": "answered", "service_id": "mh-income-certificate", "claims": [self.claim()], "question": None})])
+        result = workflow.run(QueryRequest(message="Where can I apply?"))
+        self.assertEqual(result["status"], "abstained")
+        self.assertEqual(result["citations"], [])
+
+    def test_mismatching_quote_is_withheld(self):
+        claim = {**self.claim(), "supporting_quote": "A fabricated quote that does not appear in official evidence."}
+        workflow, _ = self.workflow([
+            call("search_evidence", {"query": "income", "service_id": "mh-income-certificate", "limit": 6}),
+            final({"status": "answered", "service_id": "mh-income-certificate", "claims": [claim], "question": None}),
+        ])
+        self.assertEqual(workflow.run(QueryRequest(message="Where can I apply?"))["status"], "abstained")
+
+    def test_invented_claim_with_a_real_quote_is_withheld(self):
+        claim = {**self.claim(), "text": "The government guarantees approval by an invented deadline."}
+        workflow, _ = self.workflow([
+            call("search_evidence", {"query": "income", "service_id": "mh-income-certificate", "limit": 6}),
+            final({"status": "answered", "service_id": "mh-income-certificate", "claims": [claim], "question": None}),
+        ])
+        self.assertEqual(workflow.run(QueryRequest(message="When is approval guaranteed?"))["status"], "abstained")
+
+    def test_scholarship_document_questions_require_an_academic_year(self):
+        hit = next(hit for hit in self.corpus.snapshot().values() if hit.source_id == "mahadbt-sc-legacy")
+        claim = {"text": hit.text, "supporting_quote": hit.text, "evidence_id": hit.id}
+        workflow, _ = self.workflow([
+            call("search_evidence", {"query": "scholarship documents", "service_id": "mh-mahadbt-scholarship", "limit": 6}),
+            final({"status": "answered", "service_id": "mh-mahadbt-scholarship", "claims": [claim], "question": None}),
+        ])
+        result = workflow.run(QueryRequest(message="What documents are needed for the scholarship?"))
+        self.assertEqual(result["status"], "clarification")
+        self.assertIn("academic year", result["answer"])
+        self.assertEqual(result["citations"], [])
+
+    def test_token_budget_is_reserved_before_dispatch(self):
+        workflow, gateway = self.workflow([final({"status": "abstained", "service_id": None, "claims": [], "question": None})])
+        workflow.settings = QuerySettings(embedding_dimensions=4, max_total_tokens=1000)
+        result = workflow.run(QueryRequest(message="Income certificate"))
+        self.assertEqual(result["status"], "abstained")
+        self.assertEqual(gateway.requests, [])
+
+    def test_warm_qdrant_failure_is_an_audited_abstention(self):
+        self.retriever.ensure_index(timeout=20)
+        workflow, _ = self.workflow([call("search_evidence", {"query": "income", "service_id": "mh-income-certificate", "limit": 2})])
+        with patch.object(self.client, "query_points", side_effect=RuntimeError("Synthetic Qdrant outage")):
+            result = workflow.run(QueryRequest(message="Income certificate"))
+        self.assertEqual(result["status"], "abstained")
+        self.assertTrue(any(event["event_type"] == "dependency_unavailable" for event in result["audit_events"]))
+
+    def test_clarification_history_is_available_without_profile_data(self):
+        workflow, gateway = self.workflow([
+            call("search_services", {"query": "scholarship"}),
+            final({"status": "clarification", "service_id": "mh-mahadbt-scholarship", "claims": [], "question": "Which academic year are you asking about?"}),
+            call("search_services", {"query": "scholarship"}, "call-3"),
+            final({"status": "abstained", "service_id": "mh-mahadbt-scholarship", "claims": [], "question": None}),
+        ])
+        first = workflow.run(QueryRequest(message="What documents do I need for the scholarship?"))
+        self.assertEqual(first["status"], "clarification")
+        workflow.run(QueryRequest(message="2026-27", session_id=first["session_id"]))
+        history = gateway.requests[2]["inputs"]
+        self.assertTrue(any("Which academic year" in str(item) for item in history))
+
+    def test_unknown_tool_cannot_execute_an_external_write(self):
+        tools = QueryTools(self.corpus, self.retriever)
+        self.assertEqual(tools.execute("submit_application", "{}", timeout=20)["error"], "tool_not_allowed")
+        self.assertEqual(tools.execute("search_services", '{"query":"income","extra":true}', timeout=20)["error"], "invalid_arguments")
+
+    def test_loop_is_bounded_and_duplicate_calls_are_rejected(self):
+        workflow, _ = self.workflow([call("search_services", {"query": "income"}, f"call-{index}") for index in range(8)])
+        result = workflow.run(QueryRequest(message="Find an income certificate"))
+        self.assertEqual(result["status"], "abstained")
+        self.assertLessEqual(result["usage"]["tool_calls"], 6)
+        workflow, _ = self.workflow([call("search_services", {"query": "income"}), call("search_services", {"query": "income"})])
+        self.assertEqual(workflow.run(QueryRequest(message="Find income certificate"))["status"], "abstained")
+
+    def test_provider_failure_returns_audited_abstention(self):
+        workflow, gateway = self.workflow([])
+        with patch.object(gateway, "respond", side_effect=ProviderUnavailable("Synthetic outage")):
+            result = workflow.run(QueryRequest(message="Income certificate"))
+        self.assertEqual(result["status"], "abstained")
+        self.assertTrue(any(event["event_type"] == "dependency_unavailable" for event in result["audit_events"]))
+
+    def test_identifiers_are_redacted_before_model_and_storage(self):
+        workflow, gateway = self.workflow([final({"status": "abstained", "service_id": None, "claims": [], "question": None})])
+        result = workflow.run(QueryRequest(message="My Aadhaar is 1234 5678 9012 and email test@example.com, PAN ABCDE1234F, passport A1234567"))
+        serialized = json.dumps(gateway.requests)
+        self.assertNotIn("1234 5678 9012", serialized)
+        self.assertNotIn("test@example.com", serialized)
+        self.assertNotIn("ABCDE1234F", serialized)
+        self.assertNotIn("A1234567", serialized)
+        with self.database.session() as connection:
+            row = connection.execute("SELECT user_text FROM query_turns WHERE session_id = ?", (result["session_id"],)).fetchone()
+        self.assertNotIn("1234", row["user_text"])
+
+    def test_schema_exposes_only_read_only_functions(self):
+        names = {schema["name"] for schema in tool_schemas()}
+        self.assertEqual(names, {"search_services", "search_evidence", "read_evidence"})
+        self.assertTrue(all(schema["strict"] and schema["parameters"]["additionalProperties"] is False for schema in tool_schemas()))
+
+
+class OpenAIContractTests(unittest.TestCase):
+    def test_responses_adapter_uses_strict_tools_and_does_not_store_provider_state(self):
+        captured = {}
+        payload = {"status": "clarification", "service_id": None, "claims": [], "question": "Which service?"}
+        response = SimpleNamespace(status="completed", output=[], output_text=json.dumps(payload), usage=SimpleNamespace(input_tokens=12, output_tokens=8), _request_id="synthetic-request")
+        class FakeSDK:
+            def with_options(self, **kwargs):
+                captured["options"] = kwargs
+                return self
+            def create(self, **kwargs):
+                captured.update(kwargs)
+                return response
+        sdk = FakeSDK()
+        sdk.responses = sdk
+        gateway = OpenAIGateway(QuerySettings(), client=sdk)
+        reply = gateway.respond(instructions="Test", inputs=[{"role": "user", "content": "Test"}], tools=tool_schemas(), schema=AgentAnswer.model_json_schema(), require_tool=True, timeout=10, max_output_tokens=500)
+        self.assertFalse(captured["store"])
+        self.assertEqual(captured["tool_choice"], "required")
+        self.assertFalse(captured["parallel_tool_calls"])
+        self.assertTrue(captured["text"]["format"]["strict"])
+        self.assertEqual(captured["reasoning"]["effort"], "low")
+        self.assertIn("reasoning.encrypted_content", captured["include"])
+        self.assertEqual(reply.input_tokens, 12)
+
+    def test_embedding_adapter_orders_vectors_and_checks_dimensions(self):
+        captured = {}
+        class FakeSDK:
+            def with_options(self, **kwargs):
+                return self
+            def create(self, **kwargs):
+                captured.update(kwargs)
+                return SimpleNamespace(data=[SimpleNamespace(index=1, embedding=[0, 1]), SimpleNamespace(index=0, embedding=[1, 0])], usage=SimpleNamespace(total_tokens=7))
+        sdk = FakeSDK()
+        sdk.embeddings = sdk
+        gateway = OpenAIGateway(QuerySettings(embedding_dimensions=2), client=sdk)
+        result = gateway.embed(["one", "two"], timeout=10)
+        self.assertEqual(result.vectors, [[1, 0], [0, 1]])
+        self.assertEqual(captured["dimensions"], 2)
+        self.assertEqual(captured["encoding_format"], "float")
+
+    def test_no_key_is_an_explicit_setup_error(self):
+        with patch.dict(os.environ, {"OPENAI_API_KEY": ""}):
+            with self.assertRaises(ProviderUnavailable):
+                OpenAIGateway(QuerySettings())
+
+
+class QueryApiTests(QueryFixture):
+    def test_status_and_missing_credentials_do_not_use_a_fake_provider(self):
+        runtime = QueryRuntime(self.database, self.store)
+        application = FastAPI()
+        application.include_router(create_query_router(runtime))
+        with patch.dict(os.environ, {"OPENAI_API_KEY": ""}), TestClient(application) as client:
+            status = client.get("/query/status")
+            self.assertEqual(status.status_code, 200)
+            self.assertFalse(status.json()["configured"])
+            self.assertEqual(len(status.json()["services"]), 2)
+            response = client.post("/query", json={"message": "Income certificate"})
+            self.assertEqual(response.status_code, 503)
+            self.assertEqual(response.json()["detail"]["code"], "setup_required")
+            self.assertEqual(client.post("/query", json={"message": "Test", "submit": True}).status_code, 422)
+            self.assertEqual(client.post("/query", json={"message": "Test", "selected_service_id": "unknown"}).status_code, 422)
+        runtime.close()
+
+
+if __name__ == "__main__":
+    unittest.main()

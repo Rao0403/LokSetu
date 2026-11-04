@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "version": "1.0.0",
-  "reviewed_on": "2026-11-03",
+  "version": "1.1.0",
+  "reviewed_on": "2026-11-04",
   "sources": [
     {
       "schema_version": "1.0",
@@ -293,6 +293,106 @@
       "access_mode": "official_handoff",
       "policy_notes": "Department page timed out during research; current rules and access terms unverified.",
       "reuse_allowed": false
+    },
+    {
+      "schema_version": "1.0",
+      "jurisdiction": "state",
+      "state": "Maharashtra",
+      "language": "en",
+      "access_mode": "manual_review",
+      "policy_checked_on": "2026-11-04",
+      "factual_notes_allowed": true,
+      "reuse_allowed": false,
+      "refresh_hours": 168,
+      "minimum_interval_seconds": 2,
+      "policy_notes": "Website reproduction requires prior email permission; none obtained. Automated copying disabled; factual research notes only.",
+      "id": "satara-income-checklist",
+      "title": "Satara income certificate document alternatives",
+      "url": "https://www.satara.gov.in/en/service/income-certificate/",
+      "publisher": "Satara District Administration",
+      "service_ids": [
+        "mh-income-certificate"
+      ],
+      "allowed_hosts": [
+        "www.satara.gov.in"
+      ],
+      "policy_url": "https://www.satara.gov.in/en/website-policies/",
+      "scope_notes": "Satara checklist; preserve alternatives and conditional items. Not a statewide exhaustive checklist."
+    },
+    {
+      "schema_version": "1.0",
+      "jurisdiction": "state",
+      "state": "Maharashtra",
+      "language": "en",
+      "access_mode": "manual_review",
+      "policy_checked_on": "2026-11-04",
+      "factual_notes_allowed": true,
+      "reuse_allowed": true,
+      "refresh_hours": 168,
+      "minimum_interval_seconds": 2,
+      "policy_notes": "Accurate attributed reproduction permitted without specific permission, excluding third-party material. Automated access and robots could not be verified; use factual notes only.",
+      "id": "maharashtra-income-notified",
+      "title": "Maharashtra notified income certificate service standard",
+      "url": "https://aaplesarkar.mahaonline.gov.in/en/CommonForm/ViewAllServices",
+      "publisher": "Government of Maharashtra / Aaple Sarkar",
+      "service_ids": [
+        "mh-income-certificate"
+      ],
+      "allowed_hosts": [
+        "aaplesarkar.mahaonline.gov.in"
+      ],
+      "policy_url": "https://aaplesarkar.mahaonline.gov.in/en/CommonForm/DisclaimerandPolicies",
+      "scope_notes": "Published service standard, not a guaranteed individual completion date; no update date identified."
+    },
+    {
+      "schema_version": "1.0",
+      "jurisdiction": "state",
+      "state": "Maharashtra",
+      "language": "en",
+      "access_mode": "manual_review",
+      "policy_checked_on": "2026-11-04",
+      "factual_notes_allowed": true,
+      "reuse_allowed": false,
+      "refresh_hours": 168,
+      "minimum_interval_seconds": 2,
+      "policy_notes": "Automated download permission unverified. Store only independently worded, source-checked factual notes with attribution and scope limits.",
+      "id": "mahadbt-sc-legacy",
+      "title": "MahaDBT legacy SC/Navbouddha scholarship checklist",
+      "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51ACE99921E698B1EE85995B38445F14746E1B0DD7E66FFF88B",
+      "publisher": "Government of Maharashtra / MahaDBT",
+      "service_ids": [
+        "mh-mahadbt-scholarship"
+      ],
+      "allowed_hosts": [
+        "mahadbt.maharashtra.gov.in"
+      ],
+      "policy_url": "https://mahadbt.maharashtra.gov.in/Home/Index",
+      "scope_notes": "Legacy checklist only. Does not establish complete 2026-27 requirements. Ambiguous checklist item omitted; maintenance rates conflict with department summary."
+    },
+    {
+      "schema_version": "1.0",
+      "jurisdiction": "state",
+      "state": "Maharashtra",
+      "language": "en",
+      "access_mode": "manual_review",
+      "policy_checked_on": "2026-11-04",
+      "factual_notes_allowed": true,
+      "reuse_allowed": false,
+      "refresh_hours": 24,
+      "minimum_interval_seconds": 2,
+      "policy_notes": "Automated download permission unverified. Store only independently worded, source-checked factual notes with attribution and scope limits.",
+      "id": "mahadbt-year-notice",
+      "title": "MahaDBT academic-year portal notice",
+      "url": "https://mahadbt.maharashtra.gov.in/Home/Index",
+      "publisher": "Government of Maharashtra / MahaDBT",
+      "service_ids": [
+        "mh-mahadbt-scholarship"
+      ],
+      "allowed_hosts": [
+        "mahadbt.maharashtra.gov.in"
+      ],
+      "policy_url": "https://mahadbt.maharashtra.gov.in/Home/Index",
+      "scope_notes": "Notice assigns application route by academic year; it does not verify today's opening status, deadline, or the new portal's checklist."
     }
   ]
 }
