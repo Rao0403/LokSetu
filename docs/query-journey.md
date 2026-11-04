@@ -78,4 +78,4 @@ Implementation references: [OpenAI function calling](https://developers.openai.c
 - Frontend production build passed.
 - Desktop and mobile Playwright checks passed for the actual missing-key state and mocked HTTP answer, citation, error and simulation-navigation flows; no page errors or mobile horizontal overflow were found.
 - No live OpenAI calls were made because no key was configured. Model quality, retrieval quality and research evaluation remain unmeasured.
-- The development plan and evaluation datasets are unchanged. The existing push-triggered CI runs the evaluation harness, so this delivery is committed locally without pushing or triggering that workflow.
+- The development plan and evaluation datasets are unchanged. GitHub Actions CI has been removed for now; checks are run locally when requested. The OpenAI/Qdrant research evaluation is deferred.
