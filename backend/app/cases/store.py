@@ -87,3 +87,27 @@ class CaseStore:
             self._read(connection, case_id, token)
             rows = connection.execute("SELECT revision, kind, details, created_at FROM citizen_case_events WHERE case_id = ? ORDER BY id DESC LIMIT 60", (case_id,)).fetchall()
         return [{**dict(row), "details": json.loads(row["details"])} for row in reversed(rows)]
+
+    def create_income_prerequisite(self, parent_id: str, parent_token: str, revision: int) -> tuple[dict, dict, str]:
+        """Create and link both records in one transaction; never retain the child token."""
+        token, now = secrets.token_urlsafe(32), utc_now()
+        with self.database.session() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            parent = self._read(connection, parent_id, parent_token)
+            if parent["revision"] != revision:
+                raise CaseConflict("This case changed. Refresh it before saving again.")
+            if parent["service_id"] != "mh-mahadbt-scholarship" or parent["links"]:
+                raise ValueError("An income prerequisite is only supported once per scholarship case")
+            child = {"id": "case-" + uuid4().hex, "service_id": "mh-income-certificate",
+                     "goal": "Prepare income-certificate evidence for a scholarship; current-year acceptance requires confirmation.",
+                     "revision": 1, "created_at": now, "updated_at": now, "query_session_id": "query-" + uuid4().hex,
+                     "facts": {}, "evidence": [], "queries": [], "documents": {}, "links": [], "draft": None,
+                     "assessments": [], "policy_baseline": None, "tracking": [], "impact_reviews": []}
+            connection.execute("INSERT INTO citizen_cases VALUES (?, ?, ?, ?)", (child["id"], self._hash(token), 1, json.dumps(child)))
+            self._event(connection, child, "created_as_prerequisite", {})
+            parent["links"].append({"case_id": child["id"], "service_id": child["service_id"], "relationship": "legacy_income_document_preparation", "created_at": now})
+            parent["revision"] += 1
+            parent["updated_at"] = now
+            connection.execute("UPDATE citizen_cases SET revision = ?, payload = ? WHERE id = ?", (parent["revision"], json.dumps(parent), parent_id))
+            self._event(connection, parent, "prerequisite_linked", {"child_case_id": child["id"]})
+        return parent, child, token

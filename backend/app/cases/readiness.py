@@ -1,0 +1,95 @@
+from __future__ import annotations
+
+from app.cases.policy import confirmed, digest
+
+
+READINESS_VERSION = "preparation-2026-11-06.1"
+DOCUMENTS = {
+    "identity_proof": "One accepted identity proof", "address_proof": "One accepted address proof",
+    "income_tax_statement": "Income-tax statement", "circle_officer_verification": "Circle Officer verification",
+    "form_16": "Form 16 (salary recipients)", "salary_pension_bank_certificate": "Bank certificate (salary or pension recipients)",
+    "agricultural_records_talathi": "Agricultural records with a Talathi report", "self_declaration": "Self-declaration",
+    "age_proof": "One accepted age document", "medical_evidence": "Medical-officer evidence",
+    "residence_evidence": "Residence evidence", "income_evidence": "Income evidence", "recent_photo": "Recent photograph",
+    "tahsildar_income_certificate": "Tahsildar-issued income certificate", "caste_certificate": "Caste certificate",
+    "latest_marksheet": "Latest examination marksheet", "ssc_hsc_marksheet": "SSC/HSC marksheet",
+    "gap_evidence": "Gap or self-declaration evidence", "hostel_certificate": "Hostel certification",
+    "husband_income_certificate": "Husband's income certificate",
+}
+
+
+def group(key, label, alternatives, basis, condition=None):
+    return {"id": key, "label": label, "alternatives": alternatives, "basis": basis, "condition": condition}
+
+
+SATARA = [
+    group("identity", "One identity proof", ["identity_proof"], "satara_documents"),
+    group("address", "One address proof", ["address_proof"], "satara_documents"),
+    group("income", "One suitable income-proof alternative", ["income_tax_statement", "circle_officer_verification", "form_16", "salary_pension_bank_certificate", "agricultural_records_talathi"], "satara_documents"),
+    group("declaration", "Mandatory self-declaration", ["self_declaration"], "satara_documents"),
+    group("minor", "One age document for a minor", ["age_proof"], "satara_conditional", "minor"),
+    group("medical", "Medical-benefit supporting evidence", ["medical_evidence"], "satara_conditional", "medical_purpose"),
+]
+MUMBAI = [group(key, DOCUMENTS[key], [key], "mumbai_documents") for key in
+          ("identity_proof", "address_proof", "residence_evidence", "income_evidence", "self_declaration", "recent_photo")]
+SCHOLARSHIP = [group(key, DOCUMENTS[key], [key], "legacy_scholarship_documents") for key in
+               ("tahsildar_income_certificate", "caste_certificate", "latest_marksheet", "ssc_hsc_marksheet")] + [
+    group("gap", "Conditional gap evidence", ["gap_evidence"], "legacy_scholarship_documents", "gap_year"),
+    group("hostel", "Conditional hostel evidence", ["hostel_certificate"], "legacy_scholarship_documents", "hostel_resident"),
+    group("marriage", "Conditional husband's income evidence", ["husband_income_certificate"], "legacy_scholarship_documents", "married_female_applicant"),
+]
+
+
+def readiness_fingerprint():
+    return digest({"version": READINESS_VERSION, "documents": DOCUMENTS, "satara": SATARA, "mumbai": MUMBAI, "scholarship": SCHOLARSHIP})
+
+
+def applicable_groups(case):
+    if case["service_id"] == "mh-mahadbt-scholarship":
+        return SCHOLARSHIP, "Legacy scholarship guidance; current-year requirements are unverified."
+    district = str(confirmed(case, "district") or "").casefold()
+    if district == "satara":
+        return SATARA, "Satara district examples; document suitability requires official confirmation."
+    if district in ("mumbai city", "mumbai-city"):
+        return MUMBAI, "Mumbai City district examples; not a statewide exhaustive checklist."
+    return [], "Confirm Satara or Mumbai City district to use the corresponding reviewed examples. Other districts need additional evidence."
+
+
+def assess_readiness(case, policy, current):
+    groups, scope = applicable_groups(case)
+    requirements, blockers = [], []
+    if not groups:
+        blockers.append("District-specific document requirements are not established for this case.")
+    if case["service_id"] == "mh-mahadbt-scholarship":
+        if confirmed(case, "academic_year") is None:
+            blockers.append("Confirm the academic year.")
+        blockers.append("The complete current-year scholarship checklist is unverified; legacy items are preparation guidance only.")
+        if policy.resolve("legacy_scholarship_limits", current, case["service_id"]) is None:
+            blockers.append("Legacy-checklist limitations also need evidence review.")
+    for requirement in groups:
+        condition = requirement["condition"]
+        applies = True
+        if condition == "minor":
+            age = confirmed(case, "applicant_age")
+            applies = None if age is None else age < 18
+        elif condition:
+            applies = confirmed(case, condition)
+        hit = policy.resolve(requirement["basis"], current, case["service_id"])
+        available = [key for key in requirement["alternatives"] if case["documents"].get(key, {}).get("available")]
+        status = "not_applicable" if applies is False else "needs_evidence_review" if hit is None else "condition_unknown" if applies is None else "reported_available" if available else "missing"
+        if status not in ("not_applicable", "reported_available"):
+            blockers.append(requirement["label"] + ": " + status.replace("_", " "))
+        requirements.append({**requirement, "status": status, "applies": applies,
+                             "available_alternatives": available, "evidence": hit.model_dump() if hit else None,
+                             "options": [{"id": key, "label": DOCUMENTS[key]} for key in requirement["alternatives"]]})
+    dependencies = []
+    if case["service_id"] == "mh-mahadbt-scholarship":
+        hit = policy.resolve("legacy_scholarship_documents", current, case["service_id"])
+        dependencies.append({"service_id": "mh-income-certificate", "document_type": "tahsildar_income_certificate",
+            "status": "reported_available" if case["documents"].get("tahsildar_income_certificate", {}).get("available") else "preparation_option",
+            "evidence": hit.model_dump() if hit else None, "current_applicability": "unverified",
+            "explanation": "The legacy scholarship page lists a Tahsildar-issued income certificate. You can prepare a separate income-certificate case; its acceptance for the current year must be confirmed. Linking a case does not establish document possession or approval."})
+    return {"version": READINESS_VERSION, "requirements_sha256": readiness_fingerprint(), "scope": scope,
+            "status": "blocked" if blockers else "listed_items_reported", "requirements": requirements,
+            "blockers": blockers, "dependencies": dependencies, "ready_for_submission": False,
+            "limitation": "Self-reported availability only; no document files, authenticity, issuer, contents or current complete government form have been verified."}

@@ -104,6 +104,42 @@ class CaseTests(unittest.TestCase):
         income = self.service.create(CreateCase(service_id="mh-income-certificate", goal="Prepare income evidence"))
         self.assertEqual(income["case"]["eligibility"]["status"], "not_assessed")
 
+    def test_prerequisite_is_atomic_scoped_and_does_not_create_a_document(self):
+        stale = self.client.post(self.base + "/prerequisites/income-certificate", headers=self.headers, json={"expected_revision": 99})
+        self.assertEqual(stale.status_code, 409)
+        with self.db.session() as connection:
+            self.assertEqual(connection.execute("SELECT COUNT(*) FROM citizen_cases").fetchone()[0], 1)
+        result = self.client.post(self.base + "/prerequisites/income-certificate", headers=self.headers, json={"expected_revision": 1})
+        self.assertEqual(result.status_code, 200)
+        self.case = result.json()["case"]
+        child = result.json()["prerequisite"]
+        self.assertEqual(child["case"]["service_id"], "mh-income-certificate")
+        self.assertEqual(self.case["links"][0]["case_id"], child["case"]["id"])
+        self.assertNotIn("tahsildar_income_certificate", self.case["documents"])
+        self.assertFalse(self.case["readiness"]["ready_for_submission"])
+        self.assertEqual(self.client.get("/cases/" + child["case"]["id"], headers=self.headers).status_code, 404)
+        repeat = self.client.post(self.base + "/prerequisites/income-certificate", headers=self.headers, json={"expected_revision": self.case["revision"]})
+        self.assertEqual(repeat.status_code, 422)
+
+    def test_district_alternatives_and_conditional_requirements(self):
+        created = self.service.create(CreateCase(service_id="mh-income-certificate", goal="Income certificate"))
+        self.case, self.token = created["case"], created["access_token"]
+        self.fact("district", "Satara")
+        self.fact("applicant_age", 22)
+        self.fact("medical_purpose", False)
+        groups = {item["id"]: item for item in self.case["readiness"]["requirements"]}
+        self.assertEqual(len(groups["income"]["alternatives"]), 5)
+        self.assertEqual(groups["minor"]["status"], "not_applicable")
+        from app.cases.models import DocumentUpdate
+        for document in ("identity_proof", "address_proof", "form_16", "self_declaration"):
+            self.case = self.service.update_document(self.case["id"], self.token, DocumentUpdate(expected_revision=self.case["revision"], document_type=document, available=True))
+        self.assertEqual(self.case["readiness"]["status"], "listed_items_reported")
+        self.assertFalse(self.case["readiness"]["ready_for_submission"])
+        self.fact("applicant_age", 17)
+        self.assertEqual(next(item for item in self.case["readiness"]["requirements"] if item["id"] == "minor")["status"], "missing")
+        self.fact("district", "Pune")
+        self.assertFalse(self.case["readiness"]["requirements"])
+
 
 if __name__ == "__main__":
     unittest.main()

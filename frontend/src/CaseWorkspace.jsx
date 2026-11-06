@@ -69,6 +69,21 @@ export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuer
         </form>}
       </section>
       <section className="case-card"><h3>Evidence attached to this case</h3>{!active.evidence.length && <p>Ask a question within this case to attach cited evidence.</p>}{active.evidence.map((item) => <p key={item.id}><a href={item.url} target="_blank" rel="noreferrer">{item.title}</a> · {item.current ? "Current reviewed evidence" : "Needs re-verification"}</p>)}</section>
+      <section className="case-card"><h3>Documents and preparation readiness</h3><strong>{active.readiness.status.replaceAll("_", " ")}</strong><p>{active.readiness.scope}</p><p>{active.readiness.limitation}</p>
+        <p>These are preparation checks, not clearance for government submission. Choose alternatives suitable for your circumstances.</p>
+        {active.readiness.requirements.map((item) => <div className="case-rule" key={item.id}><h4>{item.label} · {item.status.replaceAll("_", " ")}</h4>
+          {item.applies !== false && item.options.map((option) => <label className="case-document" key={option.id}><input type="checkbox" disabled={busy || item.applies === null || !item.evidence} checked={Boolean(active.documents[option.id]?.available)} onChange={(event) => { const available = event.target.checked; perform(async () => onUpdate(await caseRequest(access, "/documents", { expected_revision: active.revision, document_type: option.id, available, note: "Reported in preparation checklist" }, "PUT"))); }} />{option.label} <small>(I report having this)</small></label>)}
+          {item.evidence && <a href={item.evidence.url} target="_blank" rel="noreferrer">Source · {item.evidence.section}</a>}
+        </div>)}
+        {active.readiness.blockers.length > 0 && <><h4>Unresolved preparation items</h4><ul>{active.readiness.blockers.map((item) => <li key={item}>{item}</li>)}</ul></>}
+        {active.readiness.dependencies.map((item) => <div key={item.service_id}><h4>Connected preparation: income certificate</h4><p>{item.explanation}</p>
+          {active.links.length ? <p>Linked income-certificate case: {active.links[0].case_id.slice(-6)}. Open it from the saved cases above. Its progress does not verify possession of a certificate.</p> : <button disabled={busy || !item.evidence} onClick={() => perform(async () => {
+            const result = await caseRequest(access, "/prerequisites/income-certificate", { expected_revision: active.revision });
+            remember([...saved, { id: result.prerequisite.case.id, token: result.prerequisite.access_token }].slice(-20));
+            onUpdate(result.case);
+          })}>Create linked income-certificate case</button>}
+        </div>)}
+      </section>
       <section className="case-card"><h3>Published-condition assessment</h3><strong>{active.eligibility.status.replaceAll("_", " ")}</strong><p>{active.eligibility.scope}</p>
         <small>Policy version {active.eligibility.policy_version}</small>
         {!active.eligibility.checks.length && <p>No verified eligibility rules are encoded for this service. Document guidance does not establish individual eligibility.</p>}

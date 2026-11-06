@@ -17,3 +17,9 @@ Focused verification: case access isolation, persistence after reopening the sto
 `data/sources/journey_policy.json` encodes four partial scholarship conditions from the existing department note, with version and exact text hashes. Every condition exposes the confirmed user statement, comparison, explanation and current official evidence. Unknown/unconfirmed facts and changed/stale evidence never pass a rule. The income certificate has no encoded eligibility rules and is explicitly not assessed.
 
 Even `published_conditions_met` is not an individual eligibility or approval decision. Coverage is partial, evidence is assisted research, and department verification remains necessary. Assessment snapshots preserve the policy digest, facts digest and evidence used; the displayed assessment is recalculated rather than trusting an old outcome. Focused checks cover the income boundary, unknown facts, evidence withdrawal and snapshot history.
+
+## 3. Prerequisites and readiness
+
+District-scoped checklists preserve Satara's one-of income alternatives and conditional age/medical evidence. Mumbai City examples are kept separate; unsupported districts do not inherit their checklist. Scholarship requirements retain legacy and current-year limits and conditional gap, hostel and marriage items. Availability is explicitly self-reported; this feature never verifies documents or asserts submission readiness.
+
+The legacy scholarship income-certificate relationship has an evidence-backed preparation link, with current-year applicability marked unverified. Creating the linked income case and updating its parent is atomic and revision-checked. Tokens and personal facts are not copied between cases; completing a child case never silently establishes possession or acceptance of a certificate. Readiness definitions are versioned and hashed. Focused checks cover alternatives, conditional items, district boundaries, atomic linking and access isolation.
