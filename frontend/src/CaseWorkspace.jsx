@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { caseMeta, caseRequest, createCase } from "./api.js";
 import "./case.css";
+import PreparationPanel from "./PreparationPanel.jsx";
 
 const STORAGE = "loksetu-case-access-v1";
 export function readCaseAccess() {
@@ -84,6 +85,7 @@ export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuer
           })}>Create linked income-certificate case</button>}
         </div>)}
       </section>
+      <PreparationPanel active={active} access={access} busy={busy} perform={perform} onUpdate={onUpdate} />
       <section className="case-card"><h3>Published-condition assessment</h3><strong>{active.eligibility.status.replaceAll("_", " ")}</strong><p>{active.eligibility.scope}</p>
         <small>Policy version {active.eligibility.policy_version}</small>
         {!active.eligibility.checks.length && <p>No verified eligibility rules are encoded for this service. Document guidance does not establish individual eligibility.</p>}

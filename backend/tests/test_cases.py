@@ -140,6 +140,38 @@ class CaseTests(unittest.TestCase):
         self.fact("district", "Pune")
         self.assertFalse(self.case["readiness"]["requirements"])
 
+    def test_draft_resume_corrections_review_and_export_invalidation(self):
+        from app.cases.models import DraftUpdate
+        fields = {"applicant_name": "Test Citizen", "correspondence_address": "Fictional test address", "purpose": "Education assistance", "course_name": "Test course", "institution_name": "Test institution"}
+        self.case = self.service.save_draft(self.case["id"], self.token, DraftUpdate(expected_revision=1, fields={"applicant_name": "Initial name"}))
+        incomplete = self.client.post(self.base + "/draft/review", headers=self.headers, json={"expected_revision": self.case["revision"], "confirmed": True})
+        self.assertEqual(incomplete.status_code, 422)
+        self.case = self.service.pause_draft(self.case["id"], self.token, self.case["revision"])
+        self.assertEqual(self.service.get(self.case["id"], self.token)["preparation"]["status"], "paused")
+        self.case = self.service.pause_draft(self.case["id"], self.token, self.case["revision"], resume=True)
+        self.case = self.service.save_draft(self.case["id"], self.token, DraftUpdate(expected_revision=self.case["revision"], fields=fields))
+        self.assertEqual(self.case["draft"]["history"][0]["fields"]["applicant_name"], "Initial name")
+        no_consent = self.client.post(self.base + "/draft/review", headers=self.headers, json={"expected_revision": self.case["revision"], "confirmed": False})
+        self.assertEqual(no_consent.status_code, 422)
+        self.case = self.service.review_draft(self.case["id"], self.token, self.case["revision"])
+        packet = self.client.get(self.base + "/packet", headers=self.headers)
+        self.assertEqual(packet.status_code, 200)
+        self.assertFalse(packet.json()["submitted_to_government"])
+        self.assertFalse(packet.json()["readiness"]["ready_for_submission"])
+        self.fact("academic_year", "2026-27")
+        self.assertFalse(self.case["preparation"]["review_valid"])
+        self.assertEqual(self.client.get(self.base + "/packet", headers=self.headers).status_code, 409)
+
+    def test_draft_does_not_accept_unknown_fields_or_stale_evidence_review(self):
+        bad = self.client.put(self.base + "/draft", headers=self.headers, json={"expected_revision": 1, "fields": {"aadhaar": "not accepted"}})
+        self.assertEqual(bad.status_code, 422)
+        from app.cases.models import DraftUpdate
+        fields = {key: "Test value" for key in ("applicant_name", "correspondence_address", "purpose", "course_name", "institution_name")}
+        self.case = self.service.save_draft(self.case["id"], self.token, DraftUpdate(expected_revision=1, fields=fields))
+        self.case = self.service.review_draft(self.case["id"], self.token, self.case["revision"])
+        self.evidence.record_check("maharashtra-sc-scholarship", error="Source under review")
+        self.assertFalse(self.service.get(self.case["id"], self.token)["preparation"]["review_valid"])
+
 
 if __name__ == "__main__":
     unittest.main()

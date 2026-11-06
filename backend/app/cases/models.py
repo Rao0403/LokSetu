@@ -80,6 +80,10 @@ class DraftUpdate(RevisionRequest):
     fields: dict[str, str] = Field(max_length=12)
 
 
+class ReviewDraft(RevisionRequest):
+    confirmed: Literal[True]
+
+
 class ReportStatus(RevisionRequest):
     reference: str = Field(min_length=1, max_length=100)
     status: Literal["submitted", "under_review", "correction_required", "approved", "rejected", "delivered", "unknown"]

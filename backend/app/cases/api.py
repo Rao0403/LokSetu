@@ -3,7 +3,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Header, HTTPException
 from fastapi.routing import APIRoute
 
-from app.cases.models import FACT_FIELDS, CreateCase, DocumentUpdate, FactUpdate, RevisionRequest
+from app.cases.models import FACT_FIELDS, CreateCase, DocumentUpdate, DraftUpdate, FactUpdate, ReviewDraft, RevisionRequest
 from app.cases.service import CaseService
 from app.cases.store import CaseConflict, CaseNotFound
 
@@ -57,5 +57,25 @@ def create_case_router(service: CaseService) -> APIRouter:
     @router.post("/{case_id}/prerequisites/income-certificate")
     def prerequisite(case_id: str, request: RevisionRequest, x_case_token: str = Header(default="", max_length=100)):
         return service.create_prerequisite(case_id, x_case_token, request.expected_revision)
+
+    @router.put("/{case_id}/draft")
+    def draft(case_id: str, request: DraftUpdate, x_case_token: str = Header(default="", max_length=100)):
+        return service.save_draft(case_id, x_case_token, request)
+
+    @router.post("/{case_id}/draft/review")
+    def review(case_id: str, request: ReviewDraft, x_case_token: str = Header(default="", max_length=100)):
+        return service.review_draft(case_id, x_case_token, request.expected_revision)
+
+    @router.post("/{case_id}/draft/pause")
+    def pause(case_id: str, request: RevisionRequest, x_case_token: str = Header(default="", max_length=100)):
+        return service.pause_draft(case_id, x_case_token, request.expected_revision)
+
+    @router.post("/{case_id}/draft/resume")
+    def resume(case_id: str, request: RevisionRequest, x_case_token: str = Header(default="", max_length=100)):
+        return service.pause_draft(case_id, x_case_token, request.expected_revision, resume=True)
+
+    @router.get("/{case_id}/packet")
+    def packet(case_id: str, x_case_token: str = Header(default="", max_length=100)):
+        return service.preparation_packet(case_id, x_case_token)
 
     return router
