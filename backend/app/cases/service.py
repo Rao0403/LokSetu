@@ -2,14 +2,16 @@ from __future__ import annotations
 
 from app.cases.models import CreateCase, FactUpdate
 from app.cases.store import CaseStore
+from app.cases.policy import assess_eligibility, load_policy
 from app.db.sqlite import utc_now
 from app.query.workflow import redact
 from app.retrieval.evidence import EvidenceCorpus
 
 
 class CaseService:
-    def __init__(self, store: CaseStore, corpus: EvidenceCorpus):
+    def __init__(self, store: CaseStore, corpus: EvidenceCorpus, policy_loader=load_policy):
         self.store, self.corpus = store, corpus
+        self.policy_loader = policy_loader
 
     def create(self, request: CreateCase) -> dict:
         if request.service_id not in self.corpus.services:
@@ -27,11 +29,23 @@ class CaseService:
     def view(self, case: dict) -> dict:
         service = self.corpus.services[case["service_id"]]
         current = self.corpus.snapshot()
+        eligibility = assess_eligibility(case, self.policy_loader(), current)
         evidence = [{**item, "current": item["id"] in current and current[item["id"]].text_sha256 == item["text_sha256"]}
                     for item in case["evidence"]]
-        return {**case, "evidence": evidence, "service_title": service.title,
+        actions = ["Confirm: " + item["label"] for item in eligibility["checks"] if item["actual"] is None]
+        if any(item["evidence"] is None for item in eligibility["checks"]):
+            actions.append("Current evidence needs review before the affected conditions can be assessed.")
+        if eligibility["status"] == "conditions_not_met":
+            actions.append("Review the unmet published conditions; correct any inaccurate statements.")
+        return {**case, "evidence": evidence, "service_title": service.title, "eligibility": eligibility,
                 "limitations": service.limitations, "handoff_urls": service.handoff_urls,
-                "next_actions": ["Confirm relevant facts in this case.", "Ask a service question to attach current official evidence."]}
+                "next_actions": actions or ["Review the service requirements and prepare your next step."]}
+
+    def save_assessment(self, case_id: str, token: str, revision: int) -> dict:
+        def change(case):
+            assessment = assess_eligibility(case, self.policy_loader(), self.corpus.snapshot())
+            case["assessments"] = (case["assessments"] + [{**assessment, "created_at": utc_now(), "case_revision": case["revision"]}])[-20:]
+        return self.view(self.store.mutate(case_id, token, revision, "eligibility_assessed", change))
 
     def update_fact(self, case_id: str, token: str, request: FactUpdate) -> dict:
         def change(case):

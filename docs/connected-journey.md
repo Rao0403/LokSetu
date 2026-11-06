@@ -11,3 +11,9 @@ Cases live in SQLite. Each case requires its own random access token, stored as 
 The general enquiry agent remains read-only. Case updates are explicit user actions through deterministic endpoints. These capabilities can later be exposed as consented agent tools after their behavior is evaluated.
 
 Focused verification: case access isolation, persistence after reopening the store, conflicting edits, typed fact validation and query/evidence attachment. No research benchmark is run.
+
+## 2. Explainable eligibility
+
+`data/sources/journey_policy.json` encodes four partial scholarship conditions from the existing department note, with version and exact text hashes. Every condition exposes the confirmed user statement, comparison, explanation and current official evidence. Unknown/unconfirmed facts and changed/stale evidence never pass a rule. The income certificate has no encoded eligibility rules and is explicitly not assessed.
+
+Even `published_conditions_met` is not an individual eligibility or approval decision. Coverage is partial, evidence is assisted research, and department verification remains necessary. Assessment snapshots preserve the policy digest, facts digest and evidence used; the displayed assessment is recalculated rather than trusting an old outcome. Focused checks cover the income boundary, unknown facts, evidence withdrawal and snapshot history.

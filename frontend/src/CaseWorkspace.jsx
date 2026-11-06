@@ -69,6 +69,13 @@ export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuer
         </form>}
       </section>
       <section className="case-card"><h3>Evidence attached to this case</h3>{!active.evidence.length && <p>Ask a question within this case to attach cited evidence.</p>}{active.evidence.map((item) => <p key={item.id}><a href={item.url} target="_blank" rel="noreferrer">{item.title}</a> · {item.current ? "Current reviewed evidence" : "Needs re-verification"}</p>)}</section>
+      <section className="case-card"><h3>Published-condition assessment</h3><strong>{active.eligibility.status.replaceAll("_", " ")}</strong><p>{active.eligibility.scope}</p>
+        <small>Policy version {active.eligibility.policy_version}</small>
+        {!active.eligibility.checks.length && <p>No verified eligibility rules are encoded for this service. Document guidance does not establish individual eligibility.</p>}
+        {active.eligibility.checks.map((check) => <div className="case-rule" key={check.id}><h4>{check.label} · {check.status.replaceAll("_", " ")}</h4><p>{check.explanation}</p><p>Your confirmed statement: {check.actual === null ? "Unknown" : String(check.actual)}. {check.reason}</p>{check.evidence && <a href={check.evidence.url} target="_blank" rel="noreferrer">Official source · {check.evidence.section}</a>}</div>)}
+        <button disabled={busy} onClick={() => perform(async () => onUpdate(await caseRequest(access, "/eligibility", { expected_revision: active.revision })))}>Save assessment snapshot</button>
+        {active.assessments.length > 0 && <p>{active.assessments.length} assessment snapshot(s) saved. The displayed assessment uses current facts and evidence.</p>}
+      </section>
       <details className="case-card"><summary>Case activity</summary><ol>{active.events?.map((item) => <li key={item.revision}>Revision {item.revision}: {item.kind.replaceAll("_", " ")} · {new Date(item.created_at).toLocaleString()}</li>)}</ol></details>
     </>}
   </div>;

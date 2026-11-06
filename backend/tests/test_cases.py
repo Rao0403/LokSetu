@@ -81,6 +81,29 @@ class CaseTests(unittest.TestCase):
         self.assertTrue(case["evidence"][0]["current"])
         self.assertEqual(case["events"][-1]["kind"], "query_attached")
 
+    def test_partial_eligibility_boundary_unconfirmed_and_history(self):
+        self.fact("resident_state", "Maharashtra")
+        self.fact("category", "SC")
+        self.fact("studying_above_class_10", True)
+        self.fact("parent_guardian_annual_income", 250000, confirmed=False)
+        self.assertEqual(self.case["eligibility"]["status"], "needs_information")
+        self.fact("parent_guardian_annual_income", 250000)
+        self.assertEqual(self.case["eligibility"]["status"], "published_conditions_met")
+        saved = self.client.post(self.base + "/eligibility", headers=self.headers, json={"expected_revision": self.case["revision"]})
+        self.assertEqual(saved.status_code, 200)
+        self.case = saved.json()
+        self.fact("parent_guardian_annual_income", 250001)
+        self.assertEqual(self.case["eligibility"]["status"], "conditions_not_met")
+        self.assertEqual(self.case["assessments"][0]["status"], "published_conditions_met")
+        self.assertTrue(all(item["evidence"] for item in self.case["eligibility"]["checks"]))
+
+    def test_eligibility_withholds_stale_evidence_and_income_is_not_assessed(self):
+        self.evidence.record_check("maharashtra-sc-scholarship", error="Source changed")
+        case = self.service.get(self.case["id"], self.token)
+        self.assertTrue(all(item["status"] == "unknown" and item["evidence"] is None for item in case["eligibility"]["checks"]))
+        income = self.service.create(CreateCase(service_id="mh-income-certificate", goal="Prepare income evidence"))
+        self.assertEqual(income["case"]["eligibility"]["status"], "not_assessed")
+
 
 if __name__ == "__main__":
     unittest.main()

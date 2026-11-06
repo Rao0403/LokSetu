@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "version": "2026-11-06.1",
+  "review_scope": "Assisted encoding of existing reviewed factual notes; partial conditions and preparation guidance, not department-approved eligibility or forms.",
+  "bases": {
+    "scholarship_conditions": {"source_id": "maharashtra-sc-scholarship", "section": "Specific scholarship conditions", "text_sha256": "314b13079d458ddaec25ecf3d1a2f6ebdd1ac8929e62cd85b5e8e658b60599b2"},
+    "satara_documents": {"source_id": "satara-income-checklist", "section": "Satara document alternatives", "text_sha256": "b6f6ae38d762818305d6589a861211d498a9c7e4ffd1afa75fbeffd0f1621f1a"},
+    "satara_conditional": {"source_id": "satara-income-checklist", "section": "Conditional documents", "text_sha256": "3c8f849b30f02bb4f7f42b3abea31d5e06a2e95040aa1759a166799a38018dea"},
+    "mumbai_documents": {"source_id": "mumbai-income", "section": "Mumbai City document guidance", "text_sha256": "c75451ef33232a903cae12cc6ff2260f21b04c8771d0a7381a68c1008284ebc4"},
+    "legacy_scholarship_documents": {"source_id": "mahadbt-sc-legacy", "section": "Legacy scholarship document guidance", "text_sha256": "e9ef3a209b95985666b7e2179592fa7d4165c7827dcbd39ae790c9a8b0262a43"},
+    "legacy_scholarship_limits": {"source_id": "mahadbt-sc-legacy", "section": "Legacy checklist limits", "text_sha256": "4ff6e5a59317ed0f9acc665d9a496857f2ec0430c4729db3b30c60b7dcfd4853"},
+    "scholarship_route": {"source_id": "mahadbt-year-notice", "section": "Academic-year application route", "text_sha256": "a969abe6afa20ef9440b321897765467a8f80bbb4585a6336d90cfa085e47436"}
+  },
+  "eligibility": {
+    "mh-mahadbt-scholarship": [
+      {"id": "residence", "field": "resident_state", "operator": "in", "expected": ["Maharashtra"], "basis": "scholarship_conditions", "explanation": "The published summary requires Maharashtra residence."},
+      {"id": "category", "field": "category", "operator": "in", "expected": ["SC", "Scheduled Caste", "Navbouddha"], "basis": "scholarship_conditions", "explanation": "This specific scheme is for SC or Navbouddha students."},
+      {"id": "education", "field": "studying_above_class_10", "operator": "equals", "expected": true, "basis": "scholarship_conditions", "explanation": "The published summary requires study above Class 10."},
+      {"id": "income", "field": "parent_guardian_annual_income", "operator": "lte", "expected": 250000, "basis": "scholarship_conditions", "explanation": "The published summary specifies parent or guardian annual income up to INR 250,000 for full scholarship."}
+    ],
+    "mh-income-certificate": []
+  }
+}

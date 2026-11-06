@@ -3,7 +3,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Header, HTTPException
 from fastapi.routing import APIRoute
 
-from app.cases.models import FACT_FIELDS, CreateCase, FactUpdate
+from app.cases.models import FACT_FIELDS, CreateCase, FactUpdate, RevisionRequest
 from app.cases.service import CaseService
 from app.cases.store import CaseConflict, CaseNotFound
 
@@ -45,5 +45,9 @@ def create_case_router(service: CaseService) -> APIRouter:
     @router.put("/{case_id}/facts")
     def facts(case_id: str, request: FactUpdate, x_case_token: str = Header(default="", max_length=100)):
         return service.update_fact(case_id, x_case_token, request)
+
+    @router.post("/{case_id}/eligibility")
+    def eligibility(case_id: str, request: RevisionRequest, x_case_token: str = Header(default="", max_length=100)):
+        return service.save_assessment(case_id, x_case_token, request.expected_revision)
 
     return router
