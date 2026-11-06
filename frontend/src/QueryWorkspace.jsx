@@ -102,7 +102,7 @@ export default function QueryWorkspace({ onOpenSimulation }) {
           <span className={`query-connection ${configured && available ? "configured" : "pending"}`}><span />{configured ? "OpenAI configured" : "Setup required"}</span>
         </header>
         <nav className="case-tabs" aria-label="Workspace"><button disabled={busy} aria-pressed={page === "query"} onClick={() => setPage("query")}>Questions{activeCase ? " · current case" : ""}</button><button disabled={busy} aria-pressed={page === "case"} onClick={() => setPage("case")}>My cases</button></nav>
-        {page === "case" ? <CaseWorkspace active={activeCase} access={caseAccess} onOpen={openCase} onUpdate={setActiveCase} onQuery={() => setPage("query")} /> : <>
+        {page === "case" ? <CaseWorkspace active={activeCase} access={caseAccess} onOpen={openCase} onUpdate={setActiveCase} onQuery={() => setPage("query")} onBusy={setBusy} /> : <>
         <div className="query-conversation" aria-live="polite" aria-busy={busy}>
           {!messages.length && (
             <div className="query-empty">

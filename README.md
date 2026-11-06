@@ -19,6 +19,8 @@ The v1 scope covers central Indian services/schemes plus Maharashtra and Karnata
 
 The first screen now provides [read-only query assistance](docs/query-journey.md) for Maharashtra income certificates and the specific SC/Navbouddha post-matric scholarship. It uses OpenAI Responses function calling, OpenAI embeddings and Qdrant over current approved evidence. Configure `OPENAI_API_KEY` locally using `.env.example`; the application shows an explicit setup state without it. Research evaluation of this journey is deferred. The deterministic application simulation remains available as a separate view.
 
+The **My cases** tab adds a [connected citizen journey](docs/connected-journey.md): persistent confirmed facts and evidence, versioned partial eligibility assessments, district-specific document preparation, linked prerequisite cases, resumable preparation sheets, policy-change impact and provenance-labeled tracking. Case preparation works without an OpenAI key. Official requirements remain subject to the documented evidence limits; real government submission and approved tracking are not configured. Use fictional personal information while testing the prototype.
+
 V1 is the deterministic control workflow. The target product adds bounded LLM planning, typed tool calling, specialist delegation, live official-source evidence, consented data access, and one provider-approved application or tracking integration. Development and evaluation proceed together: each capability keeps a baseline, an implementation, a reproducible experiment, and an acceptance gate.
 
 The frozen control is tagged as `baseline-v1`. Set `LOKSETU_RUNTIME_MODE=deterministic` to select it explicitly; this remains the default until an evaluated candidate is promoted.

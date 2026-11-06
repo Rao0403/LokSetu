@@ -126,6 +126,7 @@ class CaseTests(unittest.TestCase):
         self.case, self.token = created["case"], created["access_token"]
         self.fact("district", "Satara")
         self.fact("applicant_age", 22)
+        self.fact("minor_applicant", False)
         self.fact("medical_purpose", False)
         groups = {item["id"]: item for item in self.case["readiness"]["requirements"]}
         self.assertEqual(len(groups["income"]["alternatives"]), 5)
@@ -136,6 +137,7 @@ class CaseTests(unittest.TestCase):
         self.assertEqual(self.case["readiness"]["status"], "listed_items_reported")
         self.assertFalse(self.case["readiness"]["ready_for_submission"])
         self.fact("applicant_age", 17)
+        self.fact("minor_applicant", True)
         self.assertEqual(next(item for item in self.case["readiness"]["requirements"] if item["id"] == "minor")["status"], "missing")
         self.fact("district", "Pune")
         self.assertFalse(self.case["readiness"]["requirements"])
@@ -158,6 +160,11 @@ class CaseTests(unittest.TestCase):
         self.assertEqual(packet.status_code, 200)
         self.assertFalse(packet.json()["submitted_to_government"])
         self.assertFalse(packet.json()["readiness"]["ready_for_submission"])
+        from app.cases.models import ReportStatus
+        self.case = self.service.report_status(self.case["id"], self.token, ReportStatus(expected_revision=self.case["revision"], reference="TEST-REF", status="correction_required", observed_at="2026-01-01T12:00:00+00:00", note="Check the institution field"))
+        self.assertFalse(self.case["preparation"]["review_valid"])
+        self.case = self.service.review_draft(self.case["id"], self.token, self.case["revision"])
+        self.assertTrue(self.case["preparation"]["review_valid"])
         self.fact("academic_year", "2026-27")
         self.assertFalse(self.case["preparation"]["review_valid"])
         self.assertEqual(self.client.get(self.base + "/packet", headers=self.headers).status_code, 409)
@@ -171,6 +178,88 @@ class CaseTests(unittest.TestCase):
         self.case = self.service.review_draft(self.case["id"], self.token, self.case["revision"])
         self.evidence.record_check("maharashtra-sc-scholarship", error="Source under review")
         self.assertFalse(self.service.get(self.case["id"], self.token)["preparation"]["review_valid"])
+
+    def test_policy_impact_acknowledgement_preserves_unresolved_evidence(self):
+        self.assertTrue(self.case["policy_impact"]["baseline_saved"])
+        policy = self.service.policy_loader()
+        self.service.policy_loader = lambda: policy.model_copy(update={"version": "test-next-version"})
+        changed = self.service.get(self.case["id"], self.token)
+        self.assertEqual(changed["policy_impact"]["status"], "needs_review")
+        self.assertEqual(changed["policy_impact"]["changes"][0]["kind"], "definition_changed")
+        self.evidence.record_check("maharashtra-sc-scholarship", error="Revision needs review")
+        changed = self.service.get(self.case["id"], self.token)
+        self.assertTrue(any(item["kind"] == "evidence_unavailable" for item in changed["policy_impact"]["changes"]))
+        self.case = self.service.review_policy(self.case["id"], self.token, self.case["revision"])
+        self.assertFalse(self.case["policy_impact"]["changes"])
+        self.assertIn("scholarship_conditions", self.case["policy_impact"]["unresolved_bases"])
+        self.assertEqual(self.case["policy_impact"]["status"], "evidence_gaps")
+        self.assertEqual(len(self.case["impact_reviews"]), 1)
+
+    def test_user_status_observation_order_reference_and_unavailable_api(self):
+        from app.cases.models import ReportStatus
+        for timestamp, status in (("2026-01-02T12:00:00+00:00", "correction_required"), ("2026-01-01T12:00:00+00:00", "submitted")):
+            self.case = self.service.report_status(self.case["id"], self.token, ReportStatus(expected_revision=self.case["revision"], reference="TEST-APPLICATION", status=status, observed_at=timestamp, note="Correct the institution field"))
+        self.assertEqual(self.case["tracking_view"]["lanes"]["user_reported"]["latest"]["status"], "correction_required")
+        self.assertTrue(any("official correction notice" in item for item in self.case["next_actions"]))
+        bad = self.client.post(self.base + "/tracking/report", headers=self.headers, json={"expected_revision": self.case["revision"], "reference": "DIFFERENT", "status": "approved", "observed_at": "2026-01-03T12:00:00+00:00"})
+        self.assertEqual(bad.status_code, 422)
+        unavailable = self.client.post(self.base + "/tracking/refresh", headers=self.headers, json={"expected_revision": self.case["revision"], "mode": "approved_api", "reference": "TEST-APPLICATION", "confirmed": True})
+        self.assertEqual(unavailable.status_code, 503)
+        self.assertEqual(self.service.get(self.case["id"], self.token)["revision"], self.case["revision"])
+        future = self.client.post(self.base + "/tracking/report", headers=self.headers, json={"expected_revision": self.case["revision"], "reference": "TEST-APPLICATION", "status": "approved", "observed_at": "2099-01-01T12:00:00+00:00"})
+        self.assertEqual(future.status_code, 422)
+
+    def test_explicit_simulation_never_changes_eligibility_or_documents(self):
+        from app.cases.models import DraftUpdate, RefreshTracking
+        request = lambda: RefreshTracking(expected_revision=self.case["revision"], mode="simulated", confirmed=True)
+        self.assertEqual(self.client.post(self.base + "/tracking/refresh", headers=self.headers, json=request().model_dump()).status_code, 422)
+        fields = {key: "Test value" for key in ("applicant_name", "correspondence_address", "purpose", "course_name", "institution_name")}
+        self.case = self.service.save_draft(self.case["id"], self.token, DraftUpdate(expected_revision=1, fields=fields))
+        self.case = self.service.review_draft(self.case["id"], self.token, self.case["revision"])
+        for _ in range(6):
+            self.case = self.service.refresh_tracking(self.case["id"], self.token, request())
+        self.assertEqual(self.case["tracking_view"]["lanes"]["simulated"]["latest"]["status"], "delivered")
+        self.assertIsNone(self.case["tracking_view"]["lanes"]["approved_api"]["latest"])
+        self.assertEqual(self.case["documents"], {})
+        self.assertEqual(self.case["eligibility"]["status"], "needs_information")
+        self.assertTrue(self.case["preparation"]["review_valid"])
+        self.assertEqual(self.client.post(self.base + "/tracking/refresh", headers=self.headers, json=request().model_dump()).status_code, 422)
+
+    def test_approved_adapter_contract_and_failure_does_not_change_status(self):
+        from app.cases.models import RefreshTracking
+        from app.cases.tracking import ProviderStatus
+        class ApprovedFixture:
+            available, provider_name = True, "Approved adapter fixture (test only)"
+            def track(adapter, **kwargs):
+                self.assertEqual(kwargs, {"service_id": self.case["service_id"], "reference": "TEST-REF", "timeout": 15})
+                return ProviderStatus(status="under_review", observed_at=now_utc().isoformat(), note="Test fixture observation")
+        self.service.approved_tracking = ApprovedFixture()
+        self.case = self.service.refresh_tracking(self.case["id"], self.token, RefreshTracking(expected_revision=1, mode="approved_api", reference="TEST-REF", confirmed=True))
+        self.assertEqual(self.case["tracking_view"]["lanes"]["approved_api"]["latest"]["status"], "under_review")
+        self.service.approved_tracking.track = lambda **kwargs: {"status": "invented_status", "observed_at": now_utc().isoformat()}
+        result = self.client.post(self.base + "/tracking/refresh", headers=self.headers, json={"expected_revision": self.case["revision"], "mode": "approved_api", "reference": "TEST-REF", "confirmed": True})
+        self.assertEqual(result.status_code, 503)
+        self.assertEqual(self.service.get(self.case["id"], self.token)["revision"], self.case["revision"])
+
+    def test_case_query_authentication_and_server_bound_session(self):
+        from types import SimpleNamespace
+        from app.query.api import create_query_router
+        seen = []
+        def run(request):
+            seen.append(request)
+            return {"session_id": request.session_id, "answer": "Test clarification", "status": "clarification", "citations": []}
+        runtime = SimpleNamespace(corpus=self.corpus, get_workflow=lambda: SimpleNamespace(run=run))
+        app = FastAPI()
+        app.include_router(create_query_router(runtime, self.service))
+        with TestClient(app) as client:
+            payload = {"message": "What information is missing?", "case_id": self.case["id"], "session_id": "query-" + "a" * 32}
+            self.assertEqual(client.post("/query", json=payload).status_code, 404)
+            self.assertEqual(seen, [])
+            response = client.post("/query", headers=self.headers, json=payload)
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(seen[0].session_id, self.case["query_session_id"])
+            self.assertEqual(seen[0].selected_service_id, self.case["service_id"])
+            self.assertEqual(len(response.json()["case"]["queries"]), 1)
 
 
 if __name__ == "__main__":

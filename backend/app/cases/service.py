@@ -1,41 +1,50 @@
 from __future__ import annotations
 
-from app.cases.models import CreateCase, DocumentUpdate, DraftUpdate, FactUpdate
-from app.cases.preparation import preparation_view, validate_changes
-from app.cases.store import CaseConflict
-from app.cases.readiness import DOCUMENTS, assess_readiness
-from app.cases.store import CaseStore
+from uuid import uuid4
+
+from app.cases.impact import assess_impact, capture_policy
+from app.cases.models import CreateCase, DocumentUpdate, DraftUpdate, FactUpdate, RefreshTracking, ReportStatus
 from app.cases.policy import assess_eligibility, load_policy
+from app.cases.preparation import preparation_view, validate_changes
+from app.cases.readiness import DOCUMENTS, assess_readiness
+from app.cases.store import CaseConflict, CaseStore
+from app.cases.tracking import ProviderStatus, SimulatedCaseTracking, TrackingUnavailable, UnavailableGovernmentTracking, append_observation, status_actions, tracking_view
 from app.db.sqlite import utc_now
 from app.query.workflow import redact
 from app.retrieval.evidence import EvidenceCorpus
 
 
 class CaseService:
-    def __init__(self, store: CaseStore, corpus: EvidenceCorpus, policy_loader=load_policy):
+    def __init__(self, store: CaseStore, corpus: EvidenceCorpus, policy_loader=load_policy, approved_tracking=None):
         self.store, self.corpus = store, corpus
         self.policy_loader = policy_loader
+        self.approved_tracking = approved_tracking or UnavailableGovernmentTracking()
+        self.simulated_tracking = SimulatedCaseTracking()
 
     def create(self, request: CreateCase) -> dict:
         if request.service_id not in self.corpus.services:
             raise ValueError("Choose a supported service")
         if not request.goal.strip():
             raise ValueError("Enter the purpose of this case")
-        case, token = self.store.create(request.service_id, redact(request.goal.strip()))
-        return {"case": self.view(case), "access_token": token}
+        baseline = capture_policy({"service_id": request.service_id}, self.policy_loader(), self.corpus.snapshot())
+        case, token = self.store.create(request.service_id, redact(request.goal.strip()), baseline)
+        return {"case": self.view(case, token), "access_token": token}
 
     def get(self, case_id: str, token: str) -> dict:
-        result = self.view(self.store.get(case_id, token))
-        result["events"] = self.store.events(case_id, token)
-        return result
+        return self.view(self.store.get(case_id, token), token)
 
-    def view(self, case: dict) -> dict:
+    def view(self, case: dict, token: str | None = None) -> dict:
         service = self.corpus.services[case["service_id"]]
         current = self.corpus.snapshot()
         policy = self.policy_loader()
         eligibility = assess_eligibility(case, policy, current)
         readiness = assess_readiness(case, policy, current)
         preparation = preparation_view(case, policy, current)
+        impact = assess_impact(case, policy, current)
+        for item in impact["changes"]:
+            source = self.corpus.sources.get(item["label"])
+            if source:
+                item["label"], item["url"] = source.title, source.url
         evidence = [{**item, "current": item["id"] in current and current[item["id"]].text_sha256 == item["text_sha256"]}
                     for item in case["evidence"]]
         actions = ["Confirm: " + item["label"] for item in eligibility["checks"] if item["actual"] is None]
@@ -44,11 +53,18 @@ class CaseService:
         if eligibility["status"] == "conditions_not_met":
             actions.append("Review the unmet published conditions; correct any inaccurate statements.")
         actions.extend(readiness["blockers"])
+        if impact["changes"]:
+            actions.insert(0, "Review changes in the policy or evidence affecting this case.")
+        elif not impact["baseline_saved"]:
+            actions.insert(0, "Save a policy baseline so future source changes can be compared.")
+        actions = status_actions(case) + actions
         if preparation["missing_fields"]:
             actions.append("Complete the missing preparation-sheet fields: " + ", ".join(preparation["missing_fields"]))
         elif not preparation["review_valid"]:
             actions.append("Review the current preparation sheet and unresolved official requirements.")
         return {**case, "evidence": evidence, "service_title": service.title, "eligibility": eligibility, "readiness": readiness, "preparation": preparation,
+                "policy_impact": impact, "tracking_view": tracking_view(case, self.approved_tracking),
+                "events": self.store.events(case["id"], token) if token else [],
                 "limitations": service.limitations, "handoff_urls": service.handoff_urls,
                 "next_actions": actions or ["Review the service requirements and prepare your next step."]}
 
@@ -56,7 +72,7 @@ class CaseService:
         def change(case):
             assessment = assess_eligibility(case, self.policy_loader(), self.corpus.snapshot())
             case["assessments"] = (case["assessments"] + [{**assessment, "created_at": utc_now(), "case_revision": case["revision"]}])[-20:]
-        return self.view(self.store.mutate(case_id, token, revision, "eligibility_assessed", change))
+        return self.view(self.store.mutate(case_id, token, revision, "eligibility_assessed", change), token)
 
     def update_document(self, case_id: str, token: str, request: DocumentUpdate) -> dict:
         if request.document_type not in DOCUMENTS:
@@ -69,43 +85,46 @@ class CaseService:
                 "origin": "user_reported", "updated_at": utc_now()}
             if case["draft"]:
                 case["draft"]["reviewed_revision"] = None
-        return self.view(self.store.mutate(case_id, token, request.expected_revision, "document_reported", change, {"document_type": request.document_type}))
+        return self.view(self.store.mutate(case_id, token, request.expected_revision, "document_reported", change, {"document_type": request.document_type}), token)
 
     def create_prerequisite(self, case_id: str, token: str, revision: int) -> dict:
         case = self.store.get(case_id, token)
         readiness = assess_readiness(case, self.policy_loader(), self.corpus.snapshot())
         if not any(item["evidence"] for item in readiness["dependencies"]):
             raise ValueError("Current reviewed evidence is required to establish this preparation relationship")
-        parent, child, child_token = self.store.create_income_prerequisite(case_id, token, revision)
-        return {"case": self.view(parent), "prerequisite": {"case": self.view(child), "access_token": child_token}}
+        baseline = capture_policy({"service_id": "mh-income-certificate"}, self.policy_loader(), self.corpus.snapshot())
+        parent, child, child_token = self.store.create_income_prerequisite(case_id, token, revision, baseline)
+        return {"case": self.view(parent, token), "prerequisite": {"case": self.view(child, child_token), "access_token": child_token}}
 
     def save_draft(self, case_id: str, token: str, request: DraftUpdate) -> dict:
         def change(case):
             validate_changes(case["service_id"], request.fields)
             previous = case["draft"] or {"fields": {}, "version": 0, "history": []}
+            if previous.get("status") == "paused":
+                raise ValueError("Resume preparation before editing the sheet")
             history = previous.get("history", [])
             if previous["version"]:
                 history = (history + [{"version": previous["version"], "fields": previous["fields"], "updated_at": previous["updated_at"]}])[-20:]
             fields = {**previous["fields"], **{key: value.strip() for key, value in request.fields.items()}}
             case["draft"] = {"fields": fields, "version": previous["version"] + 1, "history": history,
                 "updated_at": utc_now(), "status": "editing", "reviewed_revision": None, "review_sha256": None}
-        return self.view(self.store.mutate(case_id, token, request.expected_revision, "draft_saved", change, {"fields": sorted(request.fields)}))
+        return self.view(self.store.mutate(case_id, token, request.expected_revision, "draft_saved", change, {"fields": sorted(request.fields)}), token)
 
     def review_draft(self, case_id: str, token: str, revision: int) -> dict:
         def change(case):
             preparation = preparation_view(case, self.policy_loader(), self.corpus.snapshot())
-            if not case["draft"] or preparation["missing_fields"]:
+            if not case["draft"] or preparation["missing_fields"] or case["draft"]["status"] == "paused":
                 raise ValueError("Complete the preparation fields before reviewing the sheet")
             case["draft"].update({"reviewed_revision": case["revision"] + 1, "review_sha256": preparation["input_sha256"],
                                   "status": "reviewed", "reviewed_at": utc_now()})
-        return self.view(self.store.mutate(case_id, token, revision, "draft_reviewed", change))
+        return self.view(self.store.mutate(case_id, token, revision, "draft_reviewed", change), token)
 
     def pause_draft(self, case_id: str, token: str, revision: int, resume=False) -> dict:
         def change(case):
             if not case["draft"]:
                 raise ValueError("Save a preparation sheet first")
             case["draft"]["status"] = "editing" if resume else "paused"
-        return self.view(self.store.mutate(case_id, token, revision, "draft_resumed" if resume else "draft_paused", change))
+        return self.view(self.store.mutate(case_id, token, revision, "draft_resumed" if resume else "draft_paused", change), token)
 
     def preparation_packet(self, case_id: str, token: str) -> dict:
         case = self.get(case_id, token)
@@ -114,9 +133,68 @@ class CaseService:
         return {"kind": "citizen_reviewed_preparation_only", "case_id": case_id, "case_revision": case["revision"],
                 "service": case["service_title"], "prepared_at": utc_now(), "fields": case["preparation"]["values"],
                 "user_statements": case["facts"], "reported_documents": case["documents"],
-                "eligibility": case["eligibility"], "readiness": case["readiness"],
+                "eligibility": case["eligibility"], "readiness": case["readiness"], "policy_impact": case["policy_impact"],
+                "tracking": case["tracking_view"],
                 "official_portals": case["handoff_urls"], "limitations": case["limitations"] + [case["preparation"]["scope"]],
                 "submitted_to_government": False}
+
+    def review_policy(self, case_id: str, token: str, revision: int) -> dict:
+        def change(case):
+            policy, current = self.policy_loader(), self.corpus.snapshot()
+            impact = assess_impact(case, policy, current)
+            case["impact_reviews"] = (case["impact_reviews"] + [{"created_at": utc_now(), "changes": impact["changes"],
+                "unresolved_bases": impact["unresolved_bases"], "previous_baseline": case["policy_baseline"]}])[-20:]
+            case["policy_baseline"] = capture_policy(case, policy, current)
+        return self.view(self.store.mutate(case_id, token, revision, "policy_changes_acknowledged", change), token)
+
+    def report_status(self, case_id: str, token: str, request: ReportStatus) -> dict:
+        if not request.reference.strip():
+            raise ValueError("Enter the application reference from your receipt")
+        def change(case):
+            self._check_reference(case, request.reference.strip())
+            append_observation(case, {"id": uuid4().hex, "origin": "user_reported", "provider": "Citizen report; not independently verified",
+                "reference": request.reference.strip(), "status": request.status, "note": redact(request.note),
+                "observed_at": request.observed_at, "recorded_at": utc_now()})
+        return self.view(self.store.mutate(case_id, token, request.expected_revision, "tracking_status_reported", change), token)
+
+    def refresh_tracking(self, case_id: str, token: str, request: RefreshTracking) -> dict:
+        case = self.store.get(case_id, token)
+        if case["revision"] != request.expected_revision:
+            raise CaseConflict("This case changed. Refresh it before saving again.")
+        if request.mode == "approved_api":
+            if not self.approved_tracking.available:
+                raise TrackingUnavailable("No approved government tracking integration is configured. You can record a status from your official receipt or use the clearly labeled simulation.")
+            reference = (request.reference or "").strip()
+            if not reference:
+                raise ValueError("An official application reference is required")
+            self._check_reference(case, reference)
+            try:
+                observed = ProviderStatus.model_validate(self.approved_tracking.track(service_id=case["service_id"], reference=reference, timeout=15))
+            except TrackingUnavailable:
+                raise
+            except Exception:
+                raise TrackingUnavailable("The approved tracking provider is unavailable or returned an invalid observation. No case status was changed.") from None
+            provider = self.approved_tracking.provider_name
+        else:
+            simulated = [item for item in case["tracking"] if item["origin"] == "simulated"]
+            if not simulated and not preparation_view(case, self.policy_loader(), self.corpus.snapshot())["review_valid"]:
+                raise ValueError("Review the current preparation sheet before starting the local simulation")
+            if simulated and simulated[-1]["status"] == "delivered":
+                raise ValueError("This local simulation is complete")
+            reference = simulated[0]["reference"] if simulated else "SIM-" + uuid4().hex[:12].upper()
+            observed = self.simulated_tracking.track(len(simulated))
+            provider = self.simulated_tracking.provider_name
+        def change(stored):
+            append_observation(stored, {"id": uuid4().hex, "origin": request.mode,
+                "provider": provider, "reference": reference, **observed.model_dump(),
+                "note": redact(observed.note), "recorded_at": utc_now()})
+        return self.view(self.store.mutate(case_id, token, request.expected_revision, "tracking_observed", change, {"origin": request.mode}), token)
+
+    @staticmethod
+    def _check_reference(case, reference):
+        existing = {item["reference"] for item in case["tracking"] if item["origin"] != "simulated"}
+        if existing and reference not in existing:
+            raise ValueError("This case already tracks a different official reference. Create another case for a different application.")
 
     def update_fact(self, case_id: str, token: str, request: FactUpdate) -> dict:
         def change(case):
@@ -127,7 +205,7 @@ class CaseService:
                                                 "origin": "user_statement", "updated_at": utc_now()}
             if case["draft"]:
                 case["draft"]["reviewed_revision"] = None
-        return self.view(self.store.mutate(case_id, token, request.expected_revision, "fact_updated", change, {"field": request.field}))
+        return self.view(self.store.mutate(case_id, token, request.expected_revision, "fact_updated", change, {"field": request.field}), token)
 
     def record_query(self, case_id: str, token: str, message: str, result: dict) -> dict:
         def change(case):
@@ -138,4 +216,4 @@ class CaseService:
                 if case["service_id"] in item["service_ids"]:
                     evidence[item["id"]] = {key: item[key] for key in ("id", "source_id", "url", "title", "text_sha256", "verified_at")}
             case["evidence"] = list(evidence.values())[-80:]
-        return self.view(self.store.mutate(case_id, token, None, "query_attached", change))
+        return self.view(self.store.mutate(case_id, token, None, "query_attached", change), token)

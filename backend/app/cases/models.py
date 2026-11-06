@@ -3,7 +3,8 @@ from __future__ import annotations
 import re
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr, field_validator, model_validator
+from app.cases.tracking import ApplicationStatus, validate_observed_at
 
 
 FACT_FIELDS = {
@@ -14,6 +15,7 @@ FACT_FIELDS = {
     "parent_guardian_annual_income": {"label": "Parent or guardian annual income (INR)", "type": "number"},
     "academic_year": {"label": "Academic year (for example 2026-27)", "type": "text"},
     "applicant_age": {"label": "Applicant age", "type": "number"},
+    "minor_applicant": {"label": "Applicant is a minor for this service", "type": "boolean"},
     "medical_purpose": {"label": "Certificate needed for a medical benefit", "type": "boolean"},
     "gap_year": {"label": "Gap in education", "type": "boolean"},
     "hostel_resident": {"label": "Hostel resident", "type": "boolean"},
@@ -65,11 +67,6 @@ class FactUpdate(RevisionRequest):
         return self
 
 
-class LinkCase(RevisionRequest):
-    child_case_id: str = Field(pattern=r"^case-[a-f0-9]{32}$")
-    child_token: str = Field(min_length=32, max_length=100)
-
-
 class DocumentUpdate(RevisionRequest):
     document_type: str = Field(max_length=100)
     available: bool
@@ -85,7 +82,15 @@ class ReviewDraft(RevisionRequest):
 
 
 class ReportStatus(RevisionRequest):
-    reference: str = Field(min_length=1, max_length=100)
-    status: Literal["submitted", "under_review", "correction_required", "approved", "rejected", "delivered", "unknown"]
+    reference: str = Field(min_length=1, max_length=100, pattern=r"^[A-Za-z0-9/_ -]+$")
+    status: ApplicationStatus
     note: str = Field(default="", max_length=600)
     observed_at: str = Field(max_length=40)
+
+    _time = field_validator("observed_at")(validate_observed_at)
+
+
+class RefreshTracking(RevisionRequest):
+    mode: Literal["simulated", "approved_api"]
+    reference: str | None = Field(default=None, min_length=1, max_length=100, pattern=r"^[A-Za-z0-9/_ -]+$")
+    confirmed: Literal[True]

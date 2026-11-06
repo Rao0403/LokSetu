@@ -70,8 +70,7 @@ def assess_readiness(case, policy, current):
         condition = requirement["condition"]
         applies = True
         if condition == "minor":
-            age = confirmed(case, "applicant_age")
-            applies = None if age is None else age < 18
+            applies = confirmed(case, "minor_applicant")
         elif condition:
             applies = confirmed(case, condition)
         hit = policy.resolve(requirement["basis"], current, case["service_id"])

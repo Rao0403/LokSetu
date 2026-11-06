@@ -2,14 +2,15 @@ import { useEffect, useState } from "react";
 import { caseMeta, caseRequest, createCase } from "./api.js";
 import "./case.css";
 import PreparationPanel from "./PreparationPanel.jsx";
+import TrackingPanel from "./TrackingPanel.jsx";
 
 const STORAGE = "loksetu-case-access-v1";
 export function readCaseAccess() {
-  try { return JSON.parse(localStorage.getItem(STORAGE) || "[]").filter((item) => /^case-[a-f0-9]{32}$/.test(item.id) && typeof item.token === "string").slice(-20); }
+  try { return JSON.parse(localStorage.getItem(STORAGE) || "[]").filter((item) => /^case-[a-f0-9]{32}$/.test(item.id) && typeof item.token === "string"); }
   catch { return []; }
 }
 
-export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuery }) {
+export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuery, onBusy }) {
   const [saved, setSaved] = useState(readCaseAccess);
   const [meta, setMeta] = useState(null);
   const [serviceId, setServiceId] = useState(active?.service_id || "mh-income-certificate");
@@ -20,10 +21,11 @@ export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuer
   const [value, setValue] = useState("");
   const [confirmed, setConfirmed] = useState(false);
   useEffect(() => { caseMeta().then(setMeta).catch((err) => setError(err.message)); }, []);
+  useEffect(() => { setValue(""); setConfirmed(false); }, [active?.id]);
 
   async function perform(action) {
-    setError(""); setBusy(true);
-    try { await action(); } catch (err) { setError(err.message); } finally { setBusy(false); }
+    setError(""); setBusy(true); onBusy(true);
+    try { await action(); } catch (err) { setError(err.message); } finally { setBusy(false); onBusy(false); }
   }
   async function reload() { onUpdate(await caseRequest(access)); }
   async function saveFact(event) {
@@ -48,23 +50,23 @@ export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuer
       <details><summary>Start another case</summary><form className="case-form" onSubmit={(event) => { event.preventDefault(); perform(async () => {
         const result = await createCase({ service_id: serviceId, goal });
         const item = { id: result.case.id, token: result.access_token };
-        remember([...saved, item].slice(-20)); onOpen(result.case, item); setGoal("");
+        remember([...saved, item]); onOpen(result.case, item); setGoal("");
       }); }}>
-        <label>Service<select value={serviceId} onChange={(event) => setServiceId(event.target.value)}>{meta?.services.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
+        <label>Service<select aria-label="Service" value={serviceId} onChange={(event) => setServiceId(event.target.value)}>{meta?.services.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
         <label>What do you want to achieve?<input value={goal} maxLength={400} required onChange={(event) => setGoal(event.target.value)} placeholder="Describe your goal without identity or account numbers" /></label>
         <button disabled={busy || !meta}>Create case</button>
       </form></details>
     </section>
     {active && <>
       <section className="case-card"><div className="case-heading"><h3>{active.service_title}</h3><span>Revision {active.revision}</span></div><p>{active.goal}</p>
-        <div className="case-actions"><button disabled={busy} onClick={() => perform(reload)}>Refresh case</button><button onClick={onQuery}>Ask about this service</button></div>
+        <div className="case-actions"><button disabled={busy} onClick={() => perform(reload)}>Refresh case</button><button disabled={busy} onClick={onQuery}>Ask about this service</button></div>
         <h4>Next actions</h4><ol>{active.next_actions.map((item) => <li key={item}>{item}</li>)}</ol>
       </section>
       <section className="case-card"><h3>Your facts</h3><p>These are your statements, not government-verified records. Unknown or unconfirmed facts remain unresolved.</p>
         <dl className="case-facts">{Object.entries(active.facts).map(([key, fact]) => <div key={key}><dt>{meta?.fact_fields[key]?.label || key}</dt><dd>{String(fact.value)} <small>{fact.confirmed ? "Confirmed by you" : "Unconfirmed"}</small><button disabled={busy} onClick={() => { setField(key); setValue(String(fact.value)); setConfirmed(fact.confirmed); }}>Edit</button></dd></div>)}</dl>
         {meta && <form className="case-form" onSubmit={saveFact}>
-          <label>Fact<select value={field} onChange={(event) => { setField(event.target.value); setValue(""); setConfirmed(false); }}>{Object.entries(meta.fact_fields).map(([key, spec]) => <option key={key} value={key}>{spec.label}</option>)}</select></label>
-          <label>Value{meta.fact_fields[field].type === "boolean" ? <select value={value} onChange={(event) => setValue(event.target.value)}><option value="">Unknown / remove</option><option value="true">Yes</option><option value="false">No</option></select> : <input type={meta.fact_fields[field].type === "number" ? "number" : "text"} min="0" step="any" maxLength={100} value={value} onChange={(event) => setValue(event.target.value)} placeholder="Leave empty to remove" />}</label>
+          <label>Fact<select aria-label="Fact" value={field} onChange={(event) => { setField(event.target.value); setValue(""); setConfirmed(false); }}>{Object.entries(meta.fact_fields).map(([key, spec]) => <option key={key} value={key}>{spec.label}</option>)}</select></label>
+          <label>Value{meta.fact_fields[field].type === "boolean" ? <select aria-label="Value" value={value} onChange={(event) => setValue(event.target.value)}><option value="">Unknown / remove</option><option value="true">Yes</option><option value="false">No</option></select> : <input aria-label="Value" type={meta.fact_fields[field].type === "number" ? "number" : "text"} min="0" step="any" maxLength={100} value={value} onChange={(event) => setValue(event.target.value)} placeholder="Leave empty to remove" />}</label>
           <label className="case-check"><input type="checkbox" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} />I confirm this statement is accurate</label>
           <button disabled={busy}>Save fact</button>
         </form>}
@@ -80,12 +82,19 @@ export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuer
         {active.readiness.dependencies.map((item) => <div key={item.service_id}><h4>Connected preparation: income certificate</h4><p>{item.explanation}</p>
           {active.links.length ? <p>Linked income-certificate case: {active.links[0].case_id.slice(-6)}. Open it from the saved cases above. Its progress does not verify possession of a certificate.</p> : <button disabled={busy || !item.evidence} onClick={() => perform(async () => {
             const result = await caseRequest(access, "/prerequisites/income-certificate", { expected_revision: active.revision });
-            remember([...saved, { id: result.prerequisite.case.id, token: result.prerequisite.access_token }].slice(-20));
+            remember([...saved, { id: result.prerequisite.case.id, token: result.prerequisite.access_token }]);
             onUpdate(result.case);
           })}>Create linked income-certificate case</button>}
         </div>)}
       </section>
       <PreparationPanel active={active} access={access} busy={busy} perform={perform} onUpdate={onUpdate} />
+      <section className="case-card"><h3>Policy and evidence changes</h3><strong>{active.policy_impact.status.replaceAll("_", " ")}</strong><p>{active.policy_impact.scope}</p>
+        {active.policy_impact.changes.map((item) => <details key={`${item.kind}-${item.label}`}><summary>{item.label}: {item.kind.replaceAll("_", " ")}</summary><p>{Array.isArray(item.before) ? `Previously available sections: ${[...new Set(item.before.map((section) => section.section))].join(", ") || "None"}. Currently available sections: ${[...new Set(item.after.map((section) => section.section))].join(", ") || "None"}. The reviewed evidence revision or its availability changed.` : "The assessment or preparation definition changed. Recheck the displayed requirements and review your preparation sheet."}</p>{item.url && <a href={item.url} target="_blank" rel="noreferrer">Review official source</a>}</details>)}
+        {active.policy_impact.unresolved_bases.length > 0 && <p>Evidence still needs review: {active.policy_impact.unresolved_bases.map((item) => item.replaceAll("_", " ")).join(", ")}. Acknowledging this does not resolve these gaps.</p>}
+        <button disabled={busy} onClick={() => perform(async () => onUpdate(await caseRequest(access, "/policy/review", { expected_revision: active.revision, confirmed: true })))}>{active.policy_impact.baseline_saved ? "Acknowledge observed changes and save baseline" : "Save observed policy baseline"}</button>
+        <p>{active.impact_reviews.length} acknowledgement(s) recorded.</p>
+      </section>
+      <TrackingPanel key={active.id} active={active} access={access} busy={busy} perform={perform} onUpdate={onUpdate} />
       <section className="case-card"><h3>Published-condition assessment</h3><strong>{active.eligibility.status.replaceAll("_", " ")}</strong><p>{active.eligibility.scope}</p>
         <small>Policy version {active.eligibility.policy_version}</small>
         {!active.eligibility.checks.length && <p>No verified eligibility rules are encoded for this service. Document guidance does not establish individual eligibility.</p>}

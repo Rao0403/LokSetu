@@ -28,6 +28,7 @@ def preparation_input(case, policy, current):
     # Includes every dependency that can invalidate a citizen's review.
     source_versions = sorted((hit.id, hit.text_sha256, hit.content_sha256) for hit in current.values() if case["service_id"] in hit.service_ids)
     return digest({"facts": case["facts"], "documents": case["documents"],
+                   "reported_or_provider_observations": [item for item in case["tracking"] if item["origin"] != "simulated"],
                    "fields": (case["draft"] or {}).get("fields", {}), "policy": policy.fingerprint,
                    "readiness": readiness_fingerprint(), "form": preparation_fingerprint(), "evidence": source_versions})
 

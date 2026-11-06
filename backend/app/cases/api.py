@@ -3,7 +3,8 @@ from __future__ import annotations
 from fastapi import APIRouter, Header, HTTPException
 from fastapi.routing import APIRoute
 
-from app.cases.models import FACT_FIELDS, CreateCase, DocumentUpdate, DraftUpdate, FactUpdate, ReviewDraft, RevisionRequest
+from app.cases.models import FACT_FIELDS, CreateCase, DocumentUpdate, DraftUpdate, FactUpdate, RefreshTracking, ReportStatus, ReviewDraft, RevisionRequest
+from app.cases.tracking import TrackingUnavailable
 from app.cases.service import CaseService
 from app.cases.store import CaseConflict, CaseNotFound
 
@@ -20,6 +21,8 @@ class CaseRoute(APIRoute):
                 raise HTTPException(404, str(exc)) from None
             except CaseConflict as exc:
                 raise HTTPException(409, str(exc)) from None
+            except TrackingUnavailable as exc:
+                raise HTTPException(503, str(exc)) from None
             except ValueError as exc:
                 raise HTTPException(422, str(exc)) from None
         return handler
@@ -38,9 +41,7 @@ def create_case_router(service: CaseService) -> APIRouter:
 
     @router.get("/{case_id}")
     def get(case_id: str, x_case_token: str = Header(default="", max_length=100)):
-        result = service.get(case_id, x_case_token)
-        result["events"] = service.store.events(case_id, x_case_token)
-        return result
+        return service.get(case_id, x_case_token)
 
     @router.put("/{case_id}/facts")
     def facts(case_id: str, request: FactUpdate, x_case_token: str = Header(default="", max_length=100)):
@@ -77,5 +78,17 @@ def create_case_router(service: CaseService) -> APIRouter:
     @router.get("/{case_id}/packet")
     def packet(case_id: str, x_case_token: str = Header(default="", max_length=100)):
         return service.preparation_packet(case_id, x_case_token)
+
+    @router.post("/{case_id}/policy/review")
+    def policy_review(case_id: str, request: ReviewDraft, x_case_token: str = Header(default="", max_length=100)):
+        return service.review_policy(case_id, x_case_token, request.expected_revision)
+
+    @router.post("/{case_id}/tracking/report")
+    def report(case_id: str, request: ReportStatus, x_case_token: str = Header(default="", max_length=100)):
+        return service.report_status(case_id, x_case_token, request)
+
+    @router.post("/{case_id}/tracking/refresh")
+    def tracking_refresh(case_id: str, request: RefreshTracking, x_case_token: str = Header(default="", max_length=100)):
+        return service.refresh_tracking(case_id, x_case_token, request)
 
     return router

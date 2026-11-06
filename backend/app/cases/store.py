@@ -34,14 +34,14 @@ class CaseStore:
                 CREATE INDEX IF NOT EXISTS idx_case_events ON citizen_case_events(case_id, id);
             """)
 
-    def create(self, service_id: str, goal: str) -> tuple[dict, str]:
+    def create(self, service_id: str, goal: str, policy_baseline=None) -> tuple[dict, str]:
         token = secrets.token_urlsafe(32)
         now = utc_now()
         case = {"id": "case-" + uuid4().hex, "service_id": service_id, "goal": goal,
                 "revision": 1, "created_at": now, "updated_at": now,
                 "query_session_id": "query-" + uuid4().hex, "facts": {},
                 "evidence": [], "queries": [], "documents": {}, "links": [],
-                "draft": None, "assessments": [], "policy_baseline": None,
+                "draft": None, "assessments": [], "policy_baseline": policy_baseline,
                 "tracking": [], "impact_reviews": []}
         with self.database.session() as connection:
             connection.execute("INSERT INTO citizen_cases VALUES (?, ?, ?, ?)",
@@ -88,7 +88,7 @@ class CaseStore:
             rows = connection.execute("SELECT revision, kind, details, created_at FROM citizen_case_events WHERE case_id = ? ORDER BY id DESC LIMIT 60", (case_id,)).fetchall()
         return [{**dict(row), "details": json.loads(row["details"])} for row in reversed(rows)]
 
-    def create_income_prerequisite(self, parent_id: str, parent_token: str, revision: int) -> tuple[dict, dict, str]:
+    def create_income_prerequisite(self, parent_id: str, parent_token: str, revision: int, policy_baseline=None) -> tuple[dict, dict, str]:
         """Create and link both records in one transaction; never retain the child token."""
         token, now = secrets.token_urlsafe(32), utc_now()
         with self.database.session() as connection:
@@ -102,7 +102,7 @@ class CaseStore:
                      "goal": "Prepare income-certificate evidence for a scholarship; current-year acceptance requires confirmation.",
                      "revision": 1, "created_at": now, "updated_at": now, "query_session_id": "query-" + uuid4().hex,
                      "facts": {}, "evidence": [], "queries": [], "documents": {}, "links": [], "draft": None,
-                     "assessments": [], "policy_baseline": None, "tracking": [], "impact_reviews": []}
+                     "assessments": [], "policy_baseline": policy_baseline, "tracking": [], "impact_reviews": []}
             connection.execute("INSERT INTO citizen_cases VALUES (?, ?, ?, ?)", (child["id"], self._hash(token), 1, json.dumps(child)))
             self._event(connection, child, "created_as_prerequisite", {})
             parent["links"].append({"case_id": child["id"], "service_id": child["service_id"], "relationship": "legacy_income_document_preparation", "created_at": now})
