@@ -39,6 +39,16 @@ export function queryStatus() {
   return request("/query/status");
 }
 
-export function resolveQuery(payload, signal) {
-  return request("/query", { method: "POST", body: JSON.stringify(payload), signal });
+export function resolveQuery(payload, signal, token) {
+  return request("/query", { method: "POST", body: JSON.stringify(payload), signal, headers: token ? { "Content-Type": "application/json", "X-Case-Token": token } : { "Content-Type": "application/json" } });
+}
+
+export function caseMeta() { return request("/cases/meta"); }
+export function createCase(payload) { return request("/cases", { method: "POST", body: JSON.stringify(payload) }); }
+export function caseRequest(access, action = "", payload, method = "POST") {
+  return request(`/cases/${encodeURIComponent(access.id)}${action}`, {
+    method: payload === undefined ? "GET" : method,
+    headers: { "Content-Type": "application/json", "X-Case-Token": access.token },
+    ...(payload === undefined ? {} : { body: JSON.stringify(payload) })
+  });
 }

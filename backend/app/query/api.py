@@ -3,7 +3,7 @@ from __future__ import annotations
 import os
 import threading
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Header, HTTPException, Response
 
 from app.db.sqlite import LokSetuStore
 from app.evidence.registry import load_registry
@@ -56,7 +56,7 @@ class QueryRuntime:
             self.gateway.close()
 
 
-def create_query_router(runtime: QueryRuntime) -> APIRouter:
+def create_query_router(runtime: QueryRuntime, case_service=None) -> APIRouter:
     router = APIRouter()
 
     @router.get("/query/status")
@@ -64,7 +64,19 @@ def create_query_router(runtime: QueryRuntime) -> APIRouter:
         return runtime.status()
 
     @router.post("/query")
-    def query(request: QueryRequest):
+    def query(request: QueryRequest, response: Response, x_case_token: str = Header(default="", max_length=100)):
+        response.headers["Cache-Control"] = "no-store"
+        if request.case_id:
+            from app.cases.store import CaseNotFound
+            try:
+                case = case_service.store.get(request.case_id, x_case_token) if case_service else None
+                if case is None:
+                    raise CaseNotFound()
+            except CaseNotFound:
+                raise HTTPException(404, "Case not found or access key is invalid") from None
+            if request.selected_service_id and request.selected_service_id != case["service_id"]:
+                raise HTTPException(422, "The question must use this case's service")
+            request = request.model_copy(update={"session_id": case["query_session_id"], "selected_service_id": case["service_id"]})
         if not request.message.strip():
             raise HTTPException(status_code=422, detail="Enter a question")
         if request.selected_service_id and request.selected_service_id not in runtime.corpus.services:
@@ -75,6 +87,9 @@ def create_query_router(runtime: QueryRuntime) -> APIRouter:
             raise HTTPException(status_code=503, detail={"code": "setup_required", "message": str(exc)}) from None
         except Exception:
             raise HTTPException(status_code=503, detail={"code": "retrieval_unavailable", "message": "Qdrant could not be opened. Check its configuration; embedded storage supports one server process."}) from None
-        return workflow.run(request)
+        result = workflow.run(request)
+        if request.case_id:
+            result["case"] = case_service.record_query(request.case_id, x_case_token, request.message, result)
+        return result
 
     return router

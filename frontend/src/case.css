@@ -1,0 +1,26 @@
+.case-workspace { overflow-y: auto; min-height: 0; flex: 1; padding: 24px 30px; color: #35434a; font-size: 13px; line-height: 1.7; }
+.case-workspace > header { margin-bottom: 20px; }
+.case-workspace h2 { font-size: 21px; }
+.case-workspace h3 { font-size: 15px; color: #245b49; margin-bottom: 8px; }
+.case-workspace h4 { font-size: 13px; margin: 16px 0 6px; }
+.case-workspace p { margin: 8px 0; }
+.case-workspace a { color: #22654f; overflow-wrap: anywhere; }
+.case-card { border: 1px solid #dfe6e2; padding: 18px; border-radius: 7px; margin-bottom: 16px; background: #fbfcfc; overflow-wrap: anywhere; }
+.case-card summary { cursor: pointer; color: #245b49; }
+.case-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.case-workspace button { background: #edf4f0; border: 1px solid #cbded2; color: #245b49; border-radius: 5px; padding: 7px 11px; font-size: 12px; cursor: pointer; }
+.case-workspace button[aria-pressed=true] { background: #245b49; color: white; }
+.case-form { display: grid; gap: 12px; margin-top: 14px; }
+.case-form label { display: grid; gap: 5px; font-size: 12px; }
+.case-form input, .case-form select, .case-form textarea { width: 100%; min-width: 0; border: 1px solid #ccd8d2; border-radius: 4px; padding: 8px; background: white; color: #35434a; font: inherit; }
+.case-form .case-check { display: flex; gap: 9px; align-items: center; }
+.case-check input { width: auto; }
+.case-heading { display: flex; justify-content: space-between; gap: 12px; }
+.case-heading span, .case-facts small { font-size: 10px; color: #6c7d74; }
+.case-facts > div { padding: 10px 0; border-bottom: 1px solid #e5eae7; }
+.case-facts dt { font-size: 11px; color: #6c7d74; }
+.case-facts dd { margin: 4px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.case-tabs { display: flex; gap: 8px; padding: 10px 20px; border-bottom: 1px solid #edf0f1; }
+.case-tabs button { border: 1px solid #d5e1da; background: #fff; color: #245b49; border-radius: 4px; padding: 7px 14px; font-size: 12px; }
+.case-tabs button[aria-pressed=true] { background: #e4eee9; }
+@media (max-width: 720px) { .case-workspace { padding: 16px; } .case-card { padding: 13px; } .case-heading { display: block; } }

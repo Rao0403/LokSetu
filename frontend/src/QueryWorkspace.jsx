@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, BookOpen, Check, ChevronDown, ChevronRight, CircleAlert, FileText, Landmark, Loader2, MessageSquarePlus, Search, Send, ShieldCheck, Square, Workflow } from "lucide-react";
 import { queryStatus, resolveQuery } from "./api.js";
 import "./query.css";
+import CaseWorkspace from "./CaseWorkspace.jsx";
 
 const prompts = [
   "What documents are listed for an income certificate?",
@@ -20,6 +21,9 @@ export default function QueryWorkspace({ onOpenSimulation }) {
   const [response, setResponse] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [page, setPage] = useState("query");
+  const [activeCase, setActiveCase] = useState(null);
+  const [caseAccess, setCaseAccess] = useState(null);
   const controller = useRef(null);
   const bottom = useRef(null);
 
@@ -34,6 +38,17 @@ export default function QueryWorkspace({ onOpenSimulation }) {
   function reset() {
     if (busy) return;
     setMessages([]); setSessionId(null); setResponse(null); setError(""); setInput(""); setSelected(null);
+    setActiveCase(null); setCaseAccess(null); setPage("query");
+  }
+
+  function openCase(item, access) {
+    setActiveCase(item); setCaseAccess(access); setSelected(item.service_id); setSessionId(item.query_session_id);
+    setMessages(item.queries.flatMap((query) => [{ role: "user", text: query.question }, { role: "assistant", text: query.answer, result: query }]));
+    setResponse(null); setError(""); setPage("case");
+  }
+
+  function selectService(id) {
+    reset(); setSelected(id);
   }
 
   async function send(text = input) {
@@ -44,9 +59,10 @@ export default function QueryWorkspace({ onOpenSimulation }) {
     setBusy(true); setError(""); setInput("");
     setMessages((items) => [...items, { role: "user", text: question }]);
     try {
-      const result = await resolveQuery({ message: question, session_id: sessionId, selected_service_id: selected }, abort.signal);
+      const result = await resolveQuery({ message: question, session_id: sessionId, selected_service_id: selected, case_id: activeCase?.id || null }, abort.signal, caseAccess?.token);
       setSessionId(result.session_id); setResponse(result);
-      if (result.selected_service) setSelected(result.selected_service.id);
+      if (result.case) setActiveCase(result.case);
+      if (result.selected_service && !activeCase) setSelected(result.selected_service.id);
       setMessages((items) => [...items, { role: "assistant", text: result.answer, result }]);
     } catch (err) {
       setError(err.name === "AbortError" ? "Request stopped in this browser. The server may finish the current read-only request." : err.message);
@@ -67,9 +83,9 @@ export default function QueryWorkspace({ onOpenSimulation }) {
         <button className="query-new" title="New conversation" aria-label="New conversation" onClick={reset} disabled={busy}><MessageSquarePlus size={17} />New conversation</button>
         <div className="query-section-label">Services</div>
         <nav className="query-service-list" aria-label="Service selection">
-          <button className={!selected ? "selected" : ""} disabled={busy} onClick={() => setSelected(null)}><Search size={17} /><span>Find a service</span></button>
+          <button className={!selected ? "selected" : ""} disabled={busy} onClick={() => selectService(null)}><Search size={17} /><span>Find a service</span></button>
           {services.map((service) => (
-            <button key={service.id} className={selected === service.id ? "selected" : ""} disabled={busy} onClick={() => setSelected(service.id)}>
+            <button key={service.id} className={selected === service.id ? "selected" : ""} disabled={busy} onClick={() => selectService(service.id)}>
               <FileText size={17} /><span>{service.title}<small>{service.evidence_count ? `${service.evidence_count} reviewed evidence items` : "Evidence needs verification"}</small></span>
             </button>
           ))}
@@ -85,6 +101,8 @@ export default function QueryWorkspace({ onOpenSimulation }) {
           <div><h1>Service enquiries</h1><span>{services.find((item) => item.id === selected)?.title || "Maharashtra"}</span></div>
           <span className={`query-connection ${configured && available ? "configured" : "pending"}`}><span />{configured ? "OpenAI configured" : "Setup required"}</span>
         </header>
+        <nav className="case-tabs" aria-label="Workspace"><button disabled={busy} aria-pressed={page === "query"} onClick={() => setPage("query")}>Questions{activeCase ? " · current case" : ""}</button><button disabled={busy} aria-pressed={page === "case"} onClick={() => setPage("case")}>My cases</button></nav>
+        {page === "case" ? <CaseWorkspace active={activeCase} access={caseAccess} onOpen={openCase} onUpdate={setActiveCase} onQuery={() => setPage("query")} /> : <>
         <div className="query-conversation" aria-live="polite" aria-busy={busy}>
           {!messages.length && (
             <div className="query-empty">
@@ -115,6 +133,7 @@ export default function QueryWorkspace({ onOpenSimulation }) {
           </form>
           <div className="query-composer-note">Official-source guidance. Verify individual eligibility and submission details with the responsible department.</div>
         </div>
+        </>}
       </section>
 
       <aside className="query-evidence-sidebar">

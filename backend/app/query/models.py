@@ -13,6 +13,7 @@ class QueryRequest(StrictModel):
     message: str = Field(min_length=1, max_length=3000)
     session_id: str | None = Field(default=None, pattern=r"^query-[a-f0-9]{32}$")
     selected_service_id: str | None = Field(default=None, max_length=100)
+    case_id: str | None = Field(default=None, pattern=r"^case-[a-f0-9]{32}$")
 
 
 class GroundedClaim(StrictModel):

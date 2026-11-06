@@ -1,0 +1,13 @@
+# Connected citizen journey
+
+This work extends the initial query journey without changing `development-plan.md`. Research evaluation and comparative experiments remain deferred for joint work.
+
+## 1. Persistent cases
+
+Citizens can create and resume cases for the two scoped services from **My cases**. Confirmed and unconfirmed user statements are stored separately from cited government evidence. Queries within a case reuse its conversation and attach citations; editing a fact preserves a revisioned activity record. No facts are inferred from chat or silently sent to OpenAI.
+
+Cases live in SQLite. Each case requires its own random access token, stored as a hash on the server and as a capability in the creating browser's local storage. There is no public case-list endpoint. This is prototype access control, not a production identity/account system; use fictional personal details during testing. Clearing browser storage loses access. Concurrent edits are rejected with HTTP 409 and require refreshing.
+
+The general enquiry agent remains read-only. Case updates are explicit user actions through deterministic endpoints. These capabilities can later be exposed as consented agent tools after their behavior is evaluated.
+
+Focused verification: case access isolation, persistence after reopening the store, conflicting edits, typed fact validation and query/evidence attachment. No research benchmark is run.

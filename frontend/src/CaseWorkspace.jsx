@@ -1,0 +1,75 @@
+import { useEffect, useState } from "react";
+import { caseMeta, caseRequest, createCase } from "./api.js";
+import "./case.css";
+
+const STORAGE = "loksetu-case-access-v1";
+export function readCaseAccess() {
+  try { return JSON.parse(localStorage.getItem(STORAGE) || "[]").filter((item) => /^case-[a-f0-9]{32}$/.test(item.id) && typeof item.token === "string").slice(-20); }
+  catch { return []; }
+}
+
+export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuery }) {
+  const [saved, setSaved] = useState(readCaseAccess);
+  const [meta, setMeta] = useState(null);
+  const [serviceId, setServiceId] = useState(active?.service_id || "mh-income-certificate");
+  const [goal, setGoal] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [field, setField] = useState("resident_state");
+  const [value, setValue] = useState("");
+  const [confirmed, setConfirmed] = useState(false);
+  useEffect(() => { caseMeta().then(setMeta).catch((err) => setError(err.message)); }, []);
+
+  async function perform(action) {
+    setError(""); setBusy(true);
+    try { await action(); } catch (err) { setError(err.message); } finally { setBusy(false); }
+  }
+  async function reload() { onUpdate(await caseRequest(access)); }
+  async function saveFact(event) {
+    event.preventDefault();
+    const type = meta.fact_fields[field].type;
+    const parsed = value === "" ? null : type === "boolean" ? value === "true" : type === "number" ? Number(value) : value;
+    await perform(async () => {
+      onUpdate(await caseRequest(access, "/facts", { expected_revision: active.revision, field, value: parsed, confirmed }, "PUT"));
+      setValue(""); setConfirmed(false);
+    });
+  }
+  function remember(items) {
+    localStorage.setItem(STORAGE, JSON.stringify(items)); setSaved(items);
+  }
+
+  return <div className="case-workspace" aria-busy={busy}>
+    <header><h2>My service cases</h2><p>Save your progress and return to the next step. Case access is saved in this browser; use fictional personal details while testing this prototype.</p></header>
+    {error && <div className="query-alert" role="alert">{error}<button disabled={busy || !access} onClick={() => perform(reload)}>Refresh case</button></div>}
+    <section className="case-card"><h3>Resume a case</h3>
+      {!saved.length && <p>No cases saved in this browser.</p>}
+      <div className="case-actions">{saved.map((item, index) => <button key={item.id} disabled={busy} aria-pressed={active?.id === item.id} onClick={() => perform(async () => onOpen(await caseRequest(item), item))}>Case {index + 1} · {item.id.slice(-6)}</button>)}</div>
+      <details><summary>Start another case</summary><form className="case-form" onSubmit={(event) => { event.preventDefault(); perform(async () => {
+        const result = await createCase({ service_id: serviceId, goal });
+        const item = { id: result.case.id, token: result.access_token };
+        remember([...saved, item].slice(-20)); onOpen(result.case, item); setGoal("");
+      }); }}>
+        <label>Service<select value={serviceId} onChange={(event) => setServiceId(event.target.value)}>{meta?.services.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
+        <label>What do you want to achieve?<input value={goal} maxLength={400} required onChange={(event) => setGoal(event.target.value)} placeholder="Describe your goal without identity or account numbers" /></label>
+        <button disabled={busy || !meta}>Create case</button>
+      </form></details>
+    </section>
+    {active && <>
+      <section className="case-card"><div className="case-heading"><h3>{active.service_title}</h3><span>Revision {active.revision}</span></div><p>{active.goal}</p>
+        <div className="case-actions"><button disabled={busy} onClick={() => perform(reload)}>Refresh case</button><button onClick={onQuery}>Ask about this service</button></div>
+        <h4>Next actions</h4><ol>{active.next_actions.map((item) => <li key={item}>{item}</li>)}</ol>
+      </section>
+      <section className="case-card"><h3>Your facts</h3><p>These are your statements, not government-verified records. Unknown or unconfirmed facts remain unresolved.</p>
+        <dl className="case-facts">{Object.entries(active.facts).map(([key, fact]) => <div key={key}><dt>{meta?.fact_fields[key]?.label || key}</dt><dd>{String(fact.value)} <small>{fact.confirmed ? "Confirmed by you" : "Unconfirmed"}</small><button disabled={busy} onClick={() => { setField(key); setValue(String(fact.value)); setConfirmed(fact.confirmed); }}>Edit</button></dd></div>)}</dl>
+        {meta && <form className="case-form" onSubmit={saveFact}>
+          <label>Fact<select value={field} onChange={(event) => { setField(event.target.value); setValue(""); setConfirmed(false); }}>{Object.entries(meta.fact_fields).map(([key, spec]) => <option key={key} value={key}>{spec.label}</option>)}</select></label>
+          <label>Value{meta.fact_fields[field].type === "boolean" ? <select value={value} onChange={(event) => setValue(event.target.value)}><option value="">Unknown / remove</option><option value="true">Yes</option><option value="false">No</option></select> : <input type={meta.fact_fields[field].type === "number" ? "number" : "text"} min="0" step="any" maxLength={100} value={value} onChange={(event) => setValue(event.target.value)} placeholder="Leave empty to remove" />}</label>
+          <label className="case-check"><input type="checkbox" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} />I confirm this statement is accurate</label>
+          <button disabled={busy}>Save fact</button>
+        </form>}
+      </section>
+      <section className="case-card"><h3>Evidence attached to this case</h3>{!active.evidence.length && <p>Ask a question within this case to attach cited evidence.</p>}{active.evidence.map((item) => <p key={item.id}><a href={item.url} target="_blank" rel="noreferrer">{item.title}</a> · {item.current ? "Current reviewed evidence" : "Needs re-verification"}</p>)}</section>
+      <details className="case-card"><summary>Case activity</summary><ol>{active.events?.map((item) => <li key={item.revision}>Revision {item.revision}: {item.kind.replaceAll("_", " ")} · {new Date(item.created_at).toLocaleString()}</li>)}</ol></details>
+    </>}
+  </div>;
+}

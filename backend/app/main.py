@@ -22,6 +22,9 @@ from app.orchestrator.workflow import LokSetuWorkflow
 from app.orchestrator.runtime import get_runtime_mode
 from app.schemas.api import ChatRequest, SubmitApplicationRequest
 from app.query.api import QueryRuntime, create_query_router
+from app.cases.api import create_case_router
+from app.cases.service import CaseService
+from app.cases.store import CaseStore
 
 
 catalog = get_catalog()
@@ -39,6 +42,7 @@ workflow = LokSetuWorkflow(
     runtime_mode=runtime_mode,
 )
 query_runtime = QueryRuntime(store, evidence_store)
+case_service = CaseService(CaseStore(store), query_runtime.corpus)
 
 
 @asynccontextmanager
@@ -63,7 +67,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.include_router(create_evidence_router(evidence_store))
-app.include_router(create_query_router(query_runtime))
+app.include_router(create_case_router(case_service))
+app.include_router(create_query_router(query_runtime, case_service))
 
 
 @app.get("/health")

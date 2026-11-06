@@ -1,0 +1,87 @@
+from __future__ import annotations
+
+import re
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr, model_validator
+
+
+FACT_FIELDS = {
+    "resident_state": {"label": "State of residence", "type": "text"},
+    "district": {"label": "District", "type": "text"},
+    "category": {"label": "Category (SC / Navbouddha / other)", "type": "text"},
+    "studying_above_class_10": {"label": "Studying above Class 10", "type": "boolean"},
+    "parent_guardian_annual_income": {"label": "Parent or guardian annual income (INR)", "type": "number"},
+    "academic_year": {"label": "Academic year (for example 2026-27)", "type": "text"},
+    "applicant_age": {"label": "Applicant age", "type": "number"},
+    "medical_purpose": {"label": "Certificate needed for a medical benefit", "type": "boolean"},
+    "gap_year": {"label": "Gap in education", "type": "boolean"},
+    "hostel_resident": {"label": "Hostel resident", "type": "boolean"},
+    "married_female_applicant": {"label": "Married female applicant", "type": "boolean"},
+}
+
+
+class StrictModel(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class CreateCase(StrictModel):
+    service_id: str = Field(max_length=100)
+    goal: str = Field(min_length=1, max_length=400)
+
+
+class RevisionRequest(StrictModel):
+    expected_revision: int = Field(ge=1)
+
+
+class FactUpdate(RevisionRequest):
+    field: str = Field(max_length=100)
+    value: StrictStr | StrictInt | StrictFloat | StrictBool | None
+    confirmed: bool
+
+    @model_validator(mode="after")
+    def valid_fact(self):
+        spec = FACT_FIELDS.get(self.field)
+        if spec is None:
+            raise ValueError("Unsupported case fact")
+        if self.value is None:
+            return self
+        kind = spec["type"]
+        if kind == "boolean" and type(self.value) is not bool:
+            raise ValueError("Choose yes, no or unknown")
+        if kind == "number":
+            if type(self.value) not in (int, float) or not 0 <= self.value <= 1_000_000_000:
+                raise ValueError("Enter a nonnegative finite number")
+            if self.field == "applicant_age" and (self.value > 120 or int(self.value) != self.value):
+                raise ValueError("Enter an age in whole years from 0 to 120")
+        if kind == "text":
+            if not isinstance(self.value, str) or not self.value.strip() or len(self.value) > 100:
+                raise ValueError("Enter text of at most 100 characters")
+            self.value = self.value.strip()
+            if self.field == "academic_year":
+                match = re.fullmatch(r"(20\d{2})-(\d{2})", self.value)
+                if not match or (int(match[1]) + 1) % 100 != int(match[2]):
+                    raise ValueError("Use consecutive academic years such as 2026-27")
+        return self
+
+
+class LinkCase(RevisionRequest):
+    child_case_id: str = Field(pattern=r"^case-[a-f0-9]{32}$")
+    child_token: str = Field(min_length=32, max_length=100)
+
+
+class DocumentUpdate(RevisionRequest):
+    document_type: str = Field(max_length=100)
+    available: bool
+    note: str = Field(default="", max_length=300)
+
+
+class DraftUpdate(RevisionRequest):
+    fields: dict[str, str] = Field(max_length=12)
+
+
+class ReportStatus(RevisionRequest):
+    reference: str = Field(min_length=1, max_length=100)
+    status: Literal["submitted", "under_review", "correction_required", "approved", "rejected", "delivered", "unknown"]
+    note: str = Field(default="", max_length=600)
+    observed_at: str = Field(max_length=40)
