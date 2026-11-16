@@ -1,5 +1,7 @@
 # LokSetu Product Contract
 
+For the expanded finished-product definition and an explicit implementation-status boundary, see the [final product specification](final-product-spec.md). The [remaining-work and experiment plan](remaining-work-and-experiments.md) records the current delivery gaps and evaluation work. This earlier contract retains the original product direction; the new specification distinguishes targets from completed capabilities.
+
 ## Product Direction
 
 LokSetu is a trustworthy government-service navigator and case-workflow assistant for citizens in India. A citizen describes an outcome in ordinary language. LokSetu identifies relevant official services, explains the evidence behind the answer, checks the available eligibility rules, prepares the next action, and helps the citizen submit or track an application when an authorized integration exists.

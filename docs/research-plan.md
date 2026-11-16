@@ -1,5 +1,7 @@
 # LokSetu Research and Experiment Plan
 
+This document records the earlier research design. See the consolidated [remaining-work and experiment plan](remaining-work-and-experiments.md) for the current dataset status, new-runtime evaluator preparation and experiment protocol. In particular, the eight-case smoke set mentioned below has since been supplemented by 160 core and 120 stress cases; their curated-control labels still need separate evidence-based review for the new journey. No planned comparison below should be read as a completed result.
+
 ## Research Position
 
 The project will make engineering claims only when they are supported by reproducible comparisons. The deterministic v1 workflow is a baseline, not a result to be assumed superior. Each experiment changes one major factor where possible and records the exact data, code, model, prompt, retrieval index, rules, and runtime configuration.
