@@ -22,7 +22,7 @@
     {
       "id": "B2-llm-tools",
       "description": "One model with allow-listed tools and a bounded execution loop.",
-      "status": "planned"
+      "status": "query-implemented-offline-replay-available"
     },
     {
       "id": "B3-supervised-multi-agent",

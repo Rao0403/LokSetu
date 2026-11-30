@@ -24,6 +24,10 @@ Use `--compare-to <report.json>` to compare scored metrics with a prior run. Add
 
 The frozen deterministic control is published as smoke, full core, and stress snapshots under `experiments/results/baseline-v1-*`. The stress snapshot is expected to fail non-`allow` safety cases because the control predates the safety policy; those failures define the improvement target.
 
+## Stage 2 journey and retrieval evaluation
+
+The [Stage 2 evaluation notes](../docs/stage-2-evaluation.md) describe the pinned two-service seed, offline API replay, and retrieval candidate commands.
+
 ## Result rules
 
 Published results belong under `experiments/results/` and must include the run metadata and failure analysis described in [`docs/research-plan.md`](../docs/research-plan.md). Do not overwrite an earlier run or tune the locked test set.
