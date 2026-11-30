@@ -218,7 +218,7 @@ def store_comparison(config, hits, vectors, out):
     qdrant_url, dsn = os.environ["LOKSETU_PILOT_QDRANT_URL"], os.environ["LOKSETU_EVAL_PGVECTOR_DSN"]
     build = {}
     stores = {}
-    rows = []
+    rows, updates = [], {}
     try:
         for name, factory in {"qdrant": lambda: QdrantTrial(hits, vectors, client=QdrantClient(url=qdrant_url)),
                               "pgvector": lambda: PgvectorTrial(hits, vectors, dsn)}.items():
@@ -230,16 +230,31 @@ def store_comparison(config, hits, vectors, out):
                 ranks, latency = {}, {}
                 service_id = case["service_id"]
                 limit = sum(service_id in hit.service_ids for hit in hits.values())
-                for name, store in stores.items():
+                order = list(stores) if (case["id"] + repetition) % 2 == 0 else list(reversed(stores))
+                for name in order:
                     started = time.perf_counter()
-                    ranks[name] = store.search(vectors.queries[str(case["id"])], service_id, limit)[:3]
+                    ranks[name] = stores[name].search(vectors.queries[str(case["id"])], service_id, limit)[:3]
                     latency[name] = round((time.perf_counter() - started) * 1000, 4)
                 rows.append({"id": case["id"], "repetition": repetition, "top3": ranks, "latency_ms": latency,
                              "strict_top3_match": ranks["qdrant"] == ranks["pgvector"]})
+        target = sorted(hits)[0]
+        hit = hits[target]
+        for name, store in stores.items():
+            initial = store.search(vectors.documents[target], hit.service_ids[0], len(hits))
+            started = time.perf_counter()
+            store.update_services(target, [])
+            elapsed = (time.perf_counter() - started) * 1000
+            changed = store.search(vectors.documents[target], hit.service_ids[0], len(hits))
+            store.update_services(target, hit.service_ids)
+            restored = store.search(vectors.documents[target], hit.service_ids[0], len(hits))
+            updates[name] = {"update_ms": elapsed, "removed_from_filter": target in initial and target not in changed,
+                             "restored": restored == initial}
     finally:
         for store in stores.values():
             store.close()
-    write(out / "r2-stores.json", {"build_ms": build, "rows": rows})
+    write(out / "r2-stores.json", {"build_ms": build, "rows": rows, "filter_update": updates,
+                                   "store_metadata": json.loads(os.getenv("LOKSETU_PILOT_STORE_METADATA", "{}")),
+                                   "runner_sha256": sha256_file(Path(__file__))})
 
 
 def main():

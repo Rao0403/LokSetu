@@ -47,6 +47,7 @@ def fuse(left, right):
 class QdrantTrial:
     def __init__(self, hits, vectors, *, client=None):
         self.client = client if client is not None else QdrantClient(":memory:")
+        self.remote = client is not None
         self.ids = sorted(hits)
         try:
             self.client.create_collection("trial", vectors_config=models.VectorParams(size=vectors.dimensions, distance=models.Distance.COSINE))
@@ -58,8 +59,12 @@ class QdrantTrial:
 
     def search(self, vector, service_id, limit):
         result = self.client.query_points("trial", query=vector, limit=limit,
+                                          search_params=models.SearchParams(exact=True) if self.remote else None,
                                           query_filter=models.Filter(must=[models.FieldCondition(key="services", match=models.MatchValue(value=service_id))]))
         return [self.ids[point.id] for point in sorted(result.points, key=lambda point: (-point.score, self.ids[point.id]))]
+
+    def update_services(self, key, services):
+        self.client.set_payload("trial", {"services": services}, points=[self.ids.index(key)], wait=True)
 
     def close(self):
         self.client.close()
@@ -85,6 +90,9 @@ class PgvectorTrial:
                                        "ORDER BY embedding <=> %s::vector, id COLLATE \"C\" LIMIT %s",
                                        (service_id, str(vector), limit))
         return [row[0] for row in rows]
+
+    def update_services(self, key, services):
+        self.connection.execute("UPDATE pg_temp.loksetu_trial SET services = %s WHERE id = %s", (services, key))
 
     def close(self):
         self.connection.close()
