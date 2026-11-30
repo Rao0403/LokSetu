@@ -72,4 +72,19 @@ python scripts/smoke_connected_journey.py
 
 Set `LOKSETU_BROWSER_CHANNEL=msedge` in the shell to use an installed Microsoft Edge browser instead of installing Playwright's Chromium.
 
-The live smoke and owner walkthrough remain pending. Once an OpenAI key is configured locally and the live-call budget is agreed, build the actual embedding index using the [query setup](query-journey.md). Try a Satara income-certificate question, ask about scholarship documents without giving a year and then reply with `2026-27`, and check the official handoff and evidence limits. In **My cases**, use fictional details to confirm facts, save a draft, pause and resume, report a correction, and reopen the case. Record the result, citations and usage for the live turns and any blockers from the walkthrough.
+### Live OpenAI and Qdrant smoke test
+
+Run on 1 December 2026 (IST) at `da05f5d` with `gpt-6-luna` at low reasoning effort and `text-embedding-3-small` at 1,536 dimensions. The run used a temporary SQLite database and embedded Qdrant store. It indexed 10 current evidence passages with fingerprint `1f495c33e55f195f1d7ad17e7a33759e660684f3f4b05fc51f31b9bb0931f727`. Query limits were eight model steps, six tools, 24,000 model tokens and 60 seconds per turn.
+
+| Live turn | Result |
+| --- | --- |
+| Satara income proof alternatives | Answered with a citation to the district checklist. |
+| Scholarship documents without a year | Asked for the academic year. |
+| Follow-up asking which portal to use for 2026–27 | Abstained after hitting the token reservation limit following two evidence searches. Official portal links remained available. |
+| Verified complete 2026–27 scholarship checklist | Withheld an answer that did not pass evidence validation and returned the portal links. |
+| Published scholarship conditions | Asked for a year unnecessarily. This question asks which published conditions apply to the scheme. |
+| Notified income-certificate standard in a case | Cited the notified-services table, qualified the 15-day standard and attached the citation to the case. |
+
+The index build used 732 embedding tokens. Six live turns used 26,775 input and 1,357 output tokens across 15 completed model calls, plus 147 query embedding tokens. Turn latency ranged from roughly 11 to 35 seconds. The run completed without a provider error. The scholarship portal follow-up and unnecessary clarification remain functional issues to fix and recheck before the owner walkthrough. This was a functional smoke run.
+
+For the owner walkthrough, repeat the scholarship and Satara questions after those fixes. In **My cases**, use fictional details to confirm facts, save a draft, pause and resume, report a correction, and reopen the case. Record the results and any blockers. The isolated smoke index was temporary. The normal local app builds its own index on first use or through the [query setup](query-journey.md).
