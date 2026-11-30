@@ -52,3 +52,24 @@ Configure the local OpenAI key, build the real embedding index, and user-test th
 - A desktop/mobile browser smoke check against a temporary backend database passed case creation, confirmed facts, partial eligibility, prerequisite linking, pause/resume, reviewed download, reported corrections and resumption after reload. No page errors or horizontal mobile overflow were found.
 - Browser source freshness was simulated only in its isolated test database. Neither the real publication nor normal application database was refreshed by that check. Temporary backend/frontend processes were stopped afterward.
 - No live OpenAI key was configured, no paid model calls were made, and no research evaluation was run.
+
+## Stage 1 verification and hands-on review
+
+On 1 December 2026 (IST), six official sources for the two-service journey were rechecked and published as assisted, manually verified factual notes. Mumbai City and Satara provide district-specific guidance, and the notified-services table establishes a published service standard. The department summary supports the four partial scholarship conditions. The legacy scheme page provides historical document guidance. MahaDBT's notice directs 2026–27 applications to MahaDBT 2.0. Access to MahaDBT 2.0 timed out during this check, so the current checklist, deadline and acceptance of the linked income certificate still need official verification. [Mumbai City FAQ](https://mumbaicity.gov.in/en/income-certificate/) · [Satara checklist](https://www.satara.gov.in/en/service/income-certificate/) · [Notified services](https://aaplesarkar.mahaonline.gov.in/en/CommonForm/ViewAllServices) · [Department scholarship summary](https://sjsa.maharashtra.gov.in/en/scheme/government-of-india-post-matric-scholarship-scheme/) · [Legacy scheme page](https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51ACE99921E698B1EE85995B38445F14746E1B0DD7E66FFF88B) · [MahaDBT notice](https://mahadbt.maharashtra.gov.in/Home/Index)
+
+Case queries now enforce case access and service scope, and scholarship enquiries resolve their academic year from the current turn. When evidence has expired, the eligibility panel asks for official verification. Pausing a reviewed preparation sheet makes the packet unavailable until the citizen resumes and confirms a new review. The enquiry screen offers official links when its question box is unavailable. On an existing database, startup can adopt a newer bundled recheck of identical facts from the same assisted reviewer while preserving independently reviewed or pending local evidence.
+
+The backend suite passed 97 tests. The frontend production build and the isolated desktop/mobile smoke check passed. The smoke check uses the actual bundled evidence and exercises the browser with the model disabled. It covers portal fallback, fact confirmation, partial scholarship screening, prerequisite creation, pause/resume and re-review, packet download, fact correction, a reported correction notice, and re-opening the case at a mobile viewport.
+
+With the backend dependencies installed in Python 3.11 and the frontend dependencies installed with `npm ci`, use the following from the repository root. The smoke runner uses ports 8000 and 5173, a temporary SQLite database, and a headless browser. It needs current evidence to exercise the evidence-dependent steps. The scholarship notice has a 24-hour freshness window, so recheck it when the UI reports it has expired.
+
+```powershell
+python -m pytest backend/tests -q
+npm.cmd --prefix frontend run build
+npm.cmd --prefix frontend exec playwright install chromium
+python scripts/smoke_connected_journey.py
+```
+
+Set `LOKSETU_BROWSER_CHANNEL=msedge` in the shell to use an installed Microsoft Edge browser instead of installing Playwright's Chromium.
+
+The live smoke and owner walkthrough remain pending. Once an OpenAI key is configured locally and the live-call budget is agreed, build the actual embedding index using the [query setup](query-journey.md). Try a Satara income-certificate question, ask about scholarship documents without giving a year and then reply with `2026-27`, and check the official handoff and evidence limits. In **My cases**, use fictional details to confirm facts, save a draft, pause and resume, report a correction, and reopen the case. Record the result, citations and usage for the live turns and any blockers from the walkthrough.
