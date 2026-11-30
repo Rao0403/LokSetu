@@ -85,6 +85,8 @@ Run on 1 December 2026 (IST) at `da05f5d` with `gpt-6-luna` at low reasoning eff
 | Published scholarship conditions | Asked for a year unnecessarily. This question asks which published conditions apply to the scheme. |
 | Notified income-certificate standard in a case | Cited the notified-services table, qualified the 15-day standard and attached the citation to the case. |
 
-The index build used 732 embedding tokens. Six live turns used 26,775 input and 1,357 output tokens across 15 completed model calls, plus 147 query embedding tokens. Turn latency ranged from roughly 11 to 35 seconds. The run completed without a provider error. The scholarship portal follow-up and unnecessary clarification remain functional issues to fix and recheck before the owner walkthrough. This was a functional smoke run.
+The index build used 732 embedding tokens. Six live turns used 26,775 input and 1,357 output tokens across 15 completed model calls, plus 147 query embedding tokens. Turn latency ranged from roughly 11 to 35 seconds. The run completed without a provider error. This was a functional smoke run.
+
+The two scholarship regressions now pass offline. The portal follow-up stays inside the existing budget by sending compact evidence passages and referring to unchanged passages by ID when searches overlap. The public response still carries the complete citation metadata and exact quote. The year gate distinguishes questions about applying from questions about which published conditions apply. A targeted live recheck remains pending before the owner walkthrough.
 
 For the owner walkthrough, repeat the scholarship and Satara questions after those fixes. In **My cases**, use fictional details to confirm facts, save a draft, pause and resume, report a correction, and reopen the case. Record the results and any blockers. The isolated smoke index was temporary. The normal local app builds its own index on first use or through the [query setup](query-journey.md).

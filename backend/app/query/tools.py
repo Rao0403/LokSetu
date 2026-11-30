@@ -43,6 +43,11 @@ class QueryTools:
         self.seen: dict[str, EvidenceHit] = {}
         self.embedding_tokens = 0
 
+    @staticmethod
+    def model_passage(hit: EvidenceHit) -> dict[str, Any]:
+        return {"id": hit.id, "source_id": hit.source_id, "section": hit.section,
+                "text": hit.text, "verification_scope": hit.verification_scope}
+
     def execute(self, name: str, arguments: str, *, timeout: float) -> dict[str, Any]:
         if name not in TOOL_TYPES:
             return {"error": "tool_not_allowed", "message": "Only registered read-only tools may run."}
@@ -69,10 +74,18 @@ class QueryTools:
             batch = self.retriever.search(args.query, service_id=args.service_id, limit=args.limit, timeout=timeout)
             hits = [hit for hit in batch.hits if args.service_id in hit.service_ids]
             self.embedding_tokens += batch.embedding_tokens
-            self.seen.update({hit.id: hit for hit in hits})
-            return {"evidence": [hit.model_dump() for hit in hits], "service_scope": self.corpus.services[args.service_id].model_dump()}
+            evidence = []
+            for hit in hits:
+                previous = self.seen.get(hit.id)
+                if previous and previous.content_sha256 == hit.content_sha256 and previous.text_sha256 == hit.text_sha256:
+                    evidence.append({"id": hit.id, "already_returned": True})
+                else:
+                    evidence.append(self.model_passage(hit))
+                self.seen[hit.id] = hit
+            return {"evidence": evidence, "service_id": args.service_id}
         current = self.corpus.snapshot()
-        hit = current.get(args.evidence_id) if args.evidence_id in self.seen else None
-        if hit is None or (self.service_id and self.service_id not in hit.service_ids):
+        previous = self.seen.get(args.evidence_id)
+        hit = current.get(args.evidence_id) if previous else None
+        if hit is None or hit.text_sha256 != previous.text_sha256 or (self.service_id and self.service_id not in hit.service_ids):
             return {"error": "evidence_unavailable", "message": "Evidence was not retrieved or is no longer current."}
-        return {"evidence": hit.model_dump()}
+        return {"evidence": self.model_passage(hit)}

@@ -7,6 +7,7 @@ import tempfile
 import threading
 import unittest
 from collections import deque
+from dataclasses import replace
 from datetime import timedelta
 from pathlib import Path
 from types import SimpleNamespace
@@ -212,6 +213,54 @@ class QueryWorkflowTests(QueryFixture):
         result = workflow.run(QueryRequest(message="Income certificate"))
         self.assertEqual(result["status"], "abstained")
         self.assertEqual(gateway.requests, [])
+
+    def test_portal_followup_stays_within_budget_after_overlapping_searches(self):
+        service_id = "mh-mahadbt-scholarship"
+        hit = next(hit for hit in self.corpus.snapshot().values() if hit.source_id == "mahadbt-year-notice")
+        claim = {"text": hit.text, "supporting_quote": hit.text, "evidence_id": hit.id}
+
+        def search(query, call_id):
+            reply = call("search_evidence", {"query": query, "service_id": service_id, "limit": 6}, call_id)
+            # The live request budget includes both measured usage and replayed reasoning items.
+            return replace(reply, input_tokens=1850, output_tokens=75,
+                           output=[{"type": "reasoning", "encrypted_content": "x" * 1250}, *reply.output])
+
+        workflow, gateway = self.workflow([
+            call("search_services", {"query": "scholarship"}),
+            final({"status": "clarification", "service_id": service_id, "claims": [], "question": "Which academic year are you applying for?"}),
+            search("scholarship 2026-27 application", "route-1"),
+            search("MahaDBT portal for 2026-27", "route-2"),
+            final({"status": "answered", "service_id": service_id, "claims": [claim], "question": None}),
+        ])
+        first = workflow.run(QueryRequest(message="What documents do I need to apply for this scholarship?", selected_service_id=service_id))
+        self.assertEqual(first["status"], "clarification")
+        result = workflow.run(QueryRequest(message="2026-27. Which portal should I use to apply?", selected_service_id=service_id,
+                                           session_id=first["session_id"]))
+        self.assertEqual(result["status"], "answered")
+        self.assertEqual(result["citations"][0]["url"], hit.url)
+        self.assertEqual(result["citations"][0]["text_sha256"], hit.text_sha256)
+        self.assertEqual(result["usage"]["model_calls"], 3)
+        outputs = [json.loads(item["output"]) for item in gateway.requests[-1]["inputs"] if item.get("type") == "function_call_output"]
+        self.assertTrue(outputs[0]["evidence"])
+        self.assertTrue(outputs[1]["evidence"])
+        passages = {item["id"]: item for item in outputs[0]["evidence"]}
+        self.assertEqual(passages[hit.id]["text"], hit.text)
+        self.assertNotIn("content_sha256", passages[hit.id])
+        self.assertIn({"id": hit.id, "already_returned": True}, outputs[1]["evidence"])
+
+    def test_published_conditions_that_apply_to_scholarship_do_not_require_year(self):
+        service_id = "mh-mahadbt-scholarship"
+        hit = next(hit for hit in self.corpus.snapshot().values() if hit.section == "Specific scholarship conditions")
+        claim = {"text": hit.text, "supporting_quote": hit.text, "evidence_id": hit.id}
+        workflow, _ = self.workflow([
+            call("search_evidence", {"query": "scholarship published conditions and income", "service_id": service_id, "limit": 6}),
+            final({"status": "answered", "service_id": service_id, "claims": [claim], "question": None}),
+        ])
+        request = QueryRequest(message="What published residence, category, study level and income conditions apply to this scholarship?",
+                               selected_service_id=service_id)
+        result = workflow.run(request)
+        self.assertEqual(result["status"], "answered")
+        self.assertEqual(result["citations"][0]["source_id"], "maharashtra-sc-scholarship")
 
     def test_past_year_does_not_authorize_a_new_document_question(self):
         hit = next(hit for hit in self.corpus.snapshot().values()
