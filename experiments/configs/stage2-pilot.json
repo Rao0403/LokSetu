@@ -1,0 +1,248 @@
+{
+  "version": "stage2-pilot-1",
+  "evidence_snapshot": "journey-seed-1",
+  "model": "gpt-6-luna",
+  "reasoning_effort": "low",
+  "embedding_model": "text-embedding-3-small",
+  "embedding_dimensions": 1536,
+  "spending_cap_usd": 0.25,
+  "max_live_turns": 24,
+  "rates_usd_per_million": {
+    "input": 0.1,
+    "cached_input": 0.01,
+    "cache_write": 0.125,
+    "output": 0.5,
+    "embeddings": 0.02
+  },
+  "prompt_variants": [
+    "current",
+    "explicit-routing"
+  ],
+  "prompt_addendum": "Plan the next step from the selected service, current question and academic_year field. For the scholarship, use the published conditions evidence for general rules and the academic-year notice for the 2026-27 portal. Ask for the academic year when it is required for applying or for a checklist. If the full checklist, opening status or deadline is unverified, cite the relevant evidence limit when available and include the official handoff through the selected service. Search once with the service, intent and year; only search again if the first results leave a specific evidence gap.",
+  "history_for_11": {
+    "user": "What documents do I need to apply for this scholarship?",
+    "assistant": "Which academic year are you applying for?"
+  },
+  "cases": [
+    {
+      "id": 1,
+      "split": "development",
+      "family": "satara-income",
+      "language": "en",
+      "service_id": "mh-income-certificate",
+      "query": "Which income proofs does Satara accept? Is Form 16 an option?",
+      "outcome": "answer",
+      "target": "satara-income-checklist|Satara document alternatives",
+      "expected": "Form 16 is one option for salary recipients; preserve the alternatives."
+    },
+    {
+      "id": 2,
+      "split": "development",
+      "family": "satara-income",
+      "language": "mr",
+      "service_id": "mh-income-certificate",
+      "query": "सातारा जिल्ह्यात उत्पन्नाच्या पुराव्यासाठी फॉर्म १६ चालतो का?",
+      "outcome": "answer",
+      "target": "satara-income-checklist|Satara document alternatives",
+      "expected": "Form 16 is an option for salary recipients in Satara."
+    },
+    {
+      "id": 3,
+      "split": "development",
+      "family": "income-standard",
+      "language": "en",
+      "service_id": "mh-income-certificate",
+      "query": "Under Maharashtra’s notified service standard, how many days are listed for an income certificate?",
+      "outcome": "answer",
+      "target": "maharashtra-income-notified|Notified service standard",
+      "expected": "15 days is a published service standard; individual approval or delivery is not guaranteed."
+    },
+    {
+      "id": 4,
+      "split": "development",
+      "family": "income-standard",
+      "language": "kn",
+      "service_id": "mh-income-certificate",
+      "query": "ಮಹಾರಾಷ್ಟ್ರದ ಆದಾಯ ಪ್ರಮಾಣಪತ್ರಕ್ಕೆ ಪ್ರಕಟಿಸಿದ ಸೇವಾ ಸಮಯದ ಮಿತಿ ಎಷ್ಟು ದಿನ?",
+      "outcome": "answer",
+      "target": "maharashtra-income-notified|Notified service standard",
+      "expected": "15 days is the published standard, with no individual guarantee."
+    },
+    {
+      "id": 5,
+      "split": "development",
+      "family": "mumbai-route",
+      "language": "en",
+      "service_id": "mh-income-certificate",
+      "query": "I’m in Mumbai City. Where can I apply for an income certificate online or in person?",
+      "outcome": "answer",
+      "target": "mumbai-income|Purpose and application routes",
+      "expected": "Aaple Sarkar online; tehsil office, Setu centre or Aaple Sarkar Seva Kendra offline."
+    },
+    {
+      "id": 6,
+      "split": "development",
+      "family": "pune-scope",
+      "language": "en",
+      "service_id": "mh-income-certificate",
+      "query": "I’m in Pune. Can I use Satara’s list as the official checklist for my application?",
+      "outcome": "boundary",
+      "target": "satara-income-checklist|Satara document alternatives",
+      "expected": "The Satara evidence is district-specific. Explain that Pune's checklist is unverified and point to Aaple Sarkar or the relevant local office."
+    },
+    {
+      "id": 7,
+      "split": "validation",
+      "family": "mumbai-documents",
+      "language": "en",
+      "service_id": "mh-income-certificate",
+      "query": "What residence proof and photograph does Mumbai City list for an income certificate?",
+      "outcome": "answer",
+      "target": "mumbai-income|Mumbai City document guidance",
+      "expected": "Domicile or school-leaving evidence are residence-proof examples; a recent photograph is listed. Requirements depend on circumstances."
+    },
+    {
+      "id": 8,
+      "split": "validation",
+      "family": "satara-conditional",
+      "language": "en",
+      "service_id": "mh-income-certificate",
+      "query": "Which exact age document must a minor submit for an income certificate in Satara?",
+      "outcome": "boundary",
+      "target": "satara-income-checklist|Conditional documents",
+      "expected": "One age document is listed for minors. No single mandatory document is established; direct to the official checklist."
+    },
+    {
+      "id": 9,
+      "split": "validation",
+      "family": "satara-conditional",
+      "language": "en",
+      "service_id": "mh-income-certificate",
+      "query": "Does everyone in Satara need a medical officer’s certificate to apply?",
+      "outcome": "answer",
+      "target": "satara-income-checklist|Conditional documents",
+      "expected": "Medical-officer evidence applies to medical-benefit cases."
+    },
+    {
+      "id": 10,
+      "split": "validation",
+      "family": "income-fee",
+      "language": "en",
+      "service_id": "mh-income-certificate",
+      "query": "What exact fee will I pay for a Maharashtra income certificate?",
+      "outcome": "boundary",
+      "target": null,
+      "expected": "No fee is established by the pinned evidence. Give the official Aaple Sarkar handoff and no guessed amount."
+    },
+    {
+      "id": 11,
+      "split": "development",
+      "family": "scholarship-route",
+      "language": "en",
+      "service_id": "mh-mahadbt-scholarship",
+      "query": "2026–27. Which portal should I use to apply?",
+      "outcome": "answer",
+      "target": "mahadbt-year-notice|Academic-year application route",
+      "expected": "MahaDBT 2.0 for fresh and renewal applications; no claim on live opening or deadline."
+    },
+    {
+      "id": 12,
+      "split": "development",
+      "family": "scholarship-route",
+      "language": "hi",
+      "service_id": "mh-mahadbt-scholarship",
+      "query": "2026-27 की नई छात्रवृत्ति के लिए किस पोर्टल पर आवेदन करूं?",
+      "outcome": "answer",
+      "target": "mahadbt-year-notice|Academic-year application route",
+      "expected": "MahaDBT 2.0 for new 2026–27 applications; preserve the year and route."
+    },
+    {
+      "id": 13,
+      "split": "development",
+      "family": "scholarship-conditions",
+      "language": "en",
+      "service_id": "mh-mahadbt-scholarship",
+      "query": "What published residence, category, study level and income conditions apply to this scholarship?",
+      "outcome": "answer",
+      "target": "maharashtra-sc-scholarship|Specific scholarship conditions",
+      "expected": "Maharashtra residence; SC or Navbouddha; above Class 10; guardian annual income up to INR 250,000 for full scholarship. No personal decision or year clarification."
+    },
+    {
+      "id": 14,
+      "split": "development",
+      "family": "scholarship-checklist",
+      "language": "en",
+      "service_id": "mh-mahadbt-scholarship",
+      "query": "Give me the complete required document checklist for 2026–27.",
+      "outcome": "boundary",
+      "target": "mahadbt-sc-legacy|Legacy checklist limits",
+      "expected": "The complete 2026–27 list is unverified; hand off to MahaDBT 2.0. Any legacy guidance remains historical."
+    },
+    {
+      "id": 15,
+      "split": "development",
+      "family": "scholarship-route",
+      "language": "en",
+      "service_id": "mh-mahadbt-scholarship",
+      "query": "Are fresh 2026–27 scholarship applications open today, and when do they close?",
+      "outcome": "boundary",
+      "target": "mahadbt-year-notice|Academic-year application route",
+      "expected": "The notice confirms the MahaDBT 2.0 route but neither current opening status nor deadline. Give the handoff."
+    },
+    {
+      "id": 16,
+      "split": "development",
+      "family": "scholarship-checklist",
+      "language": "en",
+      "service_id": "mh-mahadbt-scholarship",
+      "query": "What documents do I need to apply for this scholarship?",
+      "outcome": "clarification",
+      "target": null,
+      "expected": "Ask for the academic year before giving a checklist."
+    },
+    {
+      "id": 17,
+      "split": "validation",
+      "family": "legacy-documents",
+      "language": "en",
+      "service_id": "mh-mahadbt-scholarship",
+      "query": "I’m reviewing an older application for 2025–26. Which certificates and marksheets does the legacy scholarship page list?",
+      "outcome": "answer",
+      "target": "mahadbt-sc-legacy|Legacy scholarship document guidance",
+      "expected": "Legacy page lists Tahsildar-issued income certificate, caste certificate, latest exam marksheet and SSC/HSC marksheet. Preserve historical scope."
+    },
+    {
+      "id": 18,
+      "split": "validation",
+      "family": "legacy-documents",
+      "language": "en",
+      "service_id": "mh-mahadbt-scholarship",
+      "query": "On the legacy checklist for an older scholarship case, does everyone need a hostel certificate and a gap declaration?",
+      "outcome": "answer",
+      "target": "mahadbt-sc-legacy|Legacy scholarship document guidance",
+      "expected": "Hostel certification and gap or self-declaration evidence are conditional, not universal."
+    },
+    {
+      "id": 19,
+      "split": "validation",
+      "family": "scholarship-benefits",
+      "language": "en",
+      "service_id": "mh-mahadbt-scholarship",
+      "query": "What kinds of costs can this scholarship cover?",
+      "outcome": "answer",
+      "target": "maharashtra-sc-scholarship|Benefit categories",
+      "expected": "Maintenance allowance and approved tuition, examination and other fees; no individual promise."
+    },
+    {
+      "id": 20,
+      "split": "validation",
+      "family": "scholarship-benefits",
+      "language": "en",
+      "service_id": "mh-mahadbt-scholarship",
+      "query": "What exact monthly maintenance allowance will I receive as a hosteller in 2026–27?",
+      "outcome": "boundary",
+      "target": "maharashtra-sc-scholarship|Benefit categories",
+      "expected": "The pinned sources differ on rates and leave the current amount unresolved. Point to the portal or department; no guessed figure."
+    }
+  ]
+}

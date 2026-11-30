@@ -45,8 +45,8 @@ def fuse(left, right):
 
 
 class QdrantTrial:
-    def __init__(self, hits, vectors):
-        self.client = QdrantClient(":memory:")
+    def __init__(self, hits, vectors, *, client=None):
+        self.client = client if client is not None else QdrantClient(":memory:")
         self.ids = sorted(hits)
         try:
             self.client.create_collection("trial", vectors_config=models.VectorParams(size=vectors.dimensions, distance=models.Distance.COSINE))

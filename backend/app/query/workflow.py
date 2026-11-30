@@ -70,8 +70,10 @@ def academic_year(message: str) -> str | None:
 
 
 class QueryWorkflow:
-    def __init__(self, database: LokSetuStore, corpus: EvidenceCorpus, retriever: EvidenceRetriever, gateway: ModelGateway, settings: QuerySettings):
+    def __init__(self, database: LokSetuStore, corpus: EvidenceCorpus, retriever: EvidenceRetriever, gateway: ModelGateway,
+                 settings: QuerySettings, *, instructions: str = INSTRUCTIONS, prompt_version: str = PROMPT_VERSION):
         self.database, self.corpus, self.retriever, self.gateway, self.settings = database, corpus, retriever, gateway, settings
+        self.instructions, self.prompt_version = instructions, prompt_version
         with database.session() as connection:
             connection.execute("""CREATE TABLE IF NOT EXISTS query_turns (
                 id INTEGER PRIMARY KEY AUTOINCREMENT, session_id TEXT NOT NULL,
@@ -110,7 +112,7 @@ class QueryWorkflow:
         year = academic_year(message)
         year_dependent = bool(YEAR_TOPIC.search(message))
         inputs.append({"role": "user", "content": json.dumps({"citizen_message": message, "selected_service_id": selected, "academic_year": year})})
-        event("started", model=self.settings.model, prompt_version=PROMPT_VERSION)
+        event("started", model=self.settings.model, prompt_version=self.prompt_version)
         answer = AgentAnswer(status="abstained", service_id=selected, claims=[], question=None)
         reason = "The available reviewed evidence is insufficient to answer this question."
         seen_calls = set()
@@ -127,14 +129,14 @@ class QueryWorkflow:
                     event("budget_exhausted", kind="context")
                     break
                 # UTF-8 bytes conservatively bound text tokens; include schema and framing overhead.
-                input_bound = len(json.dumps({"instructions": INSTRUCTIONS, "inputs": inputs, "tools": tool_schemas(), "schema": AgentAnswer.model_json_schema()}, ensure_ascii=False).encode("utf-8")) + 2048
+                input_bound = len(json.dumps({"instructions": self.instructions, "inputs": inputs, "tools": tool_schemas(), "schema": AgentAnswer.model_json_schema()}, ensure_ascii=False).encode("utf-8")) + 2048
                 output_budget = min(self.settings.max_output_tokens, self.settings.max_total_tokens - usage["input_tokens"] - usage["output_tokens"] - input_bound)
                 if output_budget < 256:
                     reason = "The query reached its token budget. Please start a new conversation with a narrower question."
                     event("budget_exhausted", kind="input_and_output_tokens")
                     break
                 reply = self.gateway.respond(
-                    instructions=INSTRUCTIONS, inputs=inputs, tools=tool_schemas(), schema=AgentAnswer.model_json_schema(),
+                    instructions=self.instructions, inputs=inputs, tools=tool_schemas(), schema=AgentAnswer.model_json_schema(),
                     require_tool=step == 0, timeout=remaining,
                     max_output_tokens=output_budget,
                 )
@@ -232,5 +234,5 @@ class QueryWorkflow:
                 "status": answer.status, "answer": text, "selected_service": service.model_dump() if service else None,
                 "citations": citations, "limitations": service.limitations if service else [],
                 "handoff_urls": service.handoff_urls if service else [], "audit_events": events,
-                "usage": usage, "prompt_version": PROMPT_VERSION, "model": self.settings.model,
+                "usage": usage, "prompt_version": self.prompt_version, "model": self.settings.model,
                 "embedding_model": self.settings.embedding_model, "latency_ms": round((time.monotonic() - started) * 1000, 2)}
