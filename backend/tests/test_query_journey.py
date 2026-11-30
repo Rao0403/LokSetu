@@ -213,6 +213,34 @@ class QueryWorkflowTests(QueryFixture):
         self.assertEqual(result["status"], "abstained")
         self.assertEqual(gateway.requests, [])
 
+    def test_past_year_does_not_authorize_a_new_document_question(self):
+        hit = next(hit for hit in self.corpus.snapshot().values()
+                   if hit.source_id == "mahadbt-sc-legacy" and hit.section == "Legacy scholarship document guidance")
+        claim = {"text": hit.text, "supporting_quote": hit.text, "evidence_id": hit.id}
+        replies = [
+            call("search_evidence", {"query": "scholarship documents", "service_id": "mh-mahadbt-scholarship", "limit": 6}),
+            final({"status": "answered", "service_id": "mh-mahadbt-scholarship", "claims": [claim], "question": None}),
+        ]
+        workflow, _ = self.workflow(replies * 3)
+        first = workflow.run(QueryRequest(message="What documents were listed for 2025-26?"))
+        self.assertEqual(first["status"], "answered")
+        follow_up = workflow.run(QueryRequest(message="Which documents do I need now?", session_id=first["session_id"]))
+        self.assertEqual(follow_up["status"], "clarification")
+        current = workflow.run(QueryRequest(message="2026-27", session_id=first["session_id"]))
+        self.assertEqual(current["status"], "abstained")
+        self.assertEqual(current["citations"], [])
+
+    def test_selected_service_bounds_tools_and_final_answer(self):
+        workflow, _ = self.workflow([
+            call("search_evidence", {"query": "scholarship", "service_id": "mh-mahadbt-scholarship", "limit": 6}),
+            final({"status": "clarification", "service_id": "mh-mahadbt-scholarship", "claims": [], "question": "Which year?"}),
+        ])
+        result = workflow.run(QueryRequest(message="What do I need?", selected_service_id="mh-income-certificate"))
+        self.assertEqual(result["status"], "abstained")
+        self.assertEqual(result["selected_service"]["id"], "mh-income-certificate")
+        finished = next(event for event in result["audit_events"] if event["event_type"] == "tool_completed")
+        self.assertEqual(finished["payload"]["error"], "unsupported_service")
+
     def test_warm_qdrant_failure_is_an_audited_abstention(self):
         self.retriever.ensure_index(timeout=20)
         workflow, _ = self.workflow([call("search_evidence", {"query": "income", "service_id": "mh-income-certificate", "limit": 2})])

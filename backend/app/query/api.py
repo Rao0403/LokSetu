@@ -77,6 +77,8 @@ def create_query_router(runtime: QueryRuntime, case_service=None) -> APIRouter:
             if request.selected_service_id and request.selected_service_id != case["service_id"]:
                 raise HTTPException(422, "The question must use this case's service")
             request = request.model_copy(update={"session_id": case["query_session_id"], "selected_service_id": case["service_id"]})
+        elif request.session_id and case_service and case_service.store.owns_query_session(request.session_id):
+            raise HTTPException(404, "Conversation not found")
         if not request.message.strip():
             raise HTTPException(status_code=422, detail="Enter a question")
         if request.selected_service_id and request.selected_service_id not in runtime.corpus.services:
@@ -87,6 +89,9 @@ def create_query_router(runtime: QueryRuntime, case_service=None) -> APIRouter:
             raise HTTPException(status_code=503, detail={"code": "setup_required", "message": str(exc)}) from None
         except Exception:
             raise HTTPException(status_code=503, detail={"code": "retrieval_unavailable", "message": "Qdrant could not be opened. Check its configuration; embedded storage supports one server process."}) from None
+        service_id = request.selected_service_id
+        if not any(service_id is None or service_id in hit.service_ids for hit in runtime.corpus.snapshot().values()):
+            raise HTTPException(status_code=503, detail={"code": "evidence_unavailable", "message": "Current reviewed evidence is unavailable for this enquiry. Use the official service portal."})
         result = workflow.run(request)
         if request.case_id:
             result["case"] = case_service.record_query(request.case_id, x_case_token, request.message, result)

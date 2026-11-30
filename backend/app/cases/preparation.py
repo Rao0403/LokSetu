@@ -40,7 +40,8 @@ def preparation_view(case, policy, current):
     input_hash = preparation_input(case, policy, current)
     return {"version": FORM_VERSION, "fields": form_fields(case["service_id"]), "values": values,
             "missing_fields": missing, "input_sha256": input_hash,
-            "review_valid": bool(draft.get("reviewed_revision") and draft.get("review_sha256") == input_hash and not missing),
+            "review_valid": bool(draft.get("status") == "reviewed" and draft.get("reviewed_revision")
+                                 and draft.get("review_sha256") == input_hash and not missing),
             "status": draft.get("status", "not_started"),
             "scope": "LokSetu preparation sheet, not an official government form. Required fields here are prototype preparation checks; official fields and acceptance remain unverified."}
 

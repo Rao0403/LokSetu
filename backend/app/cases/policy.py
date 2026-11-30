@@ -87,6 +87,7 @@ def assess_eligibility(case: dict, policy: JourneyPolicy, current: dict) -> dict
         actual = confirmed(case, rule.field)
         status, reason = "unknown", "Confirm this fact to assess the condition."
         if hit is None:
+            status = "evidence_unavailable"
             reason = "The rule's exact reviewed evidence is unavailable, changed or stale."
         elif actual is not None:
             if rule.operator == "in":
@@ -100,7 +101,16 @@ def assess_eligibility(case: dict, policy: JourneyPolicy, current: dict) -> dict
         checks.append({**rule.model_dump(), "label": FACT_FIELDS[rule.field]["label"], "actual": actual,
                        "status": status, "reason": reason, "evidence": hit.model_dump() if hit else None})
     statuses = {item["status"] for item in checks}
-    status = "not_assessed" if not checks else "conditions_not_met" if "not_satisfied" in statuses else "needs_information" if "unknown" in statuses else "published_conditions_met"
+    if not checks:
+        status = "not_assessed"
+    elif "evidence_unavailable" in statuses:
+        status = "official_verification_required"
+    elif "not_satisfied" in statuses:
+        status = "conditions_not_met"
+    elif "unknown" in statuses:
+        status = "needs_information"
+    else:
+        status = "published_conditions_met"
     return {"status": status, "checks": checks, "policy_version": policy.version, "policy_sha256": policy.fingerprint,
             "facts_sha256": digest(case["facts"]), "missing_fields": [item["field"] for item in checks if item["actual"] is None],
             "scope": "Partial published-condition assessment only. This is not an eligibility, admission or approval decision. Additional conditions and official verification may apply.",

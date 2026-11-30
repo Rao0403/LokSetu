@@ -37,8 +37,9 @@ def tool_schemas() -> list[dict[str, Any]]:
 
 
 class QueryTools:
-    def __init__(self, corpus: EvidenceCorpus, retriever: EvidenceRetriever):
+    def __init__(self, corpus: EvidenceCorpus, retriever: EvidenceRetriever, service_id: str | None = None):
         self.corpus, self.retriever = corpus, retriever
+        self.service_id = service_id
         self.seen: dict[str, EvidenceHit] = {}
         self.embedding_tokens = 0
 
@@ -53,6 +54,8 @@ class QueryTools:
             terms = set(tokenize(args.query))
             scored = []
             for service in self.corpus.services.values():
+                if self.service_id and service.id != self.service_id:
+                    continue
                 haystack = set(tokenize(" ".join([service.title, service.state, *service.aliases])))
                 score = len(terms & haystack)
                 if score:
@@ -61,13 +64,15 @@ class QueryTools:
         if name == "search_evidence":
             if args.service_id not in self.corpus.services:
                 return {"error": "unsupported_service", "message": "Choose a service from search_services."}
+            if self.service_id and args.service_id != self.service_id:
+                return {"error": "unsupported_service", "message": "Search only within the selected service."}
             batch = self.retriever.search(args.query, service_id=args.service_id, limit=args.limit, timeout=timeout)
-            hits = batch.hits
+            hits = [hit for hit in batch.hits if args.service_id in hit.service_ids]
             self.embedding_tokens += batch.embedding_tokens
             self.seen.update({hit.id: hit for hit in hits})
             return {"evidence": [hit.model_dump() for hit in hits], "service_scope": self.corpus.services[args.service_id].model_dump()}
         current = self.corpus.snapshot()
         hit = current.get(args.evidence_id) if args.evidence_id in self.seen else None
-        if hit is None:
+        if hit is None or (self.service_id and self.service_id not in hit.service_ids):
             return {"error": "evidence_unavailable", "message": "Evidence was not retrieved or is no longer current."}
         return {"evidence": hit.model_dump()}

@@ -32,6 +32,8 @@ class CaseStore:
                     details TEXT NOT NULL, created_at TEXT NOT NULL
                 );
                 CREATE INDEX IF NOT EXISTS idx_case_events ON citizen_case_events(case_id, id);
+                CREATE INDEX IF NOT EXISTS idx_case_query_session
+                    ON citizen_cases(json_extract(payload, '$.query_session_id'));
             """)
 
     def create(self, service_id: str, goal: str, policy_baseline=None) -> tuple[dict, str]:
@@ -62,6 +64,13 @@ class CaseStore:
     def get(self, case_id: str, token: str) -> dict:
         with self.database.session() as connection:
             return self._read(connection, case_id, token)
+
+    def owns_query_session(self, session_id: str) -> bool:
+        with self.database.session() as connection:
+            return connection.execute(
+                "SELECT 1 FROM citizen_cases WHERE json_extract(payload, '$.query_session_id') = ?",
+                (session_id,),
+            ).fetchone() is not None
 
     def mutate(self, case_id: str, token: str, expected_revision: int | None, kind: str, change, details=None) -> dict:
         with self.database.session() as connection:

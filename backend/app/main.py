@@ -118,7 +118,9 @@ def service_detail(service_id: str) -> dict[str, Any]:
 
 @app.post("/chat")
 def chat(request: ChatRequest) -> dict[str, Any]:
-    return workflow.run(
+    if request.session_id and request.session_id.startswith("query-"):
+        raise HTTPException(status_code=422, detail="Use a simulation session ID")
+    result = workflow.run(
         message=request.message,
         profile=request.profile,
         session_id=request.session_id,
@@ -127,10 +129,15 @@ def chat(request: ChatRequest) -> dict[str, Any]:
         form=request.form,
         submit=request.submit,
     )
+    if result.get("tracking"):
+        result["tracking"] = simulation_status(result["tracking"])
+    return result
 
 
 @app.post("/applications/{service_id}/submit")
 def submit_application(service_id: str, request: SubmitApplicationRequest) -> dict[str, Any]:
+    if request.session_id and request.session_id.startswith("query-"):
+        raise HTTPException(status_code=422, detail="Use a simulation session ID")
     service = catalog.get(service_id)
     if service is None:
         raise HTTPException(status_code=404, detail="Service not found")
@@ -153,9 +160,15 @@ def track_application(application_id: str) -> dict[str, Any]:
     result = adapter.track_application(application_id)
     if result is None:
         raise HTTPException(status_code=404, detail="Application not found")
-    return result
+    return simulation_status(result)
+
+
+def simulation_status(result: dict[str, Any]) -> dict[str, Any]:
+    return {key: result[key] for key in ("application_id", "service_id", "service_title", "status", "timeline", "created_at")}
 
 
 @app.get("/audit/{session_id}")
 def audit_events(session_id: str) -> dict[str, Any]:
+    if session_id.startswith("query-"):
+        raise HTTPException(status_code=404, detail="Simulation session not found")
     return {"events": store.list_audit(session_id)}

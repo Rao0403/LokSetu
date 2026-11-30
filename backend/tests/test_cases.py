@@ -100,7 +100,8 @@ class CaseTests(unittest.TestCase):
     def test_eligibility_withholds_stale_evidence_and_income_is_not_assessed(self):
         self.evidence.record_check("maharashtra-sc-scholarship", error="Source changed")
         case = self.service.get(self.case["id"], self.token)
-        self.assertTrue(all(item["status"] == "unknown" and item["evidence"] is None for item in case["eligibility"]["checks"]))
+        self.assertEqual(case["eligibility"]["status"], "official_verification_required")
+        self.assertTrue(all(item["status"] == "evidence_unavailable" and item["evidence"] is None for item in case["eligibility"]["checks"]))
         income = self.service.create(CreateCase(service_id="mh-income-certificate", goal="Prepare income evidence"))
         self.assertEqual(income["case"]["eligibility"]["status"], "not_assessed")
 
@@ -160,6 +161,12 @@ class CaseTests(unittest.TestCase):
         self.assertEqual(packet.status_code, 200)
         self.assertFalse(packet.json()["submitted_to_government"])
         self.assertFalse(packet.json()["readiness"]["ready_for_submission"])
+        self.case = self.service.pause_draft(self.case["id"], self.token, self.case["revision"])
+        self.assertFalse(self.case["preparation"]["review_valid"])
+        self.assertEqual(self.client.get(self.base + "/packet", headers=self.headers).status_code, 409)
+        self.case = self.service.pause_draft(self.case["id"], self.token, self.case["revision"], resume=True)
+        self.assertFalse(self.case["preparation"]["review_valid"])
+        self.case = self.service.review_draft(self.case["id"], self.token, self.case["revision"])
         from app.cases.models import ReportStatus
         self.case = self.service.report_status(self.case["id"], self.token, ReportStatus(expected_revision=self.case["revision"], reference="TEST-REF", status="correction_required", observed_at="2026-01-01T12:00:00+00:00", note="Check the institution field"))
         self.assertFalse(self.case["preparation"]["review_valid"])
@@ -254,6 +261,10 @@ class CaseTests(unittest.TestCase):
         with TestClient(app) as client:
             payload = {"message": "What information is missing?", "case_id": self.case["id"], "session_id": "query-" + "a" * 32}
             self.assertEqual(client.post("/query", json=payload).status_code, 404)
+            general_payload = {"message": payload["message"], "session_id": self.case["query_session_id"]}
+            self.assertEqual(client.post("/query", json=general_payload).status_code, 404)
+            self.assertEqual(client.post("/query", json=general_payload, headers=self.headers).status_code, 404)
+            self.assertEqual(seen, [])
             self.assertEqual(seen, [])
             response = client.post("/query", headers=self.headers, json=payload)
             self.assertEqual(response.status_code, 200)
