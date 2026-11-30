@@ -1,0 +1,100 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { chromium } from "playwright";
+
+const appUrl = process.env.LOKSETU_BROWSER_URL || "http://127.0.0.1:5173";
+const channel = process.env.LOKSETU_BROWSER_CHANNEL;
+const browser = await chromium.launch(channel ? { channel } : {});
+
+try {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, acceptDownloads: true });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.route("**/query", (route) => {
+    errors.push("Unexpected model request during offline smoke test");
+    return route.abort();
+  });
+  await page.goto(appUrl);
+  await page.getByText("Setup required", { exact: true }).waitFor();
+  await page.getByRole("link", { name: "mahadbt2.maharashtra.gov.in" }).waitFor();
+  assert.equal(await page.getByRole("textbox", { name: "Your question" }).isDisabled(), true);
+
+  await page.getByRole("button", { name: "My cases", exact: true }).click();
+  await page.getByText("Start another case", { exact: true }).click();
+  await page.getByLabel("Service", { exact: true }).selectOption("mh-mahadbt-scholarship");
+  await page.getByLabel("What do you want to achieve?").fill("Prepare for a fictional scholarship application");
+  await page.getByRole("button", { name: "Create case" }).click();
+  const revision = page.locator(".case-heading span");
+  await revision.filter({ hasText: "Revision 1" }).waitFor();
+
+  async function mutate(button) {
+    const before = await revision.innerText();
+    await page.getByRole("button", { name: button, exact: true }).click();
+    await page.waitForFunction((previous) => document.querySelector(".case-heading span")?.textContent !== previous, before);
+  }
+
+  async function confirmFact(field, value) {
+    await page.getByLabel("Fact", { exact: true }).selectOption(field);
+    const input = page.getByLabel("Value", { exact: true });
+    if (field === "studying_above_class_10") await input.selectOption(value);
+    else await input.fill(value);
+    await page.getByLabel("I confirm this statement is accurate", { exact: true }).check();
+    await mutate("Save fact");
+  }
+
+  for (const [field, value] of Object.entries({
+    resident_state: "Maharashtra", category: "SC", studying_above_class_10: "true",
+    parent_guardian_annual_income: "200000", academic_year: "2026-27",
+  })) await confirmFact(field, value);
+
+  await page.getByText("published conditions met", { exact: true }).waitFor();
+  await mutate("Create linked income-certificate case");
+  await page.getByRole("button", { name: /^Case 2/ }).waitFor();
+  for (const [label, value] of [
+    [/^Applicant name/, "Test Citizen"], [/^Correspondence address/, "Fictional test address"],
+    [/^Purpose \(preparation/, "Scholarship preparation"], [/^Course name/, "Test course"],
+    [/^Institution name/, "Test institution"],
+  ]) await page.getByLabel(label).fill(value);
+
+  const downloadButton = page.getByRole("button", { name: "Download preparation sheet" });
+  async function review() {
+    await page.getByLabel(/^I reviewed the saved fields/).check();
+    await mutate("Confirm review");
+    await page.getByText("Your review matches the saved facts, documents and evidence.").waitFor();
+  }
+
+  await mutate("Save progress / corrections");
+  await review();
+  await mutate("Pause preparation");
+  assert.equal(await downloadButton.isDisabled(), true);
+  await mutate("Resume preparation");
+  assert.equal(await downloadButton.isDisabled(), true);
+  await review();
+  const [download] = await Promise.all([page.waitForEvent("download"), downloadButton.click()]);
+  const packet = JSON.parse(await readFile(await download.path(), "utf-8"));
+  assert.equal(packet.submitted_to_government, false);
+  assert.ok(packet.official_portals.includes("https://mahadbt2.maharashtra.gov.in/"));
+
+  await confirmFact("parent_guardian_annual_income", "250001");
+  await page.getByText("conditions not met", { exact: true }).waitFor();
+  assert.equal(await downloadButton.isDisabled(), true);
+  await page.getByLabel(/^Application reference/).fill("TEST-SMOKE-REF");
+  await page.getByLabel("Status", { exact: true }).selectOption("correction_required");
+  await page.getByLabel("When did you observe this?").fill("2026-01-02T18:00");
+  await page.getByLabel("Correction request or note").fill("Fictional notice: check institution spelling");
+  await mutate("Save as my reported status");
+  await page.getByRole("heading", { name: "Status reported by you" }).waitFor();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+  await page.getByRole("button", { name: "My cases", exact: true }).click();
+  await page.getByRole("button", { name: /^Case 1/ }).click();
+  await page.getByRole("heading", { name: "Application preparation" }).waitFor();
+  assert.equal(await page.getByLabel(/^Applicant name/).inputValue(), "Test Citizen");
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
+  assert.deepEqual(errors, []);
+  console.log("Connected journey passed on desktop and mobile with no live model calls.");
+} finally {
+  await browser.close();
+}

@@ -1,0 +1,67 @@
+"""Run the desktop and mobile smoke check with an isolated local backend."""
+
+import os
+from pathlib import Path
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+from urllib.error import URLError
+from urllib.request import urlopen
+
+
+ROOT = Path(__file__).resolve().parents[1]
+API_URL = "http://127.0.0.1:8000"
+UI_URL = "http://127.0.0.1:5173"
+
+
+def wait_for_server(url, processes):
+    deadline = time.monotonic() + 30
+    while time.monotonic() < deadline:
+        try:
+            with urlopen(url, timeout=1):
+                return
+        except (URLError, TimeoutError):
+            if any(process.poll() is not None for process in processes):
+                raise RuntimeError("A smoke-test server exited during startup") from None
+            time.sleep(0.2)
+    raise RuntimeError(f"Smoke-test server did not become ready at {url}")
+
+
+def main():
+    for port in (8000, 5173):
+        with socket.socket() as listener:
+            listener.bind(("127.0.0.1", port))
+
+    with tempfile.TemporaryDirectory(prefix="loksetu-journey-") as directory:
+        temporary = Path(directory)
+        env = {**os.environ, "OPENAI_API_KEY": "", "LOKSETU_DB_PATH": str(temporary / "smoke.sqlite3"),
+               "VITE_API_BASE_URL": API_URL, "LOKSETU_BROWSER_URL": UI_URL}
+        commands = (
+            [sys.executable, "-m", "uvicorn", "app.main:app", "--app-dir", "backend", "--host", "127.0.0.1", "--port", "8000"],
+            ["node", "frontend/node_modules/vite/bin/vite.js", "frontend", "--host", "127.0.0.1", "--port", "5173", "--strictPort"],
+        )
+        processes = []
+        log_path = temporary / "servers.log"
+        with log_path.open("w", encoding="utf-8") as log:
+            try:
+                for command in commands:
+                    processes.append(subprocess.Popen(command, cwd=ROOT, env=env, stdout=log, stderr=log,
+                                                      creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)))
+                wait_for_server(f"{API_URL}/health", processes)
+                wait_for_server(UI_URL, processes)
+                subprocess.run(["node", "frontend/tests/connected-journey.mjs"], cwd=ROOT, env=env, check=True, timeout=120)
+            except (RuntimeError, subprocess.SubprocessError):
+                log.flush()
+                print(log_path.read_text(encoding="utf-8"), file=sys.stderr)
+                raise
+            finally:
+                for process in processes:
+                    process.terminate()
+                for process in processes:
+                    process.wait(timeout=10)
+
+
+if __name__ == "__main__":
+    main()

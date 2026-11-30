@@ -66,12 +66,16 @@ export default function QueryWorkspace({ onOpenSimulation }) {
       setMessages((items) => [...items, { role: "assistant", text: result.answer, result }]);
     } catch (err) {
       setError(err.name === "AbortError" ? "Request stopped in this browser. The server may finish the current read-only request." : err.message);
+      if (err.name !== "AbortError") refreshStatus();
     } finally { setBusy(false); controller.current = null; }
   }
 
   const configured = Boolean(status?.configured);
   const services = status?.services || [];
-  const available = services.some((service) => service.evidence_count > 0);
+  const selectedService = services.find((service) => service.id === selected);
+  const visibleServices = selectedService ? [selectedService] : services;
+  const available = visibleServices.some((service) => service.evidence_count > 0);
+  const limits = response?.limitations?.length ? response.limitations : selectedService?.limitations;
 
   return (
     <main className="query-shell">
@@ -98,8 +102,8 @@ export default function QueryWorkspace({ onOpenSimulation }) {
 
       <section className="query-main">
         <header className="query-header">
-          <div><h1>Service enquiries</h1><span>{services.find((item) => item.id === selected)?.title || "Maharashtra"}</span></div>
-          <span className={`query-connection ${configured && available ? "configured" : "pending"}`}><span />{configured ? "OpenAI configured" : "Setup required"}</span>
+          <div><h1>Service enquiries</h1><span>{selectedService?.title || "Maharashtra"}</span></div>
+          <span className={`query-connection ${configured && available ? "configured" : "pending"}`}><span />{!configured ? "Setup required" : available ? "OpenAI configured" : "Evidence needs verification"}</span>
         </header>
         <nav className="case-tabs" aria-label="Workspace"><button disabled={busy} aria-pressed={page === "query"} onClick={() => setPage("query")}>Questions{activeCase ? " · current case" : ""}</button><button disabled={busy} aria-pressed={page === "case"} onClick={() => setPage("case")}>My cases</button></nav>
         {page === "case" ? <CaseWorkspace active={activeCase} access={caseAccess} onOpen={openCase} onUpdate={setActiveCase} onQuery={() => setPage("query")} onBusy={setBusy} /> : <>
@@ -125,8 +129,14 @@ export default function QueryWorkspace({ onOpenSimulation }) {
         <div className="query-composer-area">
           {connectionError && <div className="query-alert" role="alert"><CircleAlert size={16} /><span>{connectionError}</span><button onClick={refreshStatus}>Retry</button></div>}
           {status && !configured && <div className="query-alert" role="status"><CircleAlert size={16} /><span>{status.message}</span><button onClick={refreshStatus}>Refresh</button></div>}
-          {status && !available && <div className="query-alert" role="status"><CircleAlert size={16} /><span>Current reviewed evidence is unavailable. Source verification is needed.</span></div>}
+          {status && !available && <div className="query-alert" role="status"><CircleAlert size={16} /><span>Current reviewed evidence is unavailable. Source verification is needed.</span><button onClick={refreshStatus}>Refresh</button></div>}
           {error && <div className="query-alert" role="alert"><CircleAlert size={16} /><span>{error}</span></div>}
+          {(!configured || !available || error || response?.status === "abstained") && visibleServices.length > 0 && <section aria-label="Official portals" className="query-inspector-section">
+            {visibleServices.map((service) => <div key={service.id}><strong>{service.title}</strong>
+              {service.handoff_urls.map((url) => <a className="query-handoff" key={url} href={url} target="_blank" rel="noreferrer">{new URL(url).hostname}<ArrowUpRight size={14} /></a>)}
+            </div>)}
+            {limits?.length > 0 && <ul className="query-limits">{limits.map((item) => <li key={item}>{item}</li>)}</ul>}
+          </section>}
           <form className="query-composer" onSubmit={(event) => { event.preventDefault(); send(); }}>
             <textarea rows={2} aria-label="Your question" maxLength={3000} placeholder="Ask about a service, documents, or application route..." value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); send(); } }} disabled={busy || !configured || !available} />
             {busy ? <button type="button" title="Stop waiting" aria-label="Stop waiting" onClick={() => controller.current?.abort()}><Square size={17} /></button> : <button type="submit" title="Send question" aria-label="Send question" disabled={!input.trim() || !configured || !available}><Send size={18} /></button>}
@@ -149,7 +159,7 @@ export default function QueryWorkspace({ onOpenSimulation }) {
             </div>
           ))}
         </section>
-        {response?.limitations?.length > 0 && <section className="query-inspector-section"><header><CircleAlert size={17} /><h2>Verification limits</h2></header><ul className="query-limits">{response.limitations.map((item) => <li key={item}>{item}</li>)}</ul></section>}
+        {limits?.length > 0 && <section className="query-inspector-section"><header><CircleAlert size={17} /><h2>Verification limits</h2></header><ul className="query-limits">{limits.map((item) => <li key={item}>{item}</li>)}</ul></section>}
         <section className="query-inspector-section">
           <header><Workflow size={17} /><h2>Activity</h2></header>
           {!response?.audit_events?.length ? <p className="query-muted">No activity yet.</p> : <ol className="query-activity">{response.audit_events.filter((event) => ["tool_started", "tool_completed", "answer_validated", "dependency_unavailable", "answer_withheld", "completed", "budget_exhausted"].includes(event.event_type)).map((event) => <li key={event.sequence}><span className="query-event-dot" /><div>{activityLabel(event)}<small>{(event.elapsed_ms / 1000).toFixed(1)}s{event.payload.error ? ` / ${event.payload.error}` : ""}</small></div></li>)}</ol>}
