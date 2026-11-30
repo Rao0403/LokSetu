@@ -1,0 +1,344 @@
+[
+  {
+    "action": "initial-embedding-batch",
+    "usage": {
+      "embedding_attempts": 1,
+      "embedding_tokens": 1237
+    },
+    "guarded_cost_usd": 2.474e-05
+  },
+  {
+    "action": "turn",
+    "id": 1,
+    "variant": "current",
+    "usage": {
+      "model_attempts": 3,
+      "input_tokens": 3979,
+      "output_tokens": 303,
+      "embedding_attempts": 1,
+      "embedding_tokens": 25
+    },
+    "uncertain_call": false,
+    "guarded_cost_usd": 0.000649375
+  },
+  {
+    "action": "turn",
+    "id": 1,
+    "variant": "explicit-routing",
+    "usage": {
+      "model_attempts": 3,
+      "input_tokens": 4315,
+      "output_tokens": 301,
+      "embedding_attempts": 1,
+      "embedding_tokens": 20
+    },
+    "uncertain_call": false,
+    "guarded_cost_usd": 0.000690275
+  },
+  {
+    "action": "turn",
+    "id": 2,
+    "variant": "explicit-routing",
+    "usage": {
+      "model_attempts": 3,
+      "input_tokens": 4767,
+      "output_tokens": 298,
+      "embedding_attempts": 1,
+      "embedding_tokens": 18
+    },
+    "uncertain_call": false,
+    "guarded_cost_usd": 0.000745235
+  },
+  {
+    "action": "turn",
+    "id": 2,
+    "variant": "current",
+    "usage": {
+      "model_attempts": 3,
+      "input_tokens": 4434,
+      "output_tokens": 305,
+      "embedding_attempts": 1,
+      "embedding_tokens": 30
+    },
+    "uncertain_call": false,
+    "guarded_cost_usd": 0.00070735
+  },
+  {
+    "action": "turn",
+    "id": 3,
+    "variant": "current",
+    "usage": {
+      "model_attempts": 3,
+      "input_tokens": 3853,
+      "output_tokens": 265,
+      "embedding_attempts": 1,
+      "embedding_tokens": 16
+    },
+    "uncertain_call": false,
+    "guarded_cost_usd": 0.000614445
+  },
+  {
+    "action": "turn",
+    "id": 3,
+    "variant": "explicit-routing",
+    "usage": {
+      "model_attempts": 3,
+      "input_tokens": 4071,
+      "output_tokens": 299,
+      "embedding_attempts": 1,
+      "embedding_tokens": 42
+    },
+    "uncertain_call": false,
+    "guarded_cost_usd": 0.000659215
+  },
+  {
+    "action": "turn",
+    "id": 4,
+    "variant": "explicit-routing",
+    "usage": {
+      "model_attempts": 3,
+      "input_tokens": 4825,
+      "output_tokens": 282,
+      "embedding_attempts": 1,
+      "embedding_tokens": 26
+    },
+    "uncertain_call": false,
+    "guarded_cost_usd": 0.0007446449999999999
+  },
+  {
+    "action": "turn",
+    "id": 4,
+    "variant": "current",
+    "usage": {
+      "model_attempts": 3,
+      "input_tokens": 4344,
+      "output_tokens": 270,
+      "embedding_attempts": 1,
+      "embedding_tokens": 24
+    },
+    "uncertain_call": false,
+    "guarded_cost_usd": 0.00067848
+  },
+  {
+    "action": "turn",
+    "id": 5,
+    "variant": "current",
+    "usage": {
+      "model_attempts": 3,
+      "input_tokens": 3990,
+      "output_tokens": 257,
+      "embedding_attempts": 1,
+      "embedding_tokens": 23
+    },
+    "uncertain_call": false,
+    "guarded_cost_usd": 0.0006277100000000001
+  },
+  {
+    "action": "turn",
+    "id": 5,
+    "variant": "explicit-routing",
+    "usage": {
+      "model_attempts": 3,
+      "input_tokens": 4353,
+      "output_tokens": 269,
+      "embedding_attempts": 1,
+      "embedding_tokens": 21
+    },
+    "uncertain_call": false,
+    "guarded_cost_usd": 0.000679045
+  },
+  {
+    "action": "turn",
+    "id": 6,
+    "variant": "explicit-routing",
+    "usage": {
+      "model_attempts": 3,
+      "input_tokens": 4363,
+      "output_tokens": 666,
+      "embedding_attempts": 1,
+      "embedding_tokens": 32
+    },
+    "uncertain_call": false,
+    "guarded_cost_usd": 0.000879015
+  },
+  {
+    "action": "turn",
+    "id": 6,
+    "variant": "current",
+    "usage": {
+      "model_attempts": 3,
+      "input_tokens": 4015,
+      "output_tokens": 306,
+      "embedding_attempts": 1,
+      "embedding_tokens": 27
+    },
+    "uncertain_call": false,
+    "guarded_cost_usd": 0.000655415
+  },
+  {
+    "action": "turn",
+    "id": 11,
+    "variant": "current",
+    "usage": {
+      "model_attempts": 3,
+      "input_tokens": 4302,
+      "output_tokens": 323,
+      "embedding_attempts": 1,
+      "embedding_tokens": 38
+    },
+    "uncertain_call": false,
+    "guarded_cost_usd": 0.00070001
+  },
+  {
+    "action": "turn",
+    "id": 11,
+    "variant": "explicit-routing",
+    "usage": {
+      "model_attempts": 2,
+      "input_tokens": 3060,
+      "output_tokens": 281,
+      "embedding_attempts": 1,
+      "embedding_tokens": 34
+    },
+    "uncertain_call": false,
+    "guarded_cost_usd": 0.00052368
+  },
+  {
+    "action": "turn",
+    "id": 12,
+    "variant": "explicit-routing",
+    "usage": {
+      "model_attempts": 2,
+      "input_tokens": 3241,
+      "output_tokens": 278,
+      "embedding_attempts": 1,
+      "embedding_tokens": 32
+    },
+    "uncertain_call": false,
+    "guarded_cost_usd": 0.000544765
+  },
+  {
+    "action": "turn",
+    "id": 12,
+    "variant": "current",
+    "usage": {
+      "model_attempts": 3,
+      "input_tokens": 4581,
+      "output_tokens": 329,
+      "embedding_attempts": 1,
+      "embedding_tokens": 48
+    },
+    "uncertain_call": false,
+    "guarded_cost_usd": 0.0007380850000000001
+  },
+  {
+    "action": "turn",
+    "id": 13,
+    "variant": "current",
+    "usage": {
+      "model_attempts": 3,
+      "input_tokens": 4194,
+      "output_tokens": 300,
+      "embedding_attempts": 1,
+      "embedding_tokens": 24
+    },
+    "uncertain_call": false,
+    "guarded_cost_usd": 0.00067473
+  },
+  {
+    "action": "turn",
+    "id": 13,
+    "variant": "explicit-routing",
+    "usage": {
+      "model_attempts": 3,
+      "input_tokens": 4578,
+      "output_tokens": 337,
+      "embedding_attempts": 1,
+      "embedding_tokens": 54
+    },
+    "uncertain_call": false,
+    "guarded_cost_usd": 0.0007418300000000001
+  },
+  {
+    "action": "turn",
+    "id": 14,
+    "variant": "explicit-routing",
+    "usage": {
+      "model_attempts": 2,
+      "input_tokens": 3015,
+      "output_tokens": 454,
+      "embedding_attempts": 1,
+      "embedding_tokens": 46
+    },
+    "uncertain_call": false,
+    "guarded_cost_usd": 0.000604795
+  },
+  {
+    "action": "turn",
+    "id": 14,
+    "variant": "current",
+    "usage": {
+      "model_attempts": 3,
+      "input_tokens": 4220,
+      "output_tokens": 142,
+      "embedding_attempts": 1,
+      "embedding_tokens": 40
+    },
+    "uncertain_call": false,
+    "guarded_cost_usd": 0.0005993
+  },
+  {
+    "action": "turn",
+    "id": 15,
+    "variant": "current",
+    "usage": {
+      "model_attempts": 3,
+      "input_tokens": 4225,
+      "output_tokens": 318,
+      "embedding_attempts": 1,
+      "embedding_tokens": 30
+    },
+    "uncertain_call": false,
+    "guarded_cost_usd": 0.000687725
+  },
+  {
+    "action": "turn",
+    "id": 15,
+    "variant": "explicit-routing",
+    "usage": {
+      "model_attempts": 3,
+      "input_tokens": 4578,
+      "output_tokens": 331,
+      "embedding_attempts": 1,
+      "embedding_tokens": 41
+    },
+    "uncertain_call": false,
+    "guarded_cost_usd": 0.00073857
+  },
+  {
+    "action": "turn",
+    "id": 16,
+    "variant": "explicit-routing",
+    "usage": {
+      "model_attempts": 3,
+      "input_tokens": 4557,
+      "output_tokens": 174,
+      "embedding_attempts": 1,
+      "embedding_tokens": 50
+    },
+    "uncertain_call": false,
+    "guarded_cost_usd": 0.000657625
+  },
+  {
+    "action": "turn",
+    "id": 16,
+    "variant": "current",
+    "usage": {
+      "model_attempts": 2,
+      "input_tokens": 2083,
+      "output_tokens": 89
+    },
+    "uncertain_call": false,
+    "guarded_cost_usd": 0.000304875
+  }
+]

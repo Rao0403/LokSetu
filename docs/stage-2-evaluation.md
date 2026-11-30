@@ -24,9 +24,11 @@ For pgvector, install the optional `psycopg[binary]` driver in the evaluation en
 
 - Replayed all 10 seed scenarios against the product endpoints. All 10 passed. The tests also replayed them twice to verify scenario isolation and challenged a deliberately incorrect label to verify failure reporting.
 - Ran the lexical scorer on the 10 probes at k=3. Recall@3 was 0.80, precision@3 was 0.267, and MRR@3 was 0.70. These describe the assisted seed only.
-- Exercised embedded Qdrant and hybrid ranking with synthetic vectors in the contract test. A live pgvector comparison and provider vector run remain pending.
+- Exercised embedded Qdrant and hybrid ranking with synthetic vectors in the contract test. The subsequent pilot used real provider vectors and a local pgvector instance.
 
-## Comparison order after approval
+## Comparison protocol and results
+
+The approved [Stage 2 pilot report](../experiments/results/stage2-pilot-1/report.md) records the completed retrieval, vector-store, and prompt comparisons. The outline below describes how to extend the pilot for later validation.
 
 1. **R1 retrieval.** Review the seed labels and add representative paraphrases and unanswerable cases before treating it as a benchmark. On matched cases, compare lexical, dense, and hybrid retrieval at preselected k values. Use the same passages first, then vary chunking separately with explicit passage mappings. Review misses, answer support, and latency alongside Recall@k, precision@k, and MRR@k.
 2. **R2 storage.** Reuse the exact same vectors, queries, filters, and corpus across Qdrant and pgvector. Verify result agreement and document tie handling. Measure warm and cold queries, index build/update work, and operational effort on comparable deployments before selecting a store.

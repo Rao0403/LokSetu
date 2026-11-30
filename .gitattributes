@@ -1,3 +1,6 @@
 data/sources/*.json text eol=lf
 data/eval/snapshots/**/*.json text eol=lf
+experiments/configs/stage2-pilot.* text eol=lf
+experiments/configs/stage2-pilot-protocol.md text eol=lf
+experiments/results/stage2-pilot-1/* text eol=lf
 backend/tests/fixtures/evidence/* text eol=lf

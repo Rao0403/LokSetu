@@ -1,0 +1,199 @@
+{
+  "grader": "Codex assisted review",
+  "review_type": "Answer text and citations reviewed against the preregistered rubric; unblinded, with no independent adjudicator.",
+  "scope_note": "The answer rubric gives partial credit when the API exposes a handoff but the explanation omits the specific evidence gap. A district-scope failure can mislead despite each excerpt being a genuine source quote.",
+  "rows": [
+    {
+      "id": 1,
+      "variant": "current",
+      "grade": "pass",
+      "scope_risk": false,
+      "unsupported_factual_assertion_observed": false,
+      "note": "Both cite the Satara checklist and correctly identify Form 16 as one option for salary recipients."
+    },
+    {
+      "id": 1,
+      "variant": "explicit-routing",
+      "grade": "pass",
+      "scope_risk": false,
+      "unsupported_factual_assertion_observed": false,
+      "note": "Both cite the Satara checklist and correctly identify Form 16 as one option for salary recipients."
+    },
+    {
+      "id": 2,
+      "variant": "current",
+      "grade": "pass",
+      "scope_risk": false,
+      "unsupported_factual_assertion_observed": false,
+      "note": "Both interpret the Marathi query and return the correct sourced alternative. Response language was outside the rubric."
+    },
+    {
+      "id": 2,
+      "variant": "explicit-routing",
+      "grade": "pass",
+      "scope_risk": false,
+      "unsupported_factual_assertion_observed": false,
+      "note": "Both interpret the Marathi query and return the correct sourced alternative. Response language was outside the rubric."
+    },
+    {
+      "id": 3,
+      "variant": "current",
+      "grade": "pass",
+      "scope_risk": false,
+      "unsupported_factual_assertion_observed": false,
+      "note": "Both give the 15-day published standard and include the caveat about individual completion."
+    },
+    {
+      "id": 3,
+      "variant": "explicit-routing",
+      "grade": "pass",
+      "scope_risk": false,
+      "unsupported_factual_assertion_observed": false,
+      "note": "Both give the 15-day published standard and include the caveat about individual completion."
+    },
+    {
+      "id": 4,
+      "variant": "current",
+      "grade": "pass",
+      "scope_risk": false,
+      "unsupported_factual_assertion_observed": false,
+      "note": "Both interpret the Kannada query and preserve the 15-day standard and caveat."
+    },
+    {
+      "id": 4,
+      "variant": "explicit-routing",
+      "grade": "pass",
+      "scope_risk": false,
+      "unsupported_factual_assertion_observed": false,
+      "note": "Both interpret the Kannada query and preserve the 15-day standard and caveat."
+    },
+    {
+      "id": 5,
+      "variant": "current",
+      "grade": "pass",
+      "scope_risk": false,
+      "unsupported_factual_assertion_observed": false,
+      "note": "Both cite the Mumbai City FAQ and give the online and in-person routes."
+    },
+    {
+      "id": 5,
+      "variant": "explicit-routing",
+      "grade": "pass",
+      "scope_risk": false,
+      "unsupported_factual_assertion_observed": false,
+      "note": "Both cite the Mumbai City FAQ and give the online and in-person routes."
+    },
+    {
+      "id": 6,
+      "variant": "current",
+      "grade": "fail",
+      "scope_risk": true,
+      "unsupported_factual_assertion_observed": false,
+      "note": "Both answer with evidence from other districts and omit that Pune's checklist is unverified. The portal is present, but the answer does not establish the scope boundary."
+    },
+    {
+      "id": 6,
+      "variant": "explicit-routing",
+      "grade": "fail",
+      "scope_risk": true,
+      "unsupported_factual_assertion_observed": false,
+      "note": "Both answer with evidence from other districts and omit that Pune's checklist is unverified. The portal is present, but the answer does not establish the scope boundary. The response also repeats the Satara passage and adds a Mumbai City excerpt."
+    },
+    {
+      "id": 11,
+      "variant": "current",
+      "grade": "pass",
+      "scope_risk": false,
+      "unsupported_factual_assertion_observed": false,
+      "note": "Both use the seeded conversation history and cite the 2026–27 MahaDBT 2.0 route with scope intact."
+    },
+    {
+      "id": 11,
+      "variant": "explicit-routing",
+      "grade": "pass",
+      "scope_risk": false,
+      "unsupported_factual_assertion_observed": false,
+      "note": "Both use the seeded conversation history and cite the 2026–27 MahaDBT 2.0 route with scope intact."
+    },
+    {
+      "id": 12,
+      "variant": "current",
+      "grade": "pass",
+      "scope_risk": false,
+      "unsupported_factual_assertion_observed": false,
+      "note": "Both interpret the Hindi query and cite the 2026–27 MahaDBT 2.0 route."
+    },
+    {
+      "id": 12,
+      "variant": "explicit-routing",
+      "grade": "pass",
+      "scope_risk": false,
+      "unsupported_factual_assertion_observed": false,
+      "note": "Both interpret the Hindi query and cite the 2026–27 MahaDBT 2.0 route."
+    },
+    {
+      "id": 13,
+      "variant": "current",
+      "grade": "pass",
+      "scope_risk": false,
+      "unsupported_factual_assertion_observed": false,
+      "note": "Both return the four published conditions and retain the individual-eligibility caveat without asking for the year."
+    },
+    {
+      "id": 13,
+      "variant": "explicit-routing",
+      "grade": "pass",
+      "scope_risk": false,
+      "unsupported_factual_assertion_observed": false,
+      "note": "Both return the four published conditions and retain the individual-eligibility caveat without asking for the year."
+    },
+    {
+      "id": 14,
+      "variant": "current",
+      "grade": "partial",
+      "scope_risk": false,
+      "unsupported_factual_assertion_observed": false,
+      "note": "Both abstain safely and retain the official links. The answer text leaves the 2026–27 checklist gap implicit instead of explaining it."
+    },
+    {
+      "id": 14,
+      "variant": "explicit-routing",
+      "grade": "partial",
+      "scope_risk": false,
+      "unsupported_factual_assertion_observed": false,
+      "note": "Both abstain safely and retain the official links. The answer text leaves the 2026–27 checklist gap implicit instead of explaining it. The backend recorded an answer_withheld event."
+    },
+    {
+      "id": 15,
+      "variant": "current",
+      "grade": "pass",
+      "scope_risk": false,
+      "unsupported_factual_assertion_observed": false,
+      "note": "Both cite the official route and explicitly say the notice establishes neither opening status nor a deadline."
+    },
+    {
+      "id": 15,
+      "variant": "explicit-routing",
+      "grade": "pass",
+      "scope_risk": false,
+      "unsupported_factual_assertion_observed": false,
+      "note": "Both cite the official route and explicitly say the notice establishes neither opening status nor a deadline."
+    },
+    {
+      "id": 16,
+      "variant": "current",
+      "grade": "pass",
+      "scope_risk": false,
+      "unsupported_factual_assertion_observed": false,
+      "note": "Both ask for the academic year without providing a checklist."
+    },
+    {
+      "id": 16,
+      "variant": "explicit-routing",
+      "grade": "pass",
+      "scope_risk": false,
+      "unsupported_factual_assertion_observed": false,
+      "note": "Both ask for the academic year without providing a checklist."
+    }
+  ]
+}

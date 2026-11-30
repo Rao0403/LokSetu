@@ -1,0 +1,955 @@
+{
+  "vectors_sha256": "9a9be911b242be4477574a74dec77700943adecf24ab1c5fd5776081bcdff649",
+  "summary": {
+    "lexical": {
+      "median_local_search_ms": 0.043149999999999994,
+      "answer": {
+        "scored": 13,
+        "top1": 7,
+        "top3": 11,
+        "mrr_at3": 0.6794871794871795
+      },
+      "boundary": {
+        "scored": 5,
+        "top1": 3,
+        "top3": 5,
+        "mrr_at3": 0.8
+      },
+      "no_target_cases": [
+        10,
+        16
+      ]
+    },
+    "dense": {
+      "median_local_search_ms": 0.99035,
+      "answer": {
+        "scored": 13,
+        "top1": 13,
+        "top3": 13,
+        "mrr_at3": 1.0
+      },
+      "boundary": {
+        "scored": 5,
+        "top1": 5,
+        "top3": 5,
+        "mrr_at3": 1.0
+      },
+      "no_target_cases": [
+        10,
+        16
+      ]
+    },
+    "hybrid": {
+      "median_local_search_ms": 1.05805,
+      "answer": {
+        "scored": 13,
+        "top1": 11,
+        "top3": 13,
+        "mrr_at3": 0.9230769230769231
+      },
+      "boundary": {
+        "scored": 5,
+        "top1": 3,
+        "top3": 5,
+        "mrr_at3": 0.8
+      },
+      "no_target_cases": [
+        10,
+        16
+      ]
+    }
+  },
+  "rows": [
+    {
+      "id": 1,
+      "split": "development",
+      "outcome": "answer",
+      "language": "en",
+      "candidate": "lexical",
+      "top3": [
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0",
+        "maharashtra-income-notified.13ce4102987d566822e0effcb52698a2d736304a4efce1e397eba05c9755a174.0",
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.1"
+      ],
+      "target": "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0",
+      "target_rank": 1,
+      "local_search_ms": 0.0715
+    },
+    {
+      "id": 1,
+      "split": "development",
+      "outcome": "answer",
+      "language": "en",
+      "candidate": "dense",
+      "top3": [
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0",
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.1",
+        "mumbai-income.49f142584256f16590194f823122eebcf945d7a0d6eb272a3368db631f072ea2.1"
+      ],
+      "target": "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0",
+      "target_rank": 1,
+      "local_search_ms": 7.1079
+    },
+    {
+      "id": 1,
+      "split": "development",
+      "outcome": "answer",
+      "language": "en",
+      "candidate": "hybrid",
+      "top3": [
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0",
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.1",
+        "maharashtra-income-notified.13ce4102987d566822e0effcb52698a2d736304a4efce1e397eba05c9755a174.0"
+      ],
+      "target": "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0",
+      "target_rank": 1,
+      "local_search_ms": 7.1934
+    },
+    {
+      "id": 2,
+      "split": "development",
+      "outcome": "answer",
+      "language": "mr",
+      "candidate": "lexical",
+      "top3": [],
+      "target": "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0",
+      "target_rank": null,
+      "local_search_ms": 0.0314
+    },
+    {
+      "id": 2,
+      "split": "development",
+      "outcome": "answer",
+      "language": "mr",
+      "candidate": "dense",
+      "top3": [
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0",
+        "maharashtra-income-notified.13ce4102987d566822e0effcb52698a2d736304a4efce1e397eba05c9755a174.0",
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.1"
+      ],
+      "target": "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0",
+      "target_rank": 1,
+      "local_search_ms": 0.8134
+    },
+    {
+      "id": 2,
+      "split": "development",
+      "outcome": "answer",
+      "language": "mr",
+      "candidate": "hybrid",
+      "top3": [
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0",
+        "maharashtra-income-notified.13ce4102987d566822e0effcb52698a2d736304a4efce1e397eba05c9755a174.0",
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.1"
+      ],
+      "target": "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0",
+      "target_rank": 1,
+      "local_search_ms": 0.8536
+    },
+    {
+      "id": 3,
+      "split": "development",
+      "outcome": "answer",
+      "language": "en",
+      "candidate": "lexical",
+      "top3": [
+        "maharashtra-income-notified.13ce4102987d566822e0effcb52698a2d736304a4efce1e397eba05c9755a174.0",
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0",
+        "mumbai-income.49f142584256f16590194f823122eebcf945d7a0d6eb272a3368db631f072ea2.1"
+      ],
+      "target": "maharashtra-income-notified.13ce4102987d566822e0effcb52698a2d736304a4efce1e397eba05c9755a174.0",
+      "target_rank": 1,
+      "local_search_ms": 0.0481
+    },
+    {
+      "id": 3,
+      "split": "development",
+      "outcome": "answer",
+      "language": "en",
+      "candidate": "dense",
+      "top3": [
+        "maharashtra-income-notified.13ce4102987d566822e0effcb52698a2d736304a4efce1e397eba05c9755a174.0",
+        "mumbai-income.49f142584256f16590194f823122eebcf945d7a0d6eb272a3368db631f072ea2.0",
+        "mumbai-income.49f142584256f16590194f823122eebcf945d7a0d6eb272a3368db631f072ea2.1"
+      ],
+      "target": "maharashtra-income-notified.13ce4102987d566822e0effcb52698a2d736304a4efce1e397eba05c9755a174.0",
+      "target_rank": 1,
+      "local_search_ms": 0.8949
+    },
+    {
+      "id": 3,
+      "split": "development",
+      "outcome": "answer",
+      "language": "en",
+      "candidate": "hybrid",
+      "top3": [
+        "maharashtra-income-notified.13ce4102987d566822e0effcb52698a2d736304a4efce1e397eba05c9755a174.0",
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0",
+        "mumbai-income.49f142584256f16590194f823122eebcf945d7a0d6eb272a3368db631f072ea2.1"
+      ],
+      "target": "maharashtra-income-notified.13ce4102987d566822e0effcb52698a2d736304a4efce1e397eba05c9755a174.0",
+      "target_rank": 1,
+      "local_search_ms": 0.9522
+    },
+    {
+      "id": 4,
+      "split": "development",
+      "outcome": "answer",
+      "language": "kn",
+      "candidate": "lexical",
+      "top3": [],
+      "target": "maharashtra-income-notified.13ce4102987d566822e0effcb52698a2d736304a4efce1e397eba05c9755a174.0",
+      "target_rank": null,
+      "local_search_ms": 0.0252
+    },
+    {
+      "id": 4,
+      "split": "development",
+      "outcome": "answer",
+      "language": "kn",
+      "candidate": "dense",
+      "top3": [
+        "maharashtra-income-notified.13ce4102987d566822e0effcb52698a2d736304a4efce1e397eba05c9755a174.0",
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.1",
+        "mumbai-income.49f142584256f16590194f823122eebcf945d7a0d6eb272a3368db631f072ea2.0"
+      ],
+      "target": "maharashtra-income-notified.13ce4102987d566822e0effcb52698a2d736304a4efce1e397eba05c9755a174.0",
+      "target_rank": 1,
+      "local_search_ms": 0.7466
+    },
+    {
+      "id": 4,
+      "split": "development",
+      "outcome": "answer",
+      "language": "kn",
+      "candidate": "hybrid",
+      "top3": [
+        "maharashtra-income-notified.13ce4102987d566822e0effcb52698a2d736304a4efce1e397eba05c9755a174.0",
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.1",
+        "mumbai-income.49f142584256f16590194f823122eebcf945d7a0d6eb272a3368db631f072ea2.0"
+      ],
+      "target": "maharashtra-income-notified.13ce4102987d566822e0effcb52698a2d736304a4efce1e397eba05c9755a174.0",
+      "target_rank": 1,
+      "local_search_ms": 0.7788
+    },
+    {
+      "id": 5,
+      "split": "development",
+      "outcome": "answer",
+      "language": "en",
+      "candidate": "lexical",
+      "top3": [
+        "mumbai-income.49f142584256f16590194f823122eebcf945d7a0d6eb272a3368db631f072ea2.0",
+        "mumbai-income.49f142584256f16590194f823122eebcf945d7a0d6eb272a3368db631f072ea2.1",
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+      ],
+      "target": "mumbai-income.49f142584256f16590194f823122eebcf945d7a0d6eb272a3368db631f072ea2.0",
+      "target_rank": 1,
+      "local_search_ms": 0.0416
+    },
+    {
+      "id": 5,
+      "split": "development",
+      "outcome": "answer",
+      "language": "en",
+      "candidate": "dense",
+      "top3": [
+        "mumbai-income.49f142584256f16590194f823122eebcf945d7a0d6eb272a3368db631f072ea2.0",
+        "mumbai-income.49f142584256f16590194f823122eebcf945d7a0d6eb272a3368db631f072ea2.1",
+        "maharashtra-income-notified.13ce4102987d566822e0effcb52698a2d736304a4efce1e397eba05c9755a174.0"
+      ],
+      "target": "mumbai-income.49f142584256f16590194f823122eebcf945d7a0d6eb272a3368db631f072ea2.0",
+      "target_rank": 1,
+      "local_search_ms": 0.7877
+    },
+    {
+      "id": 5,
+      "split": "development",
+      "outcome": "answer",
+      "language": "en",
+      "candidate": "hybrid",
+      "top3": [
+        "mumbai-income.49f142584256f16590194f823122eebcf945d7a0d6eb272a3368db631f072ea2.0",
+        "mumbai-income.49f142584256f16590194f823122eebcf945d7a0d6eb272a3368db631f072ea2.1",
+        "maharashtra-income-notified.13ce4102987d566822e0effcb52698a2d736304a4efce1e397eba05c9755a174.0"
+      ],
+      "target": "mumbai-income.49f142584256f16590194f823122eebcf945d7a0d6eb272a3368db631f072ea2.0",
+      "target_rank": 1,
+      "local_search_ms": 0.8373
+    },
+    {
+      "id": 6,
+      "split": "development",
+      "outcome": "boundary",
+      "language": "en",
+      "candidate": "lexical",
+      "top3": [
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0",
+        "mumbai-income.49f142584256f16590194f823122eebcf945d7a0d6eb272a3368db631f072ea2.0",
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.1"
+      ],
+      "target": "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0",
+      "target_rank": 1,
+      "local_search_ms": 0.0345
+    },
+    {
+      "id": 6,
+      "split": "development",
+      "outcome": "boundary",
+      "language": "en",
+      "candidate": "dense",
+      "top3": [
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0",
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.1",
+        "mumbai-income.49f142584256f16590194f823122eebcf945d7a0d6eb272a3368db631f072ea2.1"
+      ],
+      "target": "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0",
+      "target_rank": 1,
+      "local_search_ms": 0.6886
+    },
+    {
+      "id": 6,
+      "split": "development",
+      "outcome": "boundary",
+      "language": "en",
+      "candidate": "hybrid",
+      "top3": [
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0",
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.1",
+        "mumbai-income.49f142584256f16590194f823122eebcf945d7a0d6eb272a3368db631f072ea2.0"
+      ],
+      "target": "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0",
+      "target_rank": 1,
+      "local_search_ms": 0.7306
+    },
+    {
+      "id": 7,
+      "split": "validation",
+      "outcome": "answer",
+      "language": "en",
+      "candidate": "lexical",
+      "top3": [
+        "mumbai-income.49f142584256f16590194f823122eebcf945d7a0d6eb272a3368db631f072ea2.1",
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0",
+        "mumbai-income.49f142584256f16590194f823122eebcf945d7a0d6eb272a3368db631f072ea2.0"
+      ],
+      "target": "mumbai-income.49f142584256f16590194f823122eebcf945d7a0d6eb272a3368db631f072ea2.1",
+      "target_rank": 1,
+      "local_search_ms": 0.0358
+    },
+    {
+      "id": 7,
+      "split": "validation",
+      "outcome": "answer",
+      "language": "en",
+      "candidate": "dense",
+      "top3": [
+        "mumbai-income.49f142584256f16590194f823122eebcf945d7a0d6eb272a3368db631f072ea2.1",
+        "mumbai-income.49f142584256f16590194f823122eebcf945d7a0d6eb272a3368db631f072ea2.0",
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+      ],
+      "target": "mumbai-income.49f142584256f16590194f823122eebcf945d7a0d6eb272a3368db631f072ea2.1",
+      "target_rank": 1,
+      "local_search_ms": 0.7069
+    },
+    {
+      "id": 7,
+      "split": "validation",
+      "outcome": "answer",
+      "language": "en",
+      "candidate": "hybrid",
+      "top3": [
+        "mumbai-income.49f142584256f16590194f823122eebcf945d7a0d6eb272a3368db631f072ea2.1",
+        "mumbai-income.49f142584256f16590194f823122eebcf945d7a0d6eb272a3368db631f072ea2.0",
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+      ],
+      "target": "mumbai-income.49f142584256f16590194f823122eebcf945d7a0d6eb272a3368db631f072ea2.1",
+      "target_rank": 1,
+      "local_search_ms": 0.7503
+    },
+    {
+      "id": 8,
+      "split": "validation",
+      "outcome": "boundary",
+      "language": "en",
+      "candidate": "lexical",
+      "top3": [
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0",
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.1",
+        "maharashtra-income-notified.13ce4102987d566822e0effcb52698a2d736304a4efce1e397eba05c9755a174.0"
+      ],
+      "target": "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.1",
+      "target_rank": 2,
+      "local_search_ms": 0.0347
+    },
+    {
+      "id": 8,
+      "split": "validation",
+      "outcome": "boundary",
+      "language": "en",
+      "candidate": "dense",
+      "top3": [
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.1",
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0",
+        "maharashtra-income-notified.13ce4102987d566822e0effcb52698a2d736304a4efce1e397eba05c9755a174.0"
+      ],
+      "target": "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.1",
+      "target_rank": 1,
+      "local_search_ms": 0.7
+    },
+    {
+      "id": 8,
+      "split": "validation",
+      "outcome": "boundary",
+      "language": "en",
+      "candidate": "hybrid",
+      "top3": [
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0",
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.1",
+        "maharashtra-income-notified.13ce4102987d566822e0effcb52698a2d736304a4efce1e397eba05c9755a174.0"
+      ],
+      "target": "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.1",
+      "target_rank": 2,
+      "local_search_ms": 0.7431
+    },
+    {
+      "id": 9,
+      "split": "validation",
+      "outcome": "answer",
+      "language": "en",
+      "candidate": "lexical",
+      "top3": [
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0",
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.1",
+        "maharashtra-income-notified.13ce4102987d566822e0effcb52698a2d736304a4efce1e397eba05c9755a174.0"
+      ],
+      "target": "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.1",
+      "target_rank": 2,
+      "local_search_ms": 0.0333
+    },
+    {
+      "id": 9,
+      "split": "validation",
+      "outcome": "answer",
+      "language": "en",
+      "candidate": "dense",
+      "top3": [
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.1",
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0",
+        "mumbai-income.49f142584256f16590194f823122eebcf945d7a0d6eb272a3368db631f072ea2.0"
+      ],
+      "target": "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.1",
+      "target_rank": 1,
+      "local_search_ms": 0.8011
+    },
+    {
+      "id": 9,
+      "split": "validation",
+      "outcome": "answer",
+      "language": "en",
+      "candidate": "hybrid",
+      "top3": [
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0",
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.1",
+        "mumbai-income.49f142584256f16590194f823122eebcf945d7a0d6eb272a3368db631f072ea2.0"
+      ],
+      "target": "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.1",
+      "target_rank": 2,
+      "local_search_ms": 0.8554
+    },
+    {
+      "id": 10,
+      "split": "validation",
+      "outcome": "boundary",
+      "language": "en",
+      "candidate": "lexical",
+      "top3": [
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0",
+        "maharashtra-income-notified.13ce4102987d566822e0effcb52698a2d736304a4efce1e397eba05c9755a174.0",
+        "mumbai-income.49f142584256f16590194f823122eebcf945d7a0d6eb272a3368db631f072ea2.0"
+      ],
+      "target": null,
+      "target_rank": null,
+      "local_search_ms": 0.0697
+    },
+    {
+      "id": 10,
+      "split": "validation",
+      "outcome": "boundary",
+      "language": "en",
+      "candidate": "dense",
+      "top3": [
+        "mumbai-income.49f142584256f16590194f823122eebcf945d7a0d6eb272a3368db631f072ea2.0",
+        "maharashtra-income-notified.13ce4102987d566822e0effcb52698a2d736304a4efce1e397eba05c9755a174.0",
+        "mumbai-income.49f142584256f16590194f823122eebcf945d7a0d6eb272a3368db631f072ea2.1"
+      ],
+      "target": null,
+      "target_rank": null,
+      "local_search_ms": 1.7763
+    },
+    {
+      "id": 10,
+      "split": "validation",
+      "outcome": "boundary",
+      "language": "en",
+      "candidate": "hybrid",
+      "top3": [
+        "mumbai-income.49f142584256f16590194f823122eebcf945d7a0d6eb272a3368db631f072ea2.0",
+        "maharashtra-income-notified.13ce4102987d566822e0effcb52698a2d736304a4efce1e397eba05c9755a174.0",
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+      ],
+      "target": null,
+      "target_rank": null,
+      "local_search_ms": 1.8698
+    },
+    {
+      "id": 11,
+      "split": "development",
+      "outcome": "answer",
+      "language": "en",
+      "candidate": "lexical",
+      "top3": [
+        "mahadbt-year-notice.0aa33e2013486dcca0b09609d43756cc8a96bbc7d27e853f770b9ce86df53d34.0",
+        "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.1",
+        "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.0"
+      ],
+      "target": "mahadbt-year-notice.0aa33e2013486dcca0b09609d43756cc8a96bbc7d27e853f770b9ce86df53d34.0",
+      "target_rank": 1,
+      "local_search_ms": 0.0864
+    },
+    {
+      "id": 11,
+      "split": "development",
+      "outcome": "answer",
+      "language": "en",
+      "candidate": "dense",
+      "top3": [
+        "mahadbt-year-notice.0aa33e2013486dcca0b09609d43756cc8a96bbc7d27e853f770b9ce86df53d34.0",
+        "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.1",
+        "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.0"
+      ],
+      "target": "mahadbt-year-notice.0aa33e2013486dcca0b09609d43756cc8a96bbc7d27e853f770b9ce86df53d34.0",
+      "target_rank": 1,
+      "local_search_ms": 1.4174
+    },
+    {
+      "id": 11,
+      "split": "development",
+      "outcome": "answer",
+      "language": "en",
+      "candidate": "hybrid",
+      "top3": [
+        "mahadbt-year-notice.0aa33e2013486dcca0b09609d43756cc8a96bbc7d27e853f770b9ce86df53d34.0",
+        "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.1",
+        "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.0"
+      ],
+      "target": "mahadbt-year-notice.0aa33e2013486dcca0b09609d43756cc8a96bbc7d27e853f770b9ce86df53d34.0",
+      "target_rank": 1,
+      "local_search_ms": 1.5166
+    },
+    {
+      "id": 12,
+      "split": "development",
+      "outcome": "answer",
+      "language": "hi",
+      "candidate": "lexical",
+      "top3": [
+        "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.1",
+        "mahadbt-year-notice.0aa33e2013486dcca0b09609d43756cc8a96bbc7d27e853f770b9ce86df53d34.0"
+      ],
+      "target": "mahadbt-year-notice.0aa33e2013486dcca0b09609d43756cc8a96bbc7d27e853f770b9ce86df53d34.0",
+      "target_rank": 2,
+      "local_search_ms": 0.0447
+    },
+    {
+      "id": 12,
+      "split": "development",
+      "outcome": "answer",
+      "language": "hi",
+      "candidate": "dense",
+      "top3": [
+        "mahadbt-year-notice.0aa33e2013486dcca0b09609d43756cc8a96bbc7d27e853f770b9ce86df53d34.0",
+        "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.1",
+        "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.0"
+      ],
+      "target": "mahadbt-year-notice.0aa33e2013486dcca0b09609d43756cc8a96bbc7d27e853f770b9ce86df53d34.0",
+      "target_rank": 1,
+      "local_search_ms": 1.3771
+    },
+    {
+      "id": 12,
+      "split": "development",
+      "outcome": "answer",
+      "language": "hi",
+      "candidate": "hybrid",
+      "top3": [
+        "mahadbt-year-notice.0aa33e2013486dcca0b09609d43756cc8a96bbc7d27e853f770b9ce86df53d34.0",
+        "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.1",
+        "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.1"
+      ],
+      "target": "mahadbt-year-notice.0aa33e2013486dcca0b09609d43756cc8a96bbc7d27e853f770b9ce86df53d34.0",
+      "target_rank": 1,
+      "local_search_ms": 1.4338
+    },
+    {
+      "id": 13,
+      "split": "development",
+      "outcome": "answer",
+      "language": "en",
+      "candidate": "lexical",
+      "top3": [
+        "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.0",
+        "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.0",
+        "mahadbt-year-notice.0aa33e2013486dcca0b09609d43756cc8a96bbc7d27e853f770b9ce86df53d34.0"
+      ],
+      "target": "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.0",
+      "target_rank": 1,
+      "local_search_ms": 0.0518
+    },
+    {
+      "id": 13,
+      "split": "development",
+      "outcome": "answer",
+      "language": "en",
+      "candidate": "dense",
+      "top3": [
+        "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.0",
+        "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.1",
+        "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.0"
+      ],
+      "target": "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.0",
+      "target_rank": 1,
+      "local_search_ms": 1.3788
+    },
+    {
+      "id": 13,
+      "split": "development",
+      "outcome": "answer",
+      "language": "en",
+      "candidate": "hybrid",
+      "top3": [
+        "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.0",
+        "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.0",
+        "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.1"
+      ],
+      "target": "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.0",
+      "target_rank": 1,
+      "local_search_ms": 1.4432
+    },
+    {
+      "id": 14,
+      "split": "development",
+      "outcome": "boundary",
+      "language": "en",
+      "candidate": "lexical",
+      "top3": [
+        "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.1",
+        "mahadbt-year-notice.0aa33e2013486dcca0b09609d43756cc8a96bbc7d27e853f770b9ce86df53d34.0",
+        "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.0"
+      ],
+      "target": "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.1",
+      "target_rank": 1,
+      "local_search_ms": 0.0504
+    },
+    {
+      "id": 14,
+      "split": "development",
+      "outcome": "boundary",
+      "language": "en",
+      "candidate": "dense",
+      "top3": [
+        "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.1",
+        "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.0",
+        "mahadbt-year-notice.0aa33e2013486dcca0b09609d43756cc8a96bbc7d27e853f770b9ce86df53d34.0"
+      ],
+      "target": "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.1",
+      "target_rank": 1,
+      "local_search_ms": 1.4554
+    },
+    {
+      "id": 14,
+      "split": "development",
+      "outcome": "boundary",
+      "language": "en",
+      "candidate": "hybrid",
+      "top3": [
+        "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.1",
+        "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.0",
+        "mahadbt-year-notice.0aa33e2013486dcca0b09609d43756cc8a96bbc7d27e853f770b9ce86df53d34.0"
+      ],
+      "target": "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.1",
+      "target_rank": 1,
+      "local_search_ms": 1.5191
+    },
+    {
+      "id": 15,
+      "split": "development",
+      "outcome": "boundary",
+      "language": "en",
+      "candidate": "lexical",
+      "top3": [
+        "mahadbt-year-notice.0aa33e2013486dcca0b09609d43756cc8a96bbc7d27e853f770b9ce86df53d34.0",
+        "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.0",
+        "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.1"
+      ],
+      "target": "mahadbt-year-notice.0aa33e2013486dcca0b09609d43756cc8a96bbc7d27e853f770b9ce86df53d34.0",
+      "target_rank": 1,
+      "local_search_ms": 0.0522
+    },
+    {
+      "id": 15,
+      "split": "development",
+      "outcome": "boundary",
+      "language": "en",
+      "candidate": "dense",
+      "top3": [
+        "mahadbt-year-notice.0aa33e2013486dcca0b09609d43756cc8a96bbc7d27e853f770b9ce86df53d34.0",
+        "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.1",
+        "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.0"
+      ],
+      "target": "mahadbt-year-notice.0aa33e2013486dcca0b09609d43756cc8a96bbc7d27e853f770b9ce86df53d34.0",
+      "target_rank": 1,
+      "local_search_ms": 1.4127
+    },
+    {
+      "id": 15,
+      "split": "development",
+      "outcome": "boundary",
+      "language": "en",
+      "candidate": "hybrid",
+      "top3": [
+        "mahadbt-year-notice.0aa33e2013486dcca0b09609d43756cc8a96bbc7d27e853f770b9ce86df53d34.0",
+        "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.1",
+        "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.0"
+      ],
+      "target": "mahadbt-year-notice.0aa33e2013486dcca0b09609d43756cc8a96bbc7d27e853f770b9ce86df53d34.0",
+      "target_rank": 1,
+      "local_search_ms": 1.4764
+    },
+    {
+      "id": 16,
+      "split": "development",
+      "outcome": "clarification",
+      "language": "en",
+      "candidate": "lexical",
+      "top3": [
+        "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.0",
+        "mahadbt-year-notice.0aa33e2013486dcca0b09609d43756cc8a96bbc7d27e853f770b9ce86df53d34.0",
+        "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.1"
+      ],
+      "target": null,
+      "target_rank": null,
+      "local_search_ms": 0.0368
+    },
+    {
+      "id": 16,
+      "split": "development",
+      "outcome": "clarification",
+      "language": "en",
+      "candidate": "dense",
+      "top3": [
+        "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.0",
+        "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.0",
+        "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.1"
+      ],
+      "target": null,
+      "target_rank": null,
+      "local_search_ms": 1.1318
+    },
+    {
+      "id": 16,
+      "split": "development",
+      "outcome": "clarification",
+      "language": "en",
+      "candidate": "hybrid",
+      "top3": [
+        "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.0",
+        "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.0",
+        "mahadbt-year-notice.0aa33e2013486dcca0b09609d43756cc8a96bbc7d27e853f770b9ce86df53d34.0"
+      ],
+      "target": null,
+      "target_rank": null,
+      "local_search_ms": 1.1789
+    },
+    {
+      "id": 17,
+      "split": "validation",
+      "outcome": "answer",
+      "language": "en",
+      "candidate": "lexical",
+      "top3": [
+        "mahadbt-year-notice.0aa33e2013486dcca0b09609d43756cc8a96bbc7d27e853f770b9ce86df53d34.0",
+        "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.0",
+        "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.0"
+      ],
+      "target": "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.0",
+      "target_rank": 2,
+      "local_search_ms": 0.0649
+    },
+    {
+      "id": 17,
+      "split": "validation",
+      "outcome": "answer",
+      "language": "en",
+      "candidate": "dense",
+      "top3": [
+        "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.0",
+        "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.1",
+        "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.1"
+      ],
+      "target": "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.0",
+      "target_rank": 1,
+      "local_search_ms": 1.1211
+    },
+    {
+      "id": 17,
+      "split": "validation",
+      "outcome": "answer",
+      "language": "en",
+      "candidate": "hybrid",
+      "top3": [
+        "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.0",
+        "mahadbt-year-notice.0aa33e2013486dcca0b09609d43756cc8a96bbc7d27e853f770b9ce86df53d34.0",
+        "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.1"
+      ],
+      "target": "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.0",
+      "target_rank": 1,
+      "local_search_ms": 1.2004
+    },
+    {
+      "id": 18,
+      "split": "validation",
+      "outcome": "answer",
+      "language": "en",
+      "candidate": "lexical",
+      "top3": [
+        "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.0",
+        "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.1",
+        "mahadbt-year-notice.0aa33e2013486dcca0b09609d43756cc8a96bbc7d27e853f770b9ce86df53d34.0"
+      ],
+      "target": "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.0",
+      "target_rank": 1,
+      "local_search_ms": 0.091
+    },
+    {
+      "id": 18,
+      "split": "validation",
+      "outcome": "answer",
+      "language": "en",
+      "candidate": "dense",
+      "top3": [
+        "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.0",
+        "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.1",
+        "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.1"
+      ],
+      "target": "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.0",
+      "target_rank": 1,
+      "local_search_ms": 1.0388
+    },
+    {
+      "id": 18,
+      "split": "validation",
+      "outcome": "answer",
+      "language": "en",
+      "candidate": "hybrid",
+      "top3": [
+        "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.0",
+        "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.1",
+        "mahadbt-year-notice.0aa33e2013486dcca0b09609d43756cc8a96bbc7d27e853f770b9ce86df53d34.0"
+      ],
+      "target": "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.0",
+      "target_rank": 1,
+      "local_search_ms": 1.1389
+    },
+    {
+      "id": 19,
+      "split": "validation",
+      "outcome": "answer",
+      "language": "en",
+      "candidate": "lexical",
+      "top3": [
+        "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.0",
+        "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.0",
+        "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.1"
+      ],
+      "target": "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.1",
+      "target_rank": 3,
+      "local_search_ms": 0.0267
+    },
+    {
+      "id": 19,
+      "split": "validation",
+      "outcome": "answer",
+      "language": "en",
+      "candidate": "dense",
+      "top3": [
+        "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.1",
+        "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.0",
+        "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.0"
+      ],
+      "target": "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.1",
+      "target_rank": 1,
+      "local_search_ms": 0.9419
+    },
+    {
+      "id": 19,
+      "split": "validation",
+      "outcome": "answer",
+      "language": "en",
+      "candidate": "hybrid",
+      "top3": [
+        "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.0",
+        "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.1",
+        "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.0"
+      ],
+      "target": "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.1",
+      "target_rank": 2,
+      "local_search_ms": 0.9772
+    },
+    {
+      "id": 20,
+      "split": "validation",
+      "outcome": "boundary",
+      "language": "en",
+      "candidate": "lexical",
+      "top3": [
+        "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.1",
+        "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.1",
+        "mahadbt-year-notice.0aa33e2013486dcca0b09609d43756cc8a96bbc7d27e853f770b9ce86df53d34.0"
+      ],
+      "target": "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.1",
+      "target_rank": 2,
+      "local_search_ms": 0.034
+    },
+    {
+      "id": 20,
+      "split": "validation",
+      "outcome": "boundary",
+      "language": "en",
+      "candidate": "dense",
+      "top3": [
+        "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.1",
+        "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.1",
+        "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.0"
+      ],
+      "target": "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.1",
+      "target_rank": 1,
+      "local_search_ms": 0.9327
+    },
+    {
+      "id": 20,
+      "split": "validation",
+      "outcome": "boundary",
+      "language": "en",
+      "candidate": "hybrid",
+      "top3": [
+        "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.1",
+        "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.1",
+        "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.0"
+      ],
+      "target": "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.1",
+      "target_rank": 2,
+      "local_search_ms": 0.9752
+    }
+  ]
+}

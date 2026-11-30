@@ -1,0 +1,25 @@
+{
+  "artifact_version": "1.0",
+  "sha256": {
+    "run.json": "8d572656e76c3983d4e2e01cbe34ecc132b8c697088eceeb696571566201757a",
+    "r1-retrieval.json": "bf40b4893fb115dd2f52b6348e6963ad22d69c7489660e5cc80c62e5a064a17a",
+    "r2-stores.json": "757f28bb51bc00af48049d6416e1051b170333a467b752e8b0d3257977ecb22e",
+    "r5-turns.json": "f6998c43577075f0c4a6a6d6742c7784e1ec9a67aba2ab2c39f026f4f7edef4a",
+    "r5-adjudication.json": "208e65c6d1fcb3a649e958e853c8bd476a01e15ef5fa2003d6ea3af697350907",
+    "paid-ledger.json": "56bc5ab2528f77cde2e79f7fb065889532823a571387755b4f157f3785ce713c",
+    "report.md": "700c3cbedd3e45e4295704fc17b14739c3564c1b9bbd1b2f7753838142f0818b"
+  },
+  "pre_registered_config_sha256": "6f54d0eda39d918faf89756f0275e7a3d2add4eb12b3b3910e2ee29d171d22fb",
+  "pre_registered_protocol_sha256": "a5b423fd77bf48eaf78510c3287750cc6658803a0af30284244fa74f5d1cc45e",
+  "local_vector_artifact": {
+    "path": "backend/.data/stage2-pilot-1-vectors.json",
+    "sha256": "9a9be911b242be4477574a74dec77700943adecf24ab1c5fd5776081bcdff649",
+    "bytes": 1206406
+  },
+  "python_packages": {
+    "openai": "3.60.0",
+    "qdrant-client": "1.20.0",
+    "psycopg": "3.3.9",
+    "pydantic": "2.14.4"
+  }
+}
