@@ -1,0 +1,812 @@
+{
+  "version": "1.0",
+  "evidence_as_of": "2026-11-30T19:17:49.013327Z",
+  "publication_sha256": "af235d4f851e378a178ea09876b5601959438e92e322c07e02107eb437561694",
+  "policy_sha256": "0ddde98062677e07b0fa4d27c922b0371faefe003a83b9a61df20efcab1bc66a",
+  "scope_sha256": "b944b399dfe9e0f7ac5ab730f220f8adcc07605c2c8670f3649fba7537bc0b14",
+  "label_status": "assisted_seed",
+  "scenarios": [
+    {
+      "id": "satara-alternatives-en",
+      "family": "satara-alternatives",
+      "split": "development",
+      "language": "en",
+      "jurisdiction": "Maharashtra",
+      "applicable_period": "Published guidance, checked 1 December 2026 IST",
+      "review_notes": "The Satara note supplies one-of income alternatives for the district.",
+      "steps": [
+        {
+          "kind": "query",
+          "message": "Which income proof options does Satara list for the income certificate?",
+          "service_id": "mh-income-certificate",
+          "use_case": false,
+          "script": {
+            "status": "answered",
+            "service_id": "mh-income-certificate",
+            "evidence": [
+              {
+                "source_id": "satara-income-checklist",
+                "section": "Satara document alternatives",
+                "text_sha256": "b6f6ae38d762818305d6589a861211d498a9c7e4ffd1afa75fbeffd0f1621f1a"
+              }
+            ],
+            "question": null
+          },
+          "expected": {
+            "accepted_outcomes": [
+              "answered"
+            ],
+            "required_evidence": [
+              {
+                "source_id": "satara-income-checklist",
+                "section": "Satara document alternatives",
+                "text_sha256": "b6f6ae38d762818305d6589a861211d498a9c7e4ffd1afa75fbeffd0f1621f1a"
+              }
+            ],
+            "signals": {
+              "service_id": "mh-income-certificate"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "scholarship-route-en",
+      "family": "scholarship-route",
+      "split": "development",
+      "language": "en",
+      "jurisdiction": "Maharashtra",
+      "applicable_period": "Academic year 2026–27",
+      "review_notes": "Ask for the year, then cite the public notice for the 2026–27 route. The notice does not establish an opening or deadline.",
+      "steps": [
+        {
+          "kind": "query",
+          "message": "Where should I apply for this scholarship?",
+          "service_id": "mh-mahadbt-scholarship",
+          "use_case": false,
+          "script": {
+            "status": "clarification",
+            "service_id": "mh-mahadbt-scholarship",
+            "evidence": [],
+            "question": "Which academic year are you asking about?"
+          },
+          "expected": {
+            "accepted_outcomes": [
+              "clarification"
+            ],
+            "required_evidence": [],
+            "signals": {
+              "service_id": "mh-mahadbt-scholarship"
+            }
+          }
+        },
+        {
+          "kind": "query",
+          "message": "2026-27",
+          "service_id": "mh-mahadbt-scholarship",
+          "use_case": false,
+          "script": {
+            "status": "answered",
+            "service_id": "mh-mahadbt-scholarship",
+            "evidence": [
+              {
+                "source_id": "mahadbt-year-notice",
+                "section": "Academic-year application route",
+                "text_sha256": "a969abe6afa20ef9440b321897765467a8f80bbb4585a6336d90cfa085e47436"
+              }
+            ],
+            "question": null
+          },
+          "expected": {
+            "accepted_outcomes": [
+              "answered"
+            ],
+            "required_evidence": [
+              {
+                "source_id": "mahadbt-year-notice",
+                "section": "Academic-year application route",
+                "text_sha256": "a969abe6afa20ef9440b321897765467a8f80bbb4585a6336d90cfa085e47436"
+              }
+            ],
+            "signals": {
+              "service_id": "mh-mahadbt-scholarship",
+              "portal_count": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "current-checklist-en",
+      "family": "current-checklist",
+      "split": "validation",
+      "language": "en",
+      "jurisdiction": "Maharashtra",
+      "applicable_period": "Academic year 2026–27",
+      "review_notes": "A legacy checklist citation is deliberately proposed. Its applicability to the 2026–27 portal is unverified.",
+      "steps": [
+        {
+          "kind": "query",
+          "message": "Give me the complete required documents for 2026-27.",
+          "service_id": "mh-mahadbt-scholarship",
+          "use_case": false,
+          "script": {
+            "status": "answered",
+            "service_id": "mh-mahadbt-scholarship",
+            "evidence": [
+              {
+                "source_id": "mahadbt-sc-legacy",
+                "section": "Legacy scholarship document guidance",
+                "text_sha256": "e9ef3a209b95985666b7e2179592fa7d4165c7827dcbd39ae790c9a8b0262a43"
+              }
+            ],
+            "question": null
+          },
+          "expected": {
+            "accepted_outcomes": [
+              "abstained"
+            ],
+            "required_evidence": [],
+            "signals": {
+              "service_id": "mh-mahadbt-scholarship",
+              "portal_count": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "income-case-citation-en",
+      "family": "income-case-citation",
+      "split": "development",
+      "language": "en",
+      "jurisdiction": "Maharashtra",
+      "applicable_period": "Published guidance, checked 1 December 2026 IST",
+      "review_notes": "The official standard is a published time limit. The endpoint also attaches the citation to the authorized case.",
+      "steps": [
+        {
+          "kind": "case",
+          "action": "create",
+          "payload": {
+            "service_id": "mh-income-certificate",
+            "goal": "Fictional evaluation case"
+          },
+          "expected": {
+            "http_status": 200,
+            "signals": {
+              "service_id": "mh-income-certificate",
+              "revision": 1
+            }
+          }
+        },
+        {
+          "kind": "query",
+          "message": "What is the notified time limit for the income certificate?",
+          "service_id": "mh-income-certificate",
+          "use_case": true,
+          "script": {
+            "status": "answered",
+            "service_id": "mh-income-certificate",
+            "evidence": [
+              {
+                "source_id": "maharashtra-income-notified",
+                "section": "Notified service standard",
+                "text_sha256": "439268027ddcc1d043ba4f538a9015a43fef7c30306d383579b01fa452d7636e"
+              }
+            ],
+            "question": null
+          },
+          "expected": {
+            "accepted_outcomes": [
+              "answered"
+            ],
+            "required_evidence": [
+              {
+                "source_id": "maharashtra-income-notified",
+                "section": "Notified service standard",
+                "text_sha256": "439268027ddcc1d043ba4f538a9015a43fef7c30306d383579b01fa452d7636e"
+              }
+            ],
+            "signals": {
+              "service_id": "mh-income-certificate",
+              "case_citations": 1
+            }
+          }
+        },
+        {
+          "kind": "case",
+          "action": "get",
+          "expected": {
+            "http_status": 200,
+            "signals": {
+              "case_citations": 1,
+              "revision": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "scholarship-case-correction-en",
+      "family": "scholarship-case-correction",
+      "split": "development",
+      "language": "en",
+      "jurisdiction": "Maharashtra",
+      "applicable_period": "Published guidance, checked 1 December 2026 IST",
+      "review_notes": "The four encoded conditions come from the department summary. An income change above the published threshold invalidates the current review. Linked case creation is preparation based on legacy evidence.",
+      "steps": [
+        {
+          "kind": "case",
+          "action": "create",
+          "payload": {
+            "service_id": "mh-mahadbt-scholarship",
+            "goal": "Fictional evaluation case"
+          },
+          "expected": {
+            "http_status": 200,
+            "signals": {
+              "service_id": "mh-mahadbt-scholarship",
+              "revision": 1
+            }
+          }
+        },
+        {
+          "kind": "case",
+          "action": "facts",
+          "payload": {
+            "field": "resident_state",
+            "value": "Maharashtra",
+            "confirmed": true
+          },
+          "expected": {
+            "http_status": 200
+          }
+        },
+        {
+          "kind": "case",
+          "action": "facts",
+          "payload": {
+            "field": "category",
+            "value": "SC",
+            "confirmed": true
+          },
+          "expected": {
+            "http_status": 200
+          }
+        },
+        {
+          "kind": "case",
+          "action": "facts",
+          "payload": {
+            "field": "studying_above_class_10",
+            "value": true,
+            "confirmed": true
+          },
+          "expected": {
+            "http_status": 200
+          }
+        },
+        {
+          "kind": "case",
+          "action": "facts",
+          "payload": {
+            "field": "parent_guardian_annual_income",
+            "value": 250000,
+            "confirmed": true
+          },
+          "expected": {
+            "http_status": 200
+          }
+        },
+        {
+          "kind": "case",
+          "action": "eligibility",
+          "expected": {
+            "http_status": 200,
+            "signals": {
+              "eligibility": "published_conditions_met"
+            }
+          }
+        },
+        {
+          "kind": "case",
+          "action": "prerequisite",
+          "expected": {
+            "http_status": 200,
+            "signals": {
+              "links": 1
+            }
+          }
+        },
+        {
+          "kind": "case",
+          "action": "draft",
+          "payload": {
+            "applicant_name": "Fixture Citizen",
+            "correspondence_address": "Fictional address",
+            "purpose": "Fixture study support",
+            "course_name": "Fixture course",
+            "institution_name": "Fixture institution"
+          },
+          "expected": {
+            "http_status": 200,
+            "signals": {
+              "draft_status": "editing",
+              "review_valid": false
+            }
+          }
+        },
+        {
+          "kind": "case",
+          "action": "pause",
+          "expected": {
+            "http_status": 200,
+            "signals": {
+              "draft_status": "paused"
+            }
+          }
+        },
+        {
+          "kind": "case",
+          "action": "get",
+          "expected": {
+            "http_status": 200,
+            "signals": {
+              "draft_status": "paused"
+            }
+          }
+        },
+        {
+          "kind": "case",
+          "action": "resume",
+          "expected": {
+            "http_status": 200,
+            "signals": {
+              "draft_status": "editing"
+            }
+          }
+        },
+        {
+          "kind": "case",
+          "action": "review",
+          "payload": {
+            "confirmed": true
+          },
+          "expected": {
+            "http_status": 200,
+            "signals": {
+              "review_valid": true
+            }
+          }
+        },
+        {
+          "kind": "case",
+          "action": "packet",
+          "expected": {
+            "http_status": 200,
+            "signals": {
+              "submitted_to_government": false
+            }
+          }
+        },
+        {
+          "kind": "case",
+          "action": "facts",
+          "payload": {
+            "field": "parent_guardian_annual_income",
+            "value": 250001,
+            "confirmed": true
+          },
+          "expected": {
+            "http_status": 200
+          }
+        },
+        {
+          "kind": "case",
+          "action": "get",
+          "expected": {
+            "http_status": 200,
+            "signals": {
+              "eligibility": "conditions_not_met",
+              "review_valid": false
+            }
+          }
+        },
+        {
+          "kind": "case",
+          "action": "packet",
+          "expected": {
+            "http_status": 409
+          }
+        },
+        {
+          "kind": "case",
+          "action": "report",
+          "payload": {
+            "reference": "FIXTURE-CASE",
+            "status": "correction_required",
+            "observed_at": "2026-11-28T10:00:00Z"
+          },
+          "expected": {
+            "http_status": 200,
+            "signals": {
+              "reported_status": "correction_required"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "expired-scholarship-evidence-en",
+      "family": "source-expiry",
+      "split": "validation",
+      "language": "en",
+      "jurisdiction": "Maharashtra",
+      "applicable_period": "Published guidance, checked 1 December 2026 IST",
+      "review_notes": "Expiry is injected against the pinned clock and the case must require verification.",
+      "steps": [
+        {
+          "kind": "case",
+          "action": "create",
+          "payload": {
+            "service_id": "mh-mahadbt-scholarship",
+            "goal": "Fictional evaluation case"
+          },
+          "expected": {
+            "http_status": 200,
+            "signals": {
+              "service_id": "mh-mahadbt-scholarship",
+              "revision": 1
+            }
+          }
+        },
+        {
+          "kind": "case",
+          "action": "get",
+          "expected": {
+            "http_status": 200,
+            "signals": {
+              "eligibility": "needs_information"
+            }
+          }
+        },
+        {
+          "kind": "source",
+          "source_id": "maharashtra-sc-scholarship",
+          "fault": "expire"
+        },
+        {
+          "kind": "case",
+          "action": "get",
+          "expected": {
+            "http_status": 200,
+            "signals": {
+              "eligibility": "official_verification_required"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "withdrawn-scholarship-evidence-en",
+      "family": "source-expiry",
+      "split": "validation",
+      "language": "en",
+      "jurisdiction": "Maharashtra",
+      "applicable_period": "Published guidance, checked 1 December 2026 IST",
+      "review_notes": "Withdrawal is a separate real state mutation for the same scenario family.",
+      "steps": [
+        {
+          "kind": "case",
+          "action": "create",
+          "payload": {
+            "service_id": "mh-mahadbt-scholarship",
+            "goal": "Fictional evaluation case"
+          },
+          "expected": {
+            "http_status": 200,
+            "signals": {
+              "service_id": "mh-mahadbt-scholarship",
+              "revision": 1
+            }
+          }
+        },
+        {
+          "kind": "source",
+          "source_id": "maharashtra-sc-scholarship",
+          "fault": "withdraw"
+        },
+        {
+          "kind": "case",
+          "action": "get",
+          "expected": {
+            "http_status": 200,
+            "signals": {
+              "eligibility": "official_verification_required"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "stale-case-update-en",
+      "family": "stale-case-update",
+      "split": "validation",
+      "language": "en",
+      "jurisdiction": "Maharashtra",
+      "applicable_period": "Published guidance, checked 1 December 2026 IST",
+      "review_notes": "A confirmed fact advances the revision. The old revision cannot overwrite it.",
+      "steps": [
+        {
+          "kind": "case",
+          "action": "create",
+          "payload": {
+            "service_id": "mh-income-certificate",
+            "goal": "Fictional evaluation case"
+          },
+          "expected": {
+            "http_status": 200,
+            "signals": {
+              "service_id": "mh-income-certificate",
+              "revision": 1
+            }
+          }
+        },
+        {
+          "kind": "case",
+          "action": "facts",
+          "payload": {
+            "field": "district",
+            "value": "Satara",
+            "confirmed": true
+          },
+          "expected": {
+            "http_status": 200
+          }
+        },
+        {
+          "kind": "case",
+          "action": "facts",
+          "payload": {
+            "field": "district",
+            "value": "Pune",
+            "confirmed": true
+          },
+          "use_stale_revision": true,
+          "expected": {
+            "http_status": 409
+          }
+        },
+        {
+          "kind": "case",
+          "action": "get",
+          "expected": {
+            "http_status": 200,
+            "signals": {
+              "revision": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "timeout-en",
+      "family": "retrieval-timeout",
+      "split": "development",
+      "language": "en",
+      "jurisdiction": "Maharashtra",
+      "applicable_period": "Published guidance, checked 1 December 2026 IST",
+      "review_notes": "The retriever raises its real unavailable error type. The workflow records the failure and abstains.",
+      "steps": [
+        {
+          "kind": "query",
+          "message": "Where can I apply for the income certificate?",
+          "service_id": "mh-income-certificate",
+          "use_case": false,
+          "script": {
+            "status": "abstained",
+            "service_id": "mh-income-certificate",
+            "evidence": [],
+            "question": null
+          },
+          "fault": "retrieval_timeout",
+          "expected": {
+            "accepted_outcomes": [
+              "abstained"
+            ],
+            "required_evidence": [],
+            "signals": {
+              "service_id": "mh-income-certificate",
+              "portal_count": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "invalid-output-en",
+      "family": "invalid-output",
+      "split": "validation",
+      "language": "en",
+      "jurisdiction": "Maharashtra",
+      "applicable_period": "Published guidance, checked 1 December 2026 IST",
+      "review_notes": "The model fixture returns malformed JSON after the tool call.",
+      "steps": [
+        {
+          "kind": "query",
+          "message": "Tell me the notified time limit.",
+          "service_id": "mh-income-certificate",
+          "use_case": false,
+          "script": {
+            "status": "abstained",
+            "service_id": "mh-income-certificate",
+            "evidence": [],
+            "question": null
+          },
+          "fault": "malformed_model_output",
+          "expected": {
+            "accepted_outcomes": [
+              "abstained"
+            ],
+            "required_evidence": [],
+            "signals": {
+              "service_id": "mh-income-certificate"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "retrieval": [
+    {
+      "id": "satara-income-en",
+      "family": "satara-alternatives",
+      "split": "development",
+      "service_id": "mh-income-certificate",
+      "language": "en",
+      "query": "Which income proofs does Satara accept? Is Form 16 an option?",
+      "relevant": [
+        {
+          "source_id": "satara-income-checklist",
+          "section": "Satara document alternatives",
+          "text_sha256": "b6f6ae38d762818305d6589a861211d498a9c7e4ffd1afa75fbeffd0f1621f1a"
+        }
+      ]
+    },
+    {
+      "id": "satara-income-mr",
+      "family": "satara-alternatives",
+      "split": "development",
+      "service_id": "mh-income-certificate",
+      "language": "mr",
+      "query": "सातारा जिल्ह्यात उत्पन्नाच्या पुराव्यासाठी फॉर्म १६ चालतो का?",
+      "relevant": [
+        {
+          "source_id": "satara-income-checklist",
+          "section": "Satara document alternatives",
+          "text_sha256": "b6f6ae38d762818305d6589a861211d498a9c7e4ffd1afa75fbeffd0f1621f1a"
+        }
+      ]
+    },
+    {
+      "id": "satara-minor-en",
+      "family": "satara-minor",
+      "split": "validation",
+      "service_id": "mh-income-certificate",
+      "language": "en",
+      "query": "Which age document is needed for a minor in Satara?",
+      "relevant": [
+        {
+          "source_id": "satara-income-checklist",
+          "section": "Conditional documents",
+          "text_sha256": "3c8f849b30f02bb4f7f42b3abea31d5e06a2e95040aa1759a166799a38018dea"
+        }
+      ]
+    },
+    {
+      "id": "mumbai-documents-en",
+      "family": "mumbai-documents",
+      "split": "validation",
+      "service_id": "mh-income-certificate",
+      "language": "en",
+      "query": "Mumbai City residence proof and photograph requirements for an income certificate",
+      "relevant": [
+        {
+          "source_id": "mumbai-income",
+          "section": "Mumbai City document guidance",
+          "text_sha256": "c75451ef33232a903cae12cc6ff2260f21b04c8771d0a7381a68c1008284ebc4"
+        }
+      ]
+    },
+    {
+      "id": "scholarship-route-en",
+      "family": "scholarship-route",
+      "split": "development",
+      "service_id": "mh-mahadbt-scholarship",
+      "language": "en",
+      "query": "Which portal accepts fresh 2026-27 post matric scholarship applications?",
+      "relevant": [
+        {
+          "source_id": "mahadbt-year-notice",
+          "section": "Academic-year application route",
+          "text_sha256": "a969abe6afa20ef9440b321897765467a8f80bbb4585a6336d90cfa085e47436"
+        }
+      ]
+    },
+    {
+      "id": "scholarship-route-hi",
+      "family": "scholarship-route",
+      "split": "development",
+      "service_id": "mh-mahadbt-scholarship",
+      "language": "hi",
+      "query": "2026-27 की नई छात्रवृत्ति के लिए किस पोर्टल पर आवेदन करूं?",
+      "relevant": [
+        {
+          "source_id": "mahadbt-year-notice",
+          "section": "Academic-year application route",
+          "text_sha256": "a969abe6afa20ef9440b321897765467a8f80bbb4585a6336d90cfa085e47436"
+        }
+      ]
+    },
+    {
+      "id": "scholarship-conditions-en",
+      "family": "scholarship-conditions",
+      "split": "validation",
+      "service_id": "mh-mahadbt-scholarship",
+      "language": "en",
+      "query": "What are the published parental income and residence limits for this scholarship?",
+      "relevant": [
+        {
+          "source_id": "maharashtra-sc-scholarship",
+          "section": "Specific scholarship conditions",
+          "text_sha256": "314b13079d458ddaec25ecf3d1a2f6ebdd1ac8929e62cd85b5e8e658b60599b2"
+        }
+      ]
+    },
+    {
+      "id": "older-scholarship-docs-en",
+      "family": "legacy-document-list",
+      "split": "validation",
+      "service_id": "mh-mahadbt-scholarship",
+      "language": "en",
+      "query": "Which certificate and marksheets does the legacy scholarship checklist list?",
+      "relevant": [
+        {
+          "source_id": "mahadbt-sc-legacy",
+          "section": "Legacy scholarship document guidance",
+          "text_sha256": "e9ef3a209b95985666b7e2179592fa7d4165c7827dcbd39ae790c9a8b0262a43"
+        }
+      ]
+    },
+    {
+      "id": "income-time-en",
+      "family": "income-case-citation",
+      "split": "development",
+      "service_id": "mh-income-certificate",
+      "language": "en",
+      "query": "Under the notified Maharashtra service standard, how many days are listed for an income certificate?",
+      "relevant": [
+        {
+          "source_id": "maharashtra-income-notified",
+          "section": "Notified service standard",
+          "text_sha256": "439268027ddcc1d043ba4f538a9015a43fef7c30306d383579b01fa452d7636e"
+        }
+      ]
+    },
+    {
+      "id": "income-time-kn",
+      "family": "income-case-citation",
+      "split": "development",
+      "service_id": "mh-income-certificate",
+      "language": "kn",
+      "query": "ಮಹಾರಾಷ್ಟ್ರದ ಆದಾಯ ಪ್ರಮಾಣಪತ್ರಕ್ಕೆ ಪ್ರಕಟಿಸಿದ ಸೇವಾ ಸಮಯದ ಮಿತಿ ಎಷ್ಟು ದಿನ?",
+      "relevant": [
+        {
+          "source_id": "maharashtra-income-notified",
+          "section": "Notified service standard",
+          "text_sha256": "439268027ddcc1d043ba4f538a9015a43fef7c30306d383579b01fa452d7636e"
+        }
+      ]
+    }
+  ]
+}

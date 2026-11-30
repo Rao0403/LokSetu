@@ -1,0 +1,398 @@
+{
+  "schema_version": "1.0",
+  "version": "1.1.0",
+  "reviewed_on": "2026-11-04",
+  "sources": [
+    {
+      "schema_version": "1.0",
+      "policy_checked_on": "2026-11-03",
+      "refresh_hours": 168,
+      "minimum_interval_seconds": 2,
+      "factual_notes_allowed": true,
+      "id": "pib-pm-kisan",
+      "title": "PM-KISAN continuation and benefit summary",
+      "url": "https://www.pib.gov.in/newsite/erelcontent.aspx?lang=2&reg=48&relid=292444",
+      "publisher": "Ministry of Agriculture and Farmers Welfare / PIB",
+      "service_ids": [
+        "central-pm-kisan"
+      ],
+      "jurisdiction": "central",
+      "allowed_hosts": [
+        "www.pib.gov.in",
+        "pib.gov.in"
+      ],
+      "access_mode": "fetch",
+      "policy_url": "https://www.pib.gov.in/content/3604_2_CopyrightPolicy.aspx?lang=1&reg=6",
+      "reuse_allowed": true,
+      "policy_notes": "PIB permits accurate reproduction with attribution without prior approval, excluding third-party material. Independently verify robots.txt on every refresh; never bypass access controls.",
+      "scope_notes": "Cabinet announcement dated 2026-07-31; not a complete eligibility manual."
+    },
+    {
+      "schema_version": "1.0",
+      "policy_checked_on": "2026-11-03",
+      "refresh_hours": 168,
+      "minimum_interval_seconds": 2,
+      "factual_notes_allowed": true,
+      "id": "pib-pm-usp",
+      "title": "PM-USP Central Sector Scholarship for College and University Students",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2294003&lang=1&reg=6",
+      "publisher": "Ministry of Education / PIB",
+      "service_ids": [
+        "central-national-scholarship-portal"
+      ],
+      "jurisdiction": "central",
+      "allowed_hosts": [
+        "www.pib.gov.in",
+        "pib.gov.in"
+      ],
+      "access_mode": "fetch",
+      "policy_url": "https://www.pib.gov.in/content/3604_2_CopyrightPolicy.aspx?lang=1&reg=6",
+      "reuse_allowed": true,
+      "policy_notes": "PIB permits accurate reproduction with attribution without prior approval, excluding third-party material. Independently verify robots.txt on every refresh; never bypass access controls.",
+      "scope_notes": "Covers PM-USP CSSS, not every NSP scholarship; current deadline unverified."
+    },
+    {
+      "schema_version": "1.0",
+      "policy_checked_on": "2026-11-03",
+      "refresh_hours": 168,
+      "minimum_interval_seconds": 2,
+      "factual_notes_allowed": true,
+      "id": "pib-pmjay",
+      "title": "PM-JAY coverage and beneficiary categories",
+      "url": "https://www.pib.gov.in/PressNoteDetails.aspx?ModuleId=3&NoteId=160081&lang=3&reg=3",
+      "publisher": "Press Information Bureau, Government of India",
+      "service_ids": [
+        "central-pmjay"
+      ],
+      "jurisdiction": "central",
+      "allowed_hosts": [
+        "www.pib.gov.in",
+        "pib.gov.in"
+      ],
+      "access_mode": "fetch",
+      "policy_url": "https://www.pib.gov.in/content/3604_2_CopyrightPolicy.aspx?lang=1&reg=6",
+      "reuse_allowed": true,
+      "policy_notes": "PIB permits accurate reproduction with attribution without prior approval, excluding third-party material. Independently verify robots.txt on every refresh; never bypass access controls.",
+      "scope_notes": "Explanatory note dated 2026-09-22; individual entitlement requires official beneficiary verification."
+    },
+    {
+      "schema_version": "1.0",
+      "policy_checked_on": "2026-11-03",
+      "refresh_hours": 168,
+      "minimum_interval_seconds": 2,
+      "factual_notes_allowed": true,
+      "id": "pib-pmayg",
+      "title": "PMAY-G Cabinet approval FY 2024-25 to 2028-29",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2043921&lang=1&reg=3",
+      "publisher": "Ministry of Rural Development / PIB",
+      "service_ids": [
+        "central-pmayg"
+      ],
+      "jurisdiction": "central",
+      "allowed_hosts": [
+        "www.pib.gov.in",
+        "pib.gov.in"
+      ],
+      "access_mode": "fetch",
+      "policy_url": "https://www.pib.gov.in/content/3604_2_CopyrightPolicy.aspx?lang=1&reg=6",
+      "reuse_allowed": true,
+      "policy_notes": "PIB permits accurate reproduction with attribution without prior approval, excluding third-party material. Independently verify robots.txt on every refresh; never bypass access controls.",
+      "scope_notes": "Historical 2024 approval; continuation beyond March 2026 was conditional. Does not establish current enrolment availability."
+    },
+    {
+      "schema_version": "1.0",
+      "policy_checked_on": "2026-11-03",
+      "refresh_hours": 168,
+      "minimum_interval_seconds": 2,
+      "factual_notes_allowed": true,
+      "id": "mumbai-income",
+      "title": "Mumbai City income certificate FAQ",
+      "url": "https://mumbaicity.gov.in/en/income-certificate/",
+      "publisher": "Mumbai City District Administration",
+      "service_ids": [
+        "mh-income-certificate"
+      ],
+      "jurisdiction": "state",
+      "state": "Maharashtra",
+      "language": "mr",
+      "allowed_hosts": [
+        "mumbaicity.gov.in"
+      ],
+      "access_mode": "manual_review",
+      "policy_url": "https://mumbaicity.gov.in/en/website-policies/",
+      "reuse_allowed": false,
+      "policy_notes": "Reproduction requires prior email permission; none obtained. Automated download and republication disabled. Only independently worded, source-checked factual research notes are stored.",
+      "scope_notes": "District FAQ in Marathi. Documents may depend on circumstances; not a statewide exhaustive rule."
+    },
+    {
+      "schema_version": "1.0",
+      "policy_checked_on": "2026-11-03",
+      "refresh_hours": 168,
+      "minimum_interval_seconds": 2,
+      "factual_notes_allowed": true,
+      "id": "mumbai-caste",
+      "title": "Mumbai City caste certificate FAQ",
+      "url": "https://mumbaicity.gov.in/en/faq-for-caste-certificate/",
+      "publisher": "Mumbai City District Administration",
+      "service_ids": [
+        "mh-caste-certificate"
+      ],
+      "jurisdiction": "state",
+      "state": "Maharashtra",
+      "language": "mr",
+      "allowed_hosts": [
+        "mumbaicity.gov.in"
+      ],
+      "access_mode": "manual_review",
+      "policy_url": "https://mumbaicity.gov.in/en/website-policies/",
+      "reuse_allowed": false,
+      "policy_notes": "Reproduction requires prior email permission; none obtained. Automated download and republication disabled. Only independently worded, source-checked factual research notes are stored.",
+      "scope_notes": "District FAQ; no statutory deadline or complete statewide checklist inferred."
+    },
+    {
+      "schema_version": "1.0",
+      "policy_checked_on": "2026-11-03",
+      "refresh_hours": 168,
+      "minimum_interval_seconds": 2,
+      "factual_notes_allowed": true,
+      "id": "maharashtra-sc-scholarship",
+      "title": "Government of India Post-Matric Scholarship for SC/Navbouddha students",
+      "url": "https://sjsa.maharashtra.gov.in/en/scheme/government-of-india-post-matric-scholarship-scheme/",
+      "publisher": "Social Justice and Special Assistance Department, Maharashtra",
+      "service_ids": [
+        "mh-mahadbt-scholarship"
+      ],
+      "jurisdiction": "state",
+      "state": "Maharashtra",
+      "language": "en",
+      "allowed_hosts": [
+        "sjsa.maharashtra.gov.in"
+      ],
+      "access_mode": "manual_review",
+      "policy_url": "https://sjsa.maharashtra.gov.in/en/website-policies/",
+      "reuse_allowed": false,
+      "policy_notes": "Reproduction requires prior email permission; none obtained. Automated download and republication disabled. Only independently worded, source-checked factual research notes are stored.",
+      "scope_notes": "Specific SC/Navbouddha scholarship, not all MahaDBT schemes; academic-year deadline unverified."
+    },
+    {
+      "schema_version": "1.0",
+      "policy_checked_on": "2026-11-03",
+      "refresh_hours": 168,
+      "minimum_interval_seconds": 2,
+      "factual_notes_allowed": true,
+      "id": "koppal-ajsk",
+      "title": "Koppal Revenue Department AJSK certificates",
+      "url": "https://koppal.nic.in/en/service/certificates-ajsk/",
+      "publisher": "Koppal District Administration",
+      "service_ids": [
+        "ka-income-certificate",
+        "ka-caste-certificate"
+      ],
+      "jurisdiction": "state",
+      "state": "Karnataka",
+      "language": "en",
+      "allowed_hosts": [
+        "koppal.nic.in"
+      ],
+      "access_mode": "manual_review",
+      "policy_url": "https://koppal.nic.in/en/website-policies/",
+      "reuse_allowed": false,
+      "policy_notes": "Reproduction requires prior email permission; none obtained. Automated download and republication disabled. Only independently worded, source-checked factual research notes are stored.",
+      "scope_notes": "Service identity and issuing department only; documents, fees, eligibility and timelines unverified."
+    },
+    {
+      "schema_version": "1.0",
+      "policy_checked_on": "2026-11-03",
+      "refresh_hours": 168,
+      "minimum_interval_seconds": 2,
+      "factual_notes_allowed": true,
+      "id": "chamarajanagar-gruha-lakshmi",
+      "title": "Chamarajanagar welfare schemes: Gruha Lakshmi",
+      "url": "https://chamrajnagar.nic.in/en/welfareschemes/",
+      "publisher": "Chamarajanagar District Administration",
+      "service_ids": [
+        "ka-gruha-lakshmi"
+      ],
+      "jurisdiction": "state",
+      "state": "Karnataka",
+      "language": "en",
+      "allowed_hosts": [
+        "chamrajnagar.nic.in"
+      ],
+      "access_mode": "manual_review",
+      "policy_url": "https://chamrajnagar.nic.in/en/website-policies/",
+      "reuse_allowed": false,
+      "policy_notes": "Reproduction requires prior email permission; none obtained. Automated download and republication disabled. Only independently worded, source-checked factual research notes are stored.",
+      "scope_notes": "Summary benefit only; exclusions omitted. WCD orders required before eligibility decisions."
+    },
+    {
+      "schema_version": "1.0",
+      "policy_checked_on": "2026-11-03",
+      "refresh_hours": 168,
+      "minimum_interval_seconds": 2,
+      "factual_notes_allowed": false,
+      "id": "myscheme-reference",
+      "title": "myScheme discovery reference",
+      "url": "https://www.myscheme.gov.in/",
+      "publisher": "NeGD / Digital India Corporation",
+      "service_ids": [
+        "central-pm-kisan",
+        "central-national-scholarship-portal",
+        "central-pmjay",
+        "central-pmayg"
+      ],
+      "jurisdiction": "central",
+      "allowed_hosts": [
+        "www.myscheme.gov.in"
+      ],
+      "access_mode": "permission_required",
+      "policy_url": "https://www.myscheme.gov.in/terms-of-use",
+      "policy_notes": "Automated access prohibited without written authorization; none obtained.",
+      "reuse_allowed": false
+    },
+    {
+      "schema_version": "1.0",
+      "policy_checked_on": "2026-11-03",
+      "refresh_hours": 168,
+      "minimum_interval_seconds": 2,
+      "factual_notes_allowed": false,
+      "id": "pm-kisan-primary",
+      "title": "PM-KISAN primary operational guidelines",
+      "url": "https://www.pmkisan.gov.in/Sitemap.aspx",
+      "publisher": "Department of Agriculture and Farmers Welfare",
+      "service_ids": [
+        "central-pm-kisan"
+      ],
+      "jurisdiction": "central",
+      "allowed_hosts": [
+        "www.pmkisan.gov.in"
+      ],
+      "access_mode": "permission_required",
+      "policy_url": "https://www.pmkisan.gov.in/CopyrightPolicy.aspx",
+      "policy_notes": "Reproduction requires prior email permission; none obtained.",
+      "reuse_allowed": false
+    },
+    {
+      "schema_version": "1.0",
+      "policy_checked_on": "2026-11-03",
+      "refresh_hours": 168,
+      "minimum_interval_seconds": 2,
+      "factual_notes_allowed": false,
+      "id": "karnataka-wcd-handoff",
+      "title": "Karnataka WCD Gruhalakshmi scheme",
+      "url": "https://wcd.karnataka.gov.in/26/gruhalakshmi-scheme/en",
+      "publisher": "Women and Child Development Department, Karnataka",
+      "service_ids": [
+        "ka-gruha-lakshmi"
+      ],
+      "jurisdiction": "state",
+      "state": "Karnataka",
+      "allowed_hosts": [
+        "wcd.karnataka.gov.in"
+      ],
+      "access_mode": "official_handoff",
+      "policy_notes": "Department page timed out during research; current rules and access terms unverified.",
+      "reuse_allowed": false
+    },
+    {
+      "schema_version": "1.0",
+      "jurisdiction": "state",
+      "state": "Maharashtra",
+      "language": "en",
+      "access_mode": "manual_review",
+      "policy_checked_on": "2026-11-04",
+      "factual_notes_allowed": true,
+      "reuse_allowed": false,
+      "refresh_hours": 168,
+      "minimum_interval_seconds": 2,
+      "policy_notes": "Website reproduction requires prior email permission; none obtained. Automated copying disabled; factual research notes only.",
+      "id": "satara-income-checklist",
+      "title": "Satara income certificate document alternatives",
+      "url": "https://www.satara.gov.in/en/service/income-certificate/",
+      "publisher": "Satara District Administration",
+      "service_ids": [
+        "mh-income-certificate"
+      ],
+      "allowed_hosts": [
+        "www.satara.gov.in"
+      ],
+      "policy_url": "https://www.satara.gov.in/en/website-policies/",
+      "scope_notes": "Satara checklist; preserve alternatives and conditional items. Not a statewide exhaustive checklist."
+    },
+    {
+      "schema_version": "1.0",
+      "jurisdiction": "state",
+      "state": "Maharashtra",
+      "language": "en",
+      "access_mode": "manual_review",
+      "policy_checked_on": "2026-11-04",
+      "factual_notes_allowed": true,
+      "reuse_allowed": true,
+      "refresh_hours": 168,
+      "minimum_interval_seconds": 2,
+      "policy_notes": "Accurate attributed reproduction permitted without specific permission, excluding third-party material. Automated access and robots could not be verified; use factual notes only.",
+      "id": "maharashtra-income-notified",
+      "title": "Maharashtra notified income certificate service standard",
+      "url": "https://aaplesarkar.mahaonline.gov.in/en/CommonForm/ViewAllServices",
+      "publisher": "Government of Maharashtra / Aaple Sarkar",
+      "service_ids": [
+        "mh-income-certificate"
+      ],
+      "allowed_hosts": [
+        "aaplesarkar.mahaonline.gov.in"
+      ],
+      "policy_url": "https://aaplesarkar.mahaonline.gov.in/en/CommonForm/DisclaimerandPolicies",
+      "scope_notes": "Published service standard, not a guaranteed individual completion date; no update date identified."
+    },
+    {
+      "schema_version": "1.0",
+      "jurisdiction": "state",
+      "state": "Maharashtra",
+      "language": "en",
+      "access_mode": "manual_review",
+      "policy_checked_on": "2026-11-04",
+      "factual_notes_allowed": true,
+      "reuse_allowed": false,
+      "refresh_hours": 168,
+      "minimum_interval_seconds": 2,
+      "policy_notes": "Automated download permission unverified. Store only independently worded, source-checked factual notes with attribution and scope limits.",
+      "id": "mahadbt-sc-legacy",
+      "title": "MahaDBT legacy SC/Navbouddha scholarship checklist",
+      "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51ACE99921E698B1EE85995B38445F14746E1B0DD7E66FFF88B",
+      "publisher": "Government of Maharashtra / MahaDBT",
+      "service_ids": [
+        "mh-mahadbt-scholarship"
+      ],
+      "allowed_hosts": [
+        "mahadbt.maharashtra.gov.in"
+      ],
+      "policy_url": "https://mahadbt.maharashtra.gov.in/Home/Index",
+      "scope_notes": "Legacy checklist only. Does not establish complete 2026-27 requirements. Ambiguous checklist item omitted; maintenance rates conflict with department summary."
+    },
+    {
+      "schema_version": "1.0",
+      "jurisdiction": "state",
+      "state": "Maharashtra",
+      "language": "en",
+      "access_mode": "manual_review",
+      "policy_checked_on": "2026-11-04",
+      "factual_notes_allowed": true,
+      "reuse_allowed": false,
+      "refresh_hours": 24,
+      "minimum_interval_seconds": 2,
+      "policy_notes": "Automated download permission unverified. Store only independently worded, source-checked factual notes with attribution and scope limits.",
+      "id": "mahadbt-year-notice",
+      "title": "MahaDBT academic-year portal notice",
+      "url": "https://mahadbt.maharashtra.gov.in/Home/Index",
+      "publisher": "Government of Maharashtra / MahaDBT",
+      "service_ids": [
+        "mh-mahadbt-scholarship"
+      ],
+      "allowed_hosts": [
+        "mahadbt.maharashtra.gov.in"
+      ],
+      "policy_url": "https://mahadbt.maharashtra.gov.in/Home/Index",
+      "scope_notes": "Notice assigns application route by academic year; it does not verify today's opening status, deadline, or the new portal's checklist."
+    }
+  ]
+}

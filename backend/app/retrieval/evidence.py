@@ -56,6 +56,10 @@ class EvidenceRetriever(Protocol):
     def search(self, query: str, *, service_id: str, limit: int, timeout: float) -> "RetrievalBatch": ...
 
 
+def embedding_text(hit: EvidenceHit) -> str:
+    return f"{hit.title[:300]}\n{(hit.state or hit.jurisdiction)[:100]}\n{hit.section[:200]}\n{hit.text}"
+
+
 @dataclass(frozen=True)
 class RetrievalBatch:
     hits: list[EvidenceHit]
@@ -73,11 +77,12 @@ def load_scope(path: Path = SCOPE_PATH) -> list[ServiceScope]:
 
 
 class EvidenceCorpus:
-    def __init__(self, store: EvidenceStore, registry: SourceRegistry, services: list[ServiceScope], *, registry_loader=None):
+    def __init__(self, store: EvidenceStore, registry: SourceRegistry, services: list[ServiceScope], *, registry_loader=None, clock=now_utc):
         self.store, self.registry = store, registry
         self.services = {service.id: service for service in services}
         self.sources = {source.id: source for source in registry.sources}
         self.registry_loader = registry_loader
+        self.clock = clock
         for service in services:
             if any(source_id not in self.sources or service.id not in self.sources[source_id].service_ids for source_id in service.source_ids):
                 raise ValueError("Query scope references an unregistered service/source relationship")
@@ -87,7 +92,7 @@ class EvidenceCorpus:
         allowed = {source_id for service in self.services.values() for source_id in service.source_ids}
         registry = self.registry_loader() if self.registry_loader else self.registry
         sources = {source.id: source for source in registry.sources}
-        timestamp = now_utc()
+        timestamp = self.clock()
         # Read publication state, documents and chunks from one consistent SQLite snapshot.
         with self.store.database.session() as connection:
             connection.execute("BEGIN")

@@ -10,7 +10,7 @@ from pathlib import Path
 from uuid import NAMESPACE_URL, uuid4, uuid5
 
 from app.llm.gateway import EmbeddingGateway, QuerySettings, validate_vectors
-from app.retrieval.evidence import EvidenceCorpus, EvidenceHit, RetrievalBatch
+from app.retrieval.evidence import EvidenceCorpus, RetrievalBatch, embedding_text
 
 
 class RetrievalUnavailable(RuntimeError):
@@ -102,7 +102,7 @@ class DenseEvidenceRetriever:
             for offset in range(0, len(ordered), 32):
                 remaining = self._remaining(deadline)
                 batch = ordered[offset:offset + 32]
-                encoded = self.embeddings.embed([self._embedding_text(hit) for hit in batch], timeout=remaining)
+                encoded = self.embeddings.embed([embedding_text(hit) for hit in batch], timeout=remaining)
                 validate_vectors(encoded.vectors, len(batch), self.embeddings.dimensions)
                 vectors.extend(encoded.vectors)
                 tokens += encoded.tokens
@@ -131,10 +131,6 @@ class DenseEvidenceRetriever:
                 raise RetrievalUnavailable("Qdrant could not build the evidence index.") from exc
             self.embedding_tokens += tokens
             return manifest
-
-    @staticmethod
-    def _embedding_text(hit: EvidenceHit) -> str:
-        return f"{hit.title[:300]}\n{(hit.state or hit.jurisdiction)[:100]}\n{hit.section[:200]}\n{hit.text}"
 
     def search(self, query: str, *, service_id: str, limit: int = 4, timeout: float = 30) -> RetrievalBatch:
         from qdrant_client import models

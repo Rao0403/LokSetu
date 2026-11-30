@@ -16,10 +16,10 @@ from app.retrieval.evidence import EvidenceCorpus, load_scope
 
 
 class QueryRuntime:
-    def __init__(self, database: LokSetuStore, evidence: EvidenceStore):
+    def __init__(self, database: LokSetuStore, evidence: EvidenceStore, *, corpus=None, settings=None):
         self.database = database
-        self.settings = QuerySettings.from_environment()
-        self.corpus = EvidenceCorpus(evidence, load_registry(), load_scope(), registry_loader=load_registry)
+        self.settings = settings or QuerySettings.from_environment()
+        self.corpus = corpus or EvidenceCorpus(evidence, load_registry(), load_scope(), registry_loader=load_registry)
         self.gateway = None
         self.retriever = None
         self.workflow = None

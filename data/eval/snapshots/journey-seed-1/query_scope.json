@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0",
+  "services": [
+    {
+      "id": "mh-income-certificate",
+      "title": "Maharashtra Income Certificate",
+      "state": "Maharashtra",
+      "aliases": [
+        "income certificate",
+        "income proof",
+        "salary certificate",
+        "income documents",
+        "aaple sarkar",
+        "utpanna"
+      ],
+      "source_ids": [
+        "mumbai-income",
+        "satara-income-checklist",
+        "maharashtra-income-notified"
+      ],
+      "supported_topics": [
+        "Purpose",
+        "Official application routes",
+        "District document alternatives",
+        "Conditional documents",
+        "Published service standard"
+      ],
+      "limitations": [
+        "District checklists are guidance, not a complete statewide checklist.",
+        "Document sufficiency and individual eligibility require official verification.",
+        "The 15-day notified standard is not a guaranteed completion date."
+      ],
+      "handoff_urls": [
+        "https://aaplesarkar.mahaonline.gov.in/en/Login/Certificate_Documents?ServiceId=1251"
+      ]
+    },
+    {
+      "id": "mh-mahadbt-scholarship",
+      "title": "Government of India Post-Matric Scholarship (SC/Navbouddha, Maharashtra)",
+      "state": "Maharashtra",
+      "aliases": [
+        "scholarship",
+        "mahadbt",
+        "post matric",
+        "sc",
+        "navbouddha",
+        "education assistance",
+        "student"
+      ],
+      "source_ids": [
+        "maharashtra-sc-scholarship",
+        "mahadbt-sc-legacy",
+        "mahadbt-year-notice"
+      ],
+      "supported_topics": [
+        "Specific scheme identity",
+        "Published eligibility conditions",
+        "Benefit categories",
+        "Legacy document guidance",
+        "Academic-year application route"
+      ],
+      "limitations": [
+        "This is one specific scholarship, not every MahaDBT scheme.",
+        "The current academic-year deadline and complete 2026-27 checklist remain unverified.",
+        "Legacy checklist guidance must retain its academic-year limitation.",
+        "Conflicting maintenance rates are withheld; no individual eligibility decision is made."
+      ],
+      "handoff_urls": [
+        "https://mahadbt2.maharashtra.gov.in/",
+        "https://mahadbt.maharashtra.gov.in/Home/Index"
+      ]
+    }
+  ]
+}

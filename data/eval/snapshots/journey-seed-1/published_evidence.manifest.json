@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "version": "1.0.0",
+  "exported_at": "2026-11-30T19:17:49.013327Z",
+  "sha256": "af235d4f851e378a178ea09876b5601959438e92e322c07e02107eb437561694",
+  "registry_sha256": "76bfb098d53b0a0fb19c81b34ad2d8c23f5c1fec2eb9fef21ea49a9ad87d76b1",
+  "document_count": 13,
+  "chunk_count": 17,
+  "service_ids": [
+    "central-national-scholarship-portal",
+    "central-pm-kisan",
+    "central-pmayg",
+    "central-pmjay",
+    "ka-caste-certificate",
+    "ka-gruha-lakshmi",
+    "ka-income-certificate",
+    "mh-caste-certificate",
+    "mh-income-certificate",
+    "mh-mahadbt-scholarship"
+  ],
+  "capture_methods": [
+    "manual_note"
+  ],
+  "review_methods": [
+    "assisted"
+  ],
+  "limitations": "Source-checked factual research notes; no original HTTP source snapshots or independent human/domain review. Complete eligibility rules, document lists and live application windows remain unverified."
+}
