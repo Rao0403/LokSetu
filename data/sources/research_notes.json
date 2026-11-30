@@ -52,7 +52,7 @@
     },
     {
       "source_id": "mumbai-income",
-      "verified_at": "2026-11-04T18:24:35+00:00",
+      "verified_at": "2026-11-30T19:17:47+00:00",
       "content_language": "en",
       "sections": [
         {
@@ -80,7 +80,7 @@
     },
     {
       "source_id": "maharashtra-sc-scholarship",
-      "verified_at": "2026-11-04T18:24:35+00:00",
+      "verified_at": "2026-11-30T19:17:47+00:00",
       "content_language": "en",
       "sections": [
         {
@@ -131,7 +131,7 @@
         }
       ],
       "verification_scope": "Source-checked factual note from Satara district guidance. Alternatives must remain alternatives. It does not establish statewide documentary sufficiency or individual eligibility.",
-      "verified_at": "2026-11-04T18:24:35+00:00",
+      "verified_at": "2026-11-30T19:17:47+00:00",
       "content_language": "en"
     },
     {
@@ -143,7 +143,7 @@
         }
       ],
       "verification_scope": "Source-checked factual note about the notified-services table. No content-update date identified. Do not infer guaranteed approval or delivery from this standard.",
-      "verified_at": "2026-11-04T18:24:35+00:00",
+      "verified_at": "2026-11-30T19:17:47+00:00",
       "content_language": "en"
     },
     {
@@ -159,7 +159,7 @@
         }
       ],
       "verification_scope": "Source-checked factual paraphrase of a legacy scheme page. Use only with an academic-year qualification. The current 2026-27 checklist, ambiguous label and maintenance amounts are unresolved.",
-      "verified_at": "2026-11-04T18:24:35+00:00",
+      "verified_at": "2026-11-30T19:17:47+00:00",
       "content_language": "en"
     },
     {
@@ -170,8 +170,8 @@
           "text": "MahaDBT's public notice directs fresh and renewal applications for academic year 2026-27 to MahaDBT 2.0 at https://mahadbt2.maharashtra.gov.in/. It discusses older-year processing on the legacy portal. This route notice does not establish today's application opening status or deadline."
         }
       ],
-      "verification_scope": "Notice checked on 4 November 2026. Publication date was not displayed. New portal availability and complete requirements could not be verified. Do not claim applications are currently open.",
-      "verified_at": "2026-11-04T18:24:35+00:00",
+      "verification_scope": "Public legacy-portal notice. Publication date was not displayed. MahaDBT 2.0 availability and its complete requirements could not be verified. The notice does not establish a live opening or deadline.",
+      "verified_at": "2026-11-30T19:17:47+00:00",
       "content_language": "en"
     }
   ]

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "version": "1.0.0",
-  "exported_at": "2026-11-04T18:29:39.188502Z",
+  "exported_at": "2026-11-30T19:17:49.013327Z",
   "registry_sha256": "76bfb098d53b0a0fb19c81b34ad2d8c23f5c1fec2eb9fef21ea49a9ad87d76b1",
   "documents": [
     {
@@ -130,7 +130,7 @@
     },
     {
       "schema_version": "1.0",
-      "id": "mumbai-income.8a739e3cadb06da3834fe880e26bba3fb2907c79246fca520c13b09161307cff",
+      "id": "mumbai-income.49f142584256f16590194f823122eebcf945d7a0d6eb272a3368db631f072ea2",
       "source_id": "mumbai-income",
       "url": "https://mumbaicity.gov.in/en/income-certificate/",
       "final_url": "https://mumbaicity.gov.in/en/income-certificate/",
@@ -141,13 +141,13 @@
         "mh-income-certificate"
       ],
       "language": "en",
-      "fetched_at": "2026-11-04T18:24:35Z",
-      "checked_at": "2026-11-04T18:24:35Z",
+      "fetched_at": "2026-11-30T19:17:47Z",
+      "checked_at": "2026-11-30T19:17:47Z",
       "published_on": null,
       "effective_on": null,
-      "content_sha256": "8a739e3cadb06da3834fe880e26bba3fb2907c79246fca520c13b09161307cff",
+      "content_sha256": "49f142584256f16590194f823122eebcf945d7a0d6eb272a3368db631f072ea2",
       "extracted_sha256": "e7cb3ec2443952c79d472d104b3272e6461bdedf4d0a7735cfd21ee30186717d",
-      "raw_object_uri": "snapshot://8a739e3cadb06da3834fe880e26bba3fb2907c79246fca520c13b09161307cff.txt",
+      "raw_object_uri": "snapshot://49f142584256f16590194f823122eebcf945d7a0d6eb272a3368db631f072ea2.txt",
       "media_type": "text/plain",
       "parser_version": "1.0.0",
       "capture_method": "manual_note",
@@ -192,7 +192,7 @@
     },
     {
       "schema_version": "1.0",
-      "id": "maharashtra-sc-scholarship.85cb85897e276ee548dd325cc7e2c861651c37494901ddfc58e098b12f294fc8",
+      "id": "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a",
       "source_id": "maharashtra-sc-scholarship",
       "url": "https://sjsa.maharashtra.gov.in/en/scheme/government-of-india-post-matric-scholarship-scheme/",
       "final_url": "https://sjsa.maharashtra.gov.in/en/scheme/government-of-india-post-matric-scholarship-scheme/",
@@ -203,13 +203,13 @@
         "mh-mahadbt-scholarship"
       ],
       "language": "en",
-      "fetched_at": "2026-11-04T18:24:35Z",
-      "checked_at": "2026-11-04T18:24:35Z",
+      "fetched_at": "2026-11-30T19:17:47Z",
+      "checked_at": "2026-11-30T19:17:47Z",
       "published_on": null,
       "effective_on": null,
-      "content_sha256": "85cb85897e276ee548dd325cc7e2c861651c37494901ddfc58e098b12f294fc8",
+      "content_sha256": "9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a",
       "extracted_sha256": "910367beb7155c74256093bb0572bd8e5b9ef54037c1e47e8f2229bd00d06b05",
-      "raw_object_uri": "snapshot://85cb85897e276ee548dd325cc7e2c861651c37494901ddfc58e098b12f294fc8.txt",
+      "raw_object_uri": "snapshot://9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.txt",
       "media_type": "text/plain",
       "parser_version": "1.0.0",
       "capture_method": "manual_note",
@@ -286,7 +286,7 @@
     },
     {
       "schema_version": "1.0",
-      "id": "satara-income-checklist.17d6b2a4f2c0132c71a5fc76ae05c6ae039f56dda68be6e5cdf5f500d4e9642f",
+      "id": "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282",
       "source_id": "satara-income-checklist",
       "url": "https://www.satara.gov.in/en/service/income-certificate/",
       "final_url": "https://www.satara.gov.in/en/service/income-certificate/",
@@ -297,13 +297,13 @@
         "mh-income-certificate"
       ],
       "language": "en",
-      "fetched_at": "2026-11-04T18:24:35Z",
-      "checked_at": "2026-11-04T18:24:35Z",
+      "fetched_at": "2026-11-30T19:17:47Z",
+      "checked_at": "2026-11-30T19:17:47Z",
       "published_on": null,
       "effective_on": null,
-      "content_sha256": "17d6b2a4f2c0132c71a5fc76ae05c6ae039f56dda68be6e5cdf5f500d4e9642f",
+      "content_sha256": "2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282",
       "extracted_sha256": "14bd3c2300216bec7bc1084be464d5f74c623c7630d7135263b40ad7f75813f4",
-      "raw_object_uri": "snapshot://17d6b2a4f2c0132c71a5fc76ae05c6ae039f56dda68be6e5cdf5f500d4e9642f.txt",
+      "raw_object_uri": "snapshot://2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.txt",
       "media_type": "text/plain",
       "parser_version": "1.0.0",
       "capture_method": "manual_note",
@@ -317,7 +317,7 @@
     },
     {
       "schema_version": "1.0",
-      "id": "maharashtra-income-notified.45f680fe846d7f06c40382e93af7275066be99130d674169b14e2bbea124f4aa",
+      "id": "maharashtra-income-notified.13ce4102987d566822e0effcb52698a2d736304a4efce1e397eba05c9755a174",
       "source_id": "maharashtra-income-notified",
       "url": "https://aaplesarkar.mahaonline.gov.in/en/CommonForm/ViewAllServices",
       "final_url": "https://aaplesarkar.mahaonline.gov.in/en/CommonForm/ViewAllServices",
@@ -328,13 +328,13 @@
         "mh-income-certificate"
       ],
       "language": "en",
-      "fetched_at": "2026-11-04T18:24:35Z",
-      "checked_at": "2026-11-04T18:24:35Z",
+      "fetched_at": "2026-11-30T19:17:47Z",
+      "checked_at": "2026-11-30T19:17:47Z",
       "published_on": null,
       "effective_on": null,
-      "content_sha256": "45f680fe846d7f06c40382e93af7275066be99130d674169b14e2bbea124f4aa",
+      "content_sha256": "13ce4102987d566822e0effcb52698a2d736304a4efce1e397eba05c9755a174",
       "extracted_sha256": "06f4b99058d0b6d1b3b842e3546c390f7fa492466f02833b543d3dcdad48da5a",
-      "raw_object_uri": "snapshot://45f680fe846d7f06c40382e93af7275066be99130d674169b14e2bbea124f4aa.txt",
+      "raw_object_uri": "snapshot://13ce4102987d566822e0effcb52698a2d736304a4efce1e397eba05c9755a174.txt",
       "media_type": "text/plain",
       "parser_version": "1.0.0",
       "capture_method": "manual_note",
@@ -348,7 +348,7 @@
     },
     {
       "schema_version": "1.0",
-      "id": "mahadbt-sc-legacy.0e559e67fdbe15a350e7d043fddcbdb7f752bc91f4d962ef0411ce3fb4df630f",
+      "id": "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b",
       "source_id": "mahadbt-sc-legacy",
       "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51ACE99921E698B1EE85995B38445F14746E1B0DD7E66FFF88B",
       "final_url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51ACE99921E698B1EE85995B38445F14746E1B0DD7E66FFF88B",
@@ -359,13 +359,13 @@
         "mh-mahadbt-scholarship"
       ],
       "language": "en",
-      "fetched_at": "2026-11-04T18:24:35Z",
-      "checked_at": "2026-11-04T18:24:35Z",
+      "fetched_at": "2026-11-30T19:17:47Z",
+      "checked_at": "2026-11-30T19:17:47Z",
       "published_on": null,
       "effective_on": null,
-      "content_sha256": "0e559e67fdbe15a350e7d043fddcbdb7f752bc91f4d962ef0411ce3fb4df630f",
+      "content_sha256": "714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b",
       "extracted_sha256": "4c13bc29eeca9d22e03108192bc8e5aa108e9b15302a6f32814da7a12bf34061",
-      "raw_object_uri": "snapshot://0e559e67fdbe15a350e7d043fddcbdb7f752bc91f4d962ef0411ce3fb4df630f.txt",
+      "raw_object_uri": "snapshot://714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.txt",
       "media_type": "text/plain",
       "parser_version": "1.0.0",
       "capture_method": "manual_note",
@@ -379,7 +379,7 @@
     },
     {
       "schema_version": "1.0",
-      "id": "mahadbt-year-notice.ba802757866145647bb11bbf57b784ab8bb3848aaa846851532f84590a3225fc",
+      "id": "mahadbt-year-notice.0aa33e2013486dcca0b09609d43756cc8a96bbc7d27e853f770b9ce86df53d34",
       "source_id": "mahadbt-year-notice",
       "url": "https://mahadbt.maharashtra.gov.in/Home/Index",
       "final_url": "https://mahadbt.maharashtra.gov.in/Home/Index",
@@ -390,17 +390,17 @@
         "mh-mahadbt-scholarship"
       ],
       "language": "en",
-      "fetched_at": "2026-11-04T18:24:35Z",
-      "checked_at": "2026-11-04T18:24:35Z",
+      "fetched_at": "2026-11-30T19:17:47Z",
+      "checked_at": "2026-11-30T19:17:47Z",
       "published_on": null,
       "effective_on": null,
-      "content_sha256": "ba802757866145647bb11bbf57b784ab8bb3848aaa846851532f84590a3225fc",
+      "content_sha256": "0aa33e2013486dcca0b09609d43756cc8a96bbc7d27e853f770b9ce86df53d34",
       "extracted_sha256": "ad4ce1ab95d7473e50ba67944348c5c1f2a1759781c1d5e1abcdb1ff66b1e75b",
-      "raw_object_uri": "snapshot://ba802757866145647bb11bbf57b784ab8bb3848aaa846851532f84590a3225fc.txt",
+      "raw_object_uri": "snapshot://0aa33e2013486dcca0b09609d43756cc8a96bbc7d27e853f770b9ce86df53d34.txt",
       "media_type": "text/plain",
       "parser_version": "1.0.0",
       "capture_method": "manual_note",
-      "verification_scope": "Notice checked on 4 November 2026. Publication date was not displayed. New portal availability and complete requirements could not be verified. Do not claim applications are currently open.",
+      "verification_scope": "Public legacy-portal notice. Publication date was not displayed. MahaDBT 2.0 availability and its complete requirements could not be verified. The notice does not establish a live opening or deadline.",
       "etag": null,
       "last_modified": null,
       "review_status": "approved",
@@ -476,8 +476,8 @@
     },
     {
       "schema_version": "1.0",
-      "id": "mumbai-income.8a739e3cadb06da3834fe880e26bba3fb2907c79246fca520c13b09161307cff.0",
-      "document_id": "mumbai-income.8a739e3cadb06da3834fe880e26bba3fb2907c79246fca520c13b09161307cff",
+      "id": "mumbai-income.49f142584256f16590194f823122eebcf945d7a0d6eb272a3368db631f072ea2.0",
+      "document_id": "mumbai-income.49f142584256f16590194f823122eebcf945d7a0d6eb272a3368db631f072ea2",
       "source_id": "mumbai-income",
       "service_ids": [
         "mh-income-certificate"
@@ -492,8 +492,8 @@
     },
     {
       "schema_version": "1.0",
-      "id": "mumbai-income.8a739e3cadb06da3834fe880e26bba3fb2907c79246fca520c13b09161307cff.1",
-      "document_id": "mumbai-income.8a739e3cadb06da3834fe880e26bba3fb2907c79246fca520c13b09161307cff",
+      "id": "mumbai-income.49f142584256f16590194f823122eebcf945d7a0d6eb272a3368db631f072ea2.1",
+      "document_id": "mumbai-income.49f142584256f16590194f823122eebcf945d7a0d6eb272a3368db631f072ea2",
       "source_id": "mumbai-income",
       "service_ids": [
         "mh-income-certificate"
@@ -524,8 +524,8 @@
     },
     {
       "schema_version": "1.0",
-      "id": "maharashtra-sc-scholarship.85cb85897e276ee548dd325cc7e2c861651c37494901ddfc58e098b12f294fc8.0",
-      "document_id": "maharashtra-sc-scholarship.85cb85897e276ee548dd325cc7e2c861651c37494901ddfc58e098b12f294fc8",
+      "id": "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.0",
+      "document_id": "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a",
       "source_id": "maharashtra-sc-scholarship",
       "service_ids": [
         "mh-mahadbt-scholarship"
@@ -540,8 +540,8 @@
     },
     {
       "schema_version": "1.0",
-      "id": "maharashtra-sc-scholarship.85cb85897e276ee548dd325cc7e2c861651c37494901ddfc58e098b12f294fc8.1",
-      "document_id": "maharashtra-sc-scholarship.85cb85897e276ee548dd325cc7e2c861651c37494901ddfc58e098b12f294fc8",
+      "id": "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.1",
+      "document_id": "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a",
       "source_id": "maharashtra-sc-scholarship",
       "service_ids": [
         "mh-mahadbt-scholarship"
@@ -589,8 +589,8 @@
     },
     {
       "schema_version": "1.0",
-      "id": "satara-income-checklist.17d6b2a4f2c0132c71a5fc76ae05c6ae039f56dda68be6e5cdf5f500d4e9642f.0",
-      "document_id": "satara-income-checklist.17d6b2a4f2c0132c71a5fc76ae05c6ae039f56dda68be6e5cdf5f500d4e9642f",
+      "id": "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0",
+      "document_id": "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282",
       "source_id": "satara-income-checklist",
       "service_ids": [
         "mh-income-certificate"
@@ -605,8 +605,8 @@
     },
     {
       "schema_version": "1.0",
-      "id": "satara-income-checklist.17d6b2a4f2c0132c71a5fc76ae05c6ae039f56dda68be6e5cdf5f500d4e9642f.1",
-      "document_id": "satara-income-checklist.17d6b2a4f2c0132c71a5fc76ae05c6ae039f56dda68be6e5cdf5f500d4e9642f",
+      "id": "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.1",
+      "document_id": "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282",
       "source_id": "satara-income-checklist",
       "service_ids": [
         "mh-income-certificate"
@@ -621,8 +621,8 @@
     },
     {
       "schema_version": "1.0",
-      "id": "maharashtra-income-notified.45f680fe846d7f06c40382e93af7275066be99130d674169b14e2bbea124f4aa.0",
-      "document_id": "maharashtra-income-notified.45f680fe846d7f06c40382e93af7275066be99130d674169b14e2bbea124f4aa",
+      "id": "maharashtra-income-notified.13ce4102987d566822e0effcb52698a2d736304a4efce1e397eba05c9755a174.0",
+      "document_id": "maharashtra-income-notified.13ce4102987d566822e0effcb52698a2d736304a4efce1e397eba05c9755a174",
       "source_id": "maharashtra-income-notified",
       "service_ids": [
         "mh-income-certificate"
@@ -637,8 +637,8 @@
     },
     {
       "schema_version": "1.0",
-      "id": "mahadbt-sc-legacy.0e559e67fdbe15a350e7d043fddcbdb7f752bc91f4d962ef0411ce3fb4df630f.0",
-      "document_id": "mahadbt-sc-legacy.0e559e67fdbe15a350e7d043fddcbdb7f752bc91f4d962ef0411ce3fb4df630f",
+      "id": "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.0",
+      "document_id": "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b",
       "source_id": "mahadbt-sc-legacy",
       "service_ids": [
         "mh-mahadbt-scholarship"
@@ -653,8 +653,8 @@
     },
     {
       "schema_version": "1.0",
-      "id": "mahadbt-sc-legacy.0e559e67fdbe15a350e7d043fddcbdb7f752bc91f4d962ef0411ce3fb4df630f.1",
-      "document_id": "mahadbt-sc-legacy.0e559e67fdbe15a350e7d043fddcbdb7f752bc91f4d962ef0411ce3fb4df630f",
+      "id": "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.1",
+      "document_id": "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b",
       "source_id": "mahadbt-sc-legacy",
       "service_ids": [
         "mh-mahadbt-scholarship"
@@ -669,8 +669,8 @@
     },
     {
       "schema_version": "1.0",
-      "id": "mahadbt-year-notice.ba802757866145647bb11bbf57b784ab8bb3848aaa846851532f84590a3225fc.0",
-      "document_id": "mahadbt-year-notice.ba802757866145647bb11bbf57b784ab8bb3848aaa846851532f84590a3225fc",
+      "id": "mahadbt-year-notice.0aa33e2013486dcca0b09609d43756cc8a96bbc7d27e853f770b9ce86df53d34.0",
+      "document_id": "mahadbt-year-notice.0aa33e2013486dcca0b09609d43756cc8a96bbc7d27e853f770b9ce86df53d34",
       "source_id": "mahadbt-year-notice",
       "service_ids": [
         "mh-mahadbt-scholarship"
@@ -687,69 +687,69 @@
   "reviews": [
     {
       "schema_version": "1.0",
-      "id": "query-journey-mahadbt-sc-legacy-0e559e67fdbe",
-      "document_id": "mahadbt-sc-legacy.0e559e67fdbe15a350e7d043fddcbdb7f752bc91f4d962ef0411ce3fb4df630f",
-      "content_sha256": "0e559e67fdbe15a350e7d043fddcbdb7f752bc91f4d962ef0411ce3fb4df630f",
+      "id": "stage1-mahadbt-sc-legacy-714d8c786c81",
+      "document_id": "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b",
+      "content_sha256": "714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b",
       "decision": "approved",
       "reviewer": "codex-assisted-source-review",
       "review_method": "assisted",
-      "notes": "Official source checked for the initial query journey on 2026-11-04. Approve factual notes only, preserving district alternatives, academic-year qualifications and conflicts. No independent human review or individual eligibility determination is asserted. Source-checked factual paraphrase of a legacy scheme page. Use only with an academic-year qualification. The current 2026-27 checklist, ambiguous label and maintenance amounts are unresolved.",
-      "reviewed_at": "2026-11-04T18:29:31Z"
+      "notes": "Legacy MahaDBT scheme page. Rechecked the listed documents and conditional items. The ambiguous document label, applicability to MahaDBT 2.0, and maintenance rates remain unresolved.",
+      "reviewed_at": "2026-11-30T19:17:48.163211Z"
     },
     {
       "schema_version": "1.0",
-      "id": "query-journey-mahadbt-year-notice-ba8027578661",
-      "document_id": "mahadbt-year-notice.ba802757866145647bb11bbf57b784ab8bb3848aaa846851532f84590a3225fc",
-      "content_sha256": "ba802757866145647bb11bbf57b784ab8bb3848aaa846851532f84590a3225fc",
+      "id": "stage1-mahadbt-year-notice-0aa33e201348",
+      "document_id": "mahadbt-year-notice.0aa33e2013486dcca0b09609d43756cc8a96bbc7d27e853f770b9ce86df53d34",
+      "content_sha256": "0aa33e2013486dcca0b09609d43756cc8a96bbc7d27e853f770b9ce86df53d34",
       "decision": "approved",
       "reviewer": "codex-assisted-source-review",
       "review_method": "assisted",
-      "notes": "Official source checked for the initial query journey on 2026-11-04. Approve factual notes only, preserving district alternatives, academic-year qualifications and conflicts. No independent human review or individual eligibility determination is asserted. Notice checked on 4 November 2026. Publication date was not displayed. New portal availability and complete requirements could not be verified. Do not claim applications are currently open.",
-      "reviewed_at": "2026-11-04T18:29:31Z"
+      "notes": "MahaDBT 1.0 public notice. Rechecked the route for 2026-27 fresh and renewal applications. Access to MahaDBT 2.0 timed out, so this review establishes neither a complete checklist nor live opening and deadline information.",
+      "reviewed_at": "2026-11-30T19:17:48.163211Z"
     },
     {
       "schema_version": "1.0",
-      "id": "query-journey-maharashtra-income-notified-45f680fe846d",
-      "document_id": "maharashtra-income-notified.45f680fe846d7f06c40382e93af7275066be99130d674169b14e2bbea124f4aa",
-      "content_sha256": "45f680fe846d7f06c40382e93af7275066be99130d674169b14e2bbea124f4aa",
+      "id": "stage1-maharashtra-income-notified-13ce4102987d",
+      "document_id": "maharashtra-income-notified.13ce4102987d566822e0effcb52698a2d736304a4efce1e397eba05c9755a174",
+      "content_sha256": "13ce4102987d566822e0effcb52698a2d736304a4efce1e397eba05c9755a174",
       "decision": "approved",
       "reviewer": "codex-assisted-source-review",
       "review_method": "assisted",
-      "notes": "Official source checked for the initial query journey on 2026-11-04. Approve factual notes only, preserving district alternatives, academic-year qualifications and conflicts. No independent human review or individual eligibility determination is asserted. Source-checked factual note about the notified-services table. No content-update date identified. Do not infer guaranteed approval or delivery from this standard.",
-      "reviewed_at": "2026-11-04T18:29:31Z"
+      "notes": "Aaple Sarkar notified-services table, Revenue and Forest Department income-certificate row. Rechecked online availability and the published time limit.",
+      "reviewed_at": "2026-11-30T19:17:48.146569Z"
     },
     {
       "schema_version": "1.0",
-      "id": "query-journey-maharashtra-sc-scholarship-85cb85897e27",
-      "document_id": "maharashtra-sc-scholarship.85cb85897e276ee548dd325cc7e2c861651c37494901ddfc58e098b12f294fc8",
-      "content_sha256": "85cb85897e276ee548dd325cc7e2c861651c37494901ddfc58e098b12f294fc8",
+      "id": "stage1-maharashtra-sc-scholarship-9f0ac7d2b1cc",
+      "document_id": "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a",
+      "content_sha256": "9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a",
       "decision": "approved",
       "reviewer": "codex-assisted-source-review",
       "review_method": "assisted",
-      "notes": "Official source checked for the initial query journey on 2026-11-04. Approve factual notes only, preserving district alternatives, academic-year qualifications and conflicts. No independent human review or individual eligibility determination is asserted. Independently worded factual note. Covers this specific SC/Navbouddha scholarship only; not all MahaDBT scholarships. The scheme date displayed is not treated as publication date. Current academic-year deadline and full document checklist remain unverified.",
-      "reviewed_at": "2026-11-04T18:29:31Z"
+      "notes": "Department scheme page. Rechecked the four published conditions and broad fee and maintenance categories. The legacy rate table differs. The complete current-year checklist and deadline remain unverified.",
+      "reviewed_at": "2026-11-30T19:17:48.096516Z"
     },
     {
       "schema_version": "1.0",
-      "id": "query-journey-mumbai-income-8a739e3cadb0",
-      "document_id": "mumbai-income.8a739e3cadb06da3834fe880e26bba3fb2907c79246fca520c13b09161307cff",
-      "content_sha256": "8a739e3cadb06da3834fe880e26bba3fb2907c79246fca520c13b09161307cff",
+      "id": "stage1-mumbai-income-49f142584256",
+      "document_id": "mumbai-income.49f142584256f16590194f823122eebcf945d7a0d6eb272a3368db631f072ea2",
+      "content_sha256": "49f142584256f16590194f823122eebcf945d7a0d6eb272a3368db631f072ea2",
       "decision": "approved",
       "reviewer": "codex-assisted-source-review",
       "review_method": "assisted",
-      "notes": "Official source checked for the initial query journey on 2026-11-04. Approve factual notes only, preserving district alternatives, academic-year qualifications and conflicts. No independent human review or individual eligibility determination is asserted. Independently worded English factual note from the accessible district FAQ. No original page snapshot retained. Not a statewide exhaustive checklist, verified deadline, or eligibility rule.",
-      "reviewed_at": "2026-11-04T18:29:31Z"
+      "notes": "Mumbai City district FAQ. Rechecked the application routes and district document examples. This review does not establish statewide requirements or eligibility rules.",
+      "reviewed_at": "2026-11-30T19:17:48.079847Z"
     },
     {
       "schema_version": "1.0",
-      "id": "query-journey-satara-income-checklist-17d6b2a4f2c0",
-      "document_id": "satara-income-checklist.17d6b2a4f2c0132c71a5fc76ae05c6ae039f56dda68be6e5cdf5f500d4e9642f",
-      "content_sha256": "17d6b2a4f2c0132c71a5fc76ae05c6ae039f56dda68be6e5cdf5f500d4e9642f",
+      "id": "stage1-satara-income-checklist-2db03a31f07c",
+      "document_id": "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282",
+      "content_sha256": "2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282",
       "decision": "approved",
       "reviewer": "codex-assisted-source-review",
       "review_method": "assisted",
-      "notes": "Official source checked for the initial query journey on 2026-11-04. Approve factual notes only, preserving district alternatives, academic-year qualifications and conflicts. No independent human review or individual eligibility determination is asserted. Source-checked factual note from Satara district guidance. Alternatives must remain alternatives. It does not establish statewide documentary sufficiency or individual eligibility.",
-      "reviewed_at": "2026-11-04T18:29:31Z"
+      "notes": "Satara district checklist. Rechecked the one-of alternatives, self-declaration and conditional age and medical evidence. These are district-specific preparation requirements.",
+      "reviewed_at": "2026-11-30T19:17:48.143939Z"
     },
     {
       "schema_version": "1.0",
@@ -834,14 +834,14 @@
     "pib-pm-usp": "2026-11-03T18:06:00Z",
     "pib-pmjay": "2026-11-03T18:06:00Z",
     "pib-pmayg": "2026-11-03T18:06:00Z",
-    "mumbai-income": "2026-11-04T18:24:35Z",
+    "mumbai-income": "2026-11-30T19:17:47Z",
     "mumbai-caste": "2026-11-03T18:06:00Z",
-    "maharashtra-sc-scholarship": "2026-11-04T18:24:35Z",
+    "maharashtra-sc-scholarship": "2026-11-30T19:17:47Z",
     "koppal-ajsk": "2026-11-03T18:06:00Z",
     "chamarajanagar-gruha-lakshmi": "2026-11-03T18:06:00Z",
-    "satara-income-checklist": "2026-11-04T18:24:35Z",
-    "maharashtra-income-notified": "2026-11-04T18:24:35Z",
-    "mahadbt-sc-legacy": "2026-11-04T18:24:35Z",
-    "mahadbt-year-notice": "2026-11-04T18:24:35Z"
+    "satara-income-checklist": "2026-11-30T19:17:47Z",
+    "maharashtra-income-notified": "2026-11-30T19:17:47Z",
+    "mahadbt-sc-legacy": "2026-11-30T19:17:47Z",
+    "mahadbt-year-notice": "2026-11-30T19:17:47Z"
   }
 }

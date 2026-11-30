@@ -82,14 +82,7 @@ def load_publication(path: Path, registry: SourceRegistry, registry_bytes: bytes
 def seed_publication(store: EvidenceStore, bundle: PublishedEvidence) -> int:
     count = 0
     for document in bundle.documents:
-        if store.state(document.source_id).get("latest_document_id"):
-            continue
-        candidate = document.model_copy(update={"review_status": ReviewStatus.PENDING})
-        chunks = [chunk.model_copy(update={"review_status": ReviewStatus.PENDING}) for chunk in bundle.chunks if chunk.document_id == document.id]
-        store.save_document(candidate, chunks)
+        chunks = [chunk for chunk in bundle.chunks if chunk.document_id == document.id]
         review = next(item for item in bundle.reviews if item.document_id == document.id and item.decision == ReviewStatus.APPROVED)
-        store.review(review)
-        checked_at = bundle.source_checks[document.source_id]
-        store.record_check(document.source_id, checked_at=checked_at, last_success_at=checked_at.isoformat())
-        count += 1
+        count += store.seed_reviewed_document(document, chunks, review, bundle.source_checks[document.source_id])
     return count

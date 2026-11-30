@@ -443,6 +443,33 @@ class EvidenceStorageAndPublicationTests(unittest.TestCase):
             # Archived publication should remain inspectable after its freshness window.
             self.assertEqual(len(store.published(registered, include_stale=True)), 13)
 
+    def test_publication_refresh_preserves_a_local_human_review(self):
+        registered = load_registry()
+        bundle = load_publication(DEFAULT_PUBLICATION, registered, DEFAULT_REGISTRY.read_bytes())
+        sources = {source.id: source for source in registered.sources}
+        with tempfile.TemporaryDirectory() as temporary:
+            store = EvidenceStore(LokSetuStore(Path(temporary) / "seed.sqlite3"))
+            pipeline = EvidencePipeline(store, LocalSnapshots(Path(temporary) / "snapshots"), None)
+            previous_ids = {}
+            updated_ids = {}
+            for source_id, method in (("satara-income-checklist", "assisted"), ("mahadbt-year-notice", "human")):
+                current = next(document for document in bundle.documents if document.source_id == source_id)
+                approval = next(review for review in bundle.reviews if review.document_id == current.id)
+                checked_at = current.checked_at - timedelta(days=1)
+                chunks = sorted((chunk for chunk in bundle.chunks if chunk.document_id == current.id), key=lambda chunk: chunk.ordinal)
+                previous = pipeline.import_note(sources[source_id], [{"section": chunk.section, "text": chunk.text} for chunk in chunks],
+                                                verified_at=checked_at, scope="Previous reviewed scope", language=current.language)
+                store.review(EvidenceReview(id=f"previous-{source_id}", document_id=previous.id, content_sha256=previous.content_sha256,
+                                            decision=ReviewStatus.APPROVED, reviewer=approval.reviewer, review_method=method,
+                                            notes="Approved previous factual capture", reviewed_at=checked_at))
+                previous_ids[source_id] = previous.id
+                updated_ids[source_id] = current.id
+            self.assertEqual(seed_publication(store, bundle), 12)
+            self.assertEqual(store.state("satara-income-checklist")["active_document_id"], updated_ids["satara-income-checklist"])
+            self.assertEqual(store.state("mahadbt-year-notice")["active_document_id"], previous_ids["mahadbt-year-notice"])
+            self.assertEqual(store.document(previous_ids["satara-income-checklist"]).review_status, ReviewStatus.APPROVED)
+            self.assertEqual(seed_publication(store, bundle), 0)
+
     def test_publication_rejects_tampered_manifest_or_chunk(self):
         with tempfile.TemporaryDirectory() as temporary:
             path = Path(temporary) / "publication.json"
