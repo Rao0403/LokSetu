@@ -9,6 +9,7 @@ from typing import Protocol
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.core.text import normalize_text
 from app.evidence.models import EvidenceChunk, ReviewStatus, SourceDocument, SourceRegistry, document_matches_source, now_utc
 from app.evidence.store import EvidenceStore
 
@@ -23,6 +24,10 @@ class ServiceDiscovery(BaseModel):
     reason: str
     source_id: str
     section: str
+    exclude_phrases: list[str] = Field(default_factory=list)
+
+    def excludes(self, normalized_goal: str) -> bool:
+        return any(f" {normalize_text(phrase)} " in normalized_goal for phrase in self.exclude_phrases)
 
 
 class ServiceScope(BaseModel):

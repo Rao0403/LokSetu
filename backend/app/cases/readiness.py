@@ -5,7 +5,7 @@ from app.core.districts import district_name
 
 
 READINESS_VERSION = "preparation-2026-12-01.1"
-DOCUMENTS = {
+LEGACY_DOCUMENTS = {
     "identity_proof": "One accepted identity proof", "address_proof": "One accepted address proof",
     "income_tax_statement": "Income-tax statement", "circle_officer_verification": "Circle Officer verification",
     "form_16": "Form 16 (salary recipients)", "salary_pension_bank_certificate": "Bank certificate (salary or pension recipients)",
@@ -18,12 +18,18 @@ DOCUMENTS = {
     "husband_income_certificate": "Husband's income certificate",
 }
 PM_KISAN = "central-pm-kisan"
+CASTE_CERTIFICATE = "mh-caste-certificate"
 PM_KISAN_CHECKS = {
     "pm_kisan_land_linked": "Land records linked on PM-KISAN",
     "pm_kisan_bank_linked": "Bank account linked to Aadhaar",
     "pm_kisan_ekyc_complete": "PM-KISAN e-KYC completed",
 }
-DOCUMENTS.update(PM_KISAN_CHECKS)
+DOCUMENTS = {**LEGACY_DOCUMENTS, **PM_KISAN_CHECKS,
+    "passport": "Passport", "government_identity_card": "Government or semi-government identity card",
+    "voter_id": "Voter ID card", "electricity_bill": "Electricity bill",
+    "school_leaving_certificate": "School leaving certificate", "relative_caste_certificate": "Relative's caste certificate",
+    "caste_supporting_affidavit": "Affidavit",
+}
 
 
 def group(key, label, alternatives, basis, condition=None):
@@ -47,6 +53,12 @@ SCHOLARSHIP = [group(key, DOCUMENTS[key], [key], "legacy_scholarship_documents")
     group("marriage", "Conditional husband's income evidence", ["husband_income_certificate"], "legacy_scholarship_documents", "married_female_applicant"),
 ]
 PM_KISAN_GROUPS = [group(key, label, [key], "pm_kisan_verification") for key, label in PM_KISAN_CHECKS.items()]
+CASTE_GROUPS = [
+    group("identity", "One suitable identity proof", ["passport", "government_identity_card"], "caste_portal_checklist"),
+    group("address", "One suitable address proof", ["voter_id", "electricity_bill"], "caste_portal_checklist"),
+    group("supporting", "One suitable supporting document",
+          ["school_leaving_certificate", "relative_caste_certificate", "caste_supporting_affidavit"], "caste_portal_checklist"),
+]
 
 
 def service_groups(service_id):
@@ -56,13 +68,14 @@ def service_groups(service_id):
         return SATARA + MUMBAI
     if service_id == PM_KISAN:
         return PM_KISAN_GROUPS
+    if service_id == CASTE_CERTIFICATE:
+        return CASTE_GROUPS
     return []
 
 
 def readiness_fingerprint(service_id=None):
     if service_id is None:
-        legacy_documents = {key: label for key, label in DOCUMENTS.items() if key not in PM_KISAN_CHECKS}
-        return digest({"version": READINESS_VERSION, "documents": legacy_documents, "satara": SATARA, "mumbai": MUMBAI, "scholarship": SCHOLARSHIP})
+        return digest({"version": READINESS_VERSION, "documents": LEGACY_DOCUMENTS, "satara": SATARA, "mumbai": MUMBAI, "scholarship": SCHOLARSHIP})
     groups = service_groups(service_id)
     documents = {key: DOCUMENTS[key] for group in groups for key in group["alternatives"]}
     return digest({"documents": documents, "groups": groups})
@@ -83,6 +96,8 @@ def service_policy_fingerprint(service_id, policy):
 
 
 def applicable_groups(case):
+    if case["service_id"] == CASTE_CERTIFICATE:
+        return CASTE_GROUPS, "Selected examples from the Maharashtra portal. Check the full list and ask the Revenue Department which proofs apply to your case."
     if case["service_id"] == PM_KISAN:
         return PM_KISAN_GROUPS, "Published PM-KISAN verification steps for benefit release."
     if case["service_id"] == "mh-mahadbt-scholarship":
@@ -102,7 +117,7 @@ def assess_readiness(case, policy, current):
     groups, scope = applicable_groups(case)
     requirements, blockers = [], []
     scholarship = case["service_id"] == "mh-mahadbt-scholarship"
-    pm_kisan = case["service_id"] == PM_KISAN
+    checklist_scope = {PM_KISAN: "verification_step", CASTE_CERTIFICATE: "state_portal_examples"}.get(case["service_id"], "district_example")
     if not groups:
         blockers.append("District-specific document requirements are not established for this case.")
     if scholarship:
@@ -125,7 +140,7 @@ def assess_readiness(case, policy, current):
         if not scholarship and status not in ("not_applicable", "reported_available"):
             blockers.append(requirement["label"] + ": " + status.replace("_", " "))
         requirements.append({**requirement, "status": status, "applies": applies,
-                             "scope": "legacy_reference" if scholarship else "verification_step" if pm_kisan else "district_example",
+                             "scope": "legacy_reference" if scholarship else checklist_scope,
                              "available_alternatives": available, "evidence": hit.model_dump() if hit else None,
                              "options": [{"id": key, "label": DOCUMENTS[key]} for key in requirement["alternatives"]]})
     dependencies = []

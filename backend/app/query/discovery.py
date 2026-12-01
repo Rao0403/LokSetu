@@ -34,6 +34,8 @@ def discover_services(goal: str, corpus: EvidenceCorpus) -> dict:
         details = service.discovery
         if details is None:
             continue
+        if details.excludes(normalized):
+            continue
         matches = {phrase for raw in details.phrases if (phrase := normalize_text(raw)) and f" {phrase} " in normalized}
         if matches:
             ranked.append((max(len(phrase.split()) for phrase in matches), len(matches), service))

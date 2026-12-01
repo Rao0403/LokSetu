@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from app.cases.policy import digest
-from app.cases.readiness import PM_KISAN, readiness_fingerprint, service_policy_fingerprint
+from app.cases.readiness import CASTE_CERTIFICATE, PM_KISAN, readiness_fingerprint, service_policy_fingerprint
 
 
 FORM_VERSION = "preparation-sheet-2026-12-01.1"
@@ -26,6 +26,9 @@ def form_fields(service_id):
     if service_id == PM_KISAN:
         return [{"id": "registration_or_verification_step", "label": "Registration or verification step to check", "required": True, "max_length": 80,
                  "options": ["Check registration", "Check land-record linking", "Check bank linking", "Complete e-KYC", "Check benefit status"]}]
+    if service_id == CASTE_CERTIFICATE:
+        return [{"id": "document_preparation_step", "label": "Next step for this certificate", "required": True, "max_length": 80,
+                 "options": ["Compare proofs with the portal", "Ask the Revenue Department about my documents", "Review the official application"]}]
     return COMMON_FIELDS + (SCHOLARSHIP_FIELDS if service_id == SCHOLARSHIP else [])
 
 
@@ -79,6 +82,9 @@ def preparation_handoff(service_id, urls, applicability, readiness_scope):
     elif service_id == PM_KISAN:
         instructions = "Use the PM-KISAN portal or a Common Service Centre to check registration and verification. Enter identity and bank information only in the official process."
         links = [{"url": url, "label": "Open the official PM-KISAN portal"} for url in urls]
+    elif service_id == CASTE_CERTIFICATE:
+        instructions = "Check the full list on Aaple Sarkar and ask the Revenue Department which proofs apply. If your institution asks for caste validity, confirm that separate process with the institution."
+        links = [{"url": url, "label": "Open the caste certificate service on Aaple Sarkar"} for url in urls]
     else:
         verified_url = (applicability or {}).get("handoff_url")
         if verified_url:

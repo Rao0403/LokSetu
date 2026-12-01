@@ -242,6 +242,21 @@ class DenseRetrievalTests(QueryFixture):
 
 
 class QueryWorkflowTests(QueryFixture):
+    def test_caste_validity_request_never_returns_the_caste_certificate_handoff(self):
+        hit = next(hit for hit in self.corpus.snapshot().values() if hit.source_id == "maharashtra-caste-portal"
+                   and hit.section == "Service and application route")
+        service_id = "mh-caste-certificate"
+        claim = {"text": hit.text, "evidence_id": hit.id, "supporting_quote": hit.text}
+        workflow, _ = self.workflow([
+            call("search_evidence", {"query": "caste certificate", "service_id": service_id, "limit": 6}),
+            final({"status": "answered", "service_id": service_id, "claims": [claim], "question": None}),
+        ])
+        result = workflow.run(QueryRequest(message="How do I apply for caste certificate validity?", selected_service_id=service_id))
+        self.assertEqual(result["status"], "abstained")
+        self.assertFalse(result["citations"])
+        self.assertFalse(result["handoff_urls"])
+        self.assertIn("scrutiny committee", result["answer"])
+
     def test_model_calls_tools_then_returns_validated_citations(self):
         workflow, gateway = self.workflow([
             call("search_services", {"query": "Maharashtra income certificate"}),
@@ -562,6 +577,13 @@ class DiscoveryTests(QueryFixture):
                 self.assertEqual(candidate["portal_urls"], ["https://pmkisan.gov.in/"])
                 self.assertEqual(candidate["evidence"]["section"], "Benefit and scope")
 
+    def test_caste_certificate_discovery_respects_jurisdiction_and_validity_boundary(self):
+        candidate, = self.client.post("/query/discovery", json={"goal": "I need a caste certificate in Maharashtra"}).json()["candidates"]
+        self.assertEqual(candidate["id"], "mh-caste-certificate")
+        self.assertEqual(candidate["evidence"]["section"], "Service and application route")
+        for goal in ("I need a caste certificate in Karnataka", "How do I apply for caste certificate validity?"):
+            self.assertEqual(self.client.post("/query/discovery", json={"goal": goal}).json()["candidates"], [])
+
     def test_outside_ambiguous_and_unmatched_goals_get_clear_boundaries(self):
         cases = (("I need an income certificate in Karnataka", "official portal for the state"),
                  ("I need an income certificate outside Maharashtra", "official portal for the state"),
@@ -661,7 +683,7 @@ class QueryApiTests(QueryFixture):
             self.assertEqual(status.status_code, 200)
             self.assertFalse(status.json()["configured"])
             self.assertEqual({service["id"] for service in status.json()["services"]},
-                             {"mh-income-certificate", "mh-mahadbt-scholarship", "central-pm-kisan"})
+                             {"mh-income-certificate", "mh-mahadbt-scholarship", "central-pm-kisan", "mh-caste-certificate"})
             response = client.post("/query", json={"message": "Income certificate"})
             self.assertEqual(response.status_code, 503)
             self.assertEqual(response.json()["detail"]["code"], "setup_required")

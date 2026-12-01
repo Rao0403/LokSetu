@@ -163,6 +163,32 @@ class CaseTests(unittest.TestCase):
             self.assertEqual(client.get(path + "/packet").status_code, 409)
             self.assertIsNotNone(client.get("/cases").json()["cases"][0]["notice"])
 
+    def test_caste_certificate_uses_scoped_alternatives_and_requires_official_verification(self):
+        created = self.client.post("/cases", json={"service_id": "mh-caste-certificate", "goal": "Prepare my Maharashtra certificate"}).json()
+        case = created["case"]
+        headers, path = {"X-Case-Token": created["access_token"]}, "/cases/" + case["id"]
+        self.assertEqual(case["eligibility"]["status"], "not_assessed")
+        requirements = case["readiness"]["requirements"]
+        self.assertEqual([item["id"] for item in requirements], ["identity", "address", "supporting"])
+        self.assertTrue(all(item["evidence"]["source_id"] == "maharashtra-caste-portal" for item in requirements))
+        self.assertEqual(self.client.put(path + "/documents", headers=headers, json={
+            "expected_revision": case["revision"], "document_type": "tahsildar_income_certificate", "available": True}).status_code, 422)
+        for document in ("passport", "electricity_bill", "school_leaving_certificate"):
+            case = self.client.put(path + "/documents", headers=headers, json={
+                "expected_revision": case["revision"], "document_type": document, "available": True}).json()
+        self.assertEqual(case["readiness"]["status"], "listed_items_reported")
+        self.assertFalse(case["readiness"]["ready_for_submission"])
+        self.assertEqual(case["preparation"]["handoff"]["links"][0]["url"].split("=")[-1], "1289")
+        case = self.client.put(path + "/draft", headers=headers, json={"expected_revision": case["revision"],
+            "fields": {"document_preparation_step": "Compare proofs with the portal"}}).json()
+        reviewed = self.client.post(path + "/draft/review", headers=headers, json={
+            "expected_revision": case["revision"], "expected_input_sha256": case["preparation"]["input_sha256"], "confirmed": True}).json()
+        self.assertTrue(reviewed["preparation"]["review_valid"])
+        self.evidence.record_check("maharashtra-caste-portal", error="Synthetic withdrawal")
+        refreshed = self.client.get(path, headers=headers).json()
+        self.assertTrue(all(item["status"] == "needs_evidence_review" for item in refreshed["readiness"]["requirements"]))
+        self.assertEqual(self.client.get(path + "/packet", headers=headers).status_code, 409)
+
     def test_role_and_auth_validation_do_not_expose_citizen_records_or_passwords(self):
         app, accounts = self.account_app()
         password = "made-up-admin-passphrase"

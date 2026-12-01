@@ -79,15 +79,25 @@
     },
     {
       "source_id": "mumbai-caste",
-      "verified_at": "2026-11-03T18:06:00+00:00",
+      "verified_at": "2026-12-01T18:36:00+00:00",
       "content_language": "en",
       "sections": [
         {
-          "section": "District service guidance",
-          "text": "Mumbai City's Marathi FAQ identifies the Revenue Department's tehsildar, SDO or collectorate as issuing authorities. It directs applicants to revenue offices and service centres. A parent's or relative's caste certificate is listed where available. The certificate supports purposes such as education, employment and reserved benefits."
+          "section": "Certificate and validity",
+          "text": "Mumbai City distinguishes the Revenue Department's caste certificate from caste validity issued through a scrutiny committee. If an institution asks for caste validity, confirm that separate process with the institution."
         }
       ],
-      "verification_scope": "Independently worded English factual note from district FAQ. No original page snapshot retained. Statewide documentary sufficiency and statutory timelines require governing rules."
+      "verification_scope": "Independently worded English summary of the district FAQ's distinction between the two services. No district document rule, fee, delivery timeline or individual eligibility is established."
+    },
+    {
+      "source_id": "maharashtra-caste-portal",
+      "verified_at": "2026-12-01T18:36:00+00:00",
+      "content_language": "en",
+      "sections": [
+        {"section": "Service and application route", "text": "Aaple Sarkar lists the Maharashtra Revenue Department's caste certificate as a separate online service. The public caste certificate page is the starting point for checking the application requirements."},
+        {"section": "Selected document alternatives", "text": "The Maharashtra service page lists separate groups for identity, address and other supporting documents, with a choice within each group. Examples include a passport or government or semi-government identity card, a voter ID card or electricity bill for address, and an affidavit, school leaving certificate or relative's caste certificate among the supporting options. Check the full list and document suitability for your application with the Revenue Department."}
+      ],
+      "verification_scope": "Assisted review of the public Aaple Sarkar caste certificate page. The note describes selected options, not every accepted document, the signed-in application form, statutory eligibility, fees or delivery timing."
     },
     {
       "source_id": "maharashtra-sc-scholarship",

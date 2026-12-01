@@ -69,17 +69,6 @@
     },
     {
       "schema_version": "1.0",
-      "id": "section2-mumbai-caste-a777131948e4",
-      "document_id": "mumbai-caste.a777131948e4c0b5c11ed275e7f514e0399adae3d04b44da11e74d5822261a0e",
-      "content_sha256": "a777131948e4c0b5c11ed275e7f514e0399adae3d04b44da11e74d5822261a0e",
-      "decision": "approved",
-      "reviewer": "codex-assisted-source-review",
-      "review_method": "assisted",
-      "notes": "Source checked on 2026-11-03. Approve only the independently worded factual note with its verification limits; no full-document reuse permission, deadline, or individual eligibility determination is asserted. Independently worded English factual note from district FAQ. No original page snapshot retained. Statewide documentary sufficiency and statutory timelines require governing rules.",
-      "reviewed_at": "2026-11-03T18:09:29+00:00"
-    },
-    {
-      "schema_version": "1.0",
       "id": "stage1-maharashtra-sc-scholarship-9f0ac7d2b1cc",
       "document_id": "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a",
       "content_sha256": "9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a",
@@ -154,6 +143,28 @@
       "review_method": "assisted",
       "notes": "MahaDBT 1.0 public notice. Rechecked the route for 2026-27 fresh and renewal applications. Access to MahaDBT 2.0 timed out, so this review establishes neither a complete checklist nor live opening and deadline information.",
       "reviewed_at": "2026-11-30T19:17:48.163211Z"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "stage5-mumbai-caste-17279e7935f8",
+      "document_id": "mumbai-caste.17279e7935f8b8ad727d9b6238b14383e9e4cee7e427df588d07bfa0bb223f56",
+      "content_sha256": "17279e7935f8b8ad727d9b6238b14383e9e4cee7e427df588d07bfa0bb223f56",
+      "decision": "approved",
+      "reviewer": "codex-assisted-source-review",
+      "review_method": "assisted",
+      "notes": "Independently worded English summary of the district FAQ's distinction between the two services. No district document rule, fee, delivery timeline or individual eligibility is established.",
+      "reviewed_at": "2026-12-01T18:38:21+00:00"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "stage5-maharashtra-caste-portal-49c7947f6b18",
+      "document_id": "maharashtra-caste-portal.49c7947f6b18b5c8f78c3d549fd23b35d14524b7c3408474a983b7936fc4ce0f",
+      "content_sha256": "49c7947f6b18b5c8f78c3d549fd23b35d14524b7c3408474a983b7936fc4ce0f",
+      "decision": "approved",
+      "reviewer": "codex-assisted-source-review",
+      "review_method": "assisted",
+      "notes": "Assisted review of the public Aaple Sarkar caste certificate page. The note describes selected options, not every accepted document, the signed-in application form, statutory eligibility, fees or delivery timing.",
+      "reviewed_at": "2026-12-01T18:38:21+00:00"
     }
   ]
 }

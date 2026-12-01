@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "version": "1.2.0",
-  "reviewed_on": "2026-12-01",
+  "version": "1.3.0",
+  "reviewed_on": "2026-12-02",
   "sources": [
     {
       "schema_version": "1.0",
@@ -162,6 +162,21 @@
       "reuse_allowed": false,
       "policy_notes": "Reproduction requires prior email permission; none obtained. Automated download and republication disabled. Only independently worded, source-checked factual research notes are stored.",
       "scope_notes": "District FAQ; no statutory deadline or complete statewide checklist inferred."
+    },
+    {
+      "id": "maharashtra-caste-portal",
+      "title": "Aaple Sarkar caste certificate service",
+      "url": "https://aaplesarkar.mahaonline.gov.in/en/Login/Certificate_Documents?ServiceId=1289",
+      "publisher": "Revenue Department, Government of Maharashtra",
+      "service_ids": ["mh-caste-certificate"],
+      "jurisdiction": "state",
+      "state": "Maharashtra",
+      "allowed_hosts": ["aaplesarkar.mahaonline.gov.in"],
+      "access_mode": "manual_review",
+      "factual_notes_allowed": true,
+      "refresh_hours": 168,
+      "policy_notes": "Store independently worded notes after manual review of the public service page. Automated retrieval is disabled for this entry.",
+      "scope_notes": "Public service identity and selected documentary alternatives. Fees, processing times, signed-in application fields and individual sufficiency are outside this review."
     },
     {
       "schema_version": "1.0",

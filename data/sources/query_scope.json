@@ -100,6 +100,24 @@
       "supported_topics": ["Scheme scope", "Published landholding condition", "Benefit-release verification", "Official registration and status routes"],
       "limitations": ["The landholding check covers one published condition. Exclusions and individual eligibility require official verification.", "The complete registration form, local documents, live status and payment dates are outside reviewed coverage."],
       "handoff_urls": ["https://pmkisan.gov.in/"]
+    },
+    {
+      "id": "mh-caste-certificate",
+      "title": "Maharashtra Caste Certificate",
+      "state": "Maharashtra",
+      "discovery": {
+        "department": "Revenue Department, Government of Maharashtra",
+        "phrases": ["caste certificate", "caste proof", "jati praman patra", "jat pramanpatra", "जात प्रमाणपत्र"],
+        "exclude_phrases": ["apply for caste validity", "apply for a caste validity certificate", "get a caste validity certificate", "apply for caste certificate validity", "जात वैधता प्रमाणपत्र"],
+        "reason": "Your goal mentions applying for a Maharashtra caste certificate or preparing proof for it.",
+        "source_id": "maharashtra-caste-portal",
+        "section": "Service and application route"
+      },
+      "aliases": ["caste certificate", "caste proof", "jati praman patra", "caste validity distinction"],
+      "source_ids": ["maharashtra-caste-portal", "mumbai-caste"],
+      "supported_topics": ["Certificate application route", "Selected identity, address and supporting document alternatives", "Distinction from caste validity"],
+      "limitations": ["The Revenue Department determines individual eligibility and documentary sufficiency.", "The signed-in form, fees and timelines are outside reviewed coverage. Caste validity uses a separate process."],
+      "handoff_urls": ["https://aaplesarkar.mahaonline.gov.in/en/Login/Certificate_Documents?ServiceId=1289"]
     }
   ]
 }

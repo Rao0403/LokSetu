@@ -17,7 +17,7 @@ The v1 scope covers central Indian services/schemes plus Maharashtra and Karnata
 
 ## Target Product And Research Plan
 
-The first screen provides read-only query assistance for Maharashtra income certificates, the SC/Navbouddha post-matric scholarship, and PM-KISAN. It uses OpenAI Responses function calling, OpenAI embeddings and Qdrant over current approved evidence. Configure `OPENAI_API_KEY` locally using `.env.example`. The deterministic application simulation remains available as a separate view. [Service coverage](docs/service-coverage.md) · [Query setup](docs/query-journey.md)
+The first screen provides read-only query assistance for Maharashtra income and caste certificates, the SC/Navbouddha post-matric scholarship, and PM-KISAN. It uses OpenAI Responses function calling, OpenAI embeddings and Qdrant over current approved evidence. Configure `OPENAI_API_KEY` locally using `.env.example`. The deterministic application simulation remains available as a separate view. [Service coverage](docs/service-coverage.md) · [Query setup](docs/query-journey.md)
 
 The **My cases** tab adds a [connected citizen journey](docs/connected-journey.md): persistent confirmed facts and evidence, versioned partial eligibility assessments, district-specific document preparation, linked prerequisite cases, resumable preparation sheets, policy-change impact and provenance-labeled tracking. Case preparation works without an OpenAI key. Official requirements remain subject to the documented evidence limits; real government submission and approved tracking are not configured. Use fictional personal information while testing the prototype.
 

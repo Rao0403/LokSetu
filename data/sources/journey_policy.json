@@ -1,12 +1,13 @@
 {
   "schema_version": "1.1",
-  "version": "2026-12-01.2",
+  "version": "2026-12-02.1",
   "review_scope": "Assisted review of published partial conditions. Scholarship year-specific rules and complete PM-KISAN exclusions require official verification.",
   "assessment_scopes": {
     "mh-mahadbt-scholarship": {"jurisdiction": "Maharashtra", "academic_year_bases": {}},
     "central-pm-kisan": {"jurisdiction": "India", "academic_year_bases": {}, "scheme_period_basis": "pm_kisan_period", "scheme_period": "2026-27 to 2030-31"}
   },
   "bases": {
+    "caste_portal_checklist": {"source_id": "maharashtra-caste-portal", "section": "Selected document alternatives", "text_sha256": "1de3c0e7712c171715c6904a8bcb5925b88a33d8f0001f2e5912045bb1a6ef63"},
     "pm_kisan_period": {"source_id": "pib-pm-kisan", "section": "Benefit and scope", "text_sha256": "4f676125ae3064fb7ad7f422f363bb5252e639b538a082543894df3a16f634b5"},
     "pm_kisan_land": {"source_id": "pib-pm-kisan-verification", "section": "Cultivable land condition", "text_sha256": "77fa427e557027a68ea2e759ba854333bd395b8808997135fb7f9c1960b10a60"},
     "pm_kisan_verification": {"source_id": "pib-pm-kisan-verification", "section": "Benefit release checks", "text_sha256": "45ff78c4215c69faa18dfa32c8534a955f113fe2a19bb48bd9993cf2fff32d8b"},

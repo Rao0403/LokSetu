@@ -8,7 +8,7 @@
 
 `review_decisions.json` records explicit hash-bound assisted review decisions. The reviewer is Codex; no independent human, legal or department approval is claimed. Human review is supported by the same contract.
 
-`published_evidence.json` and its manifest contain 14 approved factual notes covering ten catalog service IDs. Three services are enabled in `query_scope.json`. The Stage 5 expansion adds PM-KISAN with a rechecked Cabinet release and a source note on verification and registration. NSP coverage in the archive is specifically PM-USP CSSS. MahaDBT coverage is specifically the SC/Navbouddha post-matric scholarship. See the [active service coverage](../../docs/service-coverage.md).
+`published_evidence.json` and its manifest contain 15 approved factual notes covering ten catalog service IDs. Four services are enabled in `query_scope.json`. The Stage 5 expansion adds PM-KISAN and the Maharashtra caste certificate. NSP coverage in the archive is specifically PM-USP CSSS. MahaDBT coverage is specifically the SC/Navbouddha post-matric scholarship. See the [active service coverage](../../docs/service-coverage.md).
 
 Coverage is not evidence completeness. In particular, the Karnataka certificate note establishes service identity only, Gruha Lakshmi exclusions remain unverified, and current application windows are not established by these notes. Source scope limitations must accompany any later RAG answer. Eligibility rules remain a later, separate reviewed artifact.
 

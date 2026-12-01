@@ -114,8 +114,8 @@ export default function QueryWorkspace({ onOpenSimulation }) {
   const selectedService = services.find((service) => service.id === selected);
   const visibleServices = selectedService ? [selectedService] : services;
   const answerHandoffs = response?.preferred_handoff_url ? [response.preferred_handoff_url] : response?.handoff_urls;
-  const fallbackServices = selectedService && response?.preferred_handoff_url
-    ? [{ ...selectedService, handoff_urls: answerHandoffs }]
+  const fallbackServices = selectedService && response?.selected_service?.id === selectedService.id && answerHandoffs
+    ? (answerHandoffs.length ? [{ ...selectedService, handoff_urls: answerHandoffs }] : [])
     : visibleServices;
   const available = visibleServices.some((service) => service.evidence_count > 0);
   const searchReady = configured && available && indexStatus === "ready";
