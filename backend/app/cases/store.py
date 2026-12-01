@@ -132,8 +132,55 @@ class CaseStore:
     def events(self, case_id: str, token: CaseAccess) -> list[dict]:
         with self.database.session() as connection:
             self._read(connection, case_id, token)
-            rows = connection.execute("SELECT revision, kind, details, created_at FROM citizen_case_events WHERE case_id = ? ORDER BY id DESC LIMIT 60", (case_id,)).fetchall()
+            return self._events(connection, case_id, limit=60)
+
+    @staticmethod
+    def _events(connection, case_id, *, limit: int = -1) -> list[dict]:
+        rows = connection.execute("""SELECT revision, kind, details, created_at FROM citizen_case_events
+                                     WHERE case_id = ? ORDER BY id DESC LIMIT ?""", (case_id, limit)).fetchall()
         return [{**dict(row), "details": json.loads(row["details"])} for row in reversed(rows)]
+
+    def export(self, case_id: str, owner: Account) -> dict:
+        from app.cases.tracking_authority import TrackingAuthority
+
+        with self.database.session() as connection:
+            connection.execute("BEGIN")
+            case = self._read(connection, case_id, owner)
+            events = self._events(connection, case_id)
+            permissions = TrackingAuthority.history(connection, case_id)
+        fields = ("id", "service_id", "goal", "revision", "created_at", "updated_at", "facts", "evidence",
+                  "queries", "documents", "links", "draft", "assessments", "tracking", "impact_reviews")
+        return {key: case[key] for key in fields} | {"events": events, "data_access": permissions}
+
+    def delete(self, case_id: str, owner: Account, expected_revision: int):
+        with self.database.session() as connection:
+            connection.execute("PRAGMA secure_delete = ON")
+            connection.execute("BEGIN IMMEDIATE")
+            case = self._read(connection, case_id, owner)
+            if case["revision"] != expected_revision:
+                raise CaseConflict("This case changed. Refresh it before deleting it.")
+            parents = connection.execute(
+                """SELECT payload FROM citizen_cases
+                   WHERE EXISTS (SELECT 1 FROM json_each(payload, '$.links')
+                                 WHERE json_extract(value, '$.case_id') = ?)""", (case_id,)).fetchall()
+            for row in parents:
+                parent = json.loads(row["payload"])
+                parent["links"] = [link for link in parent["links"] if link["case_id"] != case_id]
+                parent["revision"] += 1
+                parent["updated_at"] = utc_now()
+                if parent["draft"]:
+                    parent["draft"]["reviewed_revision"] = None
+                connection.execute("UPDATE citizen_cases SET revision = ?, payload = ? WHERE id = ?",
+                                   (parent["revision"], json.dumps(parent, ensure_ascii=False), parent["id"]))
+                self._event(connection, parent, "linked_case_removed", {})
+            connection.execute("UPDATE citizen_case_events SET details = '{}' WHERE json_extract(details, '$.child_case_id') = ?", (case_id,))
+            connection.execute("DELETE FROM citizen_case_events WHERE case_id = ?", (case_id,))
+            connection.execute("DELETE FROM case_tracking_authorizations WHERE case_id = ?", (case_id,))
+            connection.execute("DELETE FROM case_tracking_consents WHERE case_id = ?", (case_id,))
+            connection.execute("DELETE FROM audit_events WHERE session_id = ?", (case["query_session_id"],))
+            if connection.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'query_turns'").fetchone():
+                connection.execute("DELETE FROM query_turns WHERE session_id = ?", (case["query_session_id"],))
+            connection.execute("DELETE FROM citizen_cases WHERE id = ?", (case_id,))
 
     def create_income_prerequisite(self, parent_id: str, parent_token: CaseAccess, revision: int, policy_baseline=None) -> tuple[dict, dict, str | None]:
         """Create and link both records in one transaction; never retain the child token."""

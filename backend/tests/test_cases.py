@@ -21,6 +21,7 @@ from app.cases.models import CreateCase, DraftUpdate, FactUpdate
 from app.cases.service import CaseService
 from app.cases.store import CaseNotFound, CaseStore
 from app.cases.tools import case_tools
+from app.cases.tracking import ProviderStatus, TrackingUnavailable
 from app.core.accounts import Accounts, COOKIE, Credentials, create_account_router
 from app.core.tool_executor import ToolRejected
 from app.db.sqlite import LokSetuStore
@@ -28,9 +29,10 @@ from app.evidence.models import now_utc
 from app.evidence.publication import DEFAULT_PUBLICATION, load_publication, seed_publication
 from app.evidence.registry import DEFAULT_REGISTRY, load_registry
 from app.evidence.store import EvidenceStore
-from app.llm.gateway import ModelReply, ProviderUnavailable, ScriptedGateway
+from app.llm.gateway import ModelReply, ProviderUnavailable, QuerySettings, ScriptedGateway
 from app.orchestrator.case_supervisor import plan_case
 from app.query.api import create_query_router
+from app.query.workflow import QueryWorkflow
 from app.retrieval.evidence import EvidenceCorpus, load_scope
 
 
@@ -102,8 +104,10 @@ class CaseTests(unittest.TestCase):
                 self.service.get(self.case["id"], self.token)
             self.assertEqual(other.post("/auth/register", json={"username": "citizen-other", "password": password}).status_code, 201)
             self.assertEqual(other.get("/cases").json()["cases"], [])
-            for suffix in ("", "/plan", "/packet"):
+            for suffix in ("", "/plan", "/packet", "/export"):
                 self.assertEqual(other.get(self.base + suffix, headers=self.headers).status_code, 404)
+            self.assertEqual(other.request("DELETE", self.base, json={"expected_revision": claimed.json()["revision"],
+                                                                     "confirmed": True}).status_code, 404)
             self.assertEqual(other.post(self.base + "/claim", headers=self.headers).status_code, 404)
             child = owner.post(self.base + "/prerequisites/income-certificate",
                                json={"expected_revision": claimed.json()["revision"]}).json()["prerequisite"]
@@ -137,6 +141,93 @@ class CaseTests(unittest.TestCase):
             self.assertEqual(client.get("/auth/admin/overview").json(), {"citizen_accounts": 0})
             self.assertEqual(client.get("/cases").status_code, 403)
             self.assertEqual(client.get(self.base, headers=self.headers).status_code, 403)
+
+    def test_case_export_and_deletion_remove_owned_data_and_prevent_late_writes(self):
+        app, _ = self.account_app()
+        QueryWorkflow(self.db, self.corpus, None, ScriptedGateway(deque()), QuerySettings())
+        with TestClient(app, base_url="http://localhost") as client:
+            client.post("/auth/register", json={"username": "privacy-owner", "password": "fictional-privacy-password"})
+            parent = client.post(self.base + "/claim", headers=self.headers).json()
+            result = client.post(self.base + "/prerequisites/income-certificate",
+                                 json={"expected_revision": parent["revision"]}).json()
+            child = result["prerequisite"]["case"]
+            child_path = "/cases/" + child["id"]
+            session_id = child["query_session_id"]
+            child = client.put(child_path + "/draft", json={"expected_revision": child["revision"],
+                                  "fields": {"applicant_name": "Fictional Citizen"}}).json()
+            self.db.log_audit(session_id, "query_started", {}, case_id=child["id"])
+            self.db.log_query_turn(session_id, "Test message", "Test answer", case_id=child["id"])
+            client.post("/query", json={"case_id": child["id"], "message": "Fictional question"})
+            exported = client.get(child_path + "/export").json()
+            self.assertEqual(exported["case"]["draft"]["fields"]["applicant_name"], "Fictional Citizen")
+            self.assertEqual(exported["case"]["queries"][0]["question"], "Fictional question")
+            self.assertNotIn("query_session_id", exported["case"])
+            revision = exported["case"]["revision"]
+            self.assertEqual(client.request("DELETE", child_path, json={"expected_revision": revision, "confirmed": False}).status_code, 422)
+            self.assertEqual(client.request("DELETE", child_path, json={"expected_revision": revision, "confirmed": 1}).status_code, 422)
+            self.assertEqual(client.request("DELETE", child_path, json={"expected_revision": revision - 1, "confirmed": True}).status_code, 409)
+            self.assertEqual(client.request("DELETE", child_path, json={"expected_revision": revision, "confirmed": True}).json(), {"deleted": True})
+            self.assertEqual(client.get(child_path + "/export").status_code, 404)
+            self.assertEqual(client.get(child_path + "/packet").status_code, 404)
+            remaining = client.get(self.base).json()
+            self.assertEqual(remaining["links"], [])
+            self.assertEqual(remaining["events"][-1]["kind"], "linked_case_removed")
+            self.assertNotIn(child["id"], repr(remaining))
+            self.db.log_query_turn(session_id, "Late message", "Late answer", case_id=child["id"])
+            self.db.log_audit(session_id, "late_audit", {}, case_id=child["id"])
+            with self.db.session() as connection:
+                self.assertIsNone(connection.execute("SELECT 1 FROM query_turns WHERE session_id = ?", (session_id,)).fetchone())
+                self.assertIsNone(connection.execute("SELECT 1 FROM audit_events WHERE session_id = ?", (session_id,)).fetchone())
+                self.assertIsNone(connection.execute("SELECT 1 FROM citizen_case_events WHERE case_id = ?", (child["id"],)).fetchone())
+
+    def test_tracking_consent_is_separate_from_single_use_status_authorization(self):
+        app, _ = self.account_app()
+        provider = SimpleNamespace(available=True, provider_id="fixture-one", provider_name="Fictional test provider",
+                                   track=Mock(return_value=ProviderStatus(status="under_review", observed_at="2026-01-01T00:00:00+00:00")))
+        self.service.approved_tracking = provider
+        with TestClient(app, base_url="http://localhost") as client:
+            client.post("/auth/register", json={"username": "tracking-owner", "password": "fictional-tracking-passphrase"})
+            case = client.post("/cases", json={"service_id": "mh-income-certificate", "goal": "Test tracking"}).json()["case"]
+            path = f"/cases/{case['id']}/tracking"
+            payload = {"expected_revision": case["revision"], "reference": "TEST-REFERENCE", "confirmed": True}
+            check = {**payload, "mode": "approved_api"}
+            self.assertEqual(client.post(path + "/refresh", json=check).status_code, 403)
+            first = client.post(path + "/consents", json=payload).json()["consent"]
+            self.assertEqual(client.post(path + "/consents", json=payload).json()["consent"]["id"], first["id"])
+            self.assertEqual(client.post(path + "/refresh", json=check).status_code, 403)
+            consent = {**payload, "consent_id": first["id"]}
+            provider.provider_id = "fixture-replaced"
+            self.assertEqual(client.post(path + "/authorizations", json=consent).status_code, 403)
+            provider.provider_id = "fixture-one"
+            self.assertEqual(client.post(path + "/authorizations", json={**consent, "reference": "OTHER"}).status_code, 403)
+            expiring = client.post(path + "/authorizations", json=consent).json()
+            with patch("app.cases.tracking_authority.time", return_value=expiring["expires_at"] + 1):
+                self.assertEqual(client.post(path + "/refresh", json={**check, "authorization_id": expiring["id"]}).status_code, 403)
+            old = client.post(path + "/authorizations", json=consent).json()["id"]
+            self.assertEqual(client.delete(path + "/consents/" + first["id"]).status_code, 200)
+            self.assertEqual(client.post(path + "/refresh", json={**check, "authorization_id": old}).status_code, 403)
+            provider.track.assert_not_called()
+
+            current = client.post(path + "/consents", json=payload).json()["consent"]
+            permitted = {**payload, "consent_id": current["id"]}
+            authorization = client.post(path + "/authorizations", json=permitted).json()["id"]
+            reference_check = {**check, "authorization_id": authorization}
+            self.assertEqual(client.post(path + "/refresh", json={**reference_check, "reference": "OTHER"}).status_code, 403)
+            provider.track.side_effect = TrackingUnavailable("Fictional provider outage")
+            self.assertEqual(client.post(path + "/refresh", json=reference_check).status_code, 503)
+            self.assertEqual(client.post(path + "/refresh", json=reference_check).status_code, 403)
+            provider.track.assert_called_once()
+            provider.track.side_effect = None
+            fresh = client.post(path + "/authorizations", json=permitted).json()["id"]
+            response = client.post(path + "/refresh", json={**check, "authorization_id": fresh})
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(provider.track.call_count, 2)
+            self.assertEqual(response.json()["tracking_view"]["lanes"]["approved_api"]["latest"]["status"], "under_review")
+            self.assertEqual(client.post(path + "/refresh", json={**check, "authorization_id": fresh}).status_code, 409)
+            export = client.get(f"/cases/{case['id']}/export").json()["case"]["data_access"]
+            self.assertTrue(export["consents"][0]["revoked_at"] is None)
+            self.assertTrue(any(item["consumed_at"] is not None for item in export["authorizations"]))
+            self.assertNotIn("TEST-REFERENCE", repr(export))
 
     def test_guided_suggestion_survives_reload_and_needs_explicit_confirmation(self):
         response = self.propose("resident_state", "I live in Karnataka")

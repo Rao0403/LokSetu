@@ -6,6 +6,7 @@ import threading
 from fastapi import APIRouter, Header, HTTPException, Request, Response
 
 from app.cases.policy import confirmed
+from app.cases.store import CaseNotFound
 from app.core.accounts import Accounts
 from app.db.sqlite import LokSetuStore
 from app.evidence.registry import load_registry
@@ -89,7 +90,6 @@ def create_query_router(runtime: QueryRuntime, case_service=None, *, accounts: A
         owner = accounts.require(http_request) if accounts else None
         access = owner or x_case_token
         if request.case_id:
-            from app.cases.store import CaseNotFound
             try:
                 case = case_service.store.get(request.case_id, access) if case_service else None
                 if case is None:
@@ -121,7 +121,10 @@ def create_query_router(runtime: QueryRuntime, case_service=None, *, accounts: A
             request = request.model_copy(update={"session_id": accounts.query_session(owner, None)})
         result = workflow.run(request, case_district=case_district)
         if request.case_id:
-            result["case"] = case_service.record_query(request.case_id, access, request.message, result)
+            try:
+                result["case"] = case_service.record_query(request.case_id, access, request.message, result)
+            except CaseNotFound:
+                raise HTTPException(404, "Case not found or access key is invalid") from None
         return result
 
     return router

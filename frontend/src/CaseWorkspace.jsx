@@ -6,8 +6,9 @@ import FactAssistance from "./FactAssistance.jsx";
 import CasePlan from "./CasePlan.jsx";
 import PreparationPanel from "./PreparationPanel.jsx";
 import TrackingPanel from "./TrackingPanel.jsx";
+import CasePrivacyPanel from "./CasePrivacyPanel.jsx";
 
-export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuery, onBusy }) {
+export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuery, onBusy, onDelete }) {
   const [saved, setSaved] = useState([]);
   const [legacy, setLegacy] = useState(readCaseAccess);
   const [meta, setMeta] = useState(null);
@@ -136,6 +137,10 @@ export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuer
         {active.assessments.length > 0 && <p>{active.assessments.length} assessment snapshot(s) saved. The displayed assessment uses current facts and evidence.</p>}
       </section>
       <details className="case-card"><summary>Case activity</summary><ol>{active.events?.map((item) => <li key={item.revision}>Revision {item.revision}: {item.kind.replaceAll("_", " ")} · {new Date(item.created_at).toLocaleString()}</li>)}</ol></details>
+      <CasePrivacyPanel key={`privacy-${active.id}`} active={active} access={access} busy={busy} perform={perform} onDeleted={async () => {
+        onDelete();
+        await refreshList();
+      }} />
     </>}
   </div>;
 }

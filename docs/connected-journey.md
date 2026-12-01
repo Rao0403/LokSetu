@@ -138,3 +138,15 @@ If this browser has older saved case keys, **My cases → Import cases saved in 
 The backend checks account ownership for case reads, plans, conversations, drafts, tracking, and preparation downloads. It stores salted scrypt password hashes and hashed, revocable session tokens. The local sign-in cookie is HttpOnly and SameSite Strict, and HTTPS uses a Secure cookie. Sessions expire after eight hours. [OWASP password storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) · [OWASP session management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)
 
 To provision an optional pilot administrator, run `python scripts/create_local_admin.py <username>` from a trusted interactive terminal using the same database configuration as the backend. Administrator sign-in exposes an aggregate citizen-account count. Citizen routes are role-restricted. Use the same host name for both frontend and backend on loopback so the sign-in cookie works across the local ports. Account recovery and deployed identity hardening are later work.
+
+## Stage 4 case data controls
+
+In a signed-in case, open **Export or delete this case**. **Export case data** downloads a private JSON copy of the case, with saved facts, drafts, messages and activity. The case owner can confirm permanent deletion from the same panel. The case, its conversation records and case activity are deleted from the local application database. Links to the deleted case are cleared. Separately saved cases have their own deletion controls.
+
+The local pilot retains saved cases until their owners delete them. Keep downloaded exports private. Production backup retention and account-wide deletion are separate from this local case action.
+
+## Stage 4 provider status permissions
+
+When an approved read-only provider is configured, **Application status and corrections** shows the destination, purpose, scope, service and exact application reference before sending a status lookup. The citizen grants 30 minutes of data-access consent and separately authorizes one specific lookup. The authorization is tied to the case revision, provider and reviewed reference, expires within five minutes and is consumed before dispatch. Changing the case or request requires fresh review. A failed lookup takes a new authorization to try again. Consent can be revoked from its case history.
+
+The pilot currently has no government provider credentials. Status entered by the citizen, local simulation and approved-provider observations remain separate in the case. The approved path is verified locally with a fictional adapter, including changed references, changed provider identity, expiration, revocation and a provider outage.

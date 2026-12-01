@@ -33,6 +33,7 @@ class TrackingUnavailable(Exception):
 class GovernmentTrackingAdapter(Protocol):
     """Implement only for a provider-approved, authenticated read-only integration."""
     available: bool
+    provider_id: str
     provider_name: str
 
     def track(self, *, service_id: str, reference: str, timeout: float) -> ProviderStatus: ...
@@ -40,6 +41,7 @@ class GovernmentTrackingAdapter(Protocol):
 
 class UnavailableGovernmentTracking:
     available = False
+    provider_id = "unavailable"
     provider_name = "No approved government integration configured"
 
     def track(self, **kwargs):

@@ -101,6 +101,13 @@ class DraftUpdate(RevisionRequest):
 class ReviewDraft(RevisionRequest):
     confirmed: Literal[True]
 
+    @field_validator("confirmed", mode="before")
+    @classmethod
+    def require_explicit_confirmation(cls, value):
+        if value is not True:
+            raise ValueError("Explicit confirmation is required")
+        return value
+
 
 class ReviewPreparation(ReviewDraft):
     expected_input_sha256: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
@@ -115,14 +122,23 @@ class ReportStatus(RevisionRequest):
     _time = field_validator("observed_at")(validate_observed_at)
 
 
-class RefreshTracking(RevisionRequest):
+class TrackingConsentRequest(ReviewDraft):
+    reference: str = Field(min_length=1, max_length=100, pattern=r"^[A-Za-z0-9/_ -]+$")
+
+
+class TrackingAuthorizationRequest(TrackingConsentRequest):
+    consent_id: str = Field(pattern=r"^consent-[a-f0-9]{32}$")
+
+
+class RefreshTracking(ReviewDraft):
     mode: Literal["simulated", "approved_api"]
     reference: str | None = Field(default=None, min_length=1, max_length=100, pattern=r"^[A-Za-z0-9/_ -]+$")
-    confirmed: Literal[True]
+    authorization_id: str | None = Field(default=None, pattern=r"^authz-[a-f0-9]{32}$")
 
 
 class SimulatedTrackingAction(RefreshTracking):
     mode: Literal["simulated"]
+    authorization_id: None = None
 
 
 class ApprovedTrackingAction(RefreshTracking):

@@ -110,7 +110,7 @@ class QueryWorkflow:
         def event(event_type: str, **payload):
             record = {"sequence": len(events) + 1, "event_type": event_type, "elapsed_ms": round((time.monotonic() - started) * 1000, 2), "payload": {"request_id": request_id, **payload}}
             events.append(record)
-            self.database.log_audit(session_id, "query_" + event_type, record["payload"])
+            self.database.log_audit(session_id, "query_" + event_type, record["payload"], case_id=request.case_id)
 
         message = redact(request.message.strip())
         selected = request.selected_service_id
@@ -281,8 +281,7 @@ class QueryWorkflow:
         usage["tool_calls"] = tools.executor.calls
         usage["embedding_tokens"] = tools.embedding_tokens
         event("completed", status=answer.status, latency_ms=round((time.monotonic() - started) * 1000, 2))
-        with self.database.session() as connection:
-            connection.execute("INSERT INTO query_turns(session_id, user_text, assistant_text) VALUES (?, ?, ?)", (session_id, message, text))
+        self.database.log_query_turn(session_id, message, text, case_id=request.case_id)
         service = self.corpus.services.get(answer.service_id or "")
         return {"session_id": session_id, "request_id": request_id, "runtime_mode": "openai_tools",
                 "status": answer.status, "answer": text, "selected_service": service.model_dump() if service else None,

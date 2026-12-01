@@ -194,6 +194,20 @@ try {
   await page.getByLabel("Password", { exact: true }).fill("fictional-smoke-passphrase");
   await page.getByRole("region", { name: "Sign in to LokSetu" }).getByRole("button", { name: "Sign in", exact: true }).click();
   await page.getByRole("button", { name: /^Case 1/ }).waitFor();
+  await page.getByRole("button", { name: /^Case 2/ }).click();
+  await page.getByText("Export or delete this case", { exact: true }).click();
+  const [exported] = await Promise.all([
+    page.waitForEvent("download"), page.getByRole("button", { name: "Export case data" }).click(),
+  ]);
+  const caseExport = JSON.parse(await readFile(await exported.path(), "utf-8"));
+  assert.equal(caseExport.format, "loksetu-case-export-v1");
+  assert.equal(caseExport.case.facts.district.value, "Satara");
+  assert.equal(await page.getByRole("button", { name: "Delete case", exact: true }).isDisabled(), true);
+  await page.getByLabel("I confirm permanent deletion of this case.").check();
+  await page.getByRole("button", { name: "Delete case", exact: true }).click();
+  await page.getByRole("button", { name: /^Case 2/ }).waitFor({ state: "hidden" });
+  await page.getByRole("button", { name: /^Case 1/ }).click();
+  await page.getByRole("button", { name: "Create linked income-certificate case" }).waitFor();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
   assert.deepEqual(errors, []);
   console.log("Connected journey passed on desktop and mobile with no live model calls.");

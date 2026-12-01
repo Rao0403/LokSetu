@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { caseRequest } from "./api.js";
+import { caseRequest, downloadJson } from "./api.js";
 
 export default function PreparationPanel({ active, access, busy, perform, onUpdate }) {
   const preparation = active.preparation;
@@ -25,9 +25,7 @@ export default function PreparationPanel({ active, access, busy, perform, onUpda
 
   async function download() {
     const packet = await caseRequest(access, "/packet");
-    const url = URL.createObjectURL(new Blob([JSON.stringify(packet, null, 2)], { type: "application/json" }));
-    const link = document.createElement("a"); link.href = url; link.download = `LokSetu-${active.id.slice(-6)}-preparation.json`;
-    document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadJson(packet, `LokSetu-${active.id.slice(-6)}-preparation.json`);
   }
 
   return <section className="case-card" id="application-preparation" tabIndex={-1} aria-labelledby="preparation-title"><h3 id="preparation-title">Application preparation</h3><p>{preparation.scope}</p>

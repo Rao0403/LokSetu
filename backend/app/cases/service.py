@@ -6,12 +6,13 @@ from pydantic import ValidationError
 
 from app.cases.fact_assistance import FactExtractor, local_fact, next_fact_question
 from app.cases.impact import assess_impact, capture_policy
-from app.cases.models import CreateCase, DocumentUpdate, DraftUpdate, FactDecision, FactProposalRequest, FactUpdate, RefreshTracking, ReportStatus
+from app.cases.models import CreateCase, DocumentUpdate, DraftUpdate, FactDecision, FactProposalRequest, FactUpdate, RefreshTracking, ReportStatus, TrackingAuthorizationRequest, TrackingConsentRequest
 from app.cases.policy import assess_eligibility, load_policy
 from app.cases.preparation import preparation_handoff, preparation_view, validate_changes
 from app.cases.readiness import DOCUMENTS, assess_readiness
 from app.cases.store import CaseAccess, CaseConflict, CaseStore
 from app.cases.tracking import ProviderStatus, SimulatedCaseTracking, TrackingUnavailable, UnavailableGovernmentTracking, append_observation, status_actions, tracking_view
+from app.cases.tracking_authority import PURPOSE, SCOPE, TrackingAuthority
 from app.core.accounts import Account
 from app.db.sqlite import utc_now
 from app.llm.gateway import ProviderUnavailable
@@ -26,6 +27,7 @@ class CaseService:
         self.policy_loader = policy_loader
         self.approved_tracking = approved_tracking or UnavailableGovernmentTracking()
         self.simulated_tracking = SimulatedCaseTracking()
+        self.tracking_authority = TrackingAuthority(store)
         self.fact_extractor = fact_extractor
 
     def create(self, request: CreateCase, owner: Account | None = None) -> dict:
@@ -80,10 +82,17 @@ class CaseService:
             actions.append("Review the current preparation sheet and unresolved official requirements.")
         public_case = {**case}
         pending = public_case.pop("pending_fact", None)
+        tracking = tracking_view(case, self.approved_tracking)
+        if isinstance(token, Account):
+            tracking["approved_api_available"] = tracking["approved_api_available"] and bool(getattr(self.approved_tracking, "provider_id", None))
+            tracking["data_access"] = self.tracking_authority.list(case["id"], token)
+            if tracking["approved_api_available"]:
+                tracking["approved_request"] = {"destination": self.approved_tracking.provider_name, "purpose": PURPOSE,
+                                                "scope": SCOPE, "service_id": case["service_id"]}
         return {**public_case, "evidence": evidence, "service_title": service.title, "eligibility": eligibility, "readiness": readiness, "preparation": preparation,
                 "fact_assistance": {"question": None if pending else next_fact_question(case, policy), "proposal": pending,
                                     "model_available": self.fact_extractor is not None},
-                "policy_impact": impact, "tracking_view": tracking_view(case, self.approved_tracking),
+                "policy_impact": impact, "tracking_view": tracking,
                 "events": self.store.events(case["id"], token) if token else [],
                 "limitations": service.limitations, "handoff_urls": service.handoff_urls,
                 "next_actions": actions or ["Review the service requirements and prepare your next step."]}
@@ -184,25 +193,48 @@ class CaseService:
                 "observed_at": request.observed_at, "recorded_at": utc_now()})
         return self.view(self.store.mutate(case_id, token, request.expected_revision, "tracking_status_reported", change), token)
 
+    def _approved_reference(self, case, reference, adapter, *, require_provider_id: bool):
+        if not adapter.available or (require_provider_id and not getattr(adapter, "provider_id", None)):
+            raise TrackingUnavailable("No approved government tracking integration is configured. Record your own status or use the local simulation.")
+        reference = (reference or "").strip()
+        if not reference:
+            raise ValueError("An official application reference is required")
+        self._check_reference(case, reference)
+        return reference
+
+    def grant_tracking_consent(self, case_id: str, actor: Account, request: TrackingConsentRequest) -> dict:
+        adapter = self.approved_tracking
+        reference = self._approved_reference(self.store.get(case_id, actor), request.reference, adapter, require_provider_id=True)
+        consent = self.tracking_authority.grant(case_id, actor, request.expected_revision, adapter, reference)
+        return {"consent": consent, "case": self.get(case_id, actor)}
+
+    def authorize_tracking(self, case_id: str, actor: Account, request: TrackingAuthorizationRequest) -> dict:
+        adapter = self.approved_tracking
+        reference = self._approved_reference(self.store.get(case_id, actor), request.reference, adapter, require_provider_id=True)
+        return self.tracking_authority.authorize(case_id, actor, request.expected_revision, adapter, reference, request.consent_id)
+
+    def revoke_tracking_consent(self, case_id: str, actor: Account, consent_id: str) -> dict:
+        self.tracking_authority.revoke(case_id, actor, consent_id)
+        return self.get(case_id, actor)
+
     def refresh_tracking(self, case_id: str, token: CaseAccess, request: RefreshTracking, *, timeout: float = 15) -> dict:
         case = self.store.get(case_id, token)
         if case["revision"] != request.expected_revision:
             raise CaseConflict("This case changed. Refresh it before saving again.")
         if request.mode == "approved_api":
-            if not self.approved_tracking.available:
-                raise TrackingUnavailable("No approved government tracking integration is configured. You can record a status from your official receipt or use the clearly labeled simulation.")
-            reference = (request.reference or "").strip()
-            if not reference:
-                raise ValueError("An official application reference is required")
-            self._check_reference(case, reference)
+            adapter = self.approved_tracking
+            reference = self._approved_reference(case, request.reference, adapter, require_provider_id=isinstance(token, Account))
+            if isinstance(token, Account):
+                self.tracking_authority.consume(case_id, token, request.expected_revision,
+                                                adapter, reference, request.authorization_id)
             try:
-                observed = ProviderStatus.model_validate(self.approved_tracking.track(
+                observed = ProviderStatus.model_validate(adapter.track(
                     service_id=case["service_id"], reference=reference, timeout=min(timeout, 15)))
             except TrackingUnavailable:
                 raise
             except Exception:
                 raise TrackingUnavailable("The approved tracking provider is unavailable or returned an invalid observation. No case status was changed.") from None
-            provider = self.approved_tracking.provider_name
+            provider = adapter.provider_name
         else:
             simulated = [item for item in case["tracking"] if item["origin"] == "simulated"]
             if not simulated and not preparation_view(case, self.policy_loader(), self.corpus.snapshot())["review_valid"]:
@@ -213,6 +245,8 @@ class CaseService:
             observed = self.simulated_tracking.track(len(simulated))
             provider = self.simulated_tracking.provider_name
         def change(stored):
+            if request.mode == "approved_api" and isinstance(token, Account):
+                self.tracking_authority.verify_completion(stored, token, adapter, reference, request.authorization_id)
             append_observation(stored, {"id": uuid4().hex, "origin": request.mode,
                 "provider": provider, "reference": reference, **observed.model_dump(),
                 "note": redact(observed.note), "recorded_at": utc_now()})

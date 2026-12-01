@@ -150,7 +150,8 @@ export default function QueryWorkspace({ onOpenSimulation }) {
           setAccount(item); setPage(item.role === "citizen" ? "case" : "account");
         }} /> : page === "discovery" ? <DiscoveryPanel onOpenCase={openCase} onAsk={selectService} onBusy={setBusy}
           canCreateCase={citizen} onSignIn={() => setPage("account")} /> :
-        page === "case" ? <CaseWorkspace active={activeCase} access={caseAccess} onOpen={openCase} onUpdate={setActiveCase} onQuery={() => setPage("query")} onBusy={setBusy} /> : <>
+        page === "case" ? <CaseWorkspace active={activeCase} access={caseAccess} onOpen={openCase} onUpdate={setActiveCase}
+          onQuery={() => setPage("query")} onBusy={setBusy} onDelete={clearCase} /> : <>
         <div className="query-conversation" aria-live="polite" aria-busy={busy}>
           {!messages.length && (
             <div className="query-empty">

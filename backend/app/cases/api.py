@@ -6,8 +6,9 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from fastapi.routing import APIRoute
 from pydantic import BaseModel
 
-from app.cases.models import FACT_FIELDS, CreateCase, DocumentUpdate, DraftUpdate, FactDecision, FactProposalRequest, FactUpdate, RefreshTracking, ReportStatus, ReviewDraft, ReviewPreparation, RevisionRequest
+from app.cases.models import FACT_FIELDS, CreateCase, DocumentUpdate, DraftUpdate, FactDecision, FactProposalRequest, FactUpdate, RefreshTracking, ReportStatus, ReviewDraft, ReviewPreparation, RevisionRequest, TrackingAuthorizationRequest, TrackingConsentRequest
 from app.cases.tracking import TrackingUnavailable
+from app.cases.tracking_authority import TrackingPermissionDenied
 from app.cases.service import CaseService
 from app.cases.store import CaseAccess, CaseConflict, CaseNotFound
 from app.cases.tools import case_tools
@@ -31,6 +32,8 @@ class CaseRoute(APIRoute):
                 raise HTTPException(409, str(exc)) from None
             except (TrackingUnavailable, ProviderUnavailable) as exc:
                 raise HTTPException(503, str(exc)) from None
+            except TrackingPermissionDenied as exc:
+                raise HTTPException(403, str(exc)) from None
             except ToolRejected as exc:
                 status = {"budget_exhausted": 503, "confirmation_required": 403, "tool_not_allowed": 404}
                 raise HTTPException(status.get(exc.code, 422), str(exc)) from None
@@ -70,6 +73,29 @@ def create_case_router(service: CaseService, *, planner_gateway=None, accounts: 
             owner = accounts.require(request)
             case = service.store.claim(case_id, x_case_token, owner)
             return service.view(case, owner)
+
+        @router.get("/{case_id}/export")
+        def export(case_id: str, request: Request):
+            owner = accounts.require(request)
+            return {"format": "loksetu-case-export-v1", "case": service.store.export(case_id, owner)}
+
+        @router.delete("/{case_id}")
+        def delete(case_id: str, payload: ReviewDraft, request: Request):
+            owner = accounts.require(request)
+            service.store.delete(case_id, owner, payload.expected_revision)
+            return {"deleted": True}
+
+        @router.post("/{case_id}/tracking/consents")
+        def grant_consent(case_id: str, payload: TrackingConsentRequest, request: Request):
+            return service.grant_tracking_consent(case_id, accounts.require(request), payload)
+
+        @router.delete("/{case_id}/tracking/consents/{consent_id}")
+        def revoke_consent(case_id: str, consent_id: str, request: Request):
+            return service.revoke_tracking_consent(case_id, accounts.require(request), consent_id)
+
+        @router.post("/{case_id}/tracking/authorizations")
+        def authorize_tracking(case_id: str, payload: TrackingAuthorizationRequest, request: Request):
+            return service.authorize_tracking(case_id, accounts.require(request), payload)
 
     @router.get("/{case_id}")
     def get(case_id: str, access: CaseAccess = Depends(case_access)):

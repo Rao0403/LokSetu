@@ -123,15 +123,27 @@ class LokSetuStore:
             "updated_at": row["updated_at"],
         }
 
-    def log_audit(self, session_id: str, event_type: str, payload: dict[str, Any]) -> None:
+    def log_audit(self, session_id: str, event_type: str, payload: dict[str, Any], *, case_id: str | None = None) -> None:
         with self.session() as connection:
-            connection.execute(
-                """
-                INSERT INTO audit_events (session_id, event_type, payload_json, created_at)
-                VALUES (?, ?, ?, ?)
-                """,
-                (session_id, event_type, json.dumps(payload, ensure_ascii=False), utc_now()),
-            )
+            self._insert_query_record(connection, "audit_events (session_id, event_type, payload_json, created_at)",
+                                      (session_id, event_type, json.dumps(payload, ensure_ascii=False), utc_now()), case_id)
+
+    def log_query_turn(self, session_id: str, message: str, answer: str, *, case_id: str | None = None):
+        with self.session() as connection:
+            self._insert_query_record(connection, "query_turns (session_id, user_text, assistant_text)",
+                                      (session_id, message, answer), case_id)
+
+    @staticmethod
+    def _insert_query_record(connection, target, values, case_id):
+        placeholders = ", ".join("?" for _ in values)
+        if case_id:
+            # The case must still exist at write time, including after an in-flight request resumes.
+            connection.execute(f"""INSERT INTO {target} SELECT {placeholders}
+                                   WHERE EXISTS (SELECT 1 FROM citizen_cases WHERE id = ?
+                                                 AND json_extract(payload, '$.query_session_id') = ?)""",
+                               (*values, case_id, values[0]))
+        else:
+            connection.execute(f"INSERT INTO {target} VALUES ({placeholders})", values)
 
     def list_audit(self, session_id: str) -> list[dict[str, Any]]:
         with self.session() as connection:
