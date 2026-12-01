@@ -45,7 +45,9 @@ The default routine model uses low reasoning effort to fit the interactive outpu
 
 Qdrant defaults to persistent embedded mode for one local application process. Use `LOKSETU_EVIDENCE_QDRANT_URL` and optionally `LOKSETU_QDRANT_API_KEY` for a separate service or multiple workers. Server and CLI must not simultaneously open the same embedded directory. The old `scripts/build_index.py` belongs to the frozen catalog demo; it is not used by this workflow.
 
-Each evidence-index generation records the embedding model, dimensions, corpus fingerprint, chunk inventory and physical collection. A complete replacement is written before an atomic SQLite manifest-pointer update; the previous collection is retained. This approach works with embedded Qdrant without assuming server alias guarantees. Failed builds do not publish partial indexes. Search resolves one physical generation and revalidates evidence independently of copied Qdrant metadata.
+With an API key configured, the backend checks current reviewed evidence at startup and every 30 seconds. A changed corpus triggers a background generation build, which uses paid embedding calls. SQLite records the build lease and a five-minute retry interval for a failed generation. A stopped worker can be replaced after its lease expires. Set `LOKSETU_BACKGROUND_INDEX=0` for operator-driven builds only.
+
+Each generation records the embedding model, dimensions, corpus fingerprint, chunk count and physical collection. The worker checks the Qdrant point count and confirms that the reviewed corpus still matches before it atomically promotes the generation. The previous collection is retained for inspection and recovery. While a new corpus is waiting for its index, questions report that search is being prepared and official portal links remain available. Search revalidates evidence after fetching results.
 
 ```powershell
 python scripts/build_evidence_index.py --describe
@@ -54,15 +56,15 @@ python scripts/build_evidence_index.py
 uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
 ```
 
-The first query can build the index lazily. With embedded storage, stop the server before running the indexing CLI. To use the UI, start `npm.cmd run dev` under `frontend` and open the reported URL. The first screen is query assistance; the prior deterministic application simulation remains a separate view.
+The indexing CLI supports manual builds and `--rebuild` for a forced replacement. With embedded storage, stop the server before running the indexing CLI. To use the UI, start `npm.cmd run dev` under `frontend` and open the reported URL.
 
 ## API
 
-- `GET /query/status`: configuration and current evidence counts; no provider requests.
+- `GET /query/status` returns configuration, current evidence counts and index readiness without provider requests.
 - `POST /query`: `message`, optional `selected_service_id`, optional returned `session_id`.
 - Response: answer status, supporting citations/quotes, verification limits, official portals, actual tool trace, token usage and latency.
 - Statuses: `answered`, `clarification`, `abstained`.
-- Provider setup or Qdrant-open failures use explicit 503 responses. Provider/tool/output failures during a turn return an auditable abstention.
+- Provider setup, index preparation or Qdrant-open failures use explicit 503 responses. Provider/tool/output failures during a turn return an auditable abstention.
 
 Short redacted conversation history supports clarification across turns. Each factual answer must retrieve current evidence again; prior assistant text is not authoritative evidence. `/chat` and the frozen deterministic runtime retain their original contract.
 

@@ -17,6 +17,11 @@ from app.query.models import DiscoveryRequest, QueryRequest
 from app.query.workflow import QueryWorkflow
 from app.retrieval.dense import DenseEvidenceRetriever
 from app.retrieval.evidence import EvidenceCorpus, load_scope
+from app.retrieval.index_state import IndexState
+
+
+class IndexPending(RuntimeError):
+    pass
 
 
 class QueryRuntime:
@@ -24,6 +29,7 @@ class QueryRuntime:
         self.database = database
         self.settings = settings or QuerySettings.from_environment()
         self.corpus = corpus or EvidenceCorpus(evidence, load_registry(), load_scope(), registry_loader=load_registry)
+        self.index = IndexState(database, self.settings.collection_prefix)
         self.gateway = None
         self.retriever = None
         self.workflow = None
@@ -32,25 +38,54 @@ class QueryRuntime:
     def status(self) -> dict:
         evidence = self.corpus.snapshot()
         configured = bool(os.getenv("OPENAI_API_KEY"))
+        index_status = self.index_status(evidence)
+        if not configured:
+            message = "Set OPENAI_API_KEY in the local environment or .env and restart the backend to enable query assistance."
+        elif index_status == "retrying":
+            message = "The search index update failed. LokSetu will retry in the background."
+        elif index_status in {"building", "pending"}:
+            message = "LokSetu is preparing the reviewed evidence for search."
+        elif index_status == "manual":
+            message = "The search index needs an operator update."
+        else:
+            message = "OpenAI is configured."
         return {
             "configured": configured, "model": self.settings.model,
-            "embedding_model": self.settings.embedding_model, "retrieval": "qdrant",
-            "message": "OpenAI is configured; the evidence index is built on the first query." if configured else "Set OPENAI_API_KEY in the local environment or .env and restart the backend to enable query assistance.",
+            "embedding_model": self.settings.embedding_model, "retrieval": "qdrant", "index_status": index_status,
+            "message": message,
             "services": [{**service.model_dump(), "evidence_count": sum(service.id in hit.service_ids for hit in evidence.values())} for service in self.corpus.services.values()],
             "read_only": True,
         }
+
+    def index_status(self, evidence) -> str:
+        if not evidence:
+            return "no_evidence"
+        fingerprint = self.corpus.fingerprint(evidence, self.settings.embedding_model, self.settings.embedding_dimensions)
+        manifest = self.index.manifest()
+        if manifest and manifest["fingerprint"] == fingerprint:
+            return "ready"
+        if os.getenv("LOKSETU_BACKGROUND_INDEX", "1") == "0":
+            return "manual"
+        return self.index.status(fingerprint)
+
+    def refresh_index(self) -> None:
+        if not self.corpus.snapshot():
+            return
+        with self.lock:
+            retriever = self._get_or_create_retriever()
+        retriever.build_index(timeout=self.settings.timeout_seconds)
 
     def get_workflow(self) -> QueryWorkflow:
         with self.lock:
             if self.workflow is None:
                 gateway = self._get_or_create_gateway()
-                retriever = DenseEvidenceRetriever(self.corpus, gateway, self.settings)
-                try:
-                    self.workflow = QueryWorkflow(self.database, self.corpus, retriever, gateway, self.settings)
-                except Exception:
-                    retriever.close()
-                    raise
-                self.retriever = retriever
+                retriever = self._get_or_create_retriever()
+                self.workflow = QueryWorkflow(self.database, self.corpus, retriever, gateway, self.settings)
+            if self.retriever is not None:
+                status = self.index_status(self.corpus.snapshot())
+                if status not in {"ready", "no_evidence"}:
+                    raise IndexPending("The search index needs an operator update." if status == "manual" else
+                                       "LokSetu is preparing the reviewed evidence for search. Try again shortly.")
             return self.workflow
 
     def get_gateway(self) -> OpenAIGateway:
@@ -61,6 +96,11 @@ class QueryRuntime:
         if self.gateway is None:
             self.gateway = OpenAIGateway(self.settings)
         return self.gateway
+
+    def _get_or_create_retriever(self) -> DenseEvidenceRetriever:
+        if self.retriever is None:
+            self.retriever = DenseEvidenceRetriever(self.corpus, self._get_or_create_gateway(), self.settings)
+        return self.retriever
 
     def close(self) -> None:
         if self.retriever:
@@ -112,6 +152,8 @@ def create_query_router(runtime: QueryRuntime, case_service=None, *, accounts: A
             workflow = runtime.get_workflow()
         except ProviderUnavailable as exc:
             raise HTTPException(status_code=503, detail={"code": "setup_required", "message": str(exc)}) from None
+        except IndexPending as exc:
+            raise HTTPException(status_code=503, detail={"code": "index_pending", "message": str(exc)}) from None
         except Exception:
             raise HTTPException(status_code=503, detail={"code": "retrieval_unavailable", "message": "Qdrant could not be opened. Check its configuration; embedded storage supports one server process."}) from None
         service_id = request.selected_service_id

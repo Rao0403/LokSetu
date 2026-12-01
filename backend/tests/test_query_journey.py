@@ -21,10 +21,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app.cases.fact_assistance import propose_with_model
 from app.db.sqlite import LokSetuStore
-from app.evidence.models import now_utc
+from app.evidence.models import EvidenceReview, ReviewStatus, now_utc
+from app.evidence.pipeline import EvidencePipeline
 from app.evidence.publication import DEFAULT_PUBLICATION, load_publication, seed_publication
 from app.evidence.registry import DEFAULT_REGISTRY, load_registry
 from app.evidence.store import EvidenceStore
+from app.evidence.storage import LocalSnapshots
 from app.llm.gateway import EmbeddingBatch, ModelProtocolError, ModelReply, OpenAIGateway, ProviderUnavailable, QuerySettings, ScriptedGateway, validate_vectors
 from app.query.api import QueryRuntime, create_query_router
 from app.query.models import AgentAnswer, QueryRequest
@@ -83,18 +85,36 @@ class QueryFixture(unittest.TestCase):
         return {"text": hit.text, "evidence_id": hit.id, "supporting_quote": hit.text}
 
     def workflow(self, replies):
+        self.retriever.ensure_index(timeout=20)
         gateway = ScriptedGateway(deque(replies))
         return QueryWorkflow(self.database, self.corpus, self.retriever, gateway, self.settings), gateway
 
 
 class DenseRetrievalTests(QueryFixture):
     def test_real_qdrant_index_and_service_filter(self):
+        self.retriever.ensure_index(timeout=20)
         batch = self.retriever.search("income documents", service_id="mh-income-certificate", limit=6, timeout=20)
         self.assertTrue(batch.hits)
         self.assertTrue(all("mh-income-certificate" in hit.service_ids for hit in batch.hits))
         self.assertTrue(all("mh-mahadbt-scholarship" not in hit.service_ids for hit in batch.hits))
         self.assertGreater(batch.embedding_tokens, 0)
         self.assertEqual(self.client.count(self.retriever._manifest()["collection"], exact=True).count, len(self.corpus.snapshot()))
+
+    def test_cold_query_does_not_build_or_call_openai(self):
+        runtime = QueryRuntime(self.database, self.store, corpus=self.corpus, settings=self.settings)
+        runtime.retriever = self.retriever
+        runtime.gateway = ScriptedGateway(deque())
+        app = FastAPI()
+        app.include_router(create_query_router(runtime))
+        with patch.dict(os.environ, {"OPENAI_API_KEY": "synthetic", "LOKSETU_BACKGROUND_INDEX": "1"}), TestClient(app) as client:
+            self.assertEqual(client.get("/query/status").json()["index_status"], "pending")
+            reply = client.post("/query", json={"message": "Where do I apply for an income certificate?"})
+            self.assertEqual(reply.status_code, 503)
+            self.assertEqual(reply.json()["detail"]["code"], "index_pending")
+            self.assertEqual(self.embeddings.calls, [])
+            self.assertEqual(runtime.gateway.requests, [])
+            runtime.refresh_index()
+            self.assertEqual(client.get("/query/status").json()["index_status"], "ready")
 
     def test_unchanged_index_is_reused(self):
         first = self.retriever.ensure_index(timeout=20)
@@ -111,13 +131,65 @@ class DenseRetrievalTests(QueryFixture):
 
     def test_failed_build_does_not_promote_partial_collection(self):
         first = self.retriever.ensure_index(timeout=20)
-        self.embeddings.model = "changed-test-model"
+        self.store.record_check("mumbai-income", error="withdrawn in test")
+        before = set(item.name for item in self.client.get_collections().collections)
         with patch.object(self.client, "upsert", side_effect=RuntimeError("Synthetic storage failure")):
             with self.assertRaises(RetrievalUnavailable):
-                self.retriever.ensure_index(timeout=20)
+                self.retriever.build_index(timeout=20)
         self.assertEqual(self.retriever._manifest(), first)
+        self.assertEqual(set(item.name for item in self.client.get_collections().collections), before)
+        with self.assertRaisesRegex(RetrievalUnavailable, "being prepared"):
+            self.retriever.search("income", service_id="mh-income-certificate", timeout=20)
+        restarted = DenseEvidenceRetriever(self.corpus, self.embeddings, self.settings, client=self.client)
+        count = len(self.embeddings.calls)
+        self.assertIsNone(restarted.build_index(timeout=20))
+        self.assertEqual(len(self.embeddings.calls), count)
+        with self.database.session() as connection:
+            connection.execute("UPDATE query_index_builds SET available_at = 0")
+        second = restarted.build_index(timeout=20)
+        self.assertNotEqual(first["collection"], second["collection"])
+        self.assertFalse(any(hit.source_id == "mumbai-income" for hit in restarted.search(
+            "income", service_id="mh-income-certificate", timeout=20
+        ).hits))
+
+    def test_publication_change_during_a_build_prevents_promotion(self):
+        first = self.retriever.ensure_index(timeout=20)
+        upsert = self.client.upsert
+
+        def upsert_then_withdraw(**kwargs):
+            result = upsert(**kwargs)
+            self.store.record_check("mumbai-income", error="withdrawn during test build")
+            return result
+
+        with patch.object(self.client, "upsert", side_effect=upsert_then_withdraw):
+            with self.assertRaisesRegex(RetrievalUnavailable, "evidence changed"):
+                self.retriever.ensure_index(timeout=20, force=True)
+        self.assertEqual(self.retriever._manifest(), first)
+        second = self.retriever.build_index(timeout=20)
+        self.assertNotEqual(first["fingerprint"], second["fingerprint"])
+
+    def test_reviewed_note_becomes_searchable_after_the_background_build(self):
+        source = next(source for source in self.registry.sources if source.id == "mumbai-income")
+        pipeline = EvidencePipeline(self.store, LocalSnapshots(self.root / "snapshots"), None)
+        self.retriever.ensure_index(timeout=20)
+        candidate = pipeline.import_note(source, [{"section": "Synthetic change", "text": "Income certificate test revision."}],
+                                         verified_at=now_utc(), scope="Synthetic ingestion and index fixture only.")
+        self.retriever.build_index(timeout=20)
+        self.assertFalse(any(hit.source_id == source.id for hit in self.retriever.search(
+            "income", service_id="mh-income-certificate", timeout=20
+        ).hits))
+        self.store.review(EvidenceReview(id="index-test-review", document_id=candidate.id,
+                                         content_sha256=candidate.content_sha256, decision=ReviewStatus.APPROVED,
+                                         reviewer="synthetic-index-test", review_method="human",
+                                         notes="Approved synthetic test revision for index coverage.", reviewed_at=now_utc()))
+        with self.assertRaises(RetrievalUnavailable):
+            self.retriever.search("income", service_id="mh-income-certificate", timeout=20)
+        self.retriever.build_index(timeout=20)
+        hits = self.retriever.search("income", service_id="mh-income-certificate", limit=6, timeout=20).hits
+        self.assertEqual([hit.document_id for hit in hits if hit.source_id == source.id], [candidate.id])
 
     def test_freshness_is_rechecked_after_vector_search(self):
+        self.retriever.ensure_index(timeout=20)
         original = self.client.query_points
         def query_and_expire(**kwargs):
             result = original(**kwargs)

@@ -61,6 +61,8 @@ Administrative operations accept an administrator account session or the configu
 
 Review request fields are `content_sha256`, `decision` (`approved`/`rejected`), `reviewer`, `review_method` (`human`/`assisted`) and `notes`. Changed evidence stays unpublished until approved. If the latest revision differs from the active revision, current-answer reads withhold the old revision as well. Failed checks and stale evidence also withhold current answers; administrators can inspect their history.
 
+Approval updates the reviewed publication in the same transaction as the review record. The query backend detects changes to searchable evidence and builds the next Qdrant generation in the background. The [query journey guide](query-journey.md) describes rebuilds, recovery and configuration.
+
 ## Current Publication Limits
 
 See [source access findings](evidence-ingestion-findings.md) and [data documentation](../data/sources/README.md). Nine assisted factual notes cover ten service IDs, with explicit gaps. No original HTTP source snapshots were acquired in this environment. Complete rules, checklists and deadlines require further authorized evidence collection and domain review. The published data is real-source factual research, while parser/connector fixtures are synthetic and labelled as such.

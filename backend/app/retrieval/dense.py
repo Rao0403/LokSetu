@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 import math
 import os
 import threading
@@ -11,6 +10,7 @@ from uuid import NAMESPACE_URL, uuid4, uuid5
 
 from app.llm.gateway import EmbeddingGateway, QuerySettings, validate_vectors
 from app.retrieval.evidence import EvidenceCorpus, RetrievalBatch, embedding_text
+from app.retrieval.index_state import IndexState
 
 
 class RetrievalUnavailable(RuntimeError):
@@ -35,16 +35,13 @@ class DenseEvidenceRetriever:
         self.client = client
         self.lock = threading.RLock()
         self.embedding_tokens = 0
-        with corpus.store.database.session() as connection:
-            connection.execute("CREATE TABLE IF NOT EXISTS query_evidence_indexes (name TEXT PRIMARY KEY, payload TEXT NOT NULL)")
+        self.index = IndexState(corpus.store.database, settings.collection_prefix)
 
     def close(self) -> None:
         self.client.close()
 
     def _manifest(self):
-        with self.corpus.store.database.session() as connection:
-            row = connection.execute("SELECT payload FROM query_evidence_indexes WHERE name = ?", (self.settings.collection_prefix,)).fetchone()
-        return json.loads(row["payload"]) if row else None
+        return self.index.manifest()
 
     @staticmethod
     def _remaining(deadline: float) -> float:
@@ -65,7 +62,8 @@ class DenseEvidenceRetriever:
 
     def _call(self, method: str, deadline: float, **kwargs):
         remaining = self._remaining(deadline)
-        kwargs["timeout"] = max(1, math.ceil(remaining))
+        if method != "collection_exists":
+            kwargs["timeout"] = max(1, math.ceil(remaining))
         client = self.client
         if self.remote_url:
             from qdrant_client import QdrantClient
@@ -81,54 +79,81 @@ class DenseEvidenceRetriever:
                 client.close()
 
     def ensure_index(self, *, timeout: float, force: bool = False) -> dict:
-        deadline = time.monotonic() + timeout
-        with self._locked(deadline):
-            return self._ensure_index(deadline, force=force)
+        return self.build_index(timeout=timeout, force=force, scheduled=False)
 
-    def _ensure_index(self, deadline: float, *, force: bool = False) -> dict:
+    def build_index(self, *, timeout: float, force: bool = False, scheduled: bool = True) -> dict | None:
+        hits = self.corpus.snapshot()
+        if not hits:
+            if scheduled:
+                return None
+            raise RetrievalUnavailable("No current, approved evidence is available for the selected services.")
+        deadline = time.monotonic() + timeout
+        fingerprint = self.corpus.fingerprint(hits, self.embeddings.model, self.embeddings.dimensions)
+        manifest = self._manifest()
+        if not force and manifest and manifest["fingerprint"] == fingerprint:
+            with self._locked(deadline):
+                try:
+                    exists = self._call("collection_exists", deadline, collection_name=manifest["collection"])
+                except Exception as exc:
+                    raise RetrievalUnavailable("Qdrant could not check the active index.") from exc
+                if exists:
+                    return manifest
+        token = self.index.claim(fingerprint, timeout=self._remaining(deadline), ignore_backoff=force or not scheduled,
+                                 previous=manifest)
+        if not token:
+            if scheduled:
+                return None
+            raise RetrievalUnavailable("An evidence index build is already running.")
+        collection = f"{self.settings.collection_prefix}_{fingerprint[:16]}_{uuid4().hex[:8]}"
+        try:
+            return self._build(deadline, hits, fingerprint, token, collection)
+        except Exception:
+            self.index.fail(token)
+            try:
+                with self._locked(deadline):
+                    self._call("delete_collection", deadline, collection_name=collection)
+            except Exception:
+                pass
+            raise
+
+    def _build(self, deadline, hits, fingerprint, token, collection) -> dict:
         from qdrant_client import models
 
+        ordered = sorted(hits.values(), key=lambda item: item.id)
+        vectors = []
+        tokens = 0
+        for offset in range(0, len(ordered), 32):
+            remaining = self._remaining(deadline)
+            batch = ordered[offset:offset + 32]
+            encoded = self.embeddings.embed([embedding_text(hit) for hit in batch], timeout=remaining)
+            validate_vectors(encoded.vectors, len(batch), self.embeddings.dimensions)
+            vectors.extend(encoded.vectors)
+            tokens += encoded.tokens
+        points = [models.PointStruct(
+            id=str(uuid5(NAMESPACE_URL, hit.id)), vector=vector,
+            payload={"chunk_id": hit.id, "text_sha256": hit.text_sha256,
+                     "content_sha256": hit.content_sha256, "document_id": hit.document_id,
+                     "source_id": hit.source_id, "service_ids": hit.service_ids,
+                     "state": hit.state, "language": hit.language},
+        ) for hit, vector in zip(ordered, vectors)]
+        manifest = {"collection": collection, "fingerprint": fingerprint,
+                    "model": self.embeddings.model, "dimensions": self.embeddings.dimensions,
+                    "chunks": len(points), "format": "query-evidence-1"}
         with self._locked(deadline):
-            hits = self.corpus.snapshot()
-            if not hits:
-                raise RetrievalUnavailable("No current, approved evidence is available for the selected services.")
-            fingerprint = self.corpus.fingerprint(hits, self.embeddings.model, self.embeddings.dimensions)
-            manifest = self._manifest()
-            if not force and manifest and manifest["fingerprint"] == fingerprint:
-                return manifest
-            ordered = sorted(hits.values(), key=lambda item: item.id)
-            vectors = []
-            tokens = 0
-            for offset in range(0, len(ordered), 32):
-                remaining = self._remaining(deadline)
-                batch = ordered[offset:offset + 32]
-                encoded = self.embeddings.embed([embedding_text(hit) for hit in batch], timeout=remaining)
-                validate_vectors(encoded.vectors, len(batch), self.embeddings.dimensions)
-                vectors.extend(encoded.vectors)
-                tokens += encoded.tokens
-            collection = f"{self.settings.collection_prefix}_{fingerprint[:16]}_{uuid4().hex[:8]}"
             try:
                 self._call("create_collection", deadline, collection_name=collection, vectors_config=models.VectorParams(size=self.embeddings.dimensions, distance=models.Distance.COSINE))
-                points = [models.PointStruct(
-                    id=str(uuid5(NAMESPACE_URL, hit.id)), vector=vector,
-                    payload={"chunk_id": hit.id, "text_sha256": hit.text_sha256,
-                             "content_sha256": hit.content_sha256, "document_id": hit.document_id,
-                             "source_id": hit.source_id, "service_ids": hit.service_ids,
-                             "state": hit.state, "language": hit.language},
-                ) for hit, vector in zip(ordered, vectors)]
                 self._call("upsert", deadline, collection_name=collection, points=points, wait=True)
                 if self._call("count", deadline, collection_name=collection, exact=True).count != len(points):
                     raise RetrievalUnavailable("Evidence index build did not persist every chunk.")
-                # Promote only after the complete new generation is present. Old generations remain intact.
-                manifest = {"collection": collection, "fingerprint": fingerprint,
-                            "model": self.embeddings.model, "dimensions": self.embeddings.dimensions,
-                            "chunks": len(points), "format": "query-evidence-1"}
-                with self.corpus.store.database.session() as connection:
-                    connection.execute("INSERT INTO query_evidence_indexes(name, payload) VALUES (?, ?) ON CONFLICT(name) DO UPDATE SET payload = excluded.payload", (self.settings.collection_prefix, json.dumps(manifest)))
             except RetrievalUnavailable:
                 raise
             except Exception as exc:
                 raise RetrievalUnavailable("Qdrant could not build the evidence index.") from exc
+            self._remaining(deadline)
+            if not self.index.promote(token, manifest, is_current=lambda: fingerprint == self.corpus.fingerprint(
+                self.corpus.snapshot(), self.embeddings.model, self.embeddings.dimensions
+            )):
+                raise RetrievalUnavailable("The evidence changed or the build lease expired before promotion.")
             self.embedding_tokens += tokens
             return manifest
 
@@ -141,8 +166,10 @@ class DenseEvidenceRetriever:
             raise ValueError("Evidence limit must be 1-6")
         deadline = time.monotonic() + timeout
         with self._locked(deadline):
-            previous_tokens = self.embedding_tokens
-            manifest = self._ensure_index(deadline)
+            manifest = self._manifest()
+            fingerprint = self.corpus.fingerprint(self.corpus.snapshot(), self.embeddings.model, self.embeddings.dimensions)
+            if not manifest or manifest["fingerprint"] != fingerprint:
+                raise RetrievalUnavailable("The reviewed evidence index is being prepared. Try again shortly.")
             remaining = self._remaining(deadline)
             encoded = self.embeddings.embed([query], timeout=remaining)
             validate_vectors(encoded.vectors, 1, self.embeddings.dimensions)
@@ -157,6 +184,8 @@ class DenseEvidenceRetriever:
                 raise RetrievalUnavailable("Qdrant evidence search is unavailable.") from exc
             # Never return Qdrant's copied text or approval state as authoritative evidence.
             current = self.corpus.snapshot()
+            if self.corpus.fingerprint(current, self.embeddings.model, self.embeddings.dimensions) != fingerprint:
+                return RetrievalBatch([], encoded.tokens)
             hits = []
             for result in results:
                 payload = result.payload or {}
@@ -165,4 +194,4 @@ class DenseEvidenceRetriever:
                     hits.append(hit.model_copy(update={"score": result.score}))
                 if len(hits) == limit:
                     break
-            return RetrievalBatch(hits, self.embedding_tokens - previous_tokens)
+            return RetrievalBatch(hits, encoded.tokens)

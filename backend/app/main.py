@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from typing import Any
+import asyncio
+import logging
 import os
 from pathlib import Path
 from contextlib import asynccontextmanager
@@ -50,11 +52,30 @@ case_service = CaseService(CaseStore(store), query_runtime.corpus,
                            fact_extractor=openai_fact_extractor(query_runtime.settings) if os.getenv("OPENAI_API_KEY") else None)
 
 
+async def maintain_query_index(stop: asyncio.Event) -> None:
+    while not stop.is_set():
+        try:
+            await asyncio.to_thread(query_runtime.refresh_index)
+        except Exception as exc:
+            logging.getLogger(__name__).warning("Evidence index update failed (%s)", type(exc).__name__)
+        try:
+            await asyncio.wait_for(stop.wait(), timeout=30)
+        except asyncio.TimeoutError:
+            pass
+
+
 @asynccontextmanager
 async def lifespan(application: FastAPI):
+    stop = asyncio.Event()
+    index_worker = None
+    if os.getenv("OPENAI_API_KEY") and os.getenv("LOKSETU_BACKGROUND_INDEX", "1") != "0":
+        index_worker = asyncio.create_task(maintain_query_index(stop))
     try:
         yield
     finally:
+        stop.set()
+        if index_worker:
+            await index_worker
         query_runtime.close()
 
 app = FastAPI(

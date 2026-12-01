@@ -100,6 +100,14 @@ export default function QueryWorkspace({ onOpenSimulation }) {
   }
 
   const configured = Boolean(status?.configured);
+  const indexStatus = status?.index_status;
+  useEffect(() => {
+    if (!configured || !["pending", "building", "retrying", "ready"].includes(indexStatus)) return;
+    const poll = window.setInterval(() => {
+      if (document.visibilityState === "visible") refreshStatus();
+    }, indexStatus === "ready" ? 30000 : 5000);
+    return () => window.clearInterval(poll);
+  }, [configured, indexStatus]);
   const citizen = account?.role === "citizen";
   const caseAccess = activeCase && { id: activeCase.id };
   const services = status?.services || [];
@@ -110,6 +118,7 @@ export default function QueryWorkspace({ onOpenSimulation }) {
     ? [{ ...selectedService, handoff_urls: answerHandoffs }]
     : visibleServices;
   const available = visibleServices.some((service) => service.evidence_count > 0);
+  const searchReady = configured && available && indexStatus === "ready";
   const limits = response?.limitations?.length ? response.limitations : selectedService?.limitations;
 
   return (
@@ -138,7 +147,7 @@ export default function QueryWorkspace({ onOpenSimulation }) {
       <section className="query-main">
         <header className="query-header">
           <div><h1>Service enquiries</h1><span>{selectedService?.title || "Maharashtra"}</span></div>
-          <span className={`query-connection ${configured && available ? "configured" : "pending"}`}><span />{!configured ? "Setup required" : available ? "OpenAI configured" : "Evidence needs verification"}</span>
+          <span className={`query-connection ${searchReady ? "configured" : "pending"}`}><span />{!configured ? "Setup required" : !available ? "Evidence needs verification" : searchReady ? "Search ready" : "Search unavailable"}</span>
         </header>
         <nav className="case-tabs" aria-label="Workspace">
           <button disabled={busy} aria-pressed={page === "query"} onClick={() => setPage("query")}>Questions{activeCase ? " · current case" : ""}</button>
@@ -159,7 +168,7 @@ export default function QueryWorkspace({ onOpenSimulation }) {
               <h2>What service do you need?</h2>
               <p>Ask about income certificates or the SC/Navbouddha post-matric scholarship.</p>
               {!citizen && !accountLoading && <p>Sign in with a citizen account to ask questions.</p>}
-              <div className="query-suggestions">{prompts.map((prompt) => <button key={prompt} disabled={!citizen || busy || !configured || !available} onClick={() => send(prompt)}>{prompt}<ArrowUpRight size={16} /></button>)}</div>
+              <div className="query-suggestions">{prompts.map((prompt) => <button key={prompt} disabled={!citizen || busy || !searchReady} onClick={() => send(prompt)}>{prompt}<ArrowUpRight size={16} /></button>)}</div>
             </div>
           )}
           {messages.map((message, index) => (
@@ -174,18 +183,18 @@ export default function QueryWorkspace({ onOpenSimulation }) {
         </div>
         <div className="query-composer-area">
           {connectionError && <div className="query-alert" role="alert"><CircleAlert size={16} /><span>{connectionError}</span><button onClick={refreshStatus}>Retry</button></div>}
-          {status && !configured && <div className="query-alert" role="status"><CircleAlert size={16} /><span>{status.message}</span><button onClick={refreshStatus}>Refresh</button></div>}
+          {status && (!configured || (available && !searchReady)) && <div className="query-alert" role="status"><CircleAlert size={16} /><span>{status.message}</span><button onClick={refreshStatus}>Refresh</button></div>}
           {status && !available && <div className="query-alert" role="status"><CircleAlert size={16} /><span>Current reviewed evidence is unavailable. Source verification is needed.</span><button onClick={refreshStatus}>Refresh</button></div>}
           {error && <div className="query-alert" role="alert"><CircleAlert size={16} /><span>{error}</span></div>}
-          {(!configured || !available || error || response?.status === "abstained") && fallbackServices.length > 0 && <section aria-label="Official portals" className="query-inspector-section">
+          {(!searchReady || error || response?.status === "abstained") && fallbackServices.length > 0 && <section aria-label="Official portals" className="query-inspector-section">
             {fallbackServices.map((service) => <div key={service.id}><strong>{service.title}</strong>
               {service.handoff_urls.map((url) => <a className="query-handoff" key={url} href={url} target="_blank" rel="noreferrer">{new URL(url).hostname}<ArrowUpRight size={14} /></a>)}
             </div>)}
             {limits?.length > 0 && <ul className="query-limits">{limits.map((item) => <li key={item}>{item}</li>)}</ul>}
           </section>}
           <form className="query-composer" onSubmit={(event) => { event.preventDefault(); send(); }}>
-            <textarea rows={2} aria-label="Your question" maxLength={3000} placeholder="Ask about a service, documents, or application route..." value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); send(); } }} disabled={!citizen || busy || !configured || !available} />
-            {busy ? <button type="button" title="Stop waiting" aria-label="Stop waiting" onClick={() => controller.current?.abort()}><Square size={17} /></button> : <button type="submit" title="Send question" aria-label="Send question" disabled={!citizen || !input.trim() || !configured || !available}><Send size={18} /></button>}
+            <textarea rows={2} aria-label="Your question" maxLength={3000} placeholder="Ask about a service, documents, or application route..." value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); send(); } }} disabled={!citizen || busy || !searchReady} />
+            {busy ? <button type="button" title="Stop waiting" aria-label="Stop waiting" onClick={() => controller.current?.abort()}><Square size={17} /></button> : <button type="submit" title="Send question" aria-label="Send question" disabled={!citizen || !input.trim() || !searchReady}><Send size={18} /></button>}
           </form>
           <div className="query-composer-note">Official-source guidance. Verify individual eligibility and submission details with the responsible department.</div>
         </div>
