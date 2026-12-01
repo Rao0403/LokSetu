@@ -7,6 +7,7 @@ import unittest
 from collections import deque
 from pathlib import Path
 from sqlite3 import OperationalError
+from types import SimpleNamespace
 from time import monotonic
 from unittest.mock import Mock, patch
 
@@ -20,6 +21,7 @@ from app.cases.models import CreateCase, DraftUpdate, FactUpdate
 from app.cases.service import CaseService
 from app.cases.store import CaseNotFound, CaseStore
 from app.cases.tools import case_tools
+from app.core.accounts import Accounts, COOKIE, Credentials, create_account_router
 from app.core.tool_executor import ToolRejected
 from app.db.sqlite import LokSetuStore
 from app.evidence.models import now_utc
@@ -28,6 +30,7 @@ from app.evidence.registry import DEFAULT_REGISTRY, load_registry
 from app.evidence.store import EvidenceStore
 from app.llm.gateway import ModelReply, ProviderUnavailable, ScriptedGateway
 from app.orchestrator.case_supervisor import plan_case
+from app.query.api import create_query_router
 from app.retrieval.evidence import EvidenceCorpus, load_scope
 
 
@@ -68,6 +71,72 @@ class CaseTests(unittest.TestCase):
     def decide(self, proposal_id, decision, **options):
         return self.client.post(self.base + "/fact-assistance/decide", headers=self.headers,
                                 json={"expected_revision": self.case["revision"], "proposal_id": proposal_id, "decision": decision, **options})
+
+    def account_app(self):
+        accounts = Accounts(self.db)
+        runtime = SimpleNamespace(corpus=self.corpus, get_workflow=lambda: SimpleNamespace(
+            run=lambda request, **_: {"session_id": request.session_id, "answer": "Fictional response",
+                                       "status": "clarification", "citations": []}))
+        app = FastAPI()
+        app.include_router(create_account_router(accounts))
+        app.include_router(create_case_router(self.service, accounts=accounts))
+        app.include_router(create_query_router(runtime, self.service, accounts=accounts))
+        return app, accounts
+
+    def test_owner_has_exclusive_access_and_browser_keys_are_consumed(self):
+        app, _ = self.account_app()
+        password = "made-up-test-passphrase"
+        with TestClient(app, base_url="http://localhost") as owner, TestClient(app, base_url="http://localhost") as other:
+            self.assertEqual(owner.get(self.base, headers=self.headers).status_code, 401)
+            created = owner.post("/auth/register", json={"username": "citizen-owner", "password": password})
+            self.assertEqual(created.status_code, 201)
+            self.assertIn("HttpOnly", created.headers["set-cookie"])
+            self.assertIn("SameSite=strict", created.headers["set-cookie"])
+            self.assertEqual(owner.get(self.base, headers=self.headers).status_code, 404)
+            self.assertEqual(owner.post(self.base + "/claim", headers={**self.headers, "Origin": "https://example.invalid"}).status_code, 403)
+            claimed = owner.post(self.base + "/claim", headers=self.headers)
+            self.assertEqual(claimed.status_code, 200)
+            self.assertEqual(claimed.json()["events"][-1]["kind"], "case_claimed")
+            self.assertEqual(owner.post(self.base + "/claim", headers=self.headers).json()["revision"], claimed.json()["revision"])
+            with self.assertRaises(CaseNotFound):
+                self.service.get(self.case["id"], self.token)
+            self.assertEqual(other.post("/auth/register", json={"username": "citizen-other", "password": password}).status_code, 201)
+            self.assertEqual(other.get("/cases").json()["cases"], [])
+            for suffix in ("", "/plan", "/packet"):
+                self.assertEqual(other.get(self.base + suffix, headers=self.headers).status_code, 404)
+            self.assertEqual(other.post(self.base + "/claim", headers=self.headers).status_code, 404)
+            child = owner.post(self.base + "/prerequisites/income-certificate",
+                               json={"expected_revision": claimed.json()["revision"]}).json()["prerequisite"]
+            self.assertNotIn("access_token", child)
+            self.assertEqual(len(owner.get("/cases").json()["cases"]), 2)
+            self.assertEqual(other.get("/cases/" + child["case"]["id"]).status_code, 404)
+
+            standalone = owner.post("/query", json={"message": "Test enquiry"}).json()
+            self.assertIn("session_id", standalone)
+            self.assertEqual(other.post("/query", json={"message": "Continue", "session_id": standalone["session_id"]}).status_code, 404)
+            self.assertEqual(owner.post("/query", json={"message": "Continue", "session_id": standalone["session_id"]}).status_code, 200)
+            self.assertEqual(other.post("/query", json={"message": "Continue", "case_id": self.case["id"]}).status_code, 404)
+            self.assertEqual(owner.post("/query", json={"message": "Continue", "case_id": self.case["id"]}).status_code, 200)
+            old_cookie = owner.cookies.get(COOKIE)
+            self.assertEqual(owner.post("/auth/logout").status_code, 200)
+            self.assertEqual(owner.get(self.base, headers={"Cookie": COOKIE + "=" + old_cookie}).status_code, 401)
+            self.assertEqual(owner.post("/auth/login", json={"username": "citizen-owner", "password": password}).status_code, 200)
+            self.assertEqual(owner.get(self.base).status_code, 200)
+
+    def test_role_and_auth_validation_do_not_expose_citizen_records_or_passwords(self):
+        app, accounts = self.account_app()
+        password = "made-up-admin-passphrase"
+        accounts.register(Credentials(username="test-admin", password=password), role="admin")
+        with TestClient(app, base_url="https://testserver") as client:
+            denied = client.post("/auth/register", json={"username": "wrong-input", "password": "short-secret", "role": "admin"})
+            self.assertEqual(denied.status_code, 422)
+            self.assertNotIn("short-secret", denied.text)
+            logged_in = client.post("/auth/login", json={"username": "test-admin", "password": password})
+            self.assertEqual(logged_in.status_code, 200)
+            self.assertIn("Secure", logged_in.headers["set-cookie"])
+            self.assertEqual(client.get("/auth/admin/overview").json(), {"citizen_accounts": 0})
+            self.assertEqual(client.get("/cases").status_code, 403)
+            self.assertEqual(client.get(self.base, headers=self.headers).status_code, 403)
 
     def test_guided_suggestion_survives_reload_and_needs_explicit_confirmation(self):
         response = self.propose("resident_state", "I live in Karnataka")

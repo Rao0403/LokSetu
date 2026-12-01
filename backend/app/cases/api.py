@@ -2,16 +2,17 @@ from __future__ import annotations
 
 from time import monotonic
 
-from fastapi import APIRouter, Header, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from fastapi.routing import APIRoute
 from pydantic import BaseModel
 
 from app.cases.models import FACT_FIELDS, CreateCase, DocumentUpdate, DraftUpdate, FactDecision, FactProposalRequest, FactUpdate, RefreshTracking, ReportStatus, ReviewDraft, ReviewPreparation, RevisionRequest
 from app.cases.tracking import TrackingUnavailable
 from app.cases.service import CaseService
-from app.cases.store import CaseConflict, CaseNotFound
+from app.cases.store import CaseAccess, CaseConflict, CaseNotFound
 from app.cases.tools import case_tools
 from app.core.tool_executor import ToolRejected
+from app.core.accounts import Account, Accounts
 from app.llm.gateway import ProviderUnavailable
 from app.orchestrator.case_supervisor import CasePlan, PlanRequest, plan_case
 
@@ -38,10 +39,13 @@ class CaseRoute(APIRoute):
         return handler
 
 
-def create_case_router(service: CaseService, *, planner_gateway=None) -> APIRouter:
+def create_case_router(service: CaseService, *, planner_gateway=None, accounts: Accounts | None = None) -> APIRouter:
     router = APIRouter(prefix="/cases", route_class=CaseRoute)
 
-    def execute(name: str, case_id: str, token: str, request: BaseModel | None = None):
+    def case_access(request: Request, x_case_token: str = Header(default="", max_length=100)) -> CaseAccess:
+        return accounts.require(request) if accounts else x_case_token
+
+    def execute(name: str, case_id: str, token: CaseAccess, request: BaseModel | None = None):
         tools = case_tools(service, case_id, token, deadline=monotonic() + 20, max_calls=1, citizen_action=name)
         return tools.execute(name, request.model_dump() if request else {})
 
@@ -51,76 +55,89 @@ def create_case_router(service: CaseService, *, planner_gateway=None) -> APIRout
                 "model_planning_available": planner_gateway is not None}
 
     @router.post("")
-    def create(request: CreateCase):
-        return service.create(request)
+    def create(request: CreateCase, access: CaseAccess = Depends(case_access)):
+        return service.create(request, access if isinstance(access, Account) else None)
+
+    if accounts:
+        @router.get("")
+        def list_cases(request: Request):
+            owner = accounts.require(request)
+            return {"cases": [{**item, "title": service.corpus.services[item["service_id"]].title}
+                              for item in service.store.list_owned(owner)]}
+
+        @router.post("/{case_id}/claim")
+        def claim(case_id: str, request: Request, x_case_token: str = Header(default="", max_length=100)):
+            owner = accounts.require(request)
+            case = service.store.claim(case_id, x_case_token, owner)
+            return service.view(case, owner)
 
     @router.get("/{case_id}")
-    def get(case_id: str, x_case_token: str = Header(default="", max_length=100)):
-        return execute("read_case", case_id, x_case_token)
+    def get(case_id: str, access: CaseAccess = Depends(case_access)):
+        return execute("read_case", case_id, access)
 
     @router.get("/{case_id}/plan", response_model=CasePlan)
-    def plan(case_id: str, x_case_token: str = Header(default="", max_length=100)):
-        return plan_case(service, case_id, x_case_token)
+    def plan(case_id: str, access: CaseAccess = Depends(case_access)):
+        return plan_case(service, case_id, access)
 
     @router.post("/{case_id}/plan", response_model=CasePlan)
-    def assisted_plan(case_id: str, request: PlanRequest, x_case_token: str = Header(default="", max_length=100)):
-        return plan_case(service, case_id, x_case_token, timeout=10, focus=request.focus, gateway_factory=planner_gateway)
+    def assisted_plan(case_id: str, request: PlanRequest, access: CaseAccess = Depends(case_access)):
+        return plan_case(service, case_id, access, timeout=10, focus=request.focus, gateway_factory=planner_gateway)
 
     @router.put("/{case_id}/facts")
-    def facts(case_id: str, request: FactUpdate, x_case_token: str = Header(default="", max_length=100)):
-        return execute("update_fact", case_id, x_case_token, request)
+    def facts(case_id: str, request: FactUpdate, access: CaseAccess = Depends(case_access)):
+        return execute("update_fact", case_id, access, request)
 
     @router.post("/{case_id}/fact-assistance/propose")
-    def propose(case_id: str, request: FactProposalRequest, x_case_token: str = Header(default="", max_length=100)):
-        return execute("propose_fact", case_id, x_case_token, request)
+    def propose(case_id: str, request: FactProposalRequest, access: CaseAccess = Depends(case_access)):
+        return execute("propose_fact", case_id, access, request)
 
     @router.post("/{case_id}/fact-assistance/decide")
-    def decide(case_id: str, request: FactDecision, x_case_token: str = Header(default="", max_length=100)):
-        return execute("decide_fact", case_id, x_case_token, request)
+    def decide(case_id: str, request: FactDecision, access: CaseAccess = Depends(case_access)):
+        return execute("decide_fact", case_id, access, request)
 
     @router.post("/{case_id}/eligibility")
-    def eligibility(case_id: str, request: RevisionRequest, x_case_token: str = Header(default="", max_length=100)):
-        return execute("save_assessment", case_id, x_case_token, request)
+    def eligibility(case_id: str, request: RevisionRequest, access: CaseAccess = Depends(case_access)):
+        return execute("save_assessment", case_id, access, request)
 
     @router.put("/{case_id}/documents")
-    def document(case_id: str, request: DocumentUpdate, x_case_token: str = Header(default="", max_length=100)):
-        return execute("report_document", case_id, x_case_token, request)
+    def document(case_id: str, request: DocumentUpdate, access: CaseAccess = Depends(case_access)):
+        return execute("report_document", case_id, access, request)
 
     @router.post("/{case_id}/prerequisites/income-certificate")
-    def prerequisite(case_id: str, request: RevisionRequest, x_case_token: str = Header(default="", max_length=100)):
-        return execute("link_income_certificate", case_id, x_case_token, request)
+    def prerequisite(case_id: str, request: RevisionRequest, access: CaseAccess = Depends(case_access)):
+        return execute("link_income_certificate", case_id, access, request)
 
     @router.put("/{case_id}/draft")
-    def draft(case_id: str, request: DraftUpdate, x_case_token: str = Header(default="", max_length=100)):
-        return execute("save_preparation", case_id, x_case_token, request)
+    def draft(case_id: str, request: DraftUpdate, access: CaseAccess = Depends(case_access)):
+        return execute("save_preparation", case_id, access, request)
 
     @router.post("/{case_id}/draft/review")
-    def review(case_id: str, request: ReviewPreparation, x_case_token: str = Header(default="", max_length=100)):
-        return execute("review_preparation", case_id, x_case_token, request)
+    def review(case_id: str, request: ReviewPreparation, access: CaseAccess = Depends(case_access)):
+        return execute("review_preparation", case_id, access, request)
 
     @router.post("/{case_id}/draft/pause")
-    def pause(case_id: str, request: RevisionRequest, x_case_token: str = Header(default="", max_length=100)):
-        return execute("pause_preparation", case_id, x_case_token, request)
+    def pause(case_id: str, request: RevisionRequest, access: CaseAccess = Depends(case_access)):
+        return execute("pause_preparation", case_id, access, request)
 
     @router.post("/{case_id}/draft/resume")
-    def resume(case_id: str, request: RevisionRequest, x_case_token: str = Header(default="", max_length=100)):
-        return execute("resume_preparation", case_id, x_case_token, request)
+    def resume(case_id: str, request: RevisionRequest, access: CaseAccess = Depends(case_access)):
+        return execute("resume_preparation", case_id, access, request)
 
     @router.get("/{case_id}/packet")
-    def packet(case_id: str, x_case_token: str = Header(default="", max_length=100)):
-        return execute("read_preparation_packet", case_id, x_case_token)
+    def packet(case_id: str, access: CaseAccess = Depends(case_access)):
+        return execute("read_preparation_packet", case_id, access)
 
     @router.post("/{case_id}/policy/review")
-    def policy_review(case_id: str, request: ReviewDraft, x_case_token: str = Header(default="", max_length=100)):
-        return execute("acknowledge_policy", case_id, x_case_token, request)
+    def policy_review(case_id: str, request: ReviewDraft, access: CaseAccess = Depends(case_access)):
+        return execute("acknowledge_policy", case_id, access, request)
 
     @router.post("/{case_id}/tracking/report")
-    def report(case_id: str, request: ReportStatus, x_case_token: str = Header(default="", max_length=100)):
-        return execute("report_tracking_status", case_id, x_case_token, request)
+    def report(case_id: str, request: ReportStatus, access: CaseAccess = Depends(case_access)):
+        return execute("report_tracking_status", case_id, access, request)
 
     @router.post("/{case_id}/tracking/refresh")
-    def tracking_refresh(case_id: str, request: RefreshTracking, x_case_token: str = Header(default="", max_length=100)):
+    def tracking_refresh(case_id: str, request: RefreshTracking, access: CaseAccess = Depends(case_access)):
         name = "refresh_approved_tracking" if request.mode == "approved_api" else "advance_tracking_simulation"
-        return execute(name, case_id, x_case_token, request)
+        return execute(name, case_id, access, request)
 
     return router

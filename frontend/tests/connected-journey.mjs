@@ -20,6 +20,13 @@ try {
   await page.getByRole("link", { name: "mahadbt2.maharashtra.gov.in" }).waitFor();
   assert.equal(await page.getByRole("textbox", { name: "Your question" }).isDisabled(), true);
 
+  await page.getByRole("button", { name: "My cases", exact: true }).click();
+  await page.getByRole("button", { name: "Create a new account" }).click();
+  await page.getByLabel("Username", { exact: true }).fill("fictional-smoke-citizen");
+  await page.getByLabel("Password", { exact: true }).fill("fictional-smoke-passphrase");
+  await page.getByRole("button", { name: "Create account", exact: true }).click();
+  await page.getByRole("heading", { name: "My service cases" }).waitFor();
+
   await page.getByRole("button", { name: "Find a service", exact: true }).click();
   const goal = page.getByRole("textbox", { name: "What do you want to achieve?" });
   await goal.fill("I need an income certificate in Karnataka");
@@ -179,6 +186,14 @@ try {
   await nextStep("Review the district document checklist", "Open the document checklist", "#case-documents");
   await page.getByText("Showing the local recommendation.", { exact: true }).waitFor();
   assert.equal(modelFocus, "documents");
+  assert.equal(await page.evaluate(() => localStorage.getItem("loksetu-case-access-v1")), null);
+  await page.getByRole("button", { name: "Sign out", exact: true }).click();
+  await page.getByRole("heading", { name: "Sign in to LokSetu" }).waitFor();
+  assert.equal(await page.getByRole("heading", { name: "My service cases" }).count(), 0);
+  await page.getByLabel("Username", { exact: true }).fill("fictional-smoke-citizen");
+  await page.getByLabel("Password", { exact: true }).fill("fictional-smoke-passphrase");
+  await page.getByRole("region", { name: "Sign in to LokSetu" }).getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.getByRole("button", { name: /^Case 1/ }).waitFor();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
   assert.deepEqual(errors, []);
   console.log("Connected journey passed on desktop and mobile with no live model calls.");

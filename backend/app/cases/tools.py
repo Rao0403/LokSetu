@@ -6,11 +6,12 @@ from app.cases.models import (
 )
 from app.cases.policy import confirmed
 from app.cases.service import CaseService
+from app.cases.store import CaseAccess
 from app.core.districts import district_name
 from app.core.tool_executor import Tool, ToolExecutor
 
 
-def case_tools(service: CaseService, case_id: str, token: str, *, deadline: float, max_calls: int,
+def case_tools(service: CaseService, case_id: str, token: CaseAccess, *, deadline: float, max_calls: int,
                citizen_action: str | None = None) -> ToolExecutor:
     """Bind a case and its access key in trusted code, outside all tool arguments."""
     tools = {

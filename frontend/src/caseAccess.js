@@ -1,5 +1,4 @@
 const STORAGE = "loksetu-case-access-v1";
-const temporary = new Map();
 
 export function readCaseAccess() {
   let saved = [];
@@ -9,21 +8,11 @@ export function readCaseAccess() {
   } catch {
     // Cases can still be opened during the current browser session.
   }
-  return [...new Map([...saved.map((item) => [item.id, item]), ...temporary]).values()];
+  return saved;
 }
 
-export function saveCaseAccess(item) {
-  const { temporary: _, ...record } = item;
-  const cases = new Map(readCaseAccess().map((access) => [access.id, access]));
-  cases.set(record.id, record);
+export function forgetCaseAccess(id) {
   try {
-    const saved = [...cases.values()].map(({ temporary: _, ...entry }) => entry);
-    localStorage.setItem(STORAGE, JSON.stringify(saved));
-    temporary.clear();
-    return record;
-  } catch {
-    const sessionAccess = { ...record, temporary: true };
-    temporary.set(record.id, sessionAccess);
-    return sessionAccess;
-  }
+    localStorage.setItem(STORAGE, JSON.stringify(readCaseAccess().filter((item) => item.id !== id)));
+  } catch { /* The server already consumed the key. */ }
 }

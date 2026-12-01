@@ -24,7 +24,7 @@
 .case-facts > div { padding: 10px 0; border-bottom: 1px solid #e5eae7; }
 .case-facts dt { font-size: 11px; color: #6c7d74; }
 .case-facts dd { margin: 4px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.case-tabs { display: flex; gap: 8px; padding: 10px 20px; border-bottom: 1px solid #edf0f1; }
+.case-tabs { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 20px; border-bottom: 1px solid #edf0f1; }
 .case-tabs button { border: 1px solid #d5e1da; background: #fff; color: #245b49; border-radius: 4px; padding: 7px 14px; font-size: 12px; }
 .case-tabs button[aria-pressed=true] { background: #e4eee9; }
 @media (max-width: 720px) { .case-workspace { padding: 16px; } .case-card { padding: 13px; } .case-heading { display: block; } }

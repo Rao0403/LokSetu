@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { caseMeta, caseRequest, createCase } from "./api.js";
-import { readCaseAccess, saveCaseAccess } from "./caseAccess.js";
+import { caseMeta, caseRequest, claimCase, createCase, listCases } from "./api.js";
+import { forgetCaseAccess, readCaseAccess } from "./caseAccess.js";
 import "./case.css";
 import FactAssistance from "./FactAssistance.jsx";
 import CasePlan from "./CasePlan.jsx";
@@ -8,7 +8,8 @@ import PreparationPanel from "./PreparationPanel.jsx";
 import TrackingPanel from "./TrackingPanel.jsx";
 
 export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuery, onBusy }) {
-  const [saved, setSaved] = useState(readCaseAccess);
+  const [saved, setSaved] = useState([]);
+  const [legacy, setLegacy] = useState(readCaseAccess);
   const [meta, setMeta] = useState(null);
   const [serviceId, setServiceId] = useState(active?.service_id || "mh-income-certificate");
   const [goal, setGoal] = useState("");
@@ -17,7 +18,10 @@ export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuer
   const [field, setField] = useState("resident_state");
   const [value, setValue] = useState("");
   const [confirmed, setConfirmed] = useState(false);
-  useEffect(() => { caseMeta().then(setMeta).catch((err) => setError(err.message)); }, []);
+  useEffect(() => {
+    caseMeta().then(setMeta).catch((err) => setError(err.message));
+    refreshList().catch((err) => setError(err.message));
+  }, []);
   useEffect(() => { setValue(""); setConfirmed(false); }, [active?.id]);
 
   async function perform(action) {
@@ -34,30 +38,37 @@ export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuer
       setValue(""); setConfirmed(false);
     });
   }
-  function remember(item) {
-    const stored = saveCaseAccess(item);
-    setSaved(readCaseAccess());
-    return stored;
+  async function refreshList() {
+    setSaved((await listCases()).cases);
   }
   async function openSaved(item) {
-    const restored = await caseRequest(item);
-    const named = { ...item, title: restored.service_title };
-    onOpen(restored, item.title !== named.title ? remember(named) : named);
+    onOpen(await caseRequest(item));
+  }
+  async function claim(item) {
+    const claimed = await claimCase(item);
+    forgetCaseAccess(item.id);
+    setLegacy(readCaseAccess().filter((key) => key.id !== item.id));
+    onOpen(claimed);
+    await refreshList();
   }
 
   const linkedIncome = saved.find((item) => item.id === active?.links?.[0]?.case_id);
 
   return <div className="case-workspace" aria-busy={busy}>
-    <header><h2>My service cases</h2><p>A case saves the facts you confirm, the documents you have, and your draft for one service. Open it again in this browser to continue. Use fictional details during testing.</p></header>
-    {error && <div className="query-alert" role="alert">{error}<button disabled={busy || !access} onClick={() => perform(reload)}>Refresh case</button></div>}
+    <header><h2>My service cases</h2><p>Your account saves the facts, documents and draft for each service. Use fictional details during testing.</p></header>
+    {error && <div className="query-alert" role="alert">{error}<button disabled={busy} onClick={() => perform(access ? reload : refreshList)}>Refresh</button></div>}
     <section className="case-card"><h3>Resume a case</h3>
-      {!saved.length && <p>No cases saved in this browser.</p>}
-      {saved.some((item) => item.temporary) && <p role="status">This browser could not save access to every case. Cases marked “this session” stay available until you reload or close the page.</p>}
-      <div className="case-actions">{saved.map((item, index) => <button key={item.id} disabled={busy} aria-pressed={active?.id === item.id} onClick={() => perform(() => openSaved(item))}>Case {index + 1} · {item.title || item.id.slice(-6)}{item.temporary && " · this session"}</button>)}</div>
+      {!saved.length && <p>No cases saved to this account.</p>}
+      <div className="case-actions">{saved.map((item, index) => <button key={item.id} disabled={busy} aria-pressed={active?.id === item.id} onClick={() => perform(() => openSaved(item))}>Case {index + 1} · {item.title}</button>)}</div>
+      {legacy.length > 0 && <details><summary>Import cases saved in this browser</summary>
+        <p>Choose the cases you want to move to your signed-in account.</p>
+        <div className="case-actions">{legacy.map((item) => <button key={item.id} disabled={busy}
+          onClick={() => perform(() => claim(item))}>Import {item.title || item.id.slice(-6)}</button>)}</div>
+      </details>}
       <details><summary>Start another case</summary><form className="case-form" onSubmit={(event) => { event.preventDefault(); perform(async () => {
         const result = await createCase({ service_id: serviceId, goal });
-        const item = { id: result.case.id, token: result.access_token, title: result.case.service_title };
-        onOpen(result.case, remember(item)); setGoal("");
+        onOpen(result.case); setGoal("");
+        await refreshList();
       }); }}>
         <label>Service<select aria-label="Service" value={serviceId} onChange={(event) => setServiceId(event.target.value)}>{meta?.services.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
         <label>What do you want to achieve?<input value={goal} maxLength={400} required onChange={(event) => setGoal(event.target.value)} placeholder="Describe your goal without identity or account numbers" /></label>
@@ -94,11 +105,11 @@ export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuer
           <p>Use the separate case to work through the income-certificate checklist. You can return to the scholarship from your saved cases and mark the certificate as available once you actually have it.</p>
           {active.links.length ? (linkedIncome
             ? <button disabled={busy} onClick={() => perform(() => openSaved(linkedIncome))}>Open linked income-certificate case</button>
-            : <p>Open this linked case from the browser where it was created.</p>)
+            : <p>If you saved this linked case before sign-in was added, import it from its original browser.</p>)
           : <button disabled={busy || !item.evidence} onClick={() => perform(async () => {
             const result = await caseRequest(access, "/prerequisites/income-certificate", { expected_revision: active.revision });
-            remember({ id: result.prerequisite.case.id, token: result.prerequisite.access_token, title: result.prerequisite.case.service_title });
             onUpdate(result.case);
+            await refreshList();
           })}>Create linked income-certificate case</button>}
           {!active.links.length && !item.evidence && <p>The source needs re-verification before you can link a case.</p>}
         </div>)}

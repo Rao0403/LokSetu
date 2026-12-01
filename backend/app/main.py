@@ -13,6 +13,7 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.catalog import get_catalog
+from app.core.accounts import Accounts, BROWSER_ORIGINS, create_account_router
 from app.db.sqlite import LokSetuStore
 from app.evidence.api import create_evidence_router
 from app.evidence.publication import DEFAULT_PUBLICATION, load_publication, seed_publication
@@ -31,6 +32,7 @@ from app.cases.store import CaseStore
 
 catalog = get_catalog()
 store = LokSetuStore()
+accounts = Accounts(store)
 evidence_store = EvidenceStore(store)
 evidence_registry = load_registry()
 if configured_registry_path().resolve() == DEFAULT_REGISTRY.resolve():
@@ -64,14 +66,16 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=list(BROWSER_ORIGINS),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 app.include_router(create_evidence_router(evidence_store))
-app.include_router(create_case_router(case_service, planner_gateway=query_runtime.get_gateway if os.getenv("OPENAI_API_KEY") else None))
-app.include_router(create_query_router(query_runtime, case_service))
+app.include_router(create_account_router(accounts))
+app.include_router(create_case_router(case_service, planner_gateway=query_runtime.get_gateway if os.getenv("OPENAI_API_KEY") else None,
+                                    accounts=accounts))
+app.include_router(create_query_router(query_runtime, case_service, accounts=accounts))
 
 
 @app.get("/health")

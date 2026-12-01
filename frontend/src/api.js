@@ -1,7 +1,8 @@
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
+const API_BASE = import.meta.env.VITE_API_BASE_URL || `${window.location.protocol}//${window.location.hostname}:8000`;
 
 async function request(path, options = {}) {
   const response = await fetch(`${API_BASE}${path}`, {
+    credentials: "include",
     headers: {
       "Content-Type": "application/json",
       ...(options.headers || {})
@@ -9,6 +10,9 @@ async function request(path, options = {}) {
     ...options
   });
   if (!response.ok) {
+    if (response.status === 401 && (path === "/query" || path.startsWith("/cases"))) {
+      window.dispatchEvent(new Event("loksetu-session-ended"));
+    }
     const text = await response.text();
     let message = text;
     try {
@@ -43,16 +47,25 @@ export function discoverServices(goal) {
   return request("/query/discovery", { method: "POST", body: JSON.stringify({ goal }) });
 }
 
-export function resolveQuery(payload, signal, token) {
-  return request("/query", { method: "POST", body: JSON.stringify(payload), signal, headers: token ? { "Content-Type": "application/json", "X-Case-Token": token } : { "Content-Type": "application/json" } });
+export function resolveQuery(payload, signal) {
+  return request("/query", { method: "POST", body: JSON.stringify(payload), signal });
 }
 
+export function accountSession() { return request("/auth/session"); }
+export function authenticate(mode, payload) { return request(`/auth/${mode}`, { method: "POST", body: JSON.stringify(payload) }); }
+export function signOut() { return request("/auth/logout", { method: "POST" }); }
+export function adminOverview() { return request("/auth/admin/overview"); }
 export function caseMeta() { return request("/cases/meta"); }
+export function listCases() { return request("/cases"); }
+export function claimCase(access) {
+  return request(`/cases/${encodeURIComponent(access.id)}/claim`, {
+    method: "POST", headers: { "Content-Type": "application/json", "X-Case-Token": access.token },
+  });
+}
 export function createCase(payload) { return request("/cases", { method: "POST", body: JSON.stringify(payload) }); }
 export function caseRequest(access, action = "", payload, method = "POST") {
   return request(`/cases/${encodeURIComponent(access.id)}${action}`, {
     method: payload === undefined ? "GET" : method,
-    headers: { "Content-Type": "application/json", "X-Case-Token": access.token },
     ...(payload === undefined ? {} : { body: JSON.stringify(payload) })
   });
 }

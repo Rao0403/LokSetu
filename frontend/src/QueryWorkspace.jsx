@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, BookOpen, Check, ChevronDown, ChevronRight, CircleAlert, FileText, Landmark, Loader2, MessageSquarePlus, Search, Send, ShieldCheck, Square, Workflow } from "lucide-react";
-import { queryStatus, resolveQuery } from "./api.js";
+import { accountSession, queryStatus, resolveQuery, signOut } from "./api.js";
 import "./query.css";
 import CaseWorkspace from "./CaseWorkspace.jsx";
 import DiscoveryPanel from "./DiscoveryPanel.jsx";
+import AccountPanel from "./AccountPanel.jsx";
 
 const prompts = [
   "What documents are listed for an income certificate?",
@@ -24,7 +25,8 @@ export default function QueryWorkspace({ onOpenSimulation }) {
   const [error, setError] = useState("");
   const [page, setPage] = useState("query");
   const [activeCase, setActiveCase] = useState(null);
-  const [caseAccess, setCaseAccess] = useState(null);
+  const [account, setAccount] = useState(null);
+  const [accountLoading, setAccountLoading] = useState(true);
   const controller = useRef(null);
   const bottom = useRef(null);
 
@@ -34,16 +36,42 @@ export default function QueryWorkspace({ onOpenSimulation }) {
     catch (err) { setConnectionError(err.message); }
   }
   useEffect(() => { refreshStatus(); return () => controller.current?.abort(); }, []);
+  useEffect(() => {
+    let mounted = true;
+    accountSession().then((result) => { if (mounted) setAccount(result.account); })
+      .catch((err) => { if (mounted) setError(err.message); })
+      .finally(() => { if (mounted) setAccountLoading(false); });
+    window.addEventListener("loksetu-session-ended", endSession);
+    return () => { mounted = false; window.removeEventListener("loksetu-session-ended", endSession); };
+  }, []);
   useEffect(() => { bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [messages, busy]);
 
   function reset() {
     if (busy) return;
-    setMessages([]); setSessionId(null); setResponse(null); setError(""); setInput(""); setSelected(null);
-    setActiveCase(null); setCaseAccess(null); setPage("query");
+    clearCase();
+    setPage("query");
   }
 
-  function openCase(item, access) {
-    setActiveCase(item); setCaseAccess(access); setSelected(item.service_id); setSessionId(item.query_session_id);
+  function clearCase() {
+    setMessages([]); setSessionId(null); setResponse(null); setError(""); setInput(""); setSelected(null);
+    setActiveCase(null);
+  }
+
+  function endSession() {
+    setAccount(null);
+    clearCase();
+    setPage("account");
+  }
+
+  async function logout() {
+    setBusy(true);
+    try { await signOut(); endSession(); }
+    catch (err) { setError(err.message); }
+    finally { setBusy(false); }
+  }
+
+  function openCase(item) {
+    setActiveCase(item); setSelected(item.service_id); setSessionId(item.query_session_id);
     setMessages(item.queries.flatMap((query) => [{ role: "user", text: query.question }, { role: "assistant", text: query.answer, result: query }]));
     setResponse(null); setError(""); setPage("case");
   }
@@ -53,14 +81,14 @@ export default function QueryWorkspace({ onOpenSimulation }) {
   }
 
   async function send(text = input) {
-    if (!text.trim() || busy) return;
+    if (!text.trim() || busy || account?.role !== "citizen") return;
     const question = text.trim();
     const abort = new AbortController();
     controller.current = abort;
     setBusy(true); setError(""); setInput("");
     setMessages((items) => [...items, { role: "user", text: question }]);
     try {
-      const result = await resolveQuery({ message: question, session_id: sessionId, selected_service_id: selected, case_id: activeCase?.id || null }, abort.signal, caseAccess?.token);
+      const result = await resolveQuery({ message: question, session_id: sessionId, selected_service_id: selected, case_id: activeCase?.id || null }, abort.signal);
       setSessionId(result.session_id); setResponse(result);
       if (result.case) setActiveCase(result.case);
       if (result.selected_service && !activeCase) setSelected(result.selected_service.id);
@@ -72,6 +100,8 @@ export default function QueryWorkspace({ onOpenSimulation }) {
   }
 
   const configured = Boolean(status?.configured);
+  const citizen = account?.role === "citizen";
+  const caseAccess = activeCase && { id: activeCase.id };
   const services = status?.services || [];
   const selectedService = services.find((service) => service.id === selected);
   const visibleServices = selectedService ? [selectedService] : services;
@@ -110,8 +140,16 @@ export default function QueryWorkspace({ onOpenSimulation }) {
           <div><h1>Service enquiries</h1><span>{selectedService?.title || "Maharashtra"}</span></div>
           <span className={`query-connection ${configured && available ? "configured" : "pending"}`}><span />{!configured ? "Setup required" : available ? "OpenAI configured" : "Evidence needs verification"}</span>
         </header>
-        <nav className="case-tabs" aria-label="Workspace"><button disabled={busy} aria-pressed={page === "query"} onClick={() => setPage("query")}>Questions{activeCase ? " · current case" : ""}</button><button disabled={busy} aria-pressed={page === "case"} onClick={() => setPage("case")}>My cases</button></nav>
-        {page === "discovery" ? <DiscoveryPanel onOpenCase={openCase} onAsk={selectService} onBusy={setBusy} /> :
+        <nav className="case-tabs" aria-label="Workspace">
+          <button disabled={busy} aria-pressed={page === "query"} onClick={() => setPage("query")}>Questions{activeCase ? " · current case" : ""}</button>
+          <button disabled={busy || accountLoading || account?.role === "admin"} aria-pressed={page === "case"} onClick={() => setPage(citizen ? "case" : "account")}>My cases</button>
+          <button disabled={busy || accountLoading} aria-pressed={page === "account"} onClick={() => setPage("account")}>{account ? "Account" : "Sign in"}</button>
+          {account && <button disabled={busy} onClick={logout}>Sign out</button>}
+        </nav>
+        {page === "account" ? <AccountPanel account={account} onBusy={setBusy} onAuthenticated={(item) => {
+          setAccount(item); setPage(item.role === "citizen" ? "case" : "account");
+        }} /> : page === "discovery" ? <DiscoveryPanel onOpenCase={openCase} onAsk={selectService} onBusy={setBusy}
+          canCreateCase={citizen} onSignIn={() => setPage("account")} /> :
         page === "case" ? <CaseWorkspace active={activeCase} access={caseAccess} onOpen={openCase} onUpdate={setActiveCase} onQuery={() => setPage("query")} onBusy={setBusy} /> : <>
         <div className="query-conversation" aria-live="polite" aria-busy={busy}>
           {!messages.length && (
@@ -119,7 +157,8 @@ export default function QueryWorkspace({ onOpenSimulation }) {
               <Landmark size={37} strokeWidth={1.4} />
               <h2>What service do you need?</h2>
               <p>Ask about income certificates or the SC/Navbouddha post-matric scholarship.</p>
-              <div className="query-suggestions">{prompts.map((prompt) => <button key={prompt} disabled={busy || !configured || !available} onClick={() => send(prompt)}>{prompt}<ArrowUpRight size={16} /></button>)}</div>
+              {!citizen && !accountLoading && <p>Sign in with a citizen account to ask questions.</p>}
+              <div className="query-suggestions">{prompts.map((prompt) => <button key={prompt} disabled={!citizen || busy || !configured || !available} onClick={() => send(prompt)}>{prompt}<ArrowUpRight size={16} /></button>)}</div>
             </div>
           )}
           {messages.map((message, index) => (
@@ -144,8 +183,8 @@ export default function QueryWorkspace({ onOpenSimulation }) {
             {limits?.length > 0 && <ul className="query-limits">{limits.map((item) => <li key={item}>{item}</li>)}</ul>}
           </section>}
           <form className="query-composer" onSubmit={(event) => { event.preventDefault(); send(); }}>
-            <textarea rows={2} aria-label="Your question" maxLength={3000} placeholder="Ask about a service, documents, or application route..." value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); send(); } }} disabled={busy || !configured || !available} />
-            {busy ? <button type="button" title="Stop waiting" aria-label="Stop waiting" onClick={() => controller.current?.abort()}><Square size={17} /></button> : <button type="submit" title="Send question" aria-label="Send question" disabled={!input.trim() || !configured || !available}><Send size={18} /></button>}
+            <textarea rows={2} aria-label="Your question" maxLength={3000} placeholder="Ask about a service, documents, or application route..." value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); send(); } }} disabled={!citizen || busy || !configured || !available} />
+            {busy ? <button type="button" title="Stop waiting" aria-label="Stop waiting" onClick={() => controller.current?.abort()}><Square size={17} /></button> : <button type="submit" title="Send question" aria-label="Send question" disabled={!citizen || !input.trim() || !configured || !available}><Send size={18} /></button>}
           </form>
           <div className="query-composer-note">Official-source guidance. Verify individual eligibility and submission details with the responsible department.</div>
         </div>

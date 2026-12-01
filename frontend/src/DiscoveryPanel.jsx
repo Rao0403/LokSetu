@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { createCase, discoverServices } from "./api.js";
-import { saveCaseAccess } from "./caseAccess.js";
 
-export default function DiscoveryPanel({ onOpenCase, onAsk, onBusy }) {
+export default function DiscoveryPanel({ onOpenCase, onAsk, onBusy, canCreateCase, onSignIn }) {
   const [goal, setGoal] = useState("");
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -23,9 +22,13 @@ export default function DiscoveryPanel({ onOpenCase, onAsk, onBusy }) {
   }
 
   function startCase(service) {
+    if (!canCreateCase) {
+      onSignIn();
+      return;
+    }
     perform(async () => {
-      const { case: item, access_token } = await createCase({ service_id: service.id, goal: goal.trim() });
-      onOpenCase(item, saveCaseAccess({ id: item.id, token: access_token, title: item.service_title }));
+      const { case: item } = await createCase({ service_id: service.id, goal: goal.trim() });
+      onOpenCase(item);
     });
   }
 
@@ -50,7 +53,7 @@ export default function DiscoveryPanel({ onOpenCase, onAsk, onBusy }) {
             : <p>Reviewed guidance needs verification. You can still save a case and use the official portal.</p>}
           <details><summary>Coverage limits</summary><ul>{service.limitations.map((limit) => <li key={limit}>{limit}</li>)}</ul></details>
           <div className="case-actions">
-            <button type="button" disabled={busy} onClick={() => startCase(service)}>Start case</button>
+            <button type="button" disabled={busy} onClick={() => startCase(service)}>{canCreateCase ? "Start case" : "Sign in to start a case"}</button>
             <button type="button" disabled={busy} onClick={() => onAsk(service.id)}>Ask about this service</button>
           </div>
           {service.portal_urls.map((url) => <a className="query-handoff" key={url} href={url} target="_blank" rel="noreferrer">{new URL(url).hostname}</a>)}

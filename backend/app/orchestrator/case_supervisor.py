@@ -10,6 +10,7 @@ from pydantic import Field, ValidationError
 
 from app.cases.models import StrictModel
 from app.cases.service import CaseService
+from app.cases.store import CaseAccess
 from app.cases.tools import case_tools
 from app.core.tool_executor import ToolExecutor, ToolRejected
 from app.llm.gateway import ModelGateway, ModelProtocolError, ProviderUnavailable
@@ -183,7 +184,7 @@ def model_choice(gateway_factory: Callable[[], ModelGateway], steps: dict[str, P
     return (choice.action, "completed") if choice.action in steps else (None, "invalid")
 
 
-def plan_case(service: CaseService, case_id: str, token: str, *, timeout: float = 2,
+def plan_case(service: CaseService, case_id: str, token: CaseAccess, *, timeout: float = 2,
               focus: PlanFocus | None = None, gateway_factory: Callable[[], ModelGateway] | None = None) -> CasePlan:
     started = monotonic()
     deadline = started + timeout

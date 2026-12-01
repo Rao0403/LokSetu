@@ -3,9 +3,10 @@ from __future__ import annotations
 import os
 import threading
 
-from fastapi import APIRouter, Header, HTTPException, Response
+from fastapi import APIRouter, Header, HTTPException, Request, Response
 
 from app.cases.policy import confirmed
+from app.core.accounts import Accounts
 from app.db.sqlite import LokSetuStore
 from app.evidence.registry import load_registry
 from app.evidence.store import EvidenceStore
@@ -67,7 +68,7 @@ class QueryRuntime:
             self.gateway.close()
 
 
-def create_query_router(runtime: QueryRuntime, case_service=None) -> APIRouter:
+def create_query_router(runtime: QueryRuntime, case_service=None, *, accounts: Accounts | None = None) -> APIRouter:
     router = APIRouter()
 
     @router.get("/query/status")
@@ -82,13 +83,15 @@ def create_query_router(runtime: QueryRuntime, case_service=None) -> APIRouter:
         return discover_services(request.goal, runtime.corpus)
 
     @router.post("/query")
-    def query(request: QueryRequest, response: Response, x_case_token: str = Header(default="", max_length=100)):
+    def query(request: QueryRequest, http_request: Request, response: Response, x_case_token: str = Header(default="", max_length=100)):
         response.headers["Cache-Control"] = "no-store"
         case_district = None
+        owner = accounts.require(http_request) if accounts else None
+        access = owner or x_case_token
         if request.case_id:
             from app.cases.store import CaseNotFound
             try:
-                case = case_service.store.get(request.case_id, x_case_token) if case_service else None
+                case = case_service.store.get(request.case_id, access) if case_service else None
                 if case is None:
                     raise CaseNotFound()
             except CaseNotFound:
@@ -99,6 +102,8 @@ def create_query_router(runtime: QueryRuntime, case_service=None) -> APIRouter:
             case_district = confirmed(case, "district")
         elif request.session_id and case_service and case_service.store.owns_query_session(request.session_id):
             raise HTTPException(404, "Conversation not found")
+        elif owner and request.session_id:
+            accounts.query_session(owner, request.session_id)
         if not request.message.strip():
             raise HTTPException(status_code=422, detail="Enter a question")
         if request.selected_service_id and request.selected_service_id not in runtime.corpus.services:
@@ -112,9 +117,11 @@ def create_query_router(runtime: QueryRuntime, case_service=None) -> APIRouter:
         service_id = request.selected_service_id
         if not any(service_id is None or service_id in hit.service_ids for hit in runtime.corpus.snapshot().values()):
             raise HTTPException(status_code=503, detail={"code": "evidence_unavailable", "message": "Current reviewed evidence is unavailable for this enquiry. Use the official service portal."})
+        if owner and not request.session_id:
+            request = request.model_copy(update={"session_id": accounts.query_session(owner, None)})
         result = workflow.run(request, case_district=case_district)
         if request.case_id:
-            result["case"] = case_service.record_query(request.case_id, x_case_token, request.message, result)
+            result["case"] = case_service.record_query(request.case_id, access, request.message, result)
         return result
 
     return router

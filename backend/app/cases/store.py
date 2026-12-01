@@ -6,6 +6,7 @@ import json
 import secrets
 from uuid import uuid4
 
+from app.core.accounts import Account
 from app.db.sqlite import LokSetuStore, utc_now
 
 
@@ -15,6 +16,9 @@ class CaseNotFound(Exception):
 
 class CaseConflict(Exception):
     pass
+
+
+CaseAccess = Account | str
 
 
 class CaseStore:
@@ -36,8 +40,13 @@ class CaseStore:
                     ON citizen_cases(json_extract(payload, '$.query_session_id'));
             """)
 
-    def create(self, service_id: str, goal: str, policy_baseline=None) -> tuple[dict, str]:
-        token = secrets.token_urlsafe(32)
+            connection.execute("BEGIN IMMEDIATE")
+            if "owner_id" not in {row["name"] for row in connection.execute("PRAGMA table_info(citizen_cases)")}:
+                connection.execute("ALTER TABLE citizen_cases ADD COLUMN owner_id TEXT")
+            connection.execute("CREATE INDEX IF NOT EXISTS idx_case_owner ON citizen_cases(owner_id)")
+
+    def create(self, service_id: str, goal: str, policy_baseline=None, owner: Account | None = None) -> tuple[dict, str | None]:
+        token = None if owner else secrets.token_urlsafe(32)
         now = utc_now()
         case = {"id": "case-" + uuid4().hex, "service_id": service_id, "goal": goal,
                 "revision": 1, "created_at": now, "updated_at": now,
@@ -46,8 +55,8 @@ class CaseStore:
                 "draft": None, "assessments": [], "policy_baseline": policy_baseline,
                 "tracking": [], "impact_reviews": []}
         with self.database.session() as connection:
-            connection.execute("INSERT INTO citizen_cases VALUES (?, ?, ?, ?)",
-                               (case["id"], self._hash(token), 1, json.dumps(case)))
+            connection.execute("INSERT INTO citizen_cases(id, token_hash, revision, payload, owner_id) VALUES (?, ?, ?, ?, ?)",
+                               (case["id"], self._hash(token) if token else "", 1, json.dumps(case), owner.id if owner else None))
             self._event(connection, case, "created", {})
         return case, token
 
@@ -55,15 +64,44 @@ class CaseStore:
     def _hash(token: str) -> str:
         return hashlib.sha256(token.encode()).hexdigest()
 
-    def _read(self, connection, case_id: str, token: str) -> dict:
+    def _read(self, connection, case_id: str, token: CaseAccess) -> dict:
         row = connection.execute("SELECT * FROM citizen_cases WHERE id = ?", (case_id,)).fetchone()
-        if row is None or not hmac.compare_digest(row["token_hash"], self._hash(token)):
+        if row is None:
+            raise CaseNotFound("Case not found or access key is invalid")
+        if isinstance(token, Account):
+            authorized = token.role == "citizen" and row["owner_id"] == token.id
+        else:
+            authorized = row["owner_id"] is None and hmac.compare_digest(row["token_hash"], self._hash(token))
+        if not authorized:
             raise CaseNotFound("Case not found or access key is invalid")
         return json.loads(row["payload"])
 
-    def get(self, case_id: str, token: str) -> dict:
+    def get(self, case_id: str, token: CaseAccess) -> dict:
         with self.database.session() as connection:
             return self._read(connection, case_id, token)
+
+    def list_owned(self, owner: Account) -> list[dict]:
+        with self.database.session() as connection:
+            rows = connection.execute(
+                """SELECT id, json_extract(payload, '$.service_id') AS service_id
+                   FROM citizen_cases WHERE owner_id = ? ORDER BY rowid""", (owner.id,)).fetchall()
+        return [dict(row) for row in rows]
+
+    def claim(self, case_id: str, token: str, owner: Account) -> dict:
+        with self.database.session() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            row = connection.execute("SELECT owner_id FROM citizen_cases WHERE id = ?", (case_id,)).fetchone()
+            if row and row["owner_id"] == owner.id:
+                return self._read(connection, case_id, owner)
+            case = self._read(connection, case_id, token)
+            case["revision"] += 1
+            case["updated_at"] = utc_now()
+            connection.execute(
+                "UPDATE citizen_cases SET owner_id = ?, token_hash = '', revision = ?, payload = ? WHERE id = ?",
+                (owner.id, case["revision"], json.dumps(case, ensure_ascii=False), case_id),
+            )
+            self._event(connection, case, "case_claimed", {})
+            return case
 
     def owns_query_session(self, session_id: str) -> bool:
         with self.database.session() as connection:
@@ -72,7 +110,7 @@ class CaseStore:
                 (session_id,),
             ).fetchone() is not None
 
-    def mutate(self, case_id: str, token: str, expected_revision: int | None, kind: str, change, details=None) -> dict:
+    def mutate(self, case_id: str, token: CaseAccess, expected_revision: int | None, kind: str, change, details=None) -> dict:
         with self.database.session() as connection:
             connection.execute("BEGIN IMMEDIATE")
             case = self._read(connection, case_id, token)
@@ -91,15 +129,16 @@ class CaseStore:
         connection.execute("INSERT INTO citizen_case_events(case_id, revision, kind, details, created_at) VALUES (?, ?, ?, ?, ?)",
                            (case["id"], case["revision"], kind, json.dumps(details), utc_now()))
 
-    def events(self, case_id: str, token: str) -> list[dict]:
+    def events(self, case_id: str, token: CaseAccess) -> list[dict]:
         with self.database.session() as connection:
             self._read(connection, case_id, token)
             rows = connection.execute("SELECT revision, kind, details, created_at FROM citizen_case_events WHERE case_id = ? ORDER BY id DESC LIMIT 60", (case_id,)).fetchall()
         return [{**dict(row), "details": json.loads(row["details"])} for row in reversed(rows)]
 
-    def create_income_prerequisite(self, parent_id: str, parent_token: str, revision: int, policy_baseline=None) -> tuple[dict, dict, str]:
+    def create_income_prerequisite(self, parent_id: str, parent_token: CaseAccess, revision: int, policy_baseline=None) -> tuple[dict, dict, str | None]:
         """Create and link both records in one transaction; never retain the child token."""
-        token, now = secrets.token_urlsafe(32), utc_now()
+        owner = parent_token if isinstance(parent_token, Account) else None
+        token, now = (None if owner else secrets.token_urlsafe(32)), utc_now()
         with self.database.session() as connection:
             connection.execute("BEGIN IMMEDIATE")
             parent = self._read(connection, parent_id, parent_token)
@@ -112,7 +151,8 @@ class CaseStore:
                      "revision": 1, "created_at": now, "updated_at": now, "query_session_id": "query-" + uuid4().hex,
                      "facts": {}, "evidence": [], "queries": [], "documents": {}, "links": [], "draft": None,
                      "assessments": [], "policy_baseline": policy_baseline, "tracking": [], "impact_reviews": []}
-            connection.execute("INSERT INTO citizen_cases VALUES (?, ?, ?, ?)", (child["id"], self._hash(token), 1, json.dumps(child)))
+            connection.execute("INSERT INTO citizen_cases(id, token_hash, revision, payload, owner_id) VALUES (?, ?, ?, ?, ?)",
+                               (child["id"], self._hash(token) if token else "", 1, json.dumps(child), owner.id if owner else None))
             self._event(connection, child, "created_as_prerequisite", {})
             parent["links"].append({"case_id": child["id"], "service_id": child["service_id"], "relationship": "legacy_income_document_preparation", "created_at": now})
             parent["revision"] += 1
