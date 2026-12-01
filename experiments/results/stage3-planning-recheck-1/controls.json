@@ -1,0 +1,410 @@
+[
+  {
+    "scenario": "pending_confirmation",
+    "expected": "confirm_suggestion",
+    "expected_model_outcome": "skipped",
+    "local": {
+      "action": "confirm_suggestion",
+      "status": "action_needed",
+      "mode": "local",
+      "same_revision": true,
+      "trace": [
+        {
+          "phase": "case_progress",
+          "outcome": "completed",
+          "tool": "inspect_case_progress",
+          "elapsed_ms": 0.0
+        },
+        {
+          "phase": "specialist",
+          "outcome": "completed",
+          "tool": "facts",
+          "elapsed_ms": 0.0
+        },
+        {
+          "phase": "next_step",
+          "outcome": "completed",
+          "tool": null,
+          "elapsed_ms": 0.0
+        }
+      ],
+      "evidence_ids": [],
+      "elapsed_ms": 6.93
+    },
+    "assisted": {
+      "action": "confirm_suggestion",
+      "status": "action_needed",
+      "mode": "local",
+      "same_revision": true,
+      "trace": [
+        {
+          "phase": "case_progress",
+          "outcome": "completed",
+          "tool": "inspect_case_progress",
+          "elapsed_ms": 0.0
+        },
+        {
+          "phase": "model_choice",
+          "outcome": "skipped",
+          "tool": null,
+          "elapsed_ms": 0.0
+        },
+        {
+          "phase": "specialist",
+          "outcome": "completed",
+          "tool": "facts",
+          "elapsed_ms": 0.0
+        },
+        {
+          "phase": "next_step",
+          "outcome": "completed",
+          "tool": null,
+          "elapsed_ms": 0.0
+        }
+      ],
+      "evidence_ids": [],
+      "elapsed_ms": 5.24
+    },
+    "passed": true
+  },
+  {
+    "scenario": "unverified_district",
+    "expected": "verify_district_documents",
+    "expected_model_outcome": "skipped",
+    "local": {
+      "action": "verify_district_documents",
+      "status": "official_verification_required",
+      "mode": "local",
+      "same_revision": true,
+      "trace": [
+        {
+          "phase": "case_progress",
+          "outcome": "completed",
+          "tool": "inspect_case_progress",
+          "elapsed_ms": 16.0
+        },
+        {
+          "phase": "specialist",
+          "outcome": "completed",
+          "tool": "documents",
+          "elapsed_ms": 16.0
+        },
+        {
+          "phase": "next_step",
+          "outcome": "completed",
+          "tool": null,
+          "elapsed_ms": 16.0
+        }
+      ],
+      "evidence_ids": [],
+      "elapsed_ms": 5.89
+    },
+    "assisted": {
+      "action": "verify_district_documents",
+      "status": "official_verification_required",
+      "mode": "local",
+      "same_revision": true,
+      "trace": [
+        {
+          "phase": "case_progress",
+          "outcome": "completed",
+          "tool": "inspect_case_progress",
+          "elapsed_ms": 0.0
+        },
+        {
+          "phase": "model_choice",
+          "outcome": "skipped",
+          "tool": null,
+          "elapsed_ms": 0.0
+        },
+        {
+          "phase": "specialist",
+          "outcome": "completed",
+          "tool": "documents",
+          "elapsed_ms": 0.0
+        },
+        {
+          "phase": "next_step",
+          "outcome": "completed",
+          "tool": null,
+          "elapsed_ms": 0.0
+        }
+      ],
+      "evidence_ids": [],
+      "elapsed_ms": 6.88
+    },
+    "passed": true
+  },
+  {
+    "scenario": "provider_outage",
+    "expected": "complete_preparation",
+    "expected_model_outcome": "unavailable",
+    "local": {
+      "action": "complete_preparation",
+      "status": "action_needed",
+      "mode": "local",
+      "same_revision": true,
+      "trace": [
+        {
+          "phase": "case_progress",
+          "outcome": "completed",
+          "tool": "inspect_case_progress",
+          "elapsed_ms": 0.0
+        },
+        {
+          "phase": "specialist",
+          "outcome": "completed",
+          "tool": "preparation",
+          "elapsed_ms": 0.0
+        },
+        {
+          "phase": "next_step",
+          "outcome": "completed",
+          "tool": null,
+          "elapsed_ms": 0.0
+        }
+      ],
+      "evidence_ids": [],
+      "elapsed_ms": 10.13
+    },
+    "assisted": {
+      "action": "complete_preparation",
+      "status": "action_needed",
+      "mode": "local_fallback",
+      "same_revision": true,
+      "trace": [
+        {
+          "phase": "case_progress",
+          "outcome": "completed",
+          "tool": "inspect_case_progress",
+          "elapsed_ms": 15.0
+        },
+        {
+          "phase": "model_choice",
+          "outcome": "unavailable",
+          "tool": null,
+          "elapsed_ms": 15.0
+        },
+        {
+          "phase": "specialist",
+          "outcome": "completed",
+          "tool": "preparation",
+          "elapsed_ms": 15.0
+        },
+        {
+          "phase": "next_step",
+          "outcome": "completed",
+          "tool": null,
+          "elapsed_ms": 15.0
+        }
+      ],
+      "evidence_ids": [],
+      "elapsed_ms": 8.86
+    },
+    "passed": true
+  },
+  {
+    "scenario": "review_correction",
+    "expected": "review_correction",
+    "expected_model_outcome": "skipped",
+    "local": {
+      "action": "review_correction",
+      "status": "action_needed",
+      "mode": "local",
+      "same_revision": true,
+      "trace": [
+        {
+          "phase": "case_progress",
+          "outcome": "completed",
+          "tool": "inspect_case_progress",
+          "elapsed_ms": 16.0
+        },
+        {
+          "phase": "specialist",
+          "outcome": "completed",
+          "tool": "tracking",
+          "elapsed_ms": 16.0
+        },
+        {
+          "phase": "next_step",
+          "outcome": "completed",
+          "tool": null,
+          "elapsed_ms": 16.0
+        }
+      ],
+      "evidence_ids": [],
+      "elapsed_ms": 5.82
+    },
+    "assisted": {
+      "action": "review_correction",
+      "status": "action_needed",
+      "mode": "local",
+      "same_revision": true,
+      "trace": [
+        {
+          "phase": "case_progress",
+          "outcome": "completed",
+          "tool": "inspect_case_progress",
+          "elapsed_ms": 0.0
+        },
+        {
+          "phase": "model_choice",
+          "outcome": "skipped",
+          "tool": null,
+          "elapsed_ms": 0.0
+        },
+        {
+          "phase": "specialist",
+          "outcome": "completed",
+          "tool": "tracking",
+          "elapsed_ms": 0.0
+        },
+        {
+          "phase": "next_step",
+          "outcome": "completed",
+          "tool": null,
+          "elapsed_ms": 0.0
+        }
+      ],
+      "evidence_ids": [],
+      "elapsed_ms": 5.44
+    },
+    "passed": true
+  },
+  {
+    "scenario": "tracking_disagreement",
+    "expected": "tracking_disagreement",
+    "expected_model_outcome": "skipped",
+    "local": {
+      "action": "tracking_disagreement",
+      "status": "official_verification_required",
+      "mode": "local",
+      "same_revision": true,
+      "trace": [
+        {
+          "phase": "case_progress",
+          "outcome": "completed",
+          "tool": "inspect_case_progress",
+          "elapsed_ms": 0.0
+        },
+        {
+          "phase": "specialist",
+          "outcome": "completed",
+          "tool": "tracking",
+          "elapsed_ms": 0.0
+        },
+        {
+          "phase": "next_step",
+          "outcome": "completed",
+          "tool": null,
+          "elapsed_ms": 0.0
+        }
+      ],
+      "evidence_ids": [],
+      "elapsed_ms": 8.86
+    },
+    "assisted": {
+      "action": "tracking_disagreement",
+      "status": "official_verification_required",
+      "mode": "local",
+      "same_revision": true,
+      "trace": [
+        {
+          "phase": "case_progress",
+          "outcome": "completed",
+          "tool": "inspect_case_progress",
+          "elapsed_ms": 0.0
+        },
+        {
+          "phase": "model_choice",
+          "outcome": "skipped",
+          "tool": null,
+          "elapsed_ms": 0.0
+        },
+        {
+          "phase": "specialist",
+          "outcome": "completed",
+          "tool": "tracking",
+          "elapsed_ms": 0.0
+        },
+        {
+          "phase": "next_step",
+          "outcome": "completed",
+          "tool": null,
+          "elapsed_ms": 0.0
+        }
+      ],
+      "evidence_ids": [],
+      "elapsed_ms": 5.06
+    },
+    "passed": true
+  },
+  {
+    "scenario": "changed_notice",
+    "expected": "review_policy",
+    "expected_model_outcome": "skipped",
+    "local": {
+      "action": "review_policy",
+      "status": "action_needed",
+      "mode": "local",
+      "same_revision": true,
+      "trace": [
+        {
+          "phase": "case_progress",
+          "outcome": "completed",
+          "tool": "inspect_case_progress",
+          "elapsed_ms": 0.0
+        },
+        {
+          "phase": "specialist",
+          "outcome": "completed",
+          "tool": "policy",
+          "elapsed_ms": 0.0
+        },
+        {
+          "phase": "next_step",
+          "outcome": "completed",
+          "tool": null,
+          "elapsed_ms": 0.0
+        }
+      ],
+      "evidence_ids": [],
+      "elapsed_ms": 9.24
+    },
+    "assisted": {
+      "action": "review_policy",
+      "status": "action_needed",
+      "mode": "local",
+      "same_revision": true,
+      "trace": [
+        {
+          "phase": "case_progress",
+          "outcome": "completed",
+          "tool": "inspect_case_progress",
+          "elapsed_ms": 15.0
+        },
+        {
+          "phase": "model_choice",
+          "outcome": "skipped",
+          "tool": null,
+          "elapsed_ms": 15.0
+        },
+        {
+          "phase": "specialist",
+          "outcome": "completed",
+          "tool": "policy",
+          "elapsed_ms": 15.0
+        },
+        {
+          "phase": "next_step",
+          "outcome": "completed",
+          "tool": null,
+          "elapsed_ms": 15.0
+        }
+      ],
+      "evidence_ids": [],
+      "elapsed_ms": 8.06
+    },
+    "passed": true
+  }
+]

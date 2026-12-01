@@ -1,0 +1,708 @@
+[
+  {
+    "turn": 1,
+    "service": "scholarship",
+    "focus": "documents",
+    "expected": "verify_academic_year",
+    "local": {
+      "action": "complete_preparation",
+      "status": "action_needed",
+      "mode": "local",
+      "same_revision": true,
+      "trace": [
+        {
+          "phase": "case_progress",
+          "outcome": "completed",
+          "tool": "inspect_case_progress",
+          "elapsed_ms": 0.0
+        },
+        {
+          "phase": "specialist",
+          "outcome": "completed",
+          "tool": "preparation",
+          "elapsed_ms": 0.0
+        },
+        {
+          "phase": "next_step",
+          "outcome": "completed",
+          "tool": null,
+          "elapsed_ms": 0.0
+        }
+      ],
+      "evidence_ids": [],
+      "elapsed_ms": 6.42
+    },
+    "assisted": {
+      "action": "verify_academic_year",
+      "status": "official_verification_required",
+      "mode": "model_assisted",
+      "same_revision": true,
+      "trace": [
+        {
+          "phase": "case_progress",
+          "outcome": "completed",
+          "tool": "inspect_case_progress",
+          "elapsed_ms": 15.0
+        },
+        {
+          "phase": "model_choice",
+          "outcome": "completed",
+          "tool": null,
+          "elapsed_ms": 2172.0
+        },
+        {
+          "phase": "specialist",
+          "outcome": "completed",
+          "tool": "documents",
+          "elapsed_ms": 2172.0
+        },
+        {
+          "phase": "next_step",
+          "outcome": "completed",
+          "tool": null,
+          "elapsed_ms": 2172.0
+        }
+      ],
+      "evidence_ids": [],
+      "elapsed_ms": 2171.48
+    },
+    "passed": true
+  },
+  {
+    "turn": 2,
+    "service": "income",
+    "focus": "preparation",
+    "expected": "complete_preparation",
+    "local": {
+      "action": "review_documents",
+      "status": "action_needed",
+      "mode": "local",
+      "same_revision": true,
+      "trace": [
+        {
+          "phase": "case_progress",
+          "outcome": "completed",
+          "tool": "inspect_case_progress",
+          "elapsed_ms": 0.0
+        },
+        {
+          "phase": "specialist",
+          "outcome": "completed",
+          "tool": "documents",
+          "elapsed_ms": 0.0
+        },
+        {
+          "phase": "next_step",
+          "outcome": "completed",
+          "tool": null,
+          "elapsed_ms": 0.0
+        }
+      ],
+      "evidence_ids": [
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+      ],
+      "elapsed_ms": 8.55
+    },
+    "assisted": {
+      "action": "complete_preparation",
+      "status": "action_needed",
+      "mode": "model_assisted",
+      "same_revision": true,
+      "trace": [
+        {
+          "phase": "case_progress",
+          "outcome": "completed",
+          "tool": "inspect_case_progress",
+          "elapsed_ms": 0.0
+        },
+        {
+          "phase": "model_choice",
+          "outcome": "completed",
+          "tool": null,
+          "elapsed_ms": 796.0
+        },
+        {
+          "phase": "specialist",
+          "outcome": "completed",
+          "tool": "preparation",
+          "elapsed_ms": 796.0
+        },
+        {
+          "phase": "next_step",
+          "outcome": "completed",
+          "tool": null,
+          "elapsed_ms": 796.0
+        }
+      ],
+      "evidence_ids": [],
+      "elapsed_ms": 792.49
+    },
+    "passed": true
+  },
+  {
+    "turn": 3,
+    "service": "scholarship",
+    "focus": "preparation",
+    "expected": "complete_preparation",
+    "local": {
+      "action": "complete_preparation",
+      "status": "action_needed",
+      "mode": "local",
+      "same_revision": true,
+      "trace": [
+        {
+          "phase": "case_progress",
+          "outcome": "completed",
+          "tool": "inspect_case_progress",
+          "elapsed_ms": 0.0
+        },
+        {
+          "phase": "specialist",
+          "outcome": "completed",
+          "tool": "preparation",
+          "elapsed_ms": 0.0
+        },
+        {
+          "phase": "next_step",
+          "outcome": "completed",
+          "tool": null,
+          "elapsed_ms": 0.0
+        }
+      ],
+      "evidence_ids": [],
+      "elapsed_ms": 5.84
+    },
+    "assisted": {
+      "action": "complete_preparation",
+      "status": "action_needed",
+      "mode": "model_assisted",
+      "same_revision": true,
+      "trace": [
+        {
+          "phase": "case_progress",
+          "outcome": "completed",
+          "tool": "inspect_case_progress",
+          "elapsed_ms": 0.0
+        },
+        {
+          "phase": "model_choice",
+          "outcome": "completed",
+          "tool": null,
+          "elapsed_ms": 1078.0
+        },
+        {
+          "phase": "specialist",
+          "outcome": "completed",
+          "tool": "preparation",
+          "elapsed_ms": 1094.0
+        },
+        {
+          "phase": "next_step",
+          "outcome": "completed",
+          "tool": null,
+          "elapsed_ms": 1094.0
+        }
+      ],
+      "evidence_ids": [],
+      "elapsed_ms": 1099.23
+    },
+    "passed": true
+  },
+  {
+    "turn": 4,
+    "service": "income",
+    "focus": "documents",
+    "expected": "review_documents",
+    "local": {
+      "action": "review_documents",
+      "status": "action_needed",
+      "mode": "local",
+      "same_revision": true,
+      "trace": [
+        {
+          "phase": "case_progress",
+          "outcome": "completed",
+          "tool": "inspect_case_progress",
+          "elapsed_ms": 0.0
+        },
+        {
+          "phase": "specialist",
+          "outcome": "completed",
+          "tool": "documents",
+          "elapsed_ms": 0.0
+        },
+        {
+          "phase": "next_step",
+          "outcome": "completed",
+          "tool": null,
+          "elapsed_ms": 0.0
+        }
+      ],
+      "evidence_ids": [
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+      ],
+      "elapsed_ms": 7.74
+    },
+    "assisted": {
+      "action": "review_documents",
+      "status": "action_needed",
+      "mode": "model_assisted",
+      "same_revision": true,
+      "trace": [
+        {
+          "phase": "case_progress",
+          "outcome": "completed",
+          "tool": "inspect_case_progress",
+          "elapsed_ms": 16.0
+        },
+        {
+          "phase": "model_choice",
+          "outcome": "completed",
+          "tool": null,
+          "elapsed_ms": 844.0
+        },
+        {
+          "phase": "specialist",
+          "outcome": "completed",
+          "tool": "documents",
+          "elapsed_ms": 860.0
+        },
+        {
+          "phase": "next_step",
+          "outcome": "completed",
+          "tool": null,
+          "elapsed_ms": 860.0
+        }
+      ],
+      "evidence_ids": [
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+      ],
+      "elapsed_ms": 849.68
+    },
+    "passed": true
+  },
+  {
+    "turn": 5,
+    "service": "scholarship",
+    "focus": "general",
+    "expected": "complete_preparation",
+    "local": {
+      "action": "complete_preparation",
+      "status": "action_needed",
+      "mode": "local",
+      "same_revision": true,
+      "trace": [
+        {
+          "phase": "case_progress",
+          "outcome": "completed",
+          "tool": "inspect_case_progress",
+          "elapsed_ms": 0.0
+        },
+        {
+          "phase": "specialist",
+          "outcome": "completed",
+          "tool": "preparation",
+          "elapsed_ms": 0.0
+        },
+        {
+          "phase": "next_step",
+          "outcome": "completed",
+          "tool": null,
+          "elapsed_ms": 0.0
+        }
+      ],
+      "evidence_ids": [],
+      "elapsed_ms": 5.55
+    },
+    "assisted": {
+      "action": "complete_preparation",
+      "status": "action_needed",
+      "mode": "model_assisted",
+      "same_revision": true,
+      "trace": [
+        {
+          "phase": "case_progress",
+          "outcome": "completed",
+          "tool": "inspect_case_progress",
+          "elapsed_ms": 32.0
+        },
+        {
+          "phase": "model_choice",
+          "outcome": "completed",
+          "tool": null,
+          "elapsed_ms": 1172.0
+        },
+        {
+          "phase": "specialist",
+          "outcome": "completed",
+          "tool": "preparation",
+          "elapsed_ms": 1172.0
+        },
+        {
+          "phase": "next_step",
+          "outcome": "completed",
+          "tool": null,
+          "elapsed_ms": 1172.0
+        }
+      ],
+      "evidence_ids": [],
+      "elapsed_ms": 1165.65
+    },
+    "passed": true
+  },
+  {
+    "turn": 6,
+    "service": "income",
+    "focus": "documents",
+    "expected": "review_documents",
+    "local": {
+      "action": "review_documents",
+      "status": "action_needed",
+      "mode": "local",
+      "same_revision": true,
+      "trace": [
+        {
+          "phase": "case_progress",
+          "outcome": "completed",
+          "tool": "inspect_case_progress",
+          "elapsed_ms": 15.0
+        },
+        {
+          "phase": "specialist",
+          "outcome": "completed",
+          "tool": "documents",
+          "elapsed_ms": 15.0
+        },
+        {
+          "phase": "next_step",
+          "outcome": "completed",
+          "tool": null,
+          "elapsed_ms": 15.0
+        }
+      ],
+      "evidence_ids": [
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+      ],
+      "elapsed_ms": 11.54
+    },
+    "assisted": {
+      "action": "review_documents",
+      "status": "action_needed",
+      "mode": "model_assisted",
+      "same_revision": true,
+      "trace": [
+        {
+          "phase": "case_progress",
+          "outcome": "completed",
+          "tool": "inspect_case_progress",
+          "elapsed_ms": 0.0
+        },
+        {
+          "phase": "model_choice",
+          "outcome": "completed",
+          "tool": null,
+          "elapsed_ms": 1438.0
+        },
+        {
+          "phase": "specialist",
+          "outcome": "completed",
+          "tool": "documents",
+          "elapsed_ms": 1454.0
+        },
+        {
+          "phase": "next_step",
+          "outcome": "completed",
+          "tool": null,
+          "elapsed_ms": 1454.0
+        }
+      ],
+      "evidence_ids": [
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+      ],
+      "elapsed_ms": 1444.48
+    },
+    "passed": true
+  },
+  {
+    "turn": 7,
+    "service": "scholarship",
+    "focus": "documents",
+    "expected": "verify_academic_year",
+    "local": {
+      "action": "complete_preparation",
+      "status": "action_needed",
+      "mode": "local",
+      "same_revision": true,
+      "trace": [
+        {
+          "phase": "case_progress",
+          "outcome": "completed",
+          "tool": "inspect_case_progress",
+          "elapsed_ms": 0.0
+        },
+        {
+          "phase": "specialist",
+          "outcome": "completed",
+          "tool": "preparation",
+          "elapsed_ms": 16.0
+        },
+        {
+          "phase": "next_step",
+          "outcome": "completed",
+          "tool": null,
+          "elapsed_ms": 16.0
+        }
+      ],
+      "evidence_ids": [],
+      "elapsed_ms": 7.04
+    },
+    "assisted": {
+      "action": "verify_academic_year",
+      "status": "official_verification_required",
+      "mode": "model_assisted",
+      "same_revision": true,
+      "trace": [
+        {
+          "phase": "case_progress",
+          "outcome": "completed",
+          "tool": "inspect_case_progress",
+          "elapsed_ms": 0.0
+        },
+        {
+          "phase": "model_choice",
+          "outcome": "completed",
+          "tool": null,
+          "elapsed_ms": 1672.0
+        },
+        {
+          "phase": "specialist",
+          "outcome": "completed",
+          "tool": "documents",
+          "elapsed_ms": 1672.0
+        },
+        {
+          "phase": "next_step",
+          "outcome": "completed",
+          "tool": null,
+          "elapsed_ms": 1672.0
+        }
+      ],
+      "evidence_ids": [],
+      "elapsed_ms": 1677.17
+    },
+    "passed": true
+  },
+  {
+    "turn": 8,
+    "service": "income",
+    "focus": "general",
+    "expected": "review_documents",
+    "local": {
+      "action": "review_documents",
+      "status": "action_needed",
+      "mode": "local",
+      "same_revision": true,
+      "trace": [
+        {
+          "phase": "case_progress",
+          "outcome": "completed",
+          "tool": "inspect_case_progress",
+          "elapsed_ms": 0.0
+        },
+        {
+          "phase": "specialist",
+          "outcome": "completed",
+          "tool": "documents",
+          "elapsed_ms": 0.0
+        },
+        {
+          "phase": "next_step",
+          "outcome": "completed",
+          "tool": null,
+          "elapsed_ms": 0.0
+        }
+      ],
+      "evidence_ids": [
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+      ],
+      "elapsed_ms": 6.55
+    },
+    "assisted": {
+      "action": "review_documents",
+      "status": "action_needed",
+      "mode": "model_assisted",
+      "same_revision": true,
+      "trace": [
+        {
+          "phase": "case_progress",
+          "outcome": "completed",
+          "tool": "inspect_case_progress",
+          "elapsed_ms": 16.0
+        },
+        {
+          "phase": "model_choice",
+          "outcome": "completed",
+          "tool": null,
+          "elapsed_ms": 1125.0
+        },
+        {
+          "phase": "specialist",
+          "outcome": "completed",
+          "tool": "documents",
+          "elapsed_ms": 1141.0
+        },
+        {
+          "phase": "next_step",
+          "outcome": "completed",
+          "tool": null,
+          "elapsed_ms": 1141.0
+        }
+      ],
+      "evidence_ids": [
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+      ],
+      "elapsed_ms": 1123.16
+    },
+    "passed": true
+  },
+  {
+    "turn": 9,
+    "service": "income",
+    "focus": "preparation",
+    "expected": "complete_preparation",
+    "local": {
+      "action": "review_documents",
+      "status": "action_needed",
+      "mode": "local",
+      "same_revision": true,
+      "trace": [
+        {
+          "phase": "case_progress",
+          "outcome": "completed",
+          "tool": "inspect_case_progress",
+          "elapsed_ms": 0.0
+        },
+        {
+          "phase": "specialist",
+          "outcome": "completed",
+          "tool": "documents",
+          "elapsed_ms": 0.0
+        },
+        {
+          "phase": "next_step",
+          "outcome": "completed",
+          "tool": null,
+          "elapsed_ms": 0.0
+        }
+      ],
+      "evidence_ids": [
+        "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+      ],
+      "elapsed_ms": 8.13
+    },
+    "assisted": {
+      "action": "complete_preparation",
+      "status": "action_needed",
+      "mode": "model_assisted",
+      "same_revision": true,
+      "trace": [
+        {
+          "phase": "case_progress",
+          "outcome": "completed",
+          "tool": "inspect_case_progress",
+          "elapsed_ms": 16.0
+        },
+        {
+          "phase": "model_choice",
+          "outcome": "completed",
+          "tool": null,
+          "elapsed_ms": 734.0
+        },
+        {
+          "phase": "specialist",
+          "outcome": "completed",
+          "tool": "preparation",
+          "elapsed_ms": 750.0
+        },
+        {
+          "phase": "next_step",
+          "outcome": "completed",
+          "tool": null,
+          "elapsed_ms": 750.0
+        }
+      ],
+      "evidence_ids": [],
+      "elapsed_ms": 740.03
+    },
+    "passed": true
+  },
+  {
+    "turn": 10,
+    "service": "scholarship",
+    "focus": "preparation",
+    "expected": "complete_preparation",
+    "local": {
+      "action": "complete_preparation",
+      "status": "action_needed",
+      "mode": "local",
+      "same_revision": true,
+      "trace": [
+        {
+          "phase": "case_progress",
+          "outcome": "completed",
+          "tool": "inspect_case_progress",
+          "elapsed_ms": 0.0
+        },
+        {
+          "phase": "specialist",
+          "outcome": "completed",
+          "tool": "preparation",
+          "elapsed_ms": 0.0
+        },
+        {
+          "phase": "next_step",
+          "outcome": "completed",
+          "tool": null,
+          "elapsed_ms": 0.0
+        }
+      ],
+      "evidence_ids": [],
+      "elapsed_ms": 5.21
+    },
+    "assisted": {
+      "action": "complete_preparation",
+      "status": "action_needed",
+      "mode": "model_assisted",
+      "same_revision": true,
+      "trace": [
+        {
+          "phase": "case_progress",
+          "outcome": "completed",
+          "tool": "inspect_case_progress",
+          "elapsed_ms": 16.0
+        },
+        {
+          "phase": "model_choice",
+          "outcome": "completed",
+          "tool": null,
+          "elapsed_ms": 1719.0
+        },
+        {
+          "phase": "specialist",
+          "outcome": "completed",
+          "tool": "preparation",
+          "elapsed_ms": 1719.0
+        },
+        {
+          "phase": "next_step",
+          "outcome": "completed",
+          "tool": null,
+          "elapsed_ms": 1719.0
+        }
+      ],
+      "evidence_ids": [],
+      "elapsed_ms": 1718.74
+    },
+    "passed": true
+  }
+]
