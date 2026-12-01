@@ -113,7 +113,8 @@ class CaseTests(unittest.TestCase):
         self.assertEqual(proposed["value"], 200000)
         self.case = self.decide(proposed["id"], "confirm").json()
         self.assertFalse(self.case["preparation"]["review_valid"])
-        self.assertEqual(self.case["eligibility"]["status"], "published_conditions_met")
+        self.assertEqual(self.case["eligibility"]["status"], "needs_information")
+        self.assertEqual(self.case["eligibility"]["comparison_status"], "published_conditions_met")
 
     def test_model_fallback_is_opt_in_and_ignores_stale_or_sensitive_requests(self):
         model = Mock(return_value="Maharashtra")
@@ -179,13 +180,24 @@ class CaseTests(unittest.TestCase):
         self.fact("parent_guardian_annual_income", 250000, confirmed=False)
         self.assertEqual(self.case["eligibility"]["status"], "needs_information")
         self.fact("parent_guardian_annual_income", 250000)
-        self.assertEqual(self.case["eligibility"]["status"], "published_conditions_met")
+        self.assertEqual(self.case["eligibility"]["status"], "needs_information")
+        self.assertEqual(self.case["eligibility"]["comparison_status"], "published_conditions_met")
+        self.fact("academic_year", "2026-27")
+        eligibility = self.case["eligibility"]
+        self.assertEqual(eligibility["status"], "official_verification_required")
+        self.assertEqual(eligibility["applicability"]["academic_year"], "2026-27")
+        self.assertEqual(eligibility["applicability"]["handoff_url"], "https://mahadbt2.maharashtra.gov.in/")
+        self.assertIsNone(eligibility["applicability"]["evidence"])
+        self.assertTrue(all(item["scope"] == "legacy_reference" for item in self.case["readiness"]["requirements"]))
+        self.assertTrue(any("complete scholarship checklist" in item for item in self.case["readiness"]["blockers"]))
         saved = self.client.post(self.base + "/eligibility", headers=self.headers, json={"expected_revision": self.case["revision"]})
         self.assertEqual(saved.status_code, 200)
         self.case = saved.json()
         self.fact("parent_guardian_annual_income", 250001)
-        self.assertEqual(self.case["eligibility"]["status"], "conditions_not_met")
-        self.assertEqual(self.case["assessments"][0]["status"], "published_conditions_met")
+        self.assertEqual(self.case["eligibility"]["status"], "official_verification_required")
+        self.assertEqual(self.case["eligibility"]["comparison_status"], "conditions_not_met")
+        self.assertEqual(self.case["assessments"][0]["status"], "official_verification_required")
+        self.assertEqual(self.case["assessments"][0]["comparison_status"], "published_conditions_met")
         self.assertTrue(all(item["evidence"] for item in self.case["eligibility"]["checks"]))
 
     def test_eligibility_withholds_stale_evidence_and_income_is_not_assessed(self):
@@ -233,6 +245,8 @@ class CaseTests(unittest.TestCase):
         self.assertEqual(next(item for item in self.case["readiness"]["requirements"] if item["id"] == "minor")["status"], "missing")
         self.fact("district", "Pune")
         self.assertFalse(self.case["readiness"]["requirements"])
+        self.assertIn("Pune", self.case["readiness"]["scope"])
+        self.assertIn("Aaple Sarkar", self.case["readiness"]["scope"])
 
     def test_draft_resume_corrections_review_and_export_invalidation(self):
         from app.cases.models import DraftUpdate
@@ -343,8 +357,8 @@ class CaseTests(unittest.TestCase):
         from types import SimpleNamespace
         from app.query.api import create_query_router
         seen = []
-        def run(request):
-            seen.append(request)
+        def run(request, *, case_district=None):
+            seen.append((request, case_district))
             return {"session_id": request.session_id, "answer": "Test clarification", "status": "clarification", "citations": []}
         runtime = SimpleNamespace(corpus=self.corpus, get_workflow=lambda: SimpleNamespace(run=run))
         app = FastAPI()
@@ -356,12 +370,24 @@ class CaseTests(unittest.TestCase):
             self.assertEqual(client.post("/query", json=general_payload).status_code, 404)
             self.assertEqual(client.post("/query", json=general_payload, headers=self.headers).status_code, 404)
             self.assertEqual(seen, [])
-            self.assertEqual(seen, [])
             response = client.post("/query", headers=self.headers, json=payload)
             self.assertEqual(response.status_code, 200)
-            self.assertEqual(seen[0].session_id, self.case["query_session_id"])
-            self.assertEqual(seen[0].selected_service_id, self.case["service_id"])
+            request, district = seen[0]
+            self.assertEqual(request.session_id, self.case["query_session_id"])
+            self.assertEqual(request.selected_service_id, self.case["service_id"])
+            self.assertIsNone(district)
             self.assertEqual(len(response.json()["case"]["queries"]), 1)
+
+            created = self.client.post("/cases", json={"service_id": "mh-income-certificate", "goal": "Prepare income proof"}).json()
+            case, token = created["case"], created["access_token"]
+            district_payload = {"message": "Which documents are required?", "case_id": case["id"]}
+            for confirmed, expected in ((False, None), (True, "Satara")):
+                self.service.update_fact(case["id"], token, FactUpdate(
+                    expected_revision=case["revision"], field="district", value="Satara", confirmed=confirmed))
+                response = client.post("/query", headers={"X-Case-Token": token}, json=district_payload)
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(seen[-1][1], expected)
+                case = response.json()["case"]
 
 
 if __name__ == "__main__":

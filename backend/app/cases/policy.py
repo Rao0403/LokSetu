@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from pathlib import Path
 from typing import Any, Literal
 
@@ -46,24 +47,41 @@ class PolicyRule(BaseModel):
         return self
 
 
+class AssessmentScope(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    jurisdiction: str = Field(min_length=1)
+    academic_year_bases: dict[str, str]
+
+
 class JourneyPolicy(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
-    schema_version: Literal["1.0"]
+    schema_version: Literal["1.0", "1.1"]
     version: str
     review_scope: str
     bases: dict[str, Basis]
     eligibility: dict[str, list[PolicyRule]]
+    assessment_scopes: dict[str, AssessmentScope] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def valid_references(self):
         for rules in self.eligibility.values():
             if len({rule.id for rule in rules}) != len(rules) or any(rule.basis not in self.bases for rule in rules):
                 raise ValueError("Duplicate rules or unknown evidence basis")
+        if self.schema_version == "1.1" and set(self.assessment_scopes) != {key for key, rules in self.eligibility.items() if rules}:
+            raise ValueError("Each service with encoded conditions needs an assessment scope")
+        for scope in self.assessment_scopes.values():
+            for year, basis in scope.academic_year_bases.items():
+                match = re.fullmatch(r"(20[0-9]{2})-([0-9]{2})", year)
+                if not match or (int(match[1]) + 1) % 100 != int(match[2]) or basis not in self.bases:
+                    raise ValueError("An academic year needs a valid year range and a reviewed evidence basis")
         return self
 
     @property
     def fingerprint(self):
-        return digest(self.model_dump())
+        payload = self.model_dump()
+        if self.schema_version == "1.0" and not self.assessment_scopes:
+            payload.pop("assessment_scopes")
+        return digest(payload)
 
     def resolve(self, key: str, current: dict, service_id: str):
         basis = self.bases[key]
@@ -78,6 +96,24 @@ def load_policy(path: Path = POLICY_PATH) -> JourneyPolicy:
 def confirmed(case: dict, field: str):
     fact = case["facts"].get(field)
     return fact["value"] if fact and fact["confirmed"] else None
+
+
+def assessment_applicability(case: dict, policy: JourneyPolicy, current: dict) -> dict | None:
+    service_id = case["service_id"]
+    scope = policy.assessment_scopes.get(service_id)
+    if scope is None:
+        return None
+    year = confirmed(case, "academic_year")
+    basis = scope.academic_year_bases.get(year) if isinstance(year, str) else None
+    evidence = policy.resolve(basis, current, service_id) if basis else None
+    if year is None:
+        status, explanation = "needs_information", "Confirm the academic year to identify the application period."
+    elif evidence is None:
+        status, explanation = "official_verification_required", f"The reviewed department summary does not establish that these conditions cover {year}. Confirm the rules for that year with the official portal or your institution."
+    else:
+        status, explanation = "verified_period", f"The reviewed evidence covers {year}. The department decides individual eligibility."
+    return {"status": status, "jurisdiction": scope.jurisdiction, "academic_year": year, "explanation": explanation,
+            "evidence": evidence.model_dump() if evidence else None}
 
 
 def assess_eligibility(case: dict, policy: JourneyPolicy, current: dict) -> dict:
@@ -111,7 +147,12 @@ def assess_eligibility(case: dict, policy: JourneyPolicy, current: dict) -> dict
         status = "needs_information"
     else:
         status = "published_conditions_met"
-    return {"status": status, "checks": checks, "policy_version": policy.version, "policy_sha256": policy.fingerprint,
+    comparison = status
+    applicability = assessment_applicability(case, policy, current)
+    if applicability and status not in {"official_verification_required", "needs_information"} and applicability["status"] != "verified_period":
+        status = applicability["status"]
+    return {"status": status, "comparison_status": comparison, "applicability": applicability,
+            "checks": checks, "policy_version": policy.version, "policy_sha256": policy.fingerprint,
             "facts_sha256": digest(case["facts"]), "missing_fields": [item["field"] for item in checks if item["actual"] is None],
             "scope": "Partial published-condition assessment only. This is not an eligibility, admission or approval decision. Additional conditions and official verification may apply.",
             "review_scope": policy.review_scope}

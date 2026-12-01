@@ -81,6 +81,7 @@ export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuer
       <section className="case-card"><h3>Evidence attached to this case</h3>{!active.evidence.length && <p>Ask a question within this case to attach cited evidence.</p>}{active.evidence.map((item) => <p key={item.id}><a href={item.url} target="_blank" rel="noreferrer">{item.title}</a> · {item.current ? "Current reviewed evidence" : "Needs re-verification"}</p>)}</section>
       <section className="case-card"><h3>Documents and preparation readiness</h3><strong>{active.readiness.status.replaceAll("_", " ")}</strong><p>{active.readiness.scope}</p><p>{active.readiness.limitation}</p>
         <p>These are preparation checks, not clearance for government submission. Choose alternatives suitable for your circumstances.</p>
+        {active.readiness.requirements.some((item) => item.scope === "legacy_reference") && <h4>Legacy scholarship checklist for reference</h4>}
         {active.readiness.requirements.map((item) => <div className="case-rule" key={item.id}><h4>{item.label} · {item.status.replaceAll("_", " ")}</h4>
           {item.applies !== false && item.options.map((option) => <label className="case-document" key={option.id}><input type="checkbox" disabled={busy || item.applies === null || !item.evidence} checked={Boolean(active.documents[option.id]?.available)} onChange={(event) => { const available = event.target.checked; perform(async () => onUpdate(await caseRequest(access, "/documents", { expected_revision: active.revision, document_type: option.id, available, note: "Reported in preparation checklist" }, "PUT"))); }} />{option.label} <small>(I report having this)</small></label>)}
           {item.evidence && <a href={item.evidence.url} target="_blank" rel="noreferrer">Source · {item.evidence.section}</a>}
@@ -108,6 +109,12 @@ export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuer
       </section>
       <TrackingPanel key={active.id} active={active} access={access} busy={busy} perform={perform} onUpdate={onUpdate} />
       <section className="case-card"><h3>Published-condition assessment</h3><strong>{active.eligibility.status.replaceAll("_", " ")}</strong><p>{active.eligibility.scope}</p>
+        {active.eligibility.applicability && <div className="case-rule">
+          <p>{active.eligibility.applicability.jurisdiction}{active.eligibility.applicability.academic_year && ` · Academic year ${active.eligibility.applicability.academic_year}`}</p>
+          <p>{active.eligibility.applicability.explanation}</p>
+          {active.eligibility.applicability.handoff_url && <a href={active.eligibility.applicability.handoff_url} target="_blank" rel="noreferrer">Check this academic year on MahaDBT 2.0</a>}
+        </div>}
+        {active.eligibility.comparison_status && active.eligibility.comparison_status !== active.eligibility.status && <><h4>Comparison with the published summary</h4><p>{active.eligibility.comparison_status.replaceAll("_", " ")}</p></>}
         <small>Policy version {active.eligibility.policy_version}</small>
         {!active.eligibility.checks.length && <p>No verified eligibility rules are encoded for this service. Document guidance does not establish individual eligibility.</p>}
         {active.eligibility.checks.map((check) => <div className="case-rule" key={check.id}><h4>{check.label} · {check.status.replaceAll("_", " ")}</h4><p>{check.explanation}</p><p>Your confirmed statement: {check.actual === null ? "Unknown" : String(check.actual)}. {check.reason}</p>{check.evidence && <a href={check.evidence.url} target="_blank" rel="noreferrer">Official source · {check.evidence.section}</a>}</div>)}

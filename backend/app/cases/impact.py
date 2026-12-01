@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from app.cases.policy import digest
+from app.cases.policy import confirmed, digest
 from app.cases.preparation import preparation_fingerprint
 from app.cases.readiness import applicable_groups, readiness_fingerprint
 
@@ -8,6 +8,10 @@ from app.cases.readiness import applicable_groups, readiness_fingerprint
 def relevant_bases(case, policy):
     keys = {rule.basis for rule in policy.eligibility.get(case["service_id"], [])}
     keys.update(group["basis"] for group in applicable_groups(case)[0])
+    assessment_scope = policy.assessment_scopes.get(case["service_id"])
+    year = confirmed(case, "academic_year")
+    if assessment_scope and isinstance(year, str) and year in assessment_scope.academic_year_bases:
+        keys.add(assessment_scope.academic_year_bases[year])
     if case["service_id"] == "mh-mahadbt-scholarship":
         keys.update(("legacy_scholarship_documents", "legacy_scholarship_limits", "scholarship_route"))
     return sorted(keys)

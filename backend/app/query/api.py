@@ -5,6 +5,7 @@ import threading
 
 from fastapi import APIRouter, Header, HTTPException, Response
 
+from app.cases.policy import confirmed
 from app.db.sqlite import LokSetuStore
 from app.evidence.registry import load_registry
 from app.evidence.store import EvidenceStore
@@ -74,6 +75,7 @@ def create_query_router(runtime: QueryRuntime, case_service=None) -> APIRouter:
     @router.post("/query")
     def query(request: QueryRequest, response: Response, x_case_token: str = Header(default="", max_length=100)):
         response.headers["Cache-Control"] = "no-store"
+        case_district = None
         if request.case_id:
             from app.cases.store import CaseNotFound
             try:
@@ -85,6 +87,7 @@ def create_query_router(runtime: QueryRuntime, case_service=None) -> APIRouter:
             if request.selected_service_id and request.selected_service_id != case["service_id"]:
                 raise HTTPException(422, "The question must use this case's service")
             request = request.model_copy(update={"session_id": case["query_session_id"], "selected_service_id": case["service_id"]})
+            case_district = confirmed(case, "district")
         elif request.session_id and case_service and case_service.store.owns_query_session(request.session_id):
             raise HTTPException(404, "Conversation not found")
         if not request.message.strip():
@@ -100,7 +103,7 @@ def create_query_router(runtime: QueryRuntime, case_service=None) -> APIRouter:
         service_id = request.selected_service_id
         if not any(service_id is None or service_id in hit.service_ids for hit in runtime.corpus.snapshot().values()):
             raise HTTPException(status_code=503, detail={"code": "evidence_unavailable", "message": "Current reviewed evidence is unavailable for this enquiry. Use the official service portal."})
-        result = workflow.run(request)
+        result = workflow.run(request, case_district=case_district)
         if request.case_id:
             result["case"] = case_service.record_query(request.case_id, x_case_token, request.message, result)
         return result

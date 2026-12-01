@@ -47,6 +47,11 @@ class CaseService:
         readiness = assess_readiness(case, policy, current)
         preparation = preparation_view(case, policy, current)
         impact = assess_impact(case, policy, current)
+        applicability = eligibility["applicability"]
+        if applicability and applicability["academic_year"] == "2026-27" and "scholarship_route" in policy.bases:
+            route = policy.resolve("scholarship_route", current, case["service_id"])
+            if route and "2026-27" in route.text:
+                applicability["handoff_url"] = next((url for url in service.handoff_urls if url in route.text), None)
         for item in impact["changes"]:
             source = self.corpus.sources.get(item["label"])
             if source:
@@ -56,8 +61,10 @@ class CaseService:
         actions = ["Confirm: " + item["label"] for item in eligibility["checks"] if item["actual"] is None]
         if any(item["evidence"] is None for item in eligibility["checks"]):
             actions.append("Current evidence needs review before the affected conditions can be assessed.")
-        if eligibility["status"] == "conditions_not_met":
+        if eligibility["comparison_status"] == "conditions_not_met":
             actions.append("Review the unmet published conditions; correct any inaccurate statements.")
+        if applicability and applicability["status"] == "official_verification_required":
+            actions.append(applicability["explanation"])
         actions.extend(readiness["blockers"])
         if impact["changes"]:
             actions.insert(0, "Review changes in the policy or evidence affecting this case.")

@@ -8,6 +8,7 @@ from pydantic import Field, ValidationError
 
 from app.cases.models import FACT_FIELDS, FactValue, StrictModel
 from app.cases.policy import confirmed
+from app.core.districts import district_name
 from app.core.text import normalize_text
 from app.llm.gateway import ModelGateway, ModelProtocolError, OpenAIGateway, ProviderUnavailable
 from app.query.workflow import ACADEMIC_YEAR, academic_year
@@ -27,7 +28,6 @@ QUESTIONS = {
 }
 SHORT_TEXT = {
     "resident_state": {"maharashtra": "Maharashtra", "karnataka": "Karnataka", "महाराष्ट्र": "Maharashtra", "महाराष्ट्रात": "Maharashtra"},
-    "district": {"satara": "Satara", "mumbai city": "Mumbai City", "pune": "Pune", "सातारा": "Satara", "पुणे": "Pune"},
     "category": {"sc": "SC", "scheduled caste": "SC", "navbouddha": "Navbouddha", "other": "Other"},
 }
 REPLY_PREFIX = {
@@ -43,7 +43,7 @@ def next_fact_question(case, policy) -> dict | None:
         fields = [rule.field for rule in policy.eligibility.get(SCHOLARSHIP, [])] + ["academic_year"]
     elif case["service_id"] == INCOME_CERTIFICATE:
         fields = ["district"]
-        if normalize_text(confirmed(case, "district")) == "satara":
+        if district_name(confirmed(case, "district")) == "Satara":
             fields += ["minor_applicant", "medical_purpose"]
     else:
         return None
@@ -71,7 +71,10 @@ def local_fact(field: str, reply: str) -> FactValue | None:
             if len(whole.replace(",", "")) <= 10:
                 return float(whole.replace(",", "") + "." + fraction) if fraction else int(whole.replace(",", ""))
     prefix = REPLY_PREFIX.get(field)
-    return SHORT_TEXT.get(field, {}).get(prefix.sub("", normalized) if prefix else normalized)
+    value = prefix.sub("", normalized) if prefix else normalized
+    if field == "district":
+        return district_name(value)
+    return SHORT_TEXT.get(field, {}).get(value)
 
 
 class ModelFact(StrictModel):

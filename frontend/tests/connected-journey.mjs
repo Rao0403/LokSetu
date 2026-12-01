@@ -69,6 +69,8 @@ try {
   })) await confirmFact(field, value);
 
   await page.getByText("published conditions met", { exact: true }).waitFor();
+  await page.getByText("official verification required", { exact: true }).waitFor();
+  await page.getByRole("link", { name: "Check this academic year on MahaDBT 2.0" }).waitFor();
   await mutate("Create linked income-certificate case");
   await page.getByRole("button", { name: /^Case 2.*Income Certificate/ }).waitFor();
   await page.getByRole("button", { name: "Open linked income-certificate case" }).click();

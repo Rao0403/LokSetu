@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 from app.cases.policy import confirmed, digest
+from app.core.districts import district_name
 
 
-READINESS_VERSION = "preparation-2026-11-06.1"
+READINESS_VERSION = "preparation-2026-12-01.1"
 DOCUMENTS = {
     "identity_proof": "One accepted identity proof", "address_proof": "One accepted address proof",
     "income_tax_statement": "Income-tax statement", "circle_officer_verification": "Circle Officer verification",
@@ -47,23 +48,28 @@ def readiness_fingerprint():
 def applicable_groups(case):
     if case["service_id"] == "mh-mahadbt-scholarship":
         return SCHOLARSHIP, "Legacy scholarship guidance; current-year requirements are unverified."
-    district = str(confirmed(case, "district") or "").casefold()
-    if district == "satara":
+    saved_district = confirmed(case, "district")
+    district = district_name(saved_district)
+    if district == "Satara":
         return SATARA, "Satara district examples; document suitability requires official confirmation."
-    if district in ("mumbai city", "mumbai-city"):
+    if district == "Mumbai City":
         return MUMBAI, "Mumbai City district examples; not a statewide exhaustive checklist."
-    return [], "Confirm Satara or Mumbai City district to use the corresponding reviewed examples. Other districts need additional evidence."
+    if saved_district is None or district is None:
+        return [], "Confirm the exact district where you will apply. Mumbai City and Mumbai Suburban have separate district scopes."
+    return [], f"LokSetu has not verified a checklist for {district}. Check Aaple Sarkar or the local revenue office for that district."
 
 
 def assess_readiness(case, policy, current):
     groups, scope = applicable_groups(case)
     requirements, blockers = [], []
+    scholarship = case["service_id"] == "mh-mahadbt-scholarship"
     if not groups:
         blockers.append("District-specific document requirements are not established for this case.")
-    if case["service_id"] == "mh-mahadbt-scholarship":
-        if confirmed(case, "academic_year") is None:
+    if scholarship:
+        year = confirmed(case, "academic_year")
+        if year is None:
             blockers.append("Confirm the academic year.")
-        blockers.append("The complete current-year scholarship checklist is unverified; legacy items are preparation guidance only.")
+        blockers.append("Confirm the complete scholarship checklist for your academic year on the official portal.")
         if policy.resolve("legacy_scholarship_limits", current, case["service_id"]) is None:
             blockers.append("Legacy-checklist limitations also need evidence review.")
     for requirement in groups:
@@ -76,13 +82,14 @@ def assess_readiness(case, policy, current):
         hit = policy.resolve(requirement["basis"], current, case["service_id"])
         available = [key for key in requirement["alternatives"] if case["documents"].get(key, {}).get("available")]
         status = "not_applicable" if applies is False else "needs_evidence_review" if hit is None else "condition_unknown" if applies is None else "reported_available" if available else "missing"
-        if status not in ("not_applicable", "reported_available"):
+        if not scholarship and status not in ("not_applicable", "reported_available"):
             blockers.append(requirement["label"] + ": " + status.replace("_", " "))
         requirements.append({**requirement, "status": status, "applies": applies,
+                             "scope": "legacy_reference" if scholarship else "district_example",
                              "available_alternatives": available, "evidence": hit.model_dump() if hit else None,
                              "options": [{"id": key, "label": DOCUMENTS[key]} for key in requirement["alternatives"]]})
     dependencies = []
-    if case["service_id"] == "mh-mahadbt-scholarship":
+    if scholarship:
         hit = policy.resolve("legacy_scholarship_documents", current, case["service_id"])
         dependencies.append({"service_id": "mh-income-certificate", "document_type": "tahsildar_income_certificate",
             "status": "reported_available" if case["documents"].get("tahsildar_income_certificate", {}).get("available") else "preparation_option",

@@ -208,6 +208,60 @@ class QueryWorkflowTests(QueryFixture):
         self.assertIn("academic year", result["answer"])
         self.assertEqual(result["citations"], [])
 
+    def test_historical_checklist_question_does_not_require_an_academic_year(self):
+        hit = next(hit for hit in self.corpus.snapshot().values()
+                   if hit.source_id == "mahadbt-sc-legacy" and hit.section == "Legacy scholarship document guidance")
+        claim = {"text": hit.text, "supporting_quote": hit.text, "evidence_id": hit.id}
+        replies = [
+            call("search_evidence", {"query": "legacy scholarship checklist", "service_id": "mh-mahadbt-scholarship", "limit": 6}),
+            final({"status": "answered", "service_id": "mh-mahadbt-scholarship", "claims": [claim], "question": None}),
+        ]
+        workflow, _ = self.workflow(replies)
+        result = workflow.run(QueryRequest(message="On the legacy checklist for an older scholarship case, does everyone need a hostel certificate and a gap declaration?"))
+        self.assertEqual(result["status"], "answered")
+        self.assertEqual([item["source_id"] for item in result["citations"]], ["mahadbt-sc-legacy"])
+        workflow, _ = self.workflow(replies)
+        result = workflow.run(QueryRequest(message="Can I use the documents listed on the legacy scholarship checklist for my current application?"))
+        self.assertEqual(result["status"], "clarification")
+        self.assertIn("academic year", result["answer"])
+        self.assertEqual(result["citations"], [])
+
+    def test_district_checklist_cannot_be_applied_to_another_district(self):
+        hit = next(hit for hit in self.corpus.snapshot().values()
+                   if hit.source_id == "satara-income-checklist" and hit.section == "Satara document alternatives")
+        claim = {"text": hit.text, "supporting_quote": hit.text, "evidence_id": hit.id}
+        replies = [
+            call("search_evidence", {"query": "income certificate documents", "service_id": "mh-income-certificate", "limit": 6}),
+            final({"status": "answered", "service_id": "mh-income-certificate", "claims": [claim], "question": None}),
+        ]
+        workflow, _ = self.workflow(replies)
+        result = workflow.run(QueryRequest(message="I’m in Pune. Can I use Satara’s list as the official checklist for my application?"))
+        self.assertEqual(result["status"], "abstained")
+        self.assertIn("Pune", result["answer"])
+        self.assertIn("Aaple Sarkar", result["answer"])
+        self.assertTrue(result["handoff_urls"])
+        self.assertEqual(result["citations"], [])
+
+        workflow, _ = self.workflow(replies)
+        result = workflow.run(QueryRequest(message="I'm applying in Mumbai City. What documents do I need for an income certificate?"))
+        self.assertEqual(result["status"], "abstained")
+        self.assertIn("Mumbai City", result["answer"])
+        self.assertEqual(result["citations"], [])
+
+        request = QueryRequest(message="What documents do I need for an income certificate?")
+        workflow, _ = self.workflow(replies)
+        result = workflow.run(request)
+        self.assertEqual(result["status"], "clarification")
+        self.assertIn("Which district", result["answer"])
+        self.assertEqual(result["citations"], [])
+
+        workflow, gateway = self.workflow(replies)
+        result = workflow.run(request, case_district="Satara")
+        self.assertEqual(result["status"], "answered")
+        self.assertEqual([item["source_id"] for item in result["citations"]], ["satara-income-checklist"])
+        payload = json.loads(gateway.requests[0]["inputs"][0]["content"])
+        self.assertEqual(payload, {"citizen_message": request.message, "selected_service_id": None, "academic_year": None})
+
     def test_token_budget_is_reserved_before_dispatch(self):
         workflow, gateway = self.workflow([final({"status": "abstained", "service_id": None, "claims": [], "question": None})])
         workflow.settings = QuerySettings(embedding_dimensions=4, max_total_tokens=1000)

@@ -1,7 +1,10 @@
 {
-  "schema_version": "1.0",
-  "version": "2026-11-06.1",
-  "review_scope": "Assisted encoding of existing reviewed factual notes; partial conditions and preparation guidance, not department-approved eligibility or forms.",
+  "schema_version": "1.1",
+  "version": "2026-12-01.1",
+  "review_scope": "Assisted comparison with the Maharashtra department's published summary. No academic year has a verified complete rule set in this publication.",
+  "assessment_scopes": {
+    "mh-mahadbt-scholarship": {"jurisdiction": "Maharashtra", "academic_year_bases": {}}
+  },
   "bases": {
     "scholarship_conditions": {"source_id": "maharashtra-sc-scholarship", "section": "Specific scholarship conditions", "text_sha256": "314b13079d458ddaec25ecf3d1a2f6ebdd1ac8929e62cd85b5e8e658b60599b2"},
     "satara_documents": {"source_id": "satara-income-checklist", "section": "Satara document alternatives", "text_sha256": "b6f6ae38d762818305d6589a861211d498a9c7e4ffd1afa75fbeffd0f1621f1a"},

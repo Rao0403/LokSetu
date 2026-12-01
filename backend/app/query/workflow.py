@@ -8,6 +8,7 @@ from uuid import uuid4
 
 from pydantic import ValidationError
 
+from app.core.districts import DISTRICT_DOCUMENT_SECTIONS, DOCUMENT_SOURCES, question_district
 from app.db.sqlite import LokSetuStore
 from app.llm.gateway import ModelGateway, ModelProtocolError, ProviderUnavailable, QuerySettings
 from app.query.models import AgentAnswer, QueryRequest
@@ -16,12 +17,15 @@ from app.retrieval.dense import RetrievalUnavailable
 from app.retrieval.evidence import EvidenceCorpus, EvidenceRetriever
 
 
-PROMPT_VERSION = "query-tools-1.2"
+PROMPT_VERSION = "query-tools-1.3"
 YEAR_SCOPED_SOURCES = {"mahadbt-sc-legacy", "mahadbt-year-notice"}
 YEAR_QUESTION = "Which academic year are you asking about?"
 ACADEMIC_YEAR = re.compile(r"(?<!\d)(20\d{2})\s*[-–/]\s*(?:20)?(\d{2})(?!\d)")
 YEAR_CLARIFICATION = re.compile(r"\b(?:which|what)\b[^.!?\n]{0,100}\byear\b", re.I)
 CHECKLIST_TOPIC = re.compile(r"\b(?:documents?|checklists?)\b|कागदपत्र|दस्तावेज़?|ದಾಖಲೆ", re.I)
+LEGACY_REFERENCE = re.compile(r"\b(?:legacy|historical)\b", re.I)
+LEGACY_CONTENT_QUESTION = re.compile(r"\b(?:on|in)\s+the\s+(?:legacy|historical)\b|\b(?:lists?|listed|says?|said|shows?|showed|mentions?|mentioned)\b", re.I)
+CURRENT_REQUEST = re.compile(r"\b(?:current|today|now|this\s+year|new portal|2\.0)\b", re.I)
 YEAR_TOPIC = re.compile(
     r"\b(?:documents?|checklists?|applications?|deadlines?|last\s+date|renew(?:als?|ing|ed)?|forms?|portals?)\b"
     r"|\b(?:how|when|where)\s+(?:(?:do|can|should|may)\s+(?:i|we|you|students?|applicants?)\s+|to\s+)?apply\b"
@@ -41,6 +45,7 @@ Preserve qualifications, alternatives, academic years, source scope, and uncerta
 District checklists are examples for that district, not exhaustive statewide requirements.
 The scholarship is specifically SC/Navbouddha post-matric scholarship, not all MahaDBT schemes.
 Ask for the academic year before current scholarship document, deadline, or application questions.
+For questions about the legacy checklist itself, describe only what that historical source lists.
 Answer questions about the published scholarship conditions using the department summary without asking for an academic year.
 Use the academic year supplied for the current request. Honor the selected service when present.
 Legacy checklist guidance is not proof of current MahaDBT 2.0 requirements. Maintenance rates are unresolved.
@@ -92,7 +97,7 @@ class QueryWorkflow:
             {"role": "assistant", "content": row["assistant_text"][:2000]},
         )]
 
-    def run(self, request: QueryRequest) -> dict[str, Any]:
+    def run(self, request: QueryRequest, *, case_district: str | None = None) -> dict[str, Any]:
         started = time.monotonic()
         deadline = started + self.settings.timeout_seconds
         session_id = request.session_id or "query-" + uuid4().hex
@@ -113,6 +118,10 @@ class QueryWorkflow:
         inputs: list[dict[str, Any]] = self._history(session_id)
         year = academic_year(message)
         year_dependent = bool(YEAR_TOPIC.search(message))
+        legacy_reference = bool(
+            not year and CHECKLIST_TOPIC.search(message) and LEGACY_REFERENCE.search(message)
+            and LEGACY_CONTENT_QUESTION.search(message) and not CURRENT_REQUEST.search(message)
+        )
         checklist_request = bool(CHECKLIST_TOPIC.search(message)) or (
             bool(ACADEMIC_YEAR.fullmatch(message.rstrip(".!?"))) and len(inputs) >= 2
             and YEAR_CLARIFICATION.search(inputs[-1]["content"]) is not None and bool(CHECKLIST_TOPIC.search(inputs[-2]["content"]))
@@ -186,8 +195,12 @@ class QueryWorkflow:
                     claim.evidence_id in tools.seen and tools.seen[claim.evidence_id].source_id in YEAR_SCOPED_SOURCES
                     for claim in proposed.claims
                 )
+                legacy_answer = legacy_reference and all(
+                    claim.evidence_id in tools.seen and tools.seen[claim.evidence_id].source_id == "mahadbt-sc-legacy"
+                    for claim in proposed.claims
+                )
                 if (proposed.status == "answered" and proposed.service_id == "mh-mahadbt-scholarship"
-                        and not year and (year_dependent or cites_year_scoped_source)):
+                        and not year and not legacy_answer and (year_dependent or cites_year_scoped_source)):
                     proposed = AgentAnswer(status="clarification", service_id=proposed.service_id, claims=[], question=YEAR_QUESTION)
                 current = self.corpus.snapshot()
                 for claim in proposed.claims:
@@ -197,7 +210,7 @@ class QueryWorkflow:
                         raise ModelProtocolError("Answer cites missing, unseen or stale evidence")
                     if proposed.service_id is None or proposed.service_id not in hit.service_ids or claim.supporting_quote != hit.text or claim.text != hit.text:
                         raise ModelProtocolError("Answer quote or service does not match evidence")
-                    if hit.source_id == "mahadbt-sc-legacy" and (not year or year >= "2026-27"):
+                    if hit.source_id == "mahadbt-sc-legacy" and not legacy_answer and (not year or year >= "2026-27"):
                         raise ModelProtocolError("Legacy scholarship evidence cannot answer this academic-year request")
                     if hit.source_id == "mahadbt-year-notice" and year != "2026-27":
                         raise ModelProtocolError("Scholarship route notice does not establish the requested academic year")
@@ -217,10 +230,25 @@ class QueryWorkflow:
         if not final_received:
             answer = AgentAnswer(status="abstained", service_id=selected, claims=[], question=None)
         current = self.corpus.snapshot()
+        refused = any(item["event_type"] == "refused" for item in events)
+        district_claims = [hit for claim in answer.claims if (hit := current.get(claim.evidence_id))
+                           and (hit.source_id, hit.section) in DISTRICT_DOCUMENT_SECTIONS]
+        if not refused and (answer.service_id or selected) == "mh-income-certificate" and (checklist_request or district_claims):
+            district = question_district(message, case_district)
+            if district is None:
+                answer = AgentAnswer(status="clarification", service_id="mh-income-certificate", claims=[],
+                                     question="Which district are you applying in?")
+                event("district_scope_checked", outcome="clarification")
+            else:
+                source_id = DOCUMENT_SOURCES.get(district)
+                available = any(hit.source_id == source_id and (hit.source_id, hit.section) in DISTRICT_DOCUMENT_SECTIONS
+                                for hit in current.values())
+                if not available or any(hit.source_id != source_id for hit in district_claims):
+                    answer = AgentAnswer(status="abstained", service_id="mh-income-certificate", claims=[], question=None)
+                    reason = f"I couldn’t verify an applicable income-certificate checklist for {district} in this answer. Check Aaple Sarkar or the local revenue office for that district’s requirements."
+                    event("district_scope_checked", outcome="official_verification_required")
         checklist_handoff = None
-        if year == "2026-27" and checklist_request and answer.service_id == "mh-mahadbt-scholarship" and not any(
-            item["event_type"] == "refused" for item in events
-        ):
+        if year == "2026-27" and checklist_request and answer.service_id == "mh-mahadbt-scholarship" and not refused:
             service = self.corpus.services[answer.service_id]
             checklist_handoff = next((url for url in service.handoff_urls if any(
                 hit.source_id == "mahadbt-year-notice" and year in hit.text and url in hit.text
