@@ -1,0 +1,17 @@
+{
+  "attempts": {
+    "R3": 236,
+    "R4": 8,
+    "R6": 54,
+    "R7": 144
+  },
+  "estimated_usd_known_usage": 0.017724899999999936,
+  "evaluations": {
+    "R3": 432,
+    "R4": 36,
+    "R6": 120,
+    "R7": 144
+  },
+  "guarded_usd": 0.034421999999999946,
+  "unknown_usage": 0
+}
