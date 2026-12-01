@@ -3,6 +3,7 @@ import { ArrowUpRight, BookOpen, Check, ChevronDown, ChevronRight, CircleAlert, 
 import { queryStatus, resolveQuery } from "./api.js";
 import "./query.css";
 import CaseWorkspace from "./CaseWorkspace.jsx";
+import DiscoveryPanel from "./DiscoveryPanel.jsx";
 
 const prompts = [
   "What documents are listed for an income certificate?",
@@ -91,9 +92,9 @@ export default function QueryWorkspace({ onOpenSimulation }) {
         <button className="query-new" title="New conversation" aria-label="New conversation" onClick={reset} disabled={busy}><MessageSquarePlus size={17} />New conversation</button>
         <div className="query-section-label">Services</div>
         <nav className="query-service-list" aria-label="Service selection">
-          <button className={!selected ? "selected" : ""} disabled={busy} onClick={() => selectService(null)}><Search size={17} /><span>Find a service</span></button>
+          <button className={page === "discovery" ? "selected" : ""} disabled={busy} onClick={() => setPage("discovery")}><Search size={17} /><span>Find a service</span></button>
           {services.map((service) => (
-            <button key={service.id} className={selected === service.id ? "selected" : ""} disabled={busy} onClick={() => selectService(service.id)}>
+            <button key={service.id} className={page !== "discovery" && selected === service.id ? "selected" : ""} disabled={busy} onClick={() => selectService(service.id)}>
               <FileText size={17} /><span>{service.title}<small>{service.evidence_count ? `${service.evidence_count} reviewed evidence items` : "Evidence needs verification"}</small></span>
             </button>
           ))}
@@ -110,7 +111,8 @@ export default function QueryWorkspace({ onOpenSimulation }) {
           <span className={`query-connection ${configured && available ? "configured" : "pending"}`}><span />{!configured ? "Setup required" : available ? "OpenAI configured" : "Evidence needs verification"}</span>
         </header>
         <nav className="case-tabs" aria-label="Workspace"><button disabled={busy} aria-pressed={page === "query"} onClick={() => setPage("query")}>Questions{activeCase ? " · current case" : ""}</button><button disabled={busy} aria-pressed={page === "case"} onClick={() => setPage("case")}>My cases</button></nav>
-        {page === "case" ? <CaseWorkspace active={activeCase} access={caseAccess} onOpen={openCase} onUpdate={setActiveCase} onQuery={() => setPage("query")} onBusy={setBusy} /> : <>
+        {page === "discovery" ? <DiscoveryPanel onOpenCase={openCase} onAsk={selectService} onBusy={setBusy} /> :
+        page === "case" ? <CaseWorkspace active={activeCase} access={caseAccess} onOpen={openCase} onUpdate={setActiveCase} onQuery={() => setPage("query")} onBusy={setBusy} /> : <>
         <div className="query-conversation" aria-live="polite" aria-busy={busy}>
           {!messages.length && (
             <div className="query-empty">

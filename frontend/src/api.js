@@ -39,6 +39,10 @@ export function queryStatus() {
   return request("/query/status");
 }
 
+export function discoverServices(goal) {
+  return request("/query/discovery", { method: "POST", body: JSON.stringify({ goal }) });
+}
+
 export function resolveQuery(payload, signal, token) {
   return request("/query", { method: "POST", body: JSON.stringify(payload), signal, headers: token ? { "Content-Type": "application/json", "X-Case-Token": token } : { "Content-Type": "application/json" } });
 }

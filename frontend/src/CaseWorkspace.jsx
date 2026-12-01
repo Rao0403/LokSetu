@@ -1,14 +1,9 @@
 import { useEffect, useState } from "react";
 import { caseMeta, caseRequest, createCase } from "./api.js";
+import { readCaseAccess, saveCaseAccess } from "./caseAccess.js";
 import "./case.css";
 import PreparationPanel from "./PreparationPanel.jsx";
 import TrackingPanel from "./TrackingPanel.jsx";
-
-const STORAGE = "loksetu-case-access-v1";
-export function readCaseAccess() {
-  try { return JSON.parse(localStorage.getItem(STORAGE) || "[]").filter((item) => /^case-[a-f0-9]{32}$/.test(item.id) && typeof item.token === "string"); }
-  catch { return []; }
-}
 
 export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuery, onBusy }) {
   const [saved, setSaved] = useState(readCaseAccess);
@@ -37,14 +32,15 @@ export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuer
       setValue(""); setConfirmed(false);
     });
   }
-  function remember(items) {
-    localStorage.setItem(STORAGE, JSON.stringify(items)); setSaved(items);
+  function remember(item) {
+    const stored = saveCaseAccess(item);
+    setSaved(readCaseAccess());
+    return stored;
   }
   async function openSaved(item) {
     const restored = await caseRequest(item);
     const named = { ...item, title: restored.service_title };
-    if (item.title !== named.title) remember(saved.map((entry) => entry.id === item.id ? named : entry));
-    onOpen(restored, named);
+    onOpen(restored, item.title !== named.title ? remember(named) : named);
   }
 
   const linkedIncome = saved.find((item) => item.id === active?.links?.[0]?.case_id);
@@ -54,11 +50,12 @@ export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuer
     {error && <div className="query-alert" role="alert">{error}<button disabled={busy || !access} onClick={() => perform(reload)}>Refresh case</button></div>}
     <section className="case-card"><h3>Resume a case</h3>
       {!saved.length && <p>No cases saved in this browser.</p>}
-      <div className="case-actions">{saved.map((item, index) => <button key={item.id} disabled={busy} aria-pressed={active?.id === item.id} onClick={() => perform(() => openSaved(item))}>Case {index + 1} · {item.title || item.id.slice(-6)}</button>)}</div>
+      {saved.some((item) => item.temporary) && <p role="status">This browser could not save access to every case. Cases marked “this session” stay available until you reload or close the page.</p>}
+      <div className="case-actions">{saved.map((item, index) => <button key={item.id} disabled={busy} aria-pressed={active?.id === item.id} onClick={() => perform(() => openSaved(item))}>Case {index + 1} · {item.title || item.id.slice(-6)}{item.temporary && " · this session"}</button>)}</div>
       <details><summary>Start another case</summary><form className="case-form" onSubmit={(event) => { event.preventDefault(); perform(async () => {
         const result = await createCase({ service_id: serviceId, goal });
         const item = { id: result.case.id, token: result.access_token, title: result.case.service_title };
-        remember([...saved, item]); onOpen(result.case, item); setGoal("");
+        onOpen(result.case, remember(item)); setGoal("");
       }); }}>
         <label>Service<select aria-label="Service" value={serviceId} onChange={(event) => setServiceId(event.target.value)}>{meta?.services.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
         <label>What do you want to achieve?<input value={goal} maxLength={400} required onChange={(event) => setGoal(event.target.value)} placeholder="Describe your goal without identity or account numbers" /></label>
@@ -94,7 +91,7 @@ export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuer
             : <p>Open this linked case from the browser where it was created.</p>)
           : <button disabled={busy || !item.evidence} onClick={() => perform(async () => {
             const result = await caseRequest(access, "/prerequisites/income-certificate", { expected_revision: active.revision });
-            remember([...saved, { id: result.prerequisite.case.id, token: result.prerequisite.access_token, title: result.prerequisite.case.service_title }]);
+            remember({ id: result.prerequisite.case.id, token: result.prerequisite.access_token, title: result.prerequisite.case.service_title });
             onUpdate(result.case);
           })}>Create linked income-certificate case</button>}
           {!active.links.length && !item.evidence && <p>The source needs re-verification before you can link a case.</p>}

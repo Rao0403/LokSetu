@@ -5,6 +5,13 @@
       "id": "mh-income-certificate",
       "title": "Maharashtra Income Certificate",
       "state": "Maharashtra",
+      "discovery": {
+        "department": "Revenue and Forest Department, Government of Maharashtra",
+        "phrases": ["income certificate", "income certificates", "income proof", "proof of income", "prove my income", "prove family income", "proof of my income", "proof of family income", "show my family income", "salary certificate", "income documents", "utpanna pramanpatra", "उत्पन्न प्रमाणपत्र", "आय प्रमाणपत्र", "ಆದಾಯ ಪ್ರಮಾಣಪತ್ರ"],
+        "reason": "Your goal mentions an income certificate or proof of income.",
+        "source_id": "maharashtra-income-notified",
+        "section": "Notified service standard"
+      },
       "aliases": [
         "income certificate",
         "income proof",
@@ -38,6 +45,13 @@
       "id": "mh-mahadbt-scholarship",
       "title": "Government of India Post-Matric Scholarship (SC/Navbouddha, Maharashtra)",
       "state": "Maharashtra",
+      "discovery": {
+        "department": "Social Justice and Special Assistance Department, Government of Maharashtra",
+        "phrases": ["scholarship", "scholarships", "post matric", "mahadbt", "education assistance", "help paying for college", "help with college fees", "financial help for college", "education funding", "continue my studies", "tuition fees", "college fees", "शिष्यवृत्ती", "छात्रवृत्ति", "ವಿದ್ಯಾರ್ಥಿವೇತನ"],
+        "reason": "Your goal mentions a scholarship or help with education costs.",
+        "source_id": "maharashtra-sc-scholarship",
+        "section": "Specific scholarship conditions"
+      },
       "aliases": [
         "scholarship",
         "mahadbt",

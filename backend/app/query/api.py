@@ -9,7 +9,8 @@ from app.db.sqlite import LokSetuStore
 from app.evidence.registry import load_registry
 from app.evidence.store import EvidenceStore
 from app.llm.gateway import OpenAIGateway, ProviderUnavailable, QuerySettings
-from app.query.models import QueryRequest
+from app.query.discovery import discover_services
+from app.query.models import DiscoveryRequest, QueryRequest
 from app.query.workflow import QueryWorkflow
 from app.retrieval.dense import DenseEvidenceRetriever
 from app.retrieval.evidence import EvidenceCorpus, load_scope
@@ -62,6 +63,13 @@ def create_query_router(runtime: QueryRuntime, case_service=None) -> APIRouter:
     @router.get("/query/status")
     def status():
         return runtime.status()
+
+    @router.post("/query/discovery")
+    def discovery(request: DiscoveryRequest, response: Response):
+        if not request.goal.strip():
+            raise HTTPException(status_code=422, detail="Describe your goal")
+        response.headers["Cache-Control"] = "no-store"
+        return discover_services(request.goal, runtime.corpus)
 
     @router.post("/query")
     def query(request: QueryRequest, response: Response, x_case_token: str = Header(default="", max_length=100)):

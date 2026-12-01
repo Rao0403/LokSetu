@@ -7,13 +7,22 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Protocol
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.evidence.models import EvidenceChunk, ReviewStatus, SourceDocument, SourceRegistry, document_matches_source, now_utc
 from app.evidence.store import EvidenceStore
 
 
 SCOPE_PATH = Path(__file__).resolve().parents[3] / "data" / "sources" / "query_scope.json"
+
+
+class ServiceDiscovery(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    department: str
+    phrases: list[str] = Field(min_length=1)
+    reason: str
+    source_id: str
+    section: str
 
 
 class ServiceScope(BaseModel):
@@ -26,6 +35,7 @@ class ServiceScope(BaseModel):
     supported_topics: list[str]
     limitations: list[str]
     handoff_urls: list[str]
+    discovery: ServiceDiscovery | None = Field(default=None, exclude=True)
 
 
 class EvidenceHit(BaseModel):
@@ -86,6 +96,8 @@ class EvidenceCorpus:
         for service in services:
             if any(source_id not in self.sources or service.id not in self.sources[source_id].service_ids for source_id in service.source_ids):
                 raise ValueError("Query scope references an unregistered service/source relationship")
+            if service.discovery and service.discovery.source_id not in service.source_ids:
+                raise ValueError("Discovery evidence must belong to the service scope")
 
     def snapshot(self) -> dict[str, EvidenceHit]:
         hits = {}

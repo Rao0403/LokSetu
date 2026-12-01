@@ -16,6 +16,10 @@ class QueryRequest(StrictModel):
     case_id: str | None = Field(default=None, pattern=r"^case-[a-f0-9]{32}$")
 
 
+class DiscoveryRequest(StrictModel):
+    goal: str = Field(min_length=1, max_length=400)
+
+
 class GroundedClaim(StrictModel):
     text: str = Field(min_length=1, max_length=1000)
     evidence_id: str = Field(min_length=1, max_length=250)

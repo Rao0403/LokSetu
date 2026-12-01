@@ -376,6 +376,51 @@ class QueryWorkflowTests(QueryFixture):
         self.assertTrue(all(schema["strict"] and schema["parameters"]["additionalProperties"] is False for schema in tool_schemas()))
 
 
+class DiscoveryTests(QueryFixture):
+    def setUp(self):
+        super().setUp()
+        runtime = QueryRuntime(self.database, self.store, corpus=self.corpus)
+        app = FastAPI()
+        app.include_router(create_query_router(runtime))
+        self.client = TestClient(app)
+        self.addCleanup(self.client.close)
+        guard = patch.object(runtime, "get_workflow", side_effect=AssertionError("Discovery must not use OpenAI"))
+        guard.start()
+        self.addCleanup(guard.stop)
+
+    def test_ranks_matches_with_department_and_applicable_current_evidence(self):
+        response = self.client.post("/query/discovery", json={"goal": "I need help with college fees and proof of income in Maharashtra"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers["Cache-Control"], "no-store")
+        candidates = response.json()["candidates"]
+        self.assertEqual([item["id"] for item in candidates], ["mh-mahadbt-scholarship", "mh-income-certificate"])
+        scholarship, income = candidates
+        self.assertIn("Social Justice", scholarship["department"])
+        self.assertIn("Specific scholarship conditions", scholarship["evidence"]["section"])
+        self.assertIn("Revenue and Forest", income["department"])
+        self.assertIn("District checklists", income["limitations"][0])
+
+    def test_expired_discovery_evidence_is_withheld_but_portal_remains(self):
+        self.store.record_check("maharashtra-income-notified", last_success_at=(now_utc() - timedelta(days=30)).isoformat())
+        result = self.client.post("/query/discovery", json={"goal": "I need an income certificate"}).json()
+        candidate, = result["candidates"]
+        self.assertIsNone(candidate["evidence"])
+        self.assertTrue(candidate["portal_urls"])
+
+    def test_outside_ambiguous_and_unmatched_goals_get_clear_boundaries(self):
+        cases = (("I need an income certificate in Karnataka", "currently covers Maharashtra"),
+                 ("I need an income certificate outside Maharashtra", "currently covers Maharashtra"),
+                 ("Can I apply for a scholarship in Maharashtra or Karnataka?", "Which state"),
+                 ("I need a pension", "No supported service"))
+        for goal, expected in cases:
+            with self.subTest(goal=goal):
+                response = self.client.post("/query/discovery", json={"goal": goal})
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.json()["candidates"], [])
+                self.assertIn(expected, response.json()["message"])
+        self.assertEqual(self.client.post("/query/discovery", json={"goal": "  "}).status_code, 422)
+
+
 class OpenAIContractTests(unittest.TestCase):
     def test_responses_adapter_uses_strict_tools_and_does_not_store_provider_state(self):
         captured = {}

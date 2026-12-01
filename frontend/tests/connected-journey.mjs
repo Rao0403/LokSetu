@@ -20,11 +20,22 @@ try {
   await page.getByRole("link", { name: "mahadbt2.maharashtra.gov.in" }).waitFor();
   assert.equal(await page.getByRole("textbox", { name: "Your question" }).isDisabled(), true);
 
-  await page.getByRole("button", { name: "My cases", exact: true }).click();
-  await page.getByText("Start another case", { exact: true }).click();
-  await page.getByLabel("Service", { exact: true }).selectOption("mh-mahadbt-scholarship");
-  await page.getByLabel("What do you want to achieve?").fill("Prepare for a fictional scholarship application");
-  await page.getByRole("button", { name: "Create case" }).click();
+  await page.getByRole("button", { name: "Find a service", exact: true }).click();
+  const goal = page.getByRole("textbox", { name: "What do you want to achieve?" });
+  await goal.fill("I need an income certificate in Karnataka");
+  await page.getByRole("button", { name: "Find matching services" }).click();
+  await page.getByText(/This workspace currently covers Maharashtra/).waitFor();
+  const matchingGoal = "I need help with college fees and proof of income in Maharashtra";
+  await goal.fill(matchingGoal);
+  await page.getByRole("button", { name: "Find matching services" }).click();
+  const matches = page.getByRole("region", { name: "Matching services" });
+  await matches.getByRole("heading", { name: "Maharashtra Income Certificate" }).waitFor();
+  const firstMatch = matches.getByRole("article").first();
+  assert.match(await firstMatch.getByRole("heading").innerText(), /Post-Matric Scholarship/);
+  await firstMatch.getByText("Reviewed guidance", { exact: true }).click();
+  await firstMatch.getByRole("link", { name: /Specific scholarship conditions/ }).waitFor();
+  await firstMatch.getByRole("button", { name: "Start case", exact: true }).click();
+  await page.getByText(matchingGoal, { exact: true }).waitFor();
   const revision = page.locator(".case-heading span");
   await revision.filter({ hasText: "Revision 1" }).waitFor();
 
