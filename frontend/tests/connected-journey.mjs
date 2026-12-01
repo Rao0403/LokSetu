@@ -39,6 +39,13 @@ try {
   const revision = page.locator(".case-heading span");
   await revision.filter({ hasText: "Revision 1" }).waitFor();
 
+  async function nextStep(title, label, target) {
+    await page.getByRole("button", { name: "Get next step" }).click();
+    await page.getByText(title, { exact: true }).waitFor();
+    assert.equal(await page.getByRole("link", { name: label }).getAttribute("href"), target);
+    await page.locator(target).waitFor();
+  }
+
   async function mutate(button) {
     const before = await revision.innerText();
     await page.getByRole("button", { name: button, exact: true }).click();
@@ -55,8 +62,13 @@ try {
   }
 
   const guided = page.getByRole("region", { name: "Guided fact collection" });
+  await nextStep("Answer the next case question", "Open guided questions", "#guided-facts");
+  await page.getByRole("link", { name: "Open guided questions" }).click();
+  assert.equal(await page.evaluate(() => document.activeElement.id), "guided-facts");
   await guided.getByLabel("Which state do you live in?").fill("I live in Karnataka");
   await mutate("Suggest value");
+  await page.getByText("Answer the next case question", { exact: true }).waitFor({ state: "hidden" });
+  await nextStep("Review the suggested answer", "Open guided questions", "#guided-facts");
   await guided.getByText(/Karnataka.*Awaiting your confirmation/).waitFor();
   await guided.getByRole("button", { name: "Correct suggestion" }).click();
   await guided.getByLabel("Corrected value").fill("Maharashtra");
@@ -105,6 +117,7 @@ try {
   await mutate("Save progress / corrections");
   await preparation.getByText("Saved from your entry on this sheet", { exact: true }).first().waitFor();
   await review();
+  await nextStep("Verify the requirements for your academic year", "Open application preparation", "#application-preparation");
   await mutate("Pause preparation");
   assert.equal(await downloadButton.isDisabled(), true);
   await mutate("Resume preparation");
@@ -128,6 +141,7 @@ try {
   await page.getByLabel("Correction request or note").fill("Fictional notice: check institution spelling");
   await mutate("Save as my reported status");
   await page.getByRole("heading", { name: "Status reported by you" }).waitFor();
+  await nextStep("Review the correction request", "Open application status", "#case-tracking");
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.reload();

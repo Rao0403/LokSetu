@@ -4,7 +4,9 @@ from app.cases.models import (
     ApprovedTrackingAction, DocumentUpdate, DraftUpdate, FactDecision, FactProposalRequest, FactUpdate,
     ReportStatus, ReviewDraft, ReviewPreparation, RevisionRequest, SimulatedTrackingAction, StrictModel,
 )
+from app.cases.policy import confirmed
 from app.cases.service import CaseService
+from app.core.districts import district_name
 from app.core.tool_executor import Tool, ToolExecutor
 
 
@@ -65,6 +67,7 @@ def case_progress(case: dict) -> dict:
             "requirements": [{"id": item["id"], "status": item["status"], "scope": item["scope"],
                               "evidence_id": (item["evidence"] or {}).get("id")} for item in readiness["requirements"]],
             "linked_prerequisite": bool(case["links"]),
+            "district_unclear": case["service_id"] == "mh-income-certificate" and district_name(confirmed(case, "district")) is None,
         },
         "preparation": {
             "status": preparation["status"],
@@ -76,4 +79,5 @@ def case_progress(case: dict) -> dict:
             origin: (lane["latest"] or {}).get("status")
             for origin, lane in case["tracking_view"]["lanes"].items()
         },
+        "policy_impact": case["policy_impact"]["status"],
     }

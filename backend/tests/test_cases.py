@@ -4,8 +4,9 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from sqlite3 import OperationalError
 from time import monotonic
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -23,6 +24,7 @@ from app.evidence.models import now_utc
 from app.evidence.publication import DEFAULT_PUBLICATION, load_publication, seed_publication
 from app.evidence.registry import DEFAULT_REGISTRY, load_registry
 from app.evidence.store import EvidenceStore
+from app.orchestrator.case_supervisor import plan_case
 from app.retrieval.evidence import EvidenceCorpus, load_scope
 
 
@@ -317,6 +319,79 @@ class CaseTests(unittest.TestCase):
                                                               "reference": "Private-Reference"})
         self.assertEqual(wrong_mode.exception.code, "invalid_arguments")
         self.assertNotIn("Private-Reference", repr(citizen.events))
+
+    def test_plan_guides_scholarship_case_through_review_and_official_verification(self):
+        target = self.base + "/plan"
+        self.assertEqual(self.client.get(target).status_code, 404)
+
+        def assert_step(code, destination):
+            response = self.client.get(target, headers=self.headers)
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.headers["Cache-Control"], "no-store")
+            plan = response.json()
+            self.assertEqual(plan["revision"], self.case["revision"])
+            self.assertEqual(plan["step"]["code"], code)
+            self.assertEqual(plan["step"]["destination"], destination)
+            self.assertEqual([event["phase"] for event in plan["trace"]], ["case_progress", "next_step"])
+            self.assertEqual(self.service.get(self.case["id"], self.token)["revision"], self.case["revision"])
+            return plan
+
+        assert_step("answer_case_question", "guided-facts")
+        self.case = self.propose("resident_state", "Maharashtra").json()["case"]
+        assert_step("confirm_suggestion", "guided-facts")
+        for field, value in {
+            "resident_state": "Maharashtra", "category": "SC", "studying_above_class_10": True,
+            "parent_guardian_annual_income": 200000, "academic_year": "2026-27",
+        }.items():
+            self.fact(field, value)
+        assert_step("complete_preparation", "preparation")
+        fields = {key: "Private field value" for key in ("applicant_name", "correspondence_address", "purpose", "course_name", "institution_name")}
+        self.case = self.service.save_draft(self.case["id"], self.token, DraftUpdate(expected_revision=self.case["revision"], fields=fields))
+        assert_step("review_preparation", "preparation")
+        self.case = self.service.review_draft(self.case["id"], self.token, self.case["revision"])
+        plan = assert_step("verify_academic_year", "preparation")
+        self.assertEqual(plan["step"]["status"], "official_verification_required")
+        self.assertNotIn("Private field value", repr(plan))
+        self.evidence.record_check("mahadbt-year-notice", error="Under review")
+        assert_step("review_policy", "policy")
+
+    def test_supervisor_distinguishes_district_verification_and_status_lanes(self):
+        created = self.service.create(CreateCase(service_id="mh-income-certificate", goal="Proof of income"))
+        case, token = created["case"], created["access_token"]
+        case_id = case["id"]
+        for district, expected in (("Mumbai", "clarify_district"), ("Pune", "verify_district_documents")):
+            case = self.service.update_fact(case_id, token, FactUpdate(expected_revision=case["revision"],
+                                             field="district", value=district, confirmed=True))
+            self.assertEqual(plan_case(self.service, case_id, token).step.code, expected)
+
+        def observe(origin, status, date):
+            entry = {"id": origin, "origin": origin, "status": status, "reference": "PRIVATE-REF",
+                     "note": "Private notice", "observed_at": date}
+            return self.service.store.mutate(case_id, token, None, "fixture_observation",
+                                             lambda saved: saved["tracking"].append(entry))
+
+        observe("simulated", "delivered", "2026-10-01T12:00:00+00:00")
+        self.assertEqual(plan_case(self.service, case_id, token).step.code, "verify_district_documents")
+        observe("user_reported", "correction_required", "2026-10-02T12:00:00+00:00")
+        self.assertEqual(plan_case(self.service, case_id, token).step.code, "review_correction")
+        observe("approved_api", "under_review", "2026-10-01T12:00:00+00:00")
+        plan = plan_case(self.service, case_id, token)
+        self.assertEqual(plan.step.code, "tracking_disagreement")
+        self.assertEqual(plan.step.status, "official_verification_required")
+        self.assertNotIn("PRIVATE-REF", plan.model_dump_json())
+        self.assertNotIn("Private notice", plan.model_dump_json())
+
+    def test_supervisor_returns_safe_retry_on_tool_timeout_or_storage_failure(self):
+        case_id = self.case["id"]
+        deadline = plan_case(self.service, case_id, self.token, timeout=0)
+        self.assertEqual(deadline.step.status, "try_again")
+        self.assertEqual(deadline.trace[0].outcome, "deadline_reached")
+        with patch.object(self.service, "get", side_effect=OperationalError("Internal database location")):
+            response = self.client.get(self.base + "/plan", headers=self.headers)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["trace"][0]["outcome"], "unavailable")
+        self.assertIsNone(response.json()["revision"])
+        self.assertNotIn("Internal database location", response.text)
 
     def test_draft_does_not_accept_unknown_fields_or_stale_evidence_review(self):
         bad = self.client.put(self.base + "/draft", headers=self.headers, json={"expected_revision": 1, "fields": {"aadhaar": "not accepted"}})

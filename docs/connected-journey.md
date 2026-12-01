@@ -119,4 +119,10 @@ Save progress at any point. Once the sheet is filled, review the saved values an
 
 The two-service query and case APIs use the same dispatcher for tool allow-lists, argument validation, call limits, deadlines and redacted trace metadata. The query model can invoke public service and evidence tools. An internal case-progress tool returns field identifiers, statuses and reviewed evidence references for a case authorized by its access key. Saved fact values, draft text, receipts and provider references stay out of its result.
 
-Existing case routes authorize their specific action and keep the case access key outside the tool arguments. Local changes retain revision checks and their existing confirmation rules. The approved tracking route preserves its existing availability and confirmation checks and passes the remaining time budget to the approved adapter. Supervisor planning and delegation are subsequent work.
+Existing case routes authorize their specific action and keep the case access key outside the tool arguments. Local changes retain revision checks and their existing confirmation rules. The approved tracking route preserves its existing availability and confirmation checks and passes the remaining time budget to the approved adapter.
+
+## Stage 3 case supervisor
+
+In **My cases**, choose **Get next step** to get one action and a link to the relevant part of your case. The initial local supervisor reads a case-progress snapshot once and selects a step within a two-second decision budget. It responds to pending fact confirmations, document evidence gaps, changes needing review, unfinished preparation and reported corrections. Conflicting status observations prompt an official check, and simulated status stays out of the recommendation.
+
+**How this step was chosen** shows whether the progress check and decision completed. The recommendation clears when the case view is updated. The supervisor runs without a model call. Model-assisted planning, specialist delegation and comparative evaluation remain separate milestones.

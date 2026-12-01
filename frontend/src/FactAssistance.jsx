@@ -35,7 +35,7 @@ export default function FactAssistance({ active, access, busy, perform, onUpdate
   if (!question && !proposal) return null;
   const display = proposal?.type === "boolean" ? (proposal.value ? "Yes" : "No") : proposal?.value;
 
-  return <section className="case-card" aria-label="Guided fact collection">
+  return <section className="case-card" id="guided-facts" tabIndex={-1} aria-label="Guided fact collection">
     <h3>Answer a question about your case</h3>
     {question && <form className="case-form" onSubmit={suggest}>
       <label>{question.question}<textarea required rows={2} maxLength={400} disabled={busy} value={reply}

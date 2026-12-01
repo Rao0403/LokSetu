@@ -4,6 +4,7 @@
 .case-workspace h3 { font-size: 15px; color: #245b49; margin-bottom: 8px; }
 .case-workspace h4 { font-size: 13px; margin: 16px 0 6px; }
 .case-workspace p { margin: 8px 0; }
+.case-plan { margin-bottom: 14px; }
 .case-workspace a { color: #22654f; overflow-wrap: anywhere; }
 .case-card { border: 1px solid #dfe6e2; padding: 18px; border-radius: 7px; margin-bottom: 16px; background: #fbfcfc; overflow-wrap: anywhere; }
 .case-card summary { cursor: pointer; color: #245b49; }

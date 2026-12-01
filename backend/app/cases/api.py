@@ -13,6 +13,7 @@ from app.cases.store import CaseConflict, CaseNotFound
 from app.cases.tools import case_tools
 from app.core.tool_executor import ToolRejected
 from app.llm.gateway import ProviderUnavailable
+from app.orchestrator.case_supervisor import CasePlan, plan_case
 
 
 class CaseRoute(APIRoute):
@@ -55,6 +56,10 @@ def create_case_router(service: CaseService) -> APIRouter:
     @router.get("/{case_id}")
     def get(case_id: str, x_case_token: str = Header(default="", max_length=100)):
         return execute("read_case", case_id, x_case_token)
+
+    @router.get("/{case_id}/plan", response_model=CasePlan)
+    def plan(case_id: str, x_case_token: str = Header(default="", max_length=100)):
+        return plan_case(service, case_id, x_case_token)
 
     @router.put("/{case_id}/facts")
     def facts(case_id: str, request: FactUpdate, x_case_token: str = Header(default="", max_length=100)):

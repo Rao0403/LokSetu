@@ -30,7 +30,7 @@ export default function PreparationPanel({ active, access, busy, perform, onUpda
     document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  return <section className="case-card" aria-labelledby="application-preparation"><h3 id="application-preparation">Application preparation</h3><p>{preparation.scope}</p>
+  return <section className="case-card" id="application-preparation" tabIndex={-1} aria-labelledby="preparation-title"><h3 id="preparation-title">Application preparation</h3><p>{preparation.scope}</p>
     {active.draft && <p>{paused ? "Preparation paused." : `Saved draft version ${active.draft.version}.`}</p>}
     {preparation.case_fields.length > 0 && <dl className="case-facts">
       {preparation.case_fields.map((field) => <div key={field.id}><dt>{field.label}</dt><dd>

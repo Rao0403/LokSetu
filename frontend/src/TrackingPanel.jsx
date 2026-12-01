@@ -13,7 +13,7 @@ export default function TrackingPanel({ active, access, busy, perform, onUpdate 
   const [providerConsent, setProviderConsent] = useState(false);
   const tracking = active.tracking_view;
 
-  return <section className="case-card"><h3>Application status and corrections</h3><p>{tracking.scope}</p><p>{tracking.provider}.</p>
+  return <section className="case-card" id="case-tracking" tabIndex={-1}><h3>Application status and corrections</h3><p>{tracking.scope}</p><p>{tracking.provider}.</p>
     <form className="case-form" onSubmit={(event) => { event.preventDefault(); perform(async () => {
       onUpdate(await caseRequest(access, "/tracking/report", { expected_revision: active.revision, reference, status, note, observed_at: new Date(observed).toISOString() }));
       setNote("");
