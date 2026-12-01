@@ -63,6 +63,9 @@ try {
 
   const guided = page.getByRole("region", { name: "Guided fact collection" });
   await nextStep("Answer the next case question", "Open guided questions", "#guided-facts");
+  assert.equal(await page.getByRole("button", { name: "Choose a step with OpenAI" }).count(), 0);
+  await page.getByText("How this step was chosen", { exact: true }).click();
+  await page.getByText("Specialist check (facts) · completed", { exact: true }).waitFor();
   await page.getByRole("link", { name: "Open guided questions" }).click();
   assert.equal(await page.evaluate(() => document.activeElement.id), "guided-facts");
   await guided.getByLabel("Which state do you live in?").fill("I live in Karnataka");
@@ -144,10 +147,27 @@ try {
   await nextStep("Review the correction request", "Open application status", "#case-tracking");
 
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("**/cases/meta", async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...await response.json(), model_planning_available: true } });
+  });
+  let modelFocus;
+  await page.route("**/cases/*/plan", async (route) => {
+    if (route.request().method() !== "POST") return route.continue();
+    modelFocus = route.request().postDataJSON().focus;
+    // Exercise the assisted request control without a provider. This case has a correction, so the real route skips the model.
+    const response = await route.fetch();
+    await route.fulfill({ response });
+  });
   await page.reload();
   await page.getByRole("button", { name: "My cases", exact: true }).click();
   await page.getByRole("button", { name: /^Case 1/ }).click();
   await page.getByRole("heading", { name: "Application preparation" }).waitFor();
+  await page.getByText("Model-assisted planning", { exact: true }).click();
+  await page.getByLabel("What would you like to focus on?").selectOption("preparation");
+  await page.getByRole("button", { name: "Choose a step with OpenAI" }).click();
+  await page.getByText("Review the correction request", { exact: true }).waitFor();
+  assert.equal(modelFocus, "preparation");
   assert.equal(await page.getByLabel(/^Applicant name/).inputValue(), "Test Citizen");
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
   assert.deepEqual(errors, []);

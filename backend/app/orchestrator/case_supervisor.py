@@ -1,19 +1,33 @@
 from __future__ import annotations
 
+import json
+from collections.abc import Callable
 from sqlite3 import OperationalError
 from time import monotonic
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, ValidationError
 
 from app.cases.models import StrictModel
 from app.cases.service import CaseService
 from app.cases.tools import case_tools
-from app.core.tool_executor import ToolRejected
+from app.core.tool_executor import ToolExecutor, ToolRejected
+from app.llm.gateway import ModelGateway, ModelProtocolError, ProviderUnavailable
+from app.orchestrator.case_specialists import Specialist, SpecialistResult, specialist_for, specialist_tools
 
 
 Destination = Literal["guided-facts", "case-facts", "assessment", "documents", "preparation", "policy", "tracking"]
 PlanStatus = Literal["action_needed", "official_verification_required", "official_handoff", "try_again"]
+PlanFocus = Literal["general", "documents", "preparation"]
+PlanMode = Literal["local", "model_assisted", "local_fallback"]
+
+
+class PlanRequest(StrictModel):
+    focus: PlanFocus
+
+
+class ModelChoice(StrictModel):
+    action: str
 
 
 class PlanStep(StrictModel):
@@ -25,16 +39,29 @@ class PlanStep(StrictModel):
 
 
 class PlanEvent(StrictModel):
-    phase: Literal["case_progress", "next_step"]
-    outcome: Literal["completed", "unavailable", "deadline_reached"]
-    tool: Literal["inspect_case_progress"] | None = None
+    phase: Literal["case_progress", "model_choice", "specialist", "next_step"]
+    outcome: Literal["completed", "unavailable", "deadline_reached", "skipped", "declined", "invalid", "budget_reached", "case_changed"]
+    tool: Literal["inspect_case_progress"] | Specialist | None = None
     elapsed_ms: float = Field(ge=0)
 
 
 class CasePlan(StrictModel):
     revision: int | None
     step: PlanStep
-    trace: list[PlanEvent] = Field(max_length=2)
+    trace: list[PlanEvent] = Field(max_length=4)
+    mode: PlanMode = "local"
+    evidence_ids: list[str] = Field(default_factory=list)
+
+
+def complete_preparation() -> PlanStep:
+    return PlanStep(code="complete_preparation", title="Fill in your preparation sheet", destination="preparation",
+                    detail="Enter the missing fields or save your progress to finish later.")
+
+
+def verify_academic_year() -> PlanStep:
+    return PlanStep(code="verify_academic_year", title="Verify the requirements for your academic year", destination="preparation",
+                    detail="Use the official portal links to check the current rules, checklist and deadline before applying.",
+                    status="official_verification_required")
 
 
 def select_step(progress: dict) -> PlanStep:
@@ -84,33 +111,91 @@ def select_step(progress: dict) -> PlanStep:
         return PlanStep(code="resume_preparation", title="Resume your preparation sheet", destination="preparation",
                         detail="Resume the saved sheet to make changes and review it again.")
     if preparation["missing_fields"]:
-        return PlanStep(code="complete_preparation", title="Fill in your preparation sheet", destination="preparation",
-                        detail="Enter the missing fields or save your progress to finish later.")
+        return complete_preparation()
     if not preparation["review_valid"]:
         return PlanStep(code="review_preparation", title="Review your preparation sheet", destination="preparation",
                         detail="Check the saved values and unresolved requirements before confirming the review.")
     if eligibility["applicability"] == "official_verification_required":
-        return PlanStep(code="verify_academic_year", title="Verify the requirements for your academic year", destination="preparation",
-                        detail="Use the official portal links to check the current rules, checklist and deadline before applying.",
-                        status="official_verification_required")
+        return verify_academic_year()
     return PlanStep(code="continue_on_official_portal", title="Continue on the official portal", destination="preparation",
                     detail="Use your reviewed sheet as a reference and confirm the official requirements before applying.",
                     status="official_handoff")
 
 
-def plan_case(service: CaseService, case_id: str, token: str, *, timeout: float = 2) -> CasePlan:
+def permitted_steps(default: PlanStep, progress: dict) -> dict[str, PlanStep]:
+    steps = {default.code: default}
+    preparation = progress["preparation"]
+    alternate = None
+    if (default.code == "review_documents" and preparation["missing_fields"]
+            and preparation["status"] != "paused"):
+        alternate = complete_preparation()
+    elif (default.code == "complete_preparation"
+          and progress["eligibility"]["applicability"] == "official_verification_required"):
+        alternate = verify_academic_year()
+    if alternate:
+        steps[alternate.code] = alternate
+    return steps
+
+
+MODEL_TOKEN_BUDGET = 3200
+MODEL_OUTPUT_TOKENS = 256
+MODEL_INSTRUCTIONS = (
+    "Choose one of the supplied next actions for the citizen's selected focus. "
+    "The supplied actions are allowed in the current case state. Prefer the default when focus is general. "
+    "Return only the selected action code in the declared schema."
+)
+
+
+def model_choice(gateway_factory: Callable[[], ModelGateway], steps: dict[str, PlanStep],
+                 focus: PlanFocus, deadline: float) -> tuple[str | None, str]:
+    payload = json.dumps({"focus": focus, "default": next(iter(steps)),
+                          "actions": [{"code": code, "title": step.title} for code, step in steps.items()]})
+    schema = ModelChoice.model_json_schema()
+    schema["properties"]["action"]["enum"] = list(steps)
+    size = len(json.dumps([MODEL_INSTRUCTIONS, payload, schema]).encode("utf-8"))
+    if size + 1024 + MODEL_OUTPUT_TOKENS > MODEL_TOKEN_BUDGET:
+        return None, "budget_reached"
+    try:
+        gateway = gateway_factory()
+        remaining = deadline - monotonic()
+        if remaining <= 0:
+            return None, "deadline_reached"
+        reply = gateway.respond(instructions=MODEL_INSTRUCTIONS, inputs=[{"role": "user", "content": payload}],
+                                tools=[], require_tool=False, schema=schema, timeout=remaining,
+                                max_output_tokens=MODEL_OUTPUT_TOKENS)
+        if monotonic() >= deadline:
+            return None, "deadline_reached"
+        if reply.output_tokens > MODEL_OUTPUT_TOKENS or reply.input_tokens + reply.output_tokens > MODEL_TOKEN_BUDGET:
+            return None, "budget_reached"
+        if reply.refused:
+            return None, "declined"
+        if any(item.get("type") == "function_call" for item in reply.output):
+            return None, "invalid"
+        choice = ModelChoice.model_validate_json(reply.text, strict=True)
+    except ProviderUnavailable:
+        return None, "unavailable"
+    except (ModelProtocolError, ValidationError):
+        return None, "invalid"
+    return (choice.action, "completed") if choice.action in steps else (None, "invalid")
+
+
+def plan_case(service: CaseService, case_id: str, token: str, *, timeout: float = 2,
+              focus: PlanFocus | None = None, gateway_factory: Callable[[], ModelGateway] | None = None) -> CasePlan:
     started = monotonic()
     deadline = started + timeout
-    tools = case_tools(service, case_id, token, deadline=deadline, max_calls=1)
+    tools = case_tools(service, case_id, token, deadline=deadline, max_calls=2 if focus is not None else 1)
     trace: list[PlanEvent] = []
+    mode: PlanMode = "local"
 
     def record(phase, outcome, tool=None):
         trace.append(PlanEvent(phase=phase, outcome=outcome, tool=tool, elapsed_ms=round((monotonic() - started) * 1000, 2)))
 
-    def retry():
-        return CasePlan(revision=None, trace=trace, step=PlanStep(
+    def retry(changed=False):
+        detail = ("Refresh your case before asking for another step." if changed
+                  else "LokSetu couldn’t check the latest case progress. You can still use the existing case sections.")
+        return CasePlan(revision=None, trace=trace, mode=mode, step=PlanStep(
             code="retry_plan", title="Try getting the next step again", destination=None, status="try_again",
-            detail="LokSetu couldn’t check the latest case progress. You can still use the existing case sections."))
+            detail=detail))
 
     try:
         progress = tools.execute("inspect_case_progress", {})
@@ -120,8 +205,41 @@ def plan_case(service: CaseService, case_id: str, token: str, *, timeout: float 
         return retry()
     record("case_progress", "completed", "inspect_case_progress")
     step = select_step(progress)
+    steps = permitted_steps(step, progress)
+    if focus is not None:
+        if len(steps) == 1:
+            record("model_choice", "skipped")
+        elif gateway_factory is None:
+            mode = "local_fallback"
+            record("model_choice", "unavailable")
+        else:
+            # Reserve time under the same deadline for the specialist and final response.
+            choice, outcome = model_choice(gateway_factory, steps, focus, deadline - 0.5)
+            record("model_choice", outcome)
+            mode = "model_assisted" if choice else "local_fallback"
+            if choice:
+                step = steps[choice]
+            try:
+                current = tools.execute("inspect_case_progress", {})
+            except (ToolRejected, OperationalError) as exc:
+                outcome = "deadline_reached" if isinstance(exc, ToolRejected) and exc.code == "budget_exhausted" else "unavailable"
+                record("next_step", outcome, "inspect_case_progress")
+                return retry()
+            if current != progress:
+                record("next_step", "case_changed", "inspect_case_progress")
+                return retry(changed=True)
+    specialist = specialist_for(step)
+    specialists = ToolExecutor(specialist_tools(progress, steps), deadline=deadline, max_calls=1)
+    try:
+        result = SpecialistResult.model_validate(specialists.execute(specialist, {"action": step.code}))
+    except (ToolRejected, OperationalError, ValidationError) as exc:
+        outcome = "deadline_reached" if isinstance(exc, ToolRejected) and exc.code == "budget_exhausted" else "unavailable"
+        record("specialist", outcome, specialist)
+        return retry()
+    record("specialist", "completed", specialist)
     if monotonic() >= deadline:
         record("next_step", "deadline_reached")
         return retry()
     record("next_step", "completed")
-    return CasePlan(revision=progress["revision"], step=step, trace=trace)
+    return CasePlan(revision=progress["revision"], step=step.model_copy(update={"detail": result.detail}),
+                    trace=trace, mode=mode, evidence_ids=result.evidence_ids)

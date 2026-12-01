@@ -41,15 +41,24 @@ class QueryRuntime:
     def get_workflow(self) -> QueryWorkflow:
         with self.lock:
             if self.workflow is None:
-                gateway = OpenAIGateway(self.settings)
+                gateway = self._get_or_create_gateway()
+                retriever = DenseEvidenceRetriever(self.corpus, gateway, self.settings)
                 try:
-                    retriever = DenseEvidenceRetriever(self.corpus, gateway, self.settings)
-                    workflow = QueryWorkflow(self.database, self.corpus, retriever, gateway, self.settings)
+                    self.workflow = QueryWorkflow(self.database, self.corpus, retriever, gateway, self.settings)
                 except Exception:
-                    gateway.close()
+                    retriever.close()
                     raise
-                self.gateway, self.retriever, self.workflow = gateway, retriever, workflow
+                self.retriever = retriever
             return self.workflow
+
+    def get_gateway(self) -> OpenAIGateway:
+        with self.lock:
+            return self._get_or_create_gateway()
+
+    def _get_or_create_gateway(self) -> OpenAIGateway:
+        if self.gateway is None:
+            self.gateway = OpenAIGateway(self.settings)
+        return self.gateway
 
     def close(self) -> None:
         if self.retriever:

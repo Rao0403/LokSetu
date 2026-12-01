@@ -70,7 +70,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.include_router(create_evidence_router(evidence_store))
-app.include_router(create_case_router(case_service))
+app.include_router(create_case_router(case_service, planner_gateway=query_runtime.get_gateway if os.getenv("OPENAI_API_KEY") else None))
 app.include_router(create_query_router(query_runtime, case_service))
 
 

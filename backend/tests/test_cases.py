@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import json
 import sys
 import tempfile
 import unittest
+from collections import deque
 from pathlib import Path
 from sqlite3 import OperationalError
 from time import monotonic
@@ -24,6 +26,7 @@ from app.evidence.models import now_utc
 from app.evidence.publication import DEFAULT_PUBLICATION, load_publication, seed_publication
 from app.evidence.registry import DEFAULT_REGISTRY, load_registry
 from app.evidence.store import EvidenceStore
+from app.llm.gateway import ModelReply, ProviderUnavailable, ScriptedGateway
 from app.orchestrator.case_supervisor import plan_case
 from app.retrieval.evidence import EvidenceCorpus, load_scope
 
@@ -332,7 +335,7 @@ class CaseTests(unittest.TestCase):
             self.assertEqual(plan["revision"], self.case["revision"])
             self.assertEqual(plan["step"]["code"], code)
             self.assertEqual(plan["step"]["destination"], destination)
-            self.assertEqual([event["phase"] for event in plan["trace"]], ["case_progress", "next_step"])
+            self.assertEqual([event["phase"] for event in plan["trace"]], ["case_progress", "specialist", "next_step"])
             self.assertEqual(self.service.get(self.case["id"], self.token)["revision"], self.case["revision"])
             return plan
 
@@ -392,6 +395,100 @@ class CaseTests(unittest.TestCase):
         self.assertEqual(response.json()["trace"][0]["outcome"], "unavailable")
         self.assertIsNone(response.json()["revision"])
         self.assertNotIn("Internal database location", response.text)
+
+    def test_assisted_plan_dispatches_a_permitted_specialist_without_sending_case_values(self):
+        gateway = ScriptedGateway(deque([ModelReply(output=[], text='{"action":"verify_academic_year"}')]))
+        factory = Mock(return_value=gateway)
+        app = FastAPI()
+        app.include_router(create_case_router(self.service, planner_gateway=factory))
+        with TestClient(app) as client:
+            self.assertTrue(client.get("/cases/meta").json()["model_planning_available"])
+            target = self.base + "/plan"
+            self.assertEqual(client.post(target, json={"focus": "documents"}).status_code, 404)
+            self.assertEqual(client.post(target, headers=self.headers, json={"focus": "documents", "case_id": "other"}).status_code, 422)
+            pending = client.post(target, headers=self.headers, json={"focus": "documents"}).json()
+            self.assertEqual(pending["step"]["code"], "answer_case_question")
+            self.assertEqual(pending["trace"][1]["outcome"], "skipped")
+            factory.assert_not_called()
+            self.confirm_scholarship_facts()
+            local = client.get(target, headers=self.headers).json()
+            self.assertEqual(local["step"]["code"], "complete_preparation")
+            self.assertEqual(local["trace"][1]["tool"], "preparation")
+            factory.assert_not_called()
+            plan = client.post(target, headers=self.headers, json={"focus": "documents"}).json()
+
+        self.assertEqual(plan["mode"], "model_assisted")
+        self.assertEqual(plan["step"]["status"], "official_verification_required")
+        self.assertEqual(plan["trace"][2]["tool"], "documents")
+        self.assertEqual(plan["revision"], self.case["revision"])
+        factory.assert_called_once()
+        request, = gateway.requests
+        self.assertEqual(request["tools"], [])
+        self.assertEqual(request["schema"]["properties"]["action"]["enum"], ["complete_preparation", "verify_academic_year"])
+        sent = json.loads(request["inputs"][0]["content"])
+        self.assertEqual(set(sent), {"focus", "default", "actions"})
+        self.assertNotIn(self.token, repr(request))
+        self.assertNotIn("2026-27", repr(request))
+        self.assertNotIn("200000", repr(request))
+
+    def confirm_scholarship_facts(self):
+        for field, value in {
+            "resident_state": "Maharashtra", "category": "SC", "studying_above_class_10": True,
+            "parent_guardian_annual_income": 200000, "academic_year": "2026-27",
+        }.items():
+            self.fact(field, value)
+
+    def test_assisted_plan_falls_back_when_model_output_is_invalid_or_unavailable(self):
+        self.confirm_scholarship_facts()
+        for reply, outcome in (
+            (ModelReply(output=[], text='{"action":"submit_application"}'), "invalid"),
+            (ModelReply(output=[{"type": "function_call"}], text='{"action":"verify_academic_year"}'), "invalid"),
+            (ModelReply(output=[], text='{"action":"verify_academic_year"}', input_tokens=4000), "budget_reached"),
+            (ModelReply(output=[], refused=True), "declined"),
+            (ProviderUnavailable("Provider internal detail"), "unavailable"),
+        ):
+            with self.subTest(outcome=outcome):
+                gateway = Mock()
+                if isinstance(reply, Exception):
+                    gateway.respond.side_effect = reply
+                else:
+                    gateway.respond.return_value = reply
+                plan = plan_case(self.service, self.case["id"], self.token, timeout=10,
+                                 focus="documents", gateway_factory=lambda: gateway)
+                gateway.respond.assert_called_once()
+                self.assertEqual(plan.mode, "local_fallback")
+                self.assertEqual(plan.step.code, "complete_preparation")
+                self.assertEqual(plan.trace[1].outcome, outcome)
+                self.assertNotIn("Provider internal detail", plan.model_dump_json())
+
+    def test_assisted_plan_withholds_a_choice_if_the_case_changes(self):
+        self.confirm_scholarship_facts()
+        gateway = Mock()
+
+        def respond(**_kwargs):
+            self.fact("parent_guardian_annual_income", 260000)
+            return ModelReply(output=[], text='{"action":"verify_academic_year"}')
+
+        gateway.respond.side_effect = respond
+        plan = plan_case(self.service, self.case["id"], self.token, timeout=10,
+                         focus="documents", gateway_factory=lambda: gateway)
+        self.assertEqual(plan.step.status, "try_again")
+        self.assertEqual(plan.trace[-1].outcome, "case_changed")
+        self.assertNotIn("specialist", [entry.phase for entry in plan.trace])
+
+    def test_document_specialist_returns_only_applicable_reviewed_references(self):
+        created = self.service.create(CreateCase(service_id="mh-income-certificate", goal="Proof of income"))
+        case, token = created["case"], created["access_token"]
+        case_id = case["id"]
+        for field, value in (("district", "Satara"), ("minor_applicant", False), ("medical_purpose", False)):
+            case = self.service.update_fact(case_id, token, FactUpdate(
+                expected_revision=case["revision"], field=field, value=value, confirmed=True))
+        plan = plan_case(self.service, case_id, token)
+        self.assertEqual(plan.step.code, "review_documents")
+        expected = {item["evidence"]["id"] for item in case["readiness"]["requirements"] if item["status"] == "missing"}
+        self.assertTrue(expected)
+        self.assertEqual(set(plan.evidence_ids), expected)
+        self.assertEqual(plan.trace[1].tool, "documents")
 
     def test_draft_does_not_accept_unknown_fields_or_stale_evidence_review(self):
         bad = self.client.put(self.base + "/draft", headers=self.headers, json={"expected_revision": 1, "fields": {"aadhaar": "not accepted"}})

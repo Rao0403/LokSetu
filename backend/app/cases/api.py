@@ -13,7 +13,7 @@ from app.cases.store import CaseConflict, CaseNotFound
 from app.cases.tools import case_tools
 from app.core.tool_executor import ToolRejected
 from app.llm.gateway import ProviderUnavailable
-from app.orchestrator.case_supervisor import CasePlan, plan_case
+from app.orchestrator.case_supervisor import CasePlan, PlanRequest, plan_case
 
 
 class CaseRoute(APIRoute):
@@ -38,7 +38,7 @@ class CaseRoute(APIRoute):
         return handler
 
 
-def create_case_router(service: CaseService) -> APIRouter:
+def create_case_router(service: CaseService, *, planner_gateway=None) -> APIRouter:
     router = APIRouter(prefix="/cases", route_class=CaseRoute)
 
     def execute(name: str, case_id: str, token: str, request: BaseModel | None = None):
@@ -47,7 +47,8 @@ def create_case_router(service: CaseService) -> APIRouter:
 
     @router.get("/meta")
     def metadata():
-        return {"fact_fields": FACT_FIELDS, "services": [item.model_dump() for item in service.corpus.services.values()]}
+        return {"fact_fields": FACT_FIELDS, "services": [item.model_dump() for item in service.corpus.services.values()],
+                "model_planning_available": planner_gateway is not None}
 
     @router.post("")
     def create(request: CreateCase):
@@ -60,6 +61,10 @@ def create_case_router(service: CaseService) -> APIRouter:
     @router.get("/{case_id}/plan", response_model=CasePlan)
     def plan(case_id: str, x_case_token: str = Header(default="", max_length=100)):
         return plan_case(service, case_id, x_case_token)
+
+    @router.post("/{case_id}/plan", response_model=CasePlan)
+    def assisted_plan(case_id: str, request: PlanRequest, x_case_token: str = Header(default="", max_length=100)):
+        return plan_case(service, case_id, x_case_token, timeout=10, focus=request.focus, gateway_factory=planner_gateway)
 
     @router.put("/{case_id}/facts")
     def facts(case_id: str, request: FactUpdate, x_case_token: str = Header(default="", max_length=100)):

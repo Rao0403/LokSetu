@@ -67,7 +67,8 @@ export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuer
     {active && <>
       <section className="case-card"><div className="case-heading"><h3>{active.service_title}</h3><span>Revision {active.revision}</span></div><p>{active.goal}</p>
         <div className="case-actions"><button disabled={busy} onClick={() => perform(reload)}>Refresh case</button><button disabled={busy} onClick={onQuery}>Ask about this service</button></div>
-        <CasePlan key={`plan-${active.id}`} active={active} access={access} busy={busy} perform={perform} />
+        <CasePlan key={`plan-${active.id}`} active={active} access={access} busy={busy} perform={perform}
+          modelAvailable={Boolean(meta?.model_planning_available)} />
         <details><summary>All case checks and suggestions</summary><ol>{active.next_actions.map((item) => <li key={item}>{item}</li>)}</ol></details>
       </section>
       {active.fact_assistance && <FactAssistance key={`facts-${active.id}`} active={active} access={access} busy={busy} perform={perform} onUpdate={onUpdate} />}
