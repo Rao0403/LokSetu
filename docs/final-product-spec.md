@@ -22,6 +22,8 @@ The implementation begins with Maharashtra income certificates and the Governmen
 
 Every supported service must declare its jurisdiction, applicable period, evidence coverage, encoded rules, available preparation/form schemas, integration capabilities and unresolved limitations.
 
+**Search official sources** is a read-only workspace for general questions about Indian public services, schemes and policies, including questions beyond the ten supported journeys. Its coverage depends on accessible, relevant official material. The ten journeys provide persistent case preparation and reviewed policy checks.
+
 ## Finished citizen experience
 
 1. **Describe a goal.** The citizen enters text or reviews a voice transcript. LokSetu identifies the language, likely service and jurisdiction; unsupported requests receive a clear boundary or official handoff.
@@ -36,6 +38,7 @@ Every supported service must declare its jurisdiction, applicable period, eviden
 10. **Track and recover.** Approved provider observations, citizen-reported statuses and simulation occupy separate provenance lanes. A correction request leads back to affected preparation steps without inventing notice details or deadlines. Missing or stale status access is explicit.
 11. **Understand changes.** Reviewed changes to relevant source material, rules or requirements identify affected cases and trigger review of dependent guidance. Where scheduled monitoring is supported, notifications explain what changed and the required next action.
 12. **Inspect and control the case.** The citizen can inspect the activity timeline, manage applicable consent, export permitted case information and delete retained personal data according to the published retention policy.
+13. **Search official sources.** The citizen can ask a general question and get an answer grounded in public official material found through live search. The answer links to the pages supporting material claims, shows when they were retrieved, and explains the jurisdiction, applicable period and any conflicts or gaps. LokSetu asks for clarification when the jurisdiction or period matters and offers an official handoff when evidence is insufficient. If a result matches a supported journey, the citizen can open that journey.
 
 ## Case and evidence model
 
@@ -55,6 +58,8 @@ Keep these distinctions visible throughout the product:
 | Completion | Prepared, handed off, submitted with a real receipt, or officially decided/delivered; these are different outcomes |
 
 Source access follows the source registry and permitted capture mode. Public readability does not establish automated-download or transactional permission. Manual factual notes retain their capture label and limitations. Changed or expired evidence cannot silently support a rule or answer; refreshing timestamps without genuine verification is not a source refresh.
+
+Live search answers show their provenance as live research. Using a discovered source in a case rule, document checklist, or reviewed evidence index requires the existing source and publication review. Search receives the user's public-information question with personal identifiers removed and keeps private case data out of the search request.
 
 ## Agent and tool architecture
 
@@ -101,6 +106,8 @@ The [query-journey](query-journey.md) and [connected-journey](connected-journey.
 ## Finished-product acceptance and portfolio evidence
 
 Acceptance requires representative journeys for the declared service slice; source-supported guidance; explainable preliminary screening; recoverable preparation; permission and confirmation records; trustworthy status provenance; supported language/voice behavior; deployed privacy and operational controls; and reproducible comparative results. Demonstrate successful journeys and deliberate clarification, abstention, correction, failure recovery and official handoff.
+
+Live-search acceptance covers questions outside the ten services, a correct route into a supported journey, ambiguous jurisdiction or period, conflicting or superseded sources, and unavailable official pages. Check source authority, citation support and whether the answer clearly conveys what remains unverified. Verify the separation between live findings and reviewed case data.
 
 Use the numerical targets in the original development plan as targets to evaluate, not achieved results: discovery hit rate of at least 90% and top-1 accuracy of at least 80%; citation support of at least 95% and unsupported factual claims no greater than 2%; zero observed false-eligible outcomes on the locked safety subset; and language parity gaps no greater than five percentage points. Report coverage, denominators, uncertainty and failure cases. Zero observed failures on a finite dataset is not proof of zero real-world risk.
 
