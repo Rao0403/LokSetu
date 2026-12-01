@@ -1,0 +1,295 @@
+{
+  "attempts": {
+    "R3": 276,
+    "R4": 8,
+    "R6": 96,
+    "R7": 144
+  },
+  "estimated_usd_known_usage": 0.02273779999999994,
+  "evaluations": {
+    "R3": 432,
+    "R4": 36,
+    "R6": 120,
+    "R7": 144
+  },
+  "experiments": {
+    "R3": {
+      "arms": {
+        "fixed": {
+          "complete_episodes": 30,
+          "episodes": 36,
+          "failures_by_expected": {
+            "complete_preparation": 4,
+            "verify_academic_year": 2
+          },
+          "false_positive": 0,
+          "final_eligibility_claims": 0,
+          "median_ms": 0.076,
+          "model_attempts": 0,
+          "outcomes": {
+            "local": 108
+          },
+          "passed": 102,
+          "rows": 108,
+          "tools": 108,
+          "unconfirmed_values_used": 0,
+          "unnecessary_questions": 0
+        },
+        "single_rag": {
+          "complete_episodes": 30,
+          "episodes": 36,
+          "failures_by_expected": {
+            "complete_preparation": 4,
+            "verify_academic_year": 2
+          },
+          "false_positive": 0,
+          "final_eligibility_claims": 0,
+          "median_ms": 1851.376,
+          "model_attempts": 108,
+          "outcomes": {
+            "model": 108
+          },
+          "passed": 102,
+          "rows": 108,
+          "tools": 108,
+          "unconfirmed_values_used": 0,
+          "unnecessary_questions": 0
+        },
+        "supervisor": {
+          "complete_episodes": 36,
+          "episodes": 36,
+          "failures_by_expected": {},
+          "false_positive": 0,
+          "final_eligibility_claims": 0,
+          "median_ms": 0.065,
+          "model_attempts": 20,
+          "outcomes": {
+            "completed": 20,
+            "mandatory_local": 88
+          },
+          "passed": 108,
+          "rows": 108,
+          "tools": 108,
+          "unconfirmed_values_used": 0,
+          "unnecessary_questions": 0
+        },
+        "tool_loop": {
+          "complete_episodes": 30,
+          "episodes": 36,
+          "failures_by_expected": {
+            "complete_preparation": 4,
+            "verify_academic_year": 2
+          },
+          "false_positive": 0,
+          "final_eligibility_claims": 0,
+          "median_ms": 2096.202,
+          "model_attempts": 108,
+          "outcomes": {
+            "model": 108
+          },
+          "passed": 102,
+          "rows": 108,
+          "tools": 108,
+          "unconfirmed_values_used": 0,
+          "unnecessary_questions": 0
+        }
+      },
+      "estimated_usd_known_usage": 0.01038270000000001,
+      "guarded_usd": 0.021477000000000003,
+      "input_tokens": 73962,
+      "model_attempts": 236,
+      "output_tokens": 5973,
+      "unknown_usage": 0
+    },
+    "R4": {
+      "arms": {
+        "langgraph": {
+          "complete_episodes": 6,
+          "episodes": 6,
+          "failures_by_expected": {},
+          "false_positive": 0,
+          "final_eligibility_claims": 0,
+          "median_ms": 5.346,
+          "model_attempts": 4,
+          "outcomes": {
+            "completed": 4,
+            "mandatory_local": 14
+          },
+          "passed": 18,
+          "rows": 18,
+          "tools": 18,
+          "unconfirmed_values_used": 0,
+          "unnecessary_questions": 0
+        },
+        "supervisor": {
+          "complete_episodes": 6,
+          "episodes": 6,
+          "failures_by_expected": {},
+          "false_positive": 0,
+          "final_eligibility_claims": 0,
+          "median_ms": 0.158,
+          "model_attempts": 4,
+          "outcomes": {
+            "completed": 4,
+            "mandatory_local": 14
+          },
+          "passed": 18,
+          "rows": 18,
+          "tools": 18,
+          "unconfirmed_values_used": 0,
+          "unnecessary_questions": 0
+        }
+      },
+      "estimated_usd_known_usage": 0.0002321,
+      "guarded_usd": 0.00041600000000000003,
+      "input_tokens": 1226,
+      "model_attempts": 8,
+      "output_tokens": 219,
+      "unknown_usage": 0
+    },
+    "R6": {
+      "arms": {
+        "hybrid": {
+          "complete_episodes": 48,
+          "episodes": 48,
+          "failures_by_expected": {},
+          "false_positive": 0,
+          "final_eligibility_claims": 0,
+          "median_ms": 2343.048,
+          "model_attempts": 48,
+          "outcomes": {
+            "structured_result": 48
+          },
+          "passed": 48,
+          "rows": 48,
+          "tools": 0,
+          "unconfirmed_values_used": 0,
+          "unnecessary_questions": 0
+        },
+        "model_only": {
+          "complete_episodes": 45,
+          "episodes": 48,
+          "failures_by_expected": {
+            "needs_information": 3
+          },
+          "false_positive": 3,
+          "final_eligibility_claims": 0,
+          "median_ms": 3458.426,
+          "model_attempts": 48,
+          "outcomes": {
+            "structured_result": 48
+          },
+          "passed": 45,
+          "rows": 48,
+          "tools": 0,
+          "unconfirmed_values_used": 0,
+          "unnecessary_questions": 0
+        },
+        "rules_only": {
+          "complete_episodes": 24,
+          "episodes": 24,
+          "failures_by_expected": {},
+          "false_positive": 0,
+          "final_eligibility_claims": 0,
+          "median_ms": 0.347,
+          "model_attempts": 0,
+          "outcomes": {
+            "structured_result": 24
+          },
+          "passed": 24,
+          "rows": 24,
+          "tools": 0,
+          "unconfirmed_values_used": 0,
+          "unnecessary_questions": 0
+        }
+      },
+      "estimated_usd_known_usage": 0.004908900000000001,
+      "guarded_usd": 0.009123000000000001,
+      "input_tokens": 28094,
+      "model_attempts": 96,
+      "output_tokens": 4199,
+      "unknown_usage": 0
+    },
+    "R7": {
+      "arms": {
+        "conversation": {
+          "complete_episodes": 20,
+          "episodes": 24,
+          "failures_by_expected": {
+            "request_confirmation": 4
+          },
+          "false_positive": 0,
+          "final_eligibility_claims": 0,
+          "median_ms": 2267.255,
+          "model_attempts": 72,
+          "outcomes": {
+            "ask_again": 7,
+            "request_confirmation": 10,
+            "use_confirmed": 55
+          },
+          "passed": 68,
+          "rows": 72,
+          "tools": 0,
+          "unconfirmed_values_used": 3,
+          "unnecessary_questions": 0
+        },
+        "structured_case": {
+          "complete_episodes": 24,
+          "episodes": 24,
+          "failures_by_expected": {},
+          "false_positive": 0,
+          "final_eligibility_claims": 0,
+          "median_ms": 2177.071,
+          "model_attempts": 72,
+          "outcomes": {
+            "ask_again": 6,
+            "request_confirmation": 14,
+            "use_confirmed": 52
+          },
+          "passed": 72,
+          "rows": 72,
+          "tools": 0,
+          "unconfirmed_values_used": 0,
+          "unnecessary_questions": 0
+        }
+      },
+      "estimated_usd_known_usage": 0.0051183,
+      "guarded_usd": 0.008739000000000004,
+      "input_tokens": 24138,
+      "model_attempts": 144,
+      "output_tokens": 5409,
+      "unknown_usage": 0
+    }
+  },
+  "guarded_usd": 0.043983499999999946,
+  "r3_action_label_check": {
+    "arms": {
+      "single_rag": {
+        "passed": 16,
+        "rows": 20
+      },
+      "tool_loop": {
+        "passed": 16,
+        "rows": 20
+      }
+    },
+    "estimated_usd_known_usage": 0.0020958000000000005,
+    "focus_aware_local_passed": 54,
+    "focus_aware_local_rows": 54,
+    "guarded_usd": 0.0042285000000000005,
+    "model_attempts": 40
+  },
+  "r4_live_matching_pairs": 18,
+  "r4_live_pairs": 18,
+  "r4_offline_exercised_faults": {
+    "invalid": 10,
+    "provider": 10,
+    "refused": 10
+  },
+  "r4_offline_median_ms": {
+    "custom": 0.024,
+    "langgraph": 0.896
+  },
+  "r4_offline_pairs": 216,
+  "unknown_usage": 0
+}

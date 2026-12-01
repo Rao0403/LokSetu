@@ -1,0 +1,51 @@
+{
+  "api_retries": 0,
+  "artifacts": {
+    "data/sources/evidence_registry.json": "76bfb098d53b0a0fb19c81b34ad2d8c23f5c1fec2eb9fef21ea49a9ad87d76b1",
+    "data/sources/journey_policy.json": "9f61616e500a76e3a1f0802276badf30b03fa51be438667360510ec7a88ff0ea",
+    "data/sources/published_evidence.json": "af235d4f851e378a178ea09876b5601959438e92e322c07e02107eb437561694",
+    "data/sources/query_scope.json": "482dc9d62a299351a834dedf52d6b2eab903d69a9df623f6dfffb616162953e8",
+    "experiments/configs/stage3-comparisons.md": "54fad882d8a6b0dc56736efe689c7d000810ba8ebc3d95116b07f34bfeb577c4",
+    "scripts/run_stage3_comparisons.py": "5f83096e85b7ef92acb1c650b9dbf55fcd381bd7feb65b6caa1478a8f6e8e0ca",
+    "scripts/stage3_comparison_cases.py": "09f42463194a6f3eb53a5b3b4fa6d8b490b87b1fac7d631d4c2c83853780f33a",
+    "scripts/stage3_comparison_runtime.py": "debe760c30b7504427e9d40a72af559067a071d6012c61c0ea0873e7981cf894"
+  },
+  "as_of": "2026-11-30T19:17:49.013327+00:00",
+  "cap_usd": 1.6,
+  "commit": "a88ec9064669b684afeafd520dda97afb6b082b7",
+  "embedding_calls": 0,
+  "limits": {
+    "R3": [
+      648,
+      6000,
+      600
+    ],
+    "R4": [
+      36,
+      6000,
+      600
+    ],
+    "R6": [
+      96,
+      3000,
+      512
+    ],
+    "R7": [
+      144,
+      4500,
+      512
+    ]
+  },
+  "model": "gpt-6-luna",
+  "r8": "participant study deferred by owner",
+  "reasoning": "low",
+  "started_utc": "2026-12-01T14:26:29.363471+00:00",
+  "versions": {
+    "httpx": "0.28.1",
+    "langchain-core": "1.8.5",
+    "langgraph": "1.2.24",
+    "openai": "3.60.0",
+    "pydantic": "2.14.4"
+  },
+  "workers": 8
+}

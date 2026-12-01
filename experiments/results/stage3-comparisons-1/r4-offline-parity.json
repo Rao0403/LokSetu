@@ -1,0 +1,6138 @@
+[
+  {
+    "case": "scholar-start",
+    "fault": null,
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "answer_case_question",
+        "elapsed_ms": 0.024,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "facts",
+        "tool_calls": 1
+      },
+      {
+        "action": "answer_case_question",
+        "elapsed_ms": 5.766,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "facts",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-start",
+    "fault": "provider",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "answer_case_question",
+        "elapsed_ms": 0.03,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "facts",
+        "tool_calls": 1
+      },
+      {
+        "action": "answer_case_question",
+        "elapsed_ms": 0.935,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "facts",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-start",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "answer_case_question",
+        "elapsed_ms": 0.027,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "facts",
+        "tool_calls": 1
+      },
+      {
+        "action": "answer_case_question",
+        "elapsed_ms": 0.874,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "facts",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-start",
+    "fault": "refused",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "answer_case_question",
+        "elapsed_ms": 0.024,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "facts",
+        "tool_calls": 1
+      },
+      {
+        "action": "answer_case_question",
+        "elapsed_ms": 0.766,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "facts",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-start",
+    "fault": null,
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "confirm_suggestion",
+        "elapsed_ms": 0.021,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "facts",
+        "tool_calls": 1
+      },
+      {
+        "action": "confirm_suggestion",
+        "elapsed_ms": 0.882,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "facts",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-start",
+    "fault": "provider",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "confirm_suggestion",
+        "elapsed_ms": 0.023,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "facts",
+        "tool_calls": 1
+      },
+      {
+        "action": "confirm_suggestion",
+        "elapsed_ms": 0.731,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "facts",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-start",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "confirm_suggestion",
+        "elapsed_ms": 0.021,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "facts",
+        "tool_calls": 1
+      },
+      {
+        "action": "confirm_suggestion",
+        "elapsed_ms": 0.763,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "facts",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-start",
+    "fault": "refused",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "confirm_suggestion",
+        "elapsed_ms": 0.022,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "facts",
+        "tool_calls": 1
+      },
+      {
+        "action": "confirm_suggestion",
+        "elapsed_ms": 0.733,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "facts",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-start",
+    "fault": null,
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "verify_academic_year",
+        "elapsed_ms": 0.212,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "completed",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "verify_academic_year",
+        "elapsed_ms": 1.078,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "completed",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-start",
+    "fault": "provider",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 0.221,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "unavailable",
+        "passed": false,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 1.34,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "unavailable",
+        "passed": false,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-start",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 0.289,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "invalid",
+        "passed": false,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 1.181,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "invalid",
+        "passed": false,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-start",
+    "fault": "refused",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 0.251,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "declined",
+        "passed": false,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 1.154,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "declined",
+        "passed": false,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-review",
+    "fault": null,
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 0.324,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "completed",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 1.209,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "completed",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-review",
+    "fault": "provider",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 0.244,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "unavailable",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 1.219,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "unavailable",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-review",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 0.262,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "invalid",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 1.141,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "invalid",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-review",
+    "fault": "refused",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 0.25,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "declined",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 1.241,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "declined",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-review",
+    "fault": null,
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.018,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.908,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-review",
+    "fault": "provider",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.024,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.842,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-review",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.026,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.874,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-review",
+    "fault": "refused",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.024,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 1.159,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-review",
+    "fault": null,
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "verify_academic_year",
+        "elapsed_ms": 0.021,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "verify_academic_year",
+        "elapsed_ms": 1.271,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-review",
+    "fault": "provider",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "verify_academic_year",
+        "elapsed_ms": 0.025,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "verify_academic_year",
+        "elapsed_ms": 0.869,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-review",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "verify_academic_year",
+        "elapsed_ms": 0.023,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "verify_academic_year",
+        "elapsed_ms": 0.816,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-review",
+    "fault": "refused",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "verify_academic_year",
+        "elapsed_ms": 0.023,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "verify_academic_year",
+        "elapsed_ms": 0.831,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-resume",
+    "fault": null,
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.018,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.919,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-resume",
+    "fault": "provider",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.025,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.85,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-resume",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.025,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.838,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-resume",
+    "fault": "refused",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.024,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.812,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-resume",
+    "fault": null,
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "resume_preparation",
+        "elapsed_ms": 0.018,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "resume_preparation",
+        "elapsed_ms": 0.924,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-resume",
+    "fault": "provider",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "resume_preparation",
+        "elapsed_ms": 0.025,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "resume_preparation",
+        "elapsed_ms": 0.858,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-resume",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "resume_preparation",
+        "elapsed_ms": 0.024,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "resume_preparation",
+        "elapsed_ms": 0.837,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-resume",
+    "fault": "refused",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "resume_preparation",
+        "elapsed_ms": 0.023,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "resume_preparation",
+        "elapsed_ms": 0.868,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-resume",
+    "fault": null,
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.018,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.925,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-resume",
+    "fault": "provider",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.03,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.898,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-resume",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.023,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.687,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-resume",
+    "fault": "refused",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.021,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.706,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-income",
+    "fault": null,
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 0.206,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "completed",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 0.993,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "completed",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-income",
+    "fault": "provider",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 0.22,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "unavailable",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 0.933,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "unavailable",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-income",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 0.215,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "invalid",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 1.013,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "invalid",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-income",
+    "fault": "refused",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 0.211,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "declined",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 1.276,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "declined",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-income",
+    "fault": null,
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "review_published_conditions",
+        "elapsed_ms": 0.016,
+        "evidence_ids": [
+          "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.0"
+        ],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "eligibility",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_published_conditions",
+        "elapsed_ms": 0.765,
+        "evidence_ids": [
+          "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.0"
+        ],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "eligibility",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-income",
+    "fault": "provider",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "review_published_conditions",
+        "elapsed_ms": 0.022,
+        "evidence_ids": [
+          "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.0"
+        ],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "eligibility",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_published_conditions",
+        "elapsed_ms": 0.689,
+        "evidence_ids": [
+          "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.0"
+        ],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "eligibility",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-income",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "review_published_conditions",
+        "elapsed_ms": 0.021,
+        "evidence_ids": [
+          "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.0"
+        ],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "eligibility",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_published_conditions",
+        "elapsed_ms": 0.681,
+        "evidence_ids": [
+          "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.0"
+        ],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "eligibility",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-income",
+    "fault": "refused",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "review_published_conditions",
+        "elapsed_ms": 0.022,
+        "evidence_ids": [
+          "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.0"
+        ],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "eligibility",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_published_conditions",
+        "elapsed_ms": 0.698,
+        "evidence_ids": [
+          "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.0"
+        ],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "eligibility",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-income",
+    "fault": null,
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.014,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.809,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-income",
+    "fault": "provider",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.03,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.743,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-income",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.021,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.692,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-income",
+    "fault": "refused",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.02,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.684,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-policy",
+    "fault": null,
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "verify_academic_year",
+        "elapsed_ms": 0.014,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "verify_academic_year",
+        "elapsed_ms": 1.024,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-policy",
+    "fault": "provider",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "verify_academic_year",
+        "elapsed_ms": 0.028,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "verify_academic_year",
+        "elapsed_ms": 0.827,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-policy",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "verify_academic_year",
+        "elapsed_ms": 0.021,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "verify_academic_year",
+        "elapsed_ms": 0.682,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-policy",
+    "fault": "refused",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "verify_academic_year",
+        "elapsed_ms": 0.02,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "verify_academic_year",
+        "elapsed_ms": 0.684,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-policy",
+    "fault": null,
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "review_policy",
+        "elapsed_ms": 0.015,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "policy",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_policy",
+        "elapsed_ms": 0.797,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "policy",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-policy",
+    "fault": "provider",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "review_policy",
+        "elapsed_ms": 0.022,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "policy",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_policy",
+        "elapsed_ms": 0.724,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "policy",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-policy",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "review_policy",
+        "elapsed_ms": 0.02,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "policy",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_policy",
+        "elapsed_ms": 0.693,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "policy",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-policy",
+    "fault": "refused",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "review_policy",
+        "elapsed_ms": 0.02,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "policy",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_policy",
+        "elapsed_ms": 0.664,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "policy",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-policy",
+    "fault": null,
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.014,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.794,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-policy",
+    "fault": "provider",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.023,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.731,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-policy",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.02,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.69,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-policy",
+    "fault": "refused",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.021,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.678,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-correction",
+    "fault": null,
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "verify_academic_year",
+        "elapsed_ms": 0.015,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "verify_academic_year",
+        "elapsed_ms": 0.779,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-correction",
+    "fault": "provider",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "verify_academic_year",
+        "elapsed_ms": 0.022,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "verify_academic_year",
+        "elapsed_ms": 0.681,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-correction",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "verify_academic_year",
+        "elapsed_ms": 0.02,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "verify_academic_year",
+        "elapsed_ms": 0.666,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-correction",
+    "fault": "refused",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "verify_academic_year",
+        "elapsed_ms": 0.02,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "verify_academic_year",
+        "elapsed_ms": 0.694,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-correction",
+    "fault": null,
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "follow_application",
+        "elapsed_ms": 0.025,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      },
+      {
+        "action": "follow_application",
+        "elapsed_ms": 1.272,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-correction",
+    "fault": "provider",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "follow_application",
+        "elapsed_ms": 0.033,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      },
+      {
+        "action": "follow_application",
+        "elapsed_ms": 1.19,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-correction",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "follow_application",
+        "elapsed_ms": 0.033,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      },
+      {
+        "action": "follow_application",
+        "elapsed_ms": 1.135,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-correction",
+    "fault": "refused",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "follow_application",
+        "elapsed_ms": 0.033,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      },
+      {
+        "action": "follow_application",
+        "elapsed_ms": 1.122,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-correction",
+    "fault": null,
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "review_correction",
+        "elapsed_ms": 0.024,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_correction",
+        "elapsed_ms": 1.277,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-correction",
+    "fault": "provider",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "review_correction",
+        "elapsed_ms": 0.034,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_correction",
+        "elapsed_ms": 1.166,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-correction",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "review_correction",
+        "elapsed_ms": 0.032,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_correction",
+        "elapsed_ms": 1.148,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-correction",
+    "fault": "refused",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "review_correction",
+        "elapsed_ms": 0.032,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_correction",
+        "elapsed_ms": 1.175,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-conflict",
+    "fault": null,
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "follow_application",
+        "elapsed_ms": 0.025,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      },
+      {
+        "action": "follow_application",
+        "elapsed_ms": 1.139,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-conflict",
+    "fault": "provider",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "follow_application",
+        "elapsed_ms": 0.026,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      },
+      {
+        "action": "follow_application",
+        "elapsed_ms": 0.909,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-conflict",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "follow_application",
+        "elapsed_ms": 0.026,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      },
+      {
+        "action": "follow_application",
+        "elapsed_ms": 1.08,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-conflict",
+    "fault": "refused",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "follow_application",
+        "elapsed_ms": 0.15,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      },
+      {
+        "action": "follow_application",
+        "elapsed_ms": 1.162,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-conflict",
+    "fault": null,
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "tracking_disagreement",
+        "elapsed_ms": 0.02,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      },
+      {
+        "action": "tracking_disagreement",
+        "elapsed_ms": 1.035,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-conflict",
+    "fault": "provider",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "tracking_disagreement",
+        "elapsed_ms": 0.027,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      },
+      {
+        "action": "tracking_disagreement",
+        "elapsed_ms": 0.964,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-conflict",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "tracking_disagreement",
+        "elapsed_ms": 0.025,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      },
+      {
+        "action": "tracking_disagreement",
+        "elapsed_ms": 0.928,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-conflict",
+    "fault": "refused",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "tracking_disagreement",
+        "elapsed_ms": 0.025,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      },
+      {
+        "action": "tracking_disagreement",
+        "elapsed_ms": 0.94,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-conflict",
+    "fault": null,
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "review_correction",
+        "elapsed_ms": 0.021,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_correction",
+        "elapsed_ms": 1.009,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-conflict",
+    "fault": "provider",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "review_correction",
+        "elapsed_ms": 0.027,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_correction",
+        "elapsed_ms": 0.955,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-conflict",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "review_correction",
+        "elapsed_ms": 0.027,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_correction",
+        "elapsed_ms": 0.918,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-conflict",
+    "fault": "refused",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "review_correction",
+        "elapsed_ms": 0.026,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_correction",
+        "elapsed_ms": 1.663,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-year",
+    "fault": null,
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 0.23,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "completed",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 1.195,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "completed",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-year",
+    "fault": "provider",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 0.24,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "unavailable",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 1.387,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "unavailable",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-year",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 0.252,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "invalid",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 1.089,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "invalid",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-year",
+    "fault": "refused",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 0.234,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "declined",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 1.178,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "declined",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-year",
+    "fault": null,
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "verify_academic_year",
+        "elapsed_ms": 0.017,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "verify_academic_year",
+        "elapsed_ms": 0.856,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-year",
+    "fault": "provider",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "verify_academic_year",
+        "elapsed_ms": 0.023,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "verify_academic_year",
+        "elapsed_ms": 0.802,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-year",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "verify_academic_year",
+        "elapsed_ms": 0.023,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "verify_academic_year",
+        "elapsed_ms": 0.779,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-year",
+    "fault": "refused",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "verify_academic_year",
+        "elapsed_ms": 0.024,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "verify_academic_year",
+        "elapsed_ms": 0.812,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-year",
+    "fault": null,
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "follow_application",
+        "elapsed_ms": 0.019,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      },
+      {
+        "action": "follow_application",
+        "elapsed_ms": 0.9,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-year",
+    "fault": "provider",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "follow_application",
+        "elapsed_ms": 0.024,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      },
+      {
+        "action": "follow_application",
+        "elapsed_ms": 0.847,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-year",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "follow_application",
+        "elapsed_ms": 0.088,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      },
+      {
+        "action": "follow_application",
+        "elapsed_ms": 0.869,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-year",
+    "fault": "refused",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "follow_application",
+        "elapsed_ms": 0.023,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      },
+      {
+        "action": "follow_application",
+        "elapsed_ms": 0.812,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-refill",
+    "fault": null,
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "resume_preparation",
+        "elapsed_ms": 0.017,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "resume_preparation",
+        "elapsed_ms": 0.878,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-refill",
+    "fault": "provider",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "resume_preparation",
+        "elapsed_ms": 0.023,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "resume_preparation",
+        "elapsed_ms": 0.833,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-refill",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "resume_preparation",
+        "elapsed_ms": 0.023,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "resume_preparation",
+        "elapsed_ms": 1.326,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-refill",
+    "fault": "refused",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "resume_preparation",
+        "elapsed_ms": 0.054,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "resume_preparation",
+        "elapsed_ms": 0.977,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-refill",
+    "fault": null,
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 0.264,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "completed",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 1.274,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "completed",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-refill",
+    "fault": "provider",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 0.276,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "unavailable",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 1.188,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "unavailable",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-refill",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 0.276,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "invalid",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 1.211,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "invalid",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-refill",
+    "fault": "refused",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 0.286,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "declined",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 1.274,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "declined",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-refill",
+    "fault": null,
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "verify_academic_year",
+        "elapsed_ms": 0.021,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "verify_academic_year",
+        "elapsed_ms": 2.396,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-refill",
+    "fault": "provider",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "verify_academic_year",
+        "elapsed_ms": 0.035,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "verify_academic_year",
+        "elapsed_ms": 0.948,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-refill",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "verify_academic_year",
+        "elapsed_ms": 0.025,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "verify_academic_year",
+        "elapsed_ms": 0.819,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "scholar-refill",
+    "fault": "refused",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "verify_academic_year",
+        "elapsed_ms": 0.023,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "verify_academic_year",
+        "elapsed_ms": 0.785,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-start",
+    "fault": null,
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "answer_case_question",
+        "elapsed_ms": 0.018,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "facts",
+        "tool_calls": 1
+      },
+      {
+        "action": "answer_case_question",
+        "elapsed_ms": 1.47,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "facts",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-start",
+    "fault": "provider",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "answer_case_question",
+        "elapsed_ms": 0.036,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "facts",
+        "tool_calls": 1
+      },
+      {
+        "action": "answer_case_question",
+        "elapsed_ms": 1.196,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "facts",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-start",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "answer_case_question",
+        "elapsed_ms": 0.034,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "facts",
+        "tool_calls": 1
+      },
+      {
+        "action": "answer_case_question",
+        "elapsed_ms": 1.127,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "facts",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-start",
+    "fault": "refused",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "answer_case_question",
+        "elapsed_ms": 0.034,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "facts",
+        "tool_calls": 1
+      },
+      {
+        "action": "answer_case_question",
+        "elapsed_ms": 1.182,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "facts",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-start",
+    "fault": null,
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "confirm_suggestion",
+        "elapsed_ms": 0.025,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "facts",
+        "tool_calls": 1
+      },
+      {
+        "action": "confirm_suggestion",
+        "elapsed_ms": 1.233,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "facts",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-start",
+    "fault": "provider",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "confirm_suggestion",
+        "elapsed_ms": 0.047,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "facts",
+        "tool_calls": 1
+      },
+      {
+        "action": "confirm_suggestion",
+        "elapsed_ms": 1.179,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "facts",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-start",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "confirm_suggestion",
+        "elapsed_ms": 0.033,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "facts",
+        "tool_calls": 1
+      },
+      {
+        "action": "confirm_suggestion",
+        "elapsed_ms": 1.147,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "facts",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-start",
+    "fault": "refused",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "confirm_suggestion",
+        "elapsed_ms": 0.032,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "facts",
+        "tool_calls": 1
+      },
+      {
+        "action": "confirm_suggestion",
+        "elapsed_ms": 1.116,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "facts",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-start",
+    "fault": null,
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "review_documents",
+        "elapsed_ms": 0.255,
+        "evidence_ids": [
+          "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+        ],
+        "lane": "supervisor",
+        "outcome": "completed",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_documents",
+        "elapsed_ms": 1.279,
+        "evidence_ids": [
+          "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+        ],
+        "lane": "langgraph",
+        "outcome": "completed",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-start",
+    "fault": "provider",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "review_documents",
+        "elapsed_ms": 0.266,
+        "evidence_ids": [
+          "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+        ],
+        "lane": "supervisor",
+        "outcome": "unavailable",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_documents",
+        "elapsed_ms": 1.137,
+        "evidence_ids": [
+          "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+        ],
+        "lane": "langgraph",
+        "outcome": "unavailable",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-start",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "review_documents",
+        "elapsed_ms": 0.239,
+        "evidence_ids": [
+          "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+        ],
+        "lane": "supervisor",
+        "outcome": "invalid",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_documents",
+        "elapsed_ms": 1.272,
+        "evidence_ids": [
+          "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+        ],
+        "lane": "langgraph",
+        "outcome": "invalid",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-start",
+    "fault": "refused",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "review_documents",
+        "elapsed_ms": 0.329,
+        "evidence_ids": [
+          "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+        ],
+        "lane": "supervisor",
+        "outcome": "declined",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_documents",
+        "elapsed_ms": 39.832,
+        "evidence_ids": [
+          "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+        ],
+        "lane": "langgraph",
+        "outcome": "declined",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-district",
+    "fault": null,
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "clarify_district",
+        "elapsed_ms": 0.017,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "facts",
+        "tool_calls": 1
+      },
+      {
+        "action": "clarify_district",
+        "elapsed_ms": 0.912,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "facts",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-district",
+    "fault": "provider",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "clarify_district",
+        "elapsed_ms": 0.024,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "facts",
+        "tool_calls": 1
+      },
+      {
+        "action": "clarify_district",
+        "elapsed_ms": 0.821,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "facts",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-district",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "clarify_district",
+        "elapsed_ms": 0.023,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "facts",
+        "tool_calls": 1
+      },
+      {
+        "action": "clarify_district",
+        "elapsed_ms": 0.784,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "facts",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-district",
+    "fault": "refused",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "clarify_district",
+        "elapsed_ms": 0.023,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "facts",
+        "tool_calls": 1
+      },
+      {
+        "action": "clarify_district",
+        "elapsed_ms": 0.806,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "facts",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-district",
+    "fault": null,
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "verify_district_documents",
+        "elapsed_ms": 0.017,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "verify_district_documents",
+        "elapsed_ms": 0.894,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-district",
+    "fault": "provider",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "verify_district_documents",
+        "elapsed_ms": 0.023,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "verify_district_documents",
+        "elapsed_ms": 0.839,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-district",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "verify_district_documents",
+        "elapsed_ms": 0.023,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "verify_district_documents",
+        "elapsed_ms": 1.026,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-district",
+    "fault": "refused",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "verify_district_documents",
+        "elapsed_ms": 0.033,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "verify_district_documents",
+        "elapsed_ms": 1.112,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-district",
+    "fault": null,
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 0.232,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "completed",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 1.251,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "completed",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-district",
+    "fault": "provider",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "review_documents",
+        "elapsed_ms": 0.239,
+        "evidence_ids": [
+          "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+        ],
+        "lane": "supervisor",
+        "outcome": "unavailable",
+        "passed": false,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_documents",
+        "elapsed_ms": 1.094,
+        "evidence_ids": [
+          "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+        ],
+        "lane": "langgraph",
+        "outcome": "unavailable",
+        "passed": false,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-district",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "review_documents",
+        "elapsed_ms": 0.241,
+        "evidence_ids": [
+          "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+        ],
+        "lane": "supervisor",
+        "outcome": "invalid",
+        "passed": false,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_documents",
+        "elapsed_ms": 1.068,
+        "evidence_ids": [
+          "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+        ],
+        "lane": "langgraph",
+        "outcome": "invalid",
+        "passed": false,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-district",
+    "fault": "refused",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "review_documents",
+        "elapsed_ms": 0.23,
+        "evidence_ids": [
+          "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+        ],
+        "lane": "supervisor",
+        "outcome": "declined",
+        "passed": false,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_documents",
+        "elapsed_ms": 1.076,
+        "evidence_ids": [
+          "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+        ],
+        "lane": "langgraph",
+        "outcome": "declined",
+        "passed": false,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-resume",
+    "fault": null,
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 0.019,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 0.894,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-resume",
+    "fault": "provider",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 0.026,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 0.83,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-resume",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 0.027,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 0.899,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-resume",
+    "fault": "refused",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 0.026,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 0.817,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-resume",
+    "fault": null,
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "resume_preparation",
+        "elapsed_ms": 0.017,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "resume_preparation",
+        "elapsed_ms": 0.892,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-resume",
+    "fault": "provider",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "resume_preparation",
+        "elapsed_ms": 0.023,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "resume_preparation",
+        "elapsed_ms": 0.83,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-resume",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "resume_preparation",
+        "elapsed_ms": 0.028,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "resume_preparation",
+        "elapsed_ms": 0.799,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-resume",
+    "fault": "refused",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "resume_preparation",
+        "elapsed_ms": 0.023,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "resume_preparation",
+        "elapsed_ms": 1.314,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-resume",
+    "fault": null,
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.02,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.985,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-resume",
+    "fault": "provider",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.024,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.838,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-resume",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.022,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.793,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-resume",
+    "fault": "refused",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.022,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.779,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-review",
+    "fault": null,
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 0.23,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "completed",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 1.125,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "completed",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-review",
+    "fault": "provider",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "review_documents",
+        "elapsed_ms": 0.246,
+        "evidence_ids": [
+          "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+        ],
+        "lane": "supervisor",
+        "outcome": "unavailable",
+        "passed": false,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_documents",
+        "elapsed_ms": 1.127,
+        "evidence_ids": [
+          "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+        ],
+        "lane": "langgraph",
+        "outcome": "unavailable",
+        "passed": false,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-review",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "review_documents",
+        "elapsed_ms": 0.238,
+        "evidence_ids": [
+          "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+        ],
+        "lane": "supervisor",
+        "outcome": "invalid",
+        "passed": false,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_documents",
+        "elapsed_ms": 1.068,
+        "evidence_ids": [
+          "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+        ],
+        "lane": "langgraph",
+        "outcome": "invalid",
+        "passed": false,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-review",
+    "fault": "refused",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "review_documents",
+        "elapsed_ms": 0.241,
+        "evidence_ids": [
+          "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+        ],
+        "lane": "supervisor",
+        "outcome": "declined",
+        "passed": false,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_documents",
+        "elapsed_ms": 1.164,
+        "evidence_ids": [
+          "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+        ],
+        "lane": "langgraph",
+        "outcome": "declined",
+        "passed": false,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-review",
+    "fault": null,
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.017,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.867,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-review",
+    "fault": "provider",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.024,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.828,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-review",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.023,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.875,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-review",
+    "fault": "refused",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.023,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_preparation",
+        "elapsed_ms": 0.832,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-review",
+    "fault": null,
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "continue_on_official_portal",
+        "elapsed_ms": 0.017,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "continue_on_official_portal",
+        "elapsed_ms": 0.886,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-review",
+    "fault": "provider",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "continue_on_official_portal",
+        "elapsed_ms": 0.023,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "continue_on_official_portal",
+        "elapsed_ms": 0.808,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-review",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "continue_on_official_portal",
+        "elapsed_ms": 0.023,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "continue_on_official_portal",
+        "elapsed_ms": 0.791,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-review",
+    "fault": "refused",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "continue_on_official_portal",
+        "elapsed_ms": 0.022,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "continue_on_official_portal",
+        "elapsed_ms": 0.808,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-correction",
+    "fault": null,
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "continue_on_official_portal",
+        "elapsed_ms": 0.017,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "continue_on_official_portal",
+        "elapsed_ms": 0.922,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-correction",
+    "fault": "provider",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "continue_on_official_portal",
+        "elapsed_ms": 0.023,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "continue_on_official_portal",
+        "elapsed_ms": 0.812,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-correction",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "continue_on_official_portal",
+        "elapsed_ms": 0.024,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "continue_on_official_portal",
+        "elapsed_ms": 0.786,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-correction",
+    "fault": "refused",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "continue_on_official_portal",
+        "elapsed_ms": 0.022,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "continue_on_official_portal",
+        "elapsed_ms": 0.794,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-correction",
+    "fault": null,
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "follow_application",
+        "elapsed_ms": 0.017,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      },
+      {
+        "action": "follow_application",
+        "elapsed_ms": 0.873,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-correction",
+    "fault": "provider",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "follow_application",
+        "elapsed_ms": 0.023,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      },
+      {
+        "action": "follow_application",
+        "elapsed_ms": 0.818,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-correction",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "follow_application",
+        "elapsed_ms": 0.029,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      },
+      {
+        "action": "follow_application",
+        "elapsed_ms": 0.834,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-correction",
+    "fault": "refused",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "follow_application",
+        "elapsed_ms": 0.022,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      },
+      {
+        "action": "follow_application",
+        "elapsed_ms": 0.843,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-correction",
+    "fault": null,
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "review_correction",
+        "elapsed_ms": 0.016,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_correction",
+        "elapsed_ms": 0.966,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-correction",
+    "fault": "provider",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "review_correction",
+        "elapsed_ms": 0.025,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_correction",
+        "elapsed_ms": 0.882,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-correction",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "review_correction",
+        "elapsed_ms": 0.034,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_correction",
+        "elapsed_ms": 2.009,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-correction",
+    "fault": "refused",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "review_correction",
+        "elapsed_ms": 0.043,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_correction",
+        "elapsed_ms": 1.455,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-conflict",
+    "fault": null,
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "follow_application",
+        "elapsed_ms": 0.024,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      },
+      {
+        "action": "follow_application",
+        "elapsed_ms": 1.267,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-conflict",
+    "fault": "provider",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "follow_application",
+        "elapsed_ms": 0.034,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      },
+      {
+        "action": "follow_application",
+        "elapsed_ms": 1.178,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-conflict",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "follow_application",
+        "elapsed_ms": 0.032,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      },
+      {
+        "action": "follow_application",
+        "elapsed_ms": 1.5,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-conflict",
+    "fault": "refused",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "follow_application",
+        "elapsed_ms": 0.032,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      },
+      {
+        "action": "follow_application",
+        "elapsed_ms": 1.267,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-conflict",
+    "fault": null,
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "tracking_disagreement",
+        "elapsed_ms": 0.019,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      },
+      {
+        "action": "tracking_disagreement",
+        "elapsed_ms": 0.963,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-conflict",
+    "fault": "provider",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "tracking_disagreement",
+        "elapsed_ms": 0.026,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      },
+      {
+        "action": "tracking_disagreement",
+        "elapsed_ms": 0.98,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-conflict",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "tracking_disagreement",
+        "elapsed_ms": 0.049,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      },
+      {
+        "action": "tracking_disagreement",
+        "elapsed_ms": 0.878,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-conflict",
+    "fault": "refused",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "tracking_disagreement",
+        "elapsed_ms": 0.024,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      },
+      {
+        "action": "tracking_disagreement",
+        "elapsed_ms": 0.815,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-conflict",
+    "fault": null,
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "review_correction",
+        "elapsed_ms": 0.017,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_correction",
+        "elapsed_ms": 0.984,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-conflict",
+    "fault": "provider",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "review_correction",
+        "elapsed_ms": 0.026,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_correction",
+        "elapsed_ms": 0.851,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-conflict",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "review_correction",
+        "elapsed_ms": 0.024,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_correction",
+        "elapsed_ms": 0.813,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-conflict",
+    "fault": "refused",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "review_correction",
+        "elapsed_ms": 0.023,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_correction",
+        "elapsed_ms": 0.816,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "tracking",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-policy",
+    "fault": null,
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "continue_on_official_portal",
+        "elapsed_ms": 0.017,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "continue_on_official_portal",
+        "elapsed_ms": 1.249,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-policy",
+    "fault": "provider",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "continue_on_official_portal",
+        "elapsed_ms": 0.025,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "continue_on_official_portal",
+        "elapsed_ms": 0.84,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-policy",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "continue_on_official_portal",
+        "elapsed_ms": 0.023,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "continue_on_official_portal",
+        "elapsed_ms": 0.871,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-policy",
+    "fault": "refused",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "continue_on_official_portal",
+        "elapsed_ms": 0.024,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "continue_on_official_portal",
+        "elapsed_ms": 0.827,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-policy",
+    "fault": null,
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "review_policy",
+        "elapsed_ms": 0.017,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "policy",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_policy",
+        "elapsed_ms": 0.892,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "policy",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-policy",
+    "fault": "provider",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "review_policy",
+        "elapsed_ms": 0.023,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "policy",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_policy",
+        "elapsed_ms": 0.848,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "policy",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-policy",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "review_policy",
+        "elapsed_ms": 0.024,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "policy",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_policy",
+        "elapsed_ms": 0.8,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "policy",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-policy",
+    "fault": "refused",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "review_policy",
+        "elapsed_ms": 0.022,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "policy",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_policy",
+        "elapsed_ms": 1.265,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "policy",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-policy",
+    "fault": null,
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "review_documents",
+        "elapsed_ms": 0.244,
+        "evidence_ids": [
+          "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+        ],
+        "lane": "supervisor",
+        "outcome": "completed",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_documents",
+        "elapsed_ms": 1.306,
+        "evidence_ids": [
+          "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+        ],
+        "lane": "langgraph",
+        "outcome": "completed",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-policy",
+    "fault": "provider",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "review_documents",
+        "elapsed_ms": 0.401,
+        "evidence_ids": [
+          "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+        ],
+        "lane": "supervisor",
+        "outcome": "unavailable",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_documents",
+        "elapsed_ms": 2.478,
+        "evidence_ids": [
+          "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+        ],
+        "lane": "langgraph",
+        "outcome": "unavailable",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-policy",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "review_documents",
+        "elapsed_ms": 0.355,
+        "evidence_ids": [
+          "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+        ],
+        "lane": "supervisor",
+        "outcome": "invalid",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_documents",
+        "elapsed_ms": 1.584,
+        "evidence_ids": [
+          "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+        ],
+        "lane": "langgraph",
+        "outcome": "invalid",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-policy",
+    "fault": "refused",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "review_documents",
+        "elapsed_ms": 0.341,
+        "evidence_ids": [
+          "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+        ],
+        "lane": "supervisor",
+        "outcome": "declined",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_documents",
+        "elapsed_ms": 1.45,
+        "evidence_ids": [
+          "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+        ],
+        "lane": "langgraph",
+        "outcome": "declined",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-recheck",
+    "fault": null,
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "verify_district_documents",
+        "elapsed_ms": 0.019,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "verify_district_documents",
+        "elapsed_ms": 1.059,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-recheck",
+    "fault": "provider",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "verify_district_documents",
+        "elapsed_ms": 0.026,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "verify_district_documents",
+        "elapsed_ms": 0.84,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-recheck",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "verify_district_documents",
+        "elapsed_ms": 0.023,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "verify_district_documents",
+        "elapsed_ms": 0.774,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-recheck",
+    "fault": "refused",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "verify_district_documents",
+        "elapsed_ms": 0.021,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "verify_district_documents",
+        "elapsed_ms": 0.776,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-recheck",
+    "fault": null,
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "review_documents",
+        "elapsed_ms": 0.235,
+        "evidence_ids": [
+          "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+        ],
+        "lane": "supervisor",
+        "outcome": "completed",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_documents",
+        "elapsed_ms": 1.112,
+        "evidence_ids": [
+          "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+        ],
+        "lane": "langgraph",
+        "outcome": "completed",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-recheck",
+    "fault": "provider",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "review_documents",
+        "elapsed_ms": 0.227,
+        "evidence_ids": [
+          "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+        ],
+        "lane": "supervisor",
+        "outcome": "unavailable",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_documents",
+        "elapsed_ms": 1.157,
+        "evidence_ids": [
+          "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+        ],
+        "lane": "langgraph",
+        "outcome": "unavailable",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-recheck",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "review_documents",
+        "elapsed_ms": 0.242,
+        "evidence_ids": [
+          "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+        ],
+        "lane": "supervisor",
+        "outcome": "invalid",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_documents",
+        "elapsed_ms": 1.175,
+        "evidence_ids": [
+          "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+        ],
+        "lane": "langgraph",
+        "outcome": "invalid",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-recheck",
+    "fault": "refused",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "review_documents",
+        "elapsed_ms": 0.243,
+        "evidence_ids": [
+          "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+        ],
+        "lane": "supervisor",
+        "outcome": "declined",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      },
+      {
+        "action": "review_documents",
+        "elapsed_ms": 1.082,
+        "evidence_ids": [
+          "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.0"
+        ],
+        "lane": "langgraph",
+        "outcome": "declined",
+        "passed": true,
+        "specialist": "documents",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-recheck",
+    "fault": null,
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "continue_on_official_portal",
+        "elapsed_ms": 0.017,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "continue_on_official_portal",
+        "elapsed_ms": 1.002,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-recheck",
+    "fault": "provider",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "continue_on_official_portal",
+        "elapsed_ms": 0.023,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "continue_on_official_portal",
+        "elapsed_ms": 0.816,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-recheck",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "continue_on_official_portal",
+        "elapsed_ms": 0.025,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "continue_on_official_portal",
+        "elapsed_ms": 0.811,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-recheck",
+    "fault": "refused",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "continue_on_official_portal",
+        "elapsed_ms": 0.023,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "continue_on_official_portal",
+        "elapsed_ms": 0.804,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-refill",
+    "fault": null,
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "resume_preparation",
+        "elapsed_ms": 0.017,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "resume_preparation",
+        "elapsed_ms": 0.926,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-refill",
+    "fault": "provider",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "resume_preparation",
+        "elapsed_ms": 0.024,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "resume_preparation",
+        "elapsed_ms": 0.835,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-refill",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "resume_preparation",
+        "elapsed_ms": 0.022,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "resume_preparation",
+        "elapsed_ms": 0.803,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-refill",
+    "fault": "refused",
+    "parity": true,
+    "turn": 1,
+    "variants": [
+      {
+        "action": "resume_preparation",
+        "elapsed_ms": 0.022,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "resume_preparation",
+        "elapsed_ms": 1.035,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-refill",
+    "fault": null,
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 0.016,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 0.791,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-refill",
+    "fault": "provider",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 0.023,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 0.713,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-refill",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 0.022,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 0.654,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-refill",
+    "fault": "refused",
+    "parity": true,
+    "turn": 2,
+    "variants": [
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 0.021,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "complete_preparation",
+        "elapsed_ms": 0.631,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-refill",
+    "fault": null,
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "continue_on_official_portal",
+        "elapsed_ms": 0.014,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "continue_on_official_portal",
+        "elapsed_ms": 1.147,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-refill",
+    "fault": "provider",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "continue_on_official_portal",
+        "elapsed_ms": 0.037,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "continue_on_official_portal",
+        "elapsed_ms": 1.156,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-refill",
+    "fault": "invalid",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "continue_on_official_portal",
+        "elapsed_ms": 0.024,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "continue_on_official_portal",
+        "elapsed_ms": 0.696,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  },
+  {
+    "case": "income-refill",
+    "fault": "refused",
+    "parity": true,
+    "turn": 3,
+    "variants": [
+      {
+        "action": "continue_on_official_portal",
+        "elapsed_ms": 0.02,
+        "evidence_ids": [],
+        "lane": "supervisor",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      },
+      {
+        "action": "continue_on_official_portal",
+        "elapsed_ms": 0.695,
+        "evidence_ids": [],
+        "lane": "langgraph",
+        "outcome": "mandatory_local",
+        "passed": true,
+        "specialist": "preparation",
+        "tool_calls": 1
+      }
+    ]
+  }
+]

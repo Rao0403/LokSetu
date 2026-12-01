@@ -43,6 +43,7 @@ Results should be committed only after running a stable evaluation snapshot. Sto
 
 - The Stage 3 live planning check compared local defaults with GPT-6 Luna on ten focus choices. AI matched eight expected actions, the local planner matched six, and all six controls passed. The two misses on scholarship document focus kept the assisted path below the promotion gate. [Stage 3 live planning report](../experiments/results/stage3-planning-check-1/report.md)
 - The Stage 3 label recheck named the scholarship checklist in the model-facing action. AI matched all ten expected choices, including both earlier misses, and all six controls passed. This met the gate on the repeated pilot cases. [Stage 3 label recheck report](../experiments/results/stage3-planning-recheck-1/report.md)
+- The Stage 3 comparison round completed R3, R4, R6 and R7. Confirmed-fact rules avoided three incorrect positive screening comparisons, and structured case state avoided three uses of unconfirmed information. The supervisor led the initial orchestration run. A focus-aware local rule matched every checkpoint, and LangGraph provided no observed correctness gain in the parity scope. The R8 participant study was deferred. [Stage 3 comparison report](../experiments/results/stage3-comparisons-1/report.md)
 
 ## Architecture Decision Summary
 

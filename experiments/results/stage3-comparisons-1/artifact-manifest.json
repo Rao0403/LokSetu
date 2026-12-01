@@ -1,0 +1,29 @@
+{
+  "artifact_version": "1.0",
+  "sha256": {
+    "analysis.json": "281ecc1ee7e2cb71600134932f42481f3f26ff91b40f53e9c11dcd98725c610a",
+    "paid-ledger.jsonl": "a7b9e84ba7c88d31da3a609270806fb733d33433912199cf7210ce817c89005a",
+    "r3-label-check/focus-aware-local.json": "d8394aa2ae8469a157ed1a8cb71d0df8cd885d2f619131ada8ebb2d5182331c4",
+    "r3-label-check/model-decisions.json": "6f79164d85ed41828c084d0756f1847216f5c0ea5016b08acd5e8ec2c6c9376d",
+    "r3-label-check/paid-ledger.jsonl": "2a77bd3230ef2b84fc96731b09e74440edbe4ecd72549219fb3c2f868faa721c",
+    "r3-label-check/run.json": "945494aa1edb62c94380ab9bb880d13de4015f1b7bf0c3a560832e37ebf70109",
+    "r3-label-check/summary.json": "25ca4dd5d8fa482ccc76e15cbb40ecfea8bfdeb666f5f45d8c783d5caf69e1d2",
+    "r3-results.json": "0ce28e3b1d7898d1ccd64047afc2c7f59d8ca86b02e745a583c3d3dc15ad4e8a",
+    "r4-offline-parity.json": "ad84f1d99166ff4f105be82d4b288725885a4f64403322d4724a299055ed9cfc",
+    "r4-results.json": "2c3b268f771ca4aedfe8a70c5167135975d97b5b23ad396c5e803012b2bfcd36",
+    "r6-completion/paid-ledger.jsonl": "782be760f52589829b34c7b34dd9b523300e9ae564e592540421b88ded93f861",
+    "r6-completion/r6-results.json": "091df98201f48049a6cc2682409df0c65391c25ca84ef384d1bd01eaea010747",
+    "r6-completion/run.json": "dc5b530c8bc7da12a92edadf93819acc3bc57870452e7f34d17bf993b92d80dd",
+    "r6-completion/summary.json": "6cc9751a9f24b2b01da00a36ebb3a62ee64702f1e07348395e6895cf2d138c93",
+    "r6-results.json": "c80d40db0f076abc0766ee8c25b8f3119f244034ca71f9d49caa6c2c846e4b06",
+    "r7-results.json": "97dfb6d7e6d8048978105d45bdbbeef164f0061328275baa2a2bbc3f930e312c",
+    "report.md": "66fb3bd0cfab7d0eac5b9088ed285c0bf7b70bfc8587153d30bc86e505d75e3f",
+    "run.json": "facdc35f87c63305edc2993246693927f378fabbf7aa8b18bc41c7c2005e3ab3",
+    "summary.json": "24dc81aae2fb67ba76dbc0b50807718de673fc3c31e76e92b41d99c157863cb8"
+  },
+  "supplement_code_sha256": {
+    "complete_stage3_screening.py": "d0cadd121e8cdeeaecc409e75ae366fbd151db12bb114df85f5a8ceb71c60628",
+    "check_stage3_action_labels.py": "758e0c95d68b2ee33b8559098081b37992c2950ad93f6f7a2d3b600b21ae0397",
+    "summarize_stage3_comparisons.py": "4be7441ca476814ebb0380267d9c8c25f79f3e41b95fe5d7aa75f6010473861e"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "cap_usd": 1.6,
+  "change": "Same R3 baseline prompts and observations, with the same allowed action titles as the supervisor.",
+  "max_calls": 100,
+  "model": "gpt-6-luna",
+  "prior_guarded_usd": 0.03975499999999994,
+  "prior_ledger_sha256": "a7b9e84ba7c88d31da3a609270806fb733d33433912199cf7210ce817c89005a",
+  "reasoning": "low",
+  "scheduled": 40,
+  "screening_ledger_sha256": "782be760f52589829b34c7b34dd9b523300e9ae564e592540421b88ded93f861"
+}

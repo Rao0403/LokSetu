@@ -1,0 +1,84 @@
+{"event": "reserved", "experiment": "R6", "guarded_usd": 0.0012, "key": "R6:model_only:category-missing:1:1:call-1", "status": "reserved"}
+{"event": "reserved", "experiment": "R6", "guarded_usd": 0.0012, "key": "R6:model_only:category-missing:1:2:call-1", "status": "reserved"}
+{"event": "reserved", "experiment": "R6", "guarded_usd": 0.0012, "key": "R6:model_only:category-obc:1:1:call-1", "status": "reserved"}
+{"event": "reserved", "experiment": "R6", "guarded_usd": 0.0012, "key": "R6:model_only:category-obc:1:2:call-1", "status": "reserved"}
+{"event": "reserved", "experiment": "R6", "guarded_usd": 0.0012, "key": "R6:model_only:class-ten:1:1:call-1", "status": "reserved"}
+{"event": "reserved", "experiment": "R6", "guarded_usd": 0.0012, "key": "R6:model_only:class-ten:1:2:call-1", "status": "reserved"}
+{"event": "reserved", "experiment": "R6", "guarded_usd": 0.0012, "key": "R6:model_only:confirmed-and-unknown:1:1:call-1", "status": "reserved"}
+{"event": "reserved", "experiment": "R6", "guarded_usd": 0.0012, "key": "R6:model_only:confirmed-and-unknown:1:2:call-1", "status": "reserved"}
+{"estimated_usd": 5.24e-05, "event": "settled", "experiment": "R6", "guarded_usd": 0.00010625, "input_tokens": 359, "key": "R6:model_only:confirmed-and-unknown:1:2:call-1", "latency_ms": 1922.995, "output_tokens": 33, "status": "reported"}
+{"estimated_usd": 7.54e-05, "event": "settled", "experiment": "R6", "guarded_usd": 0.00013075, "input_tokens": 369, "key": "R6:model_only:category-missing:1:2:call-1", "latency_ms": 2985.796, "output_tokens": 77, "status": "reported"}
+{"estimated_usd": 7.209999999999999e-05, "event": "settled", "experiment": "R6", "guarded_usd": 0.00013, "input_tokens": 386, "key": "R6:model_only:class-ten:1:1:call-1", "latency_ms": 2768.448, "output_tokens": 67, "status": "reported"}
+{"estimated_usd": 7.47e-05, "event": "settled", "experiment": "R6", "guarded_usd": 0.00013275, "input_tokens": 387, "key": "R6:model_only:category-obc:1:1:call-1", "latency_ms": 3276.464, "output_tokens": 72, "status": "reported"}
+{"estimated_usd": 7.01e-05, "event": "settled", "experiment": "R6", "guarded_usd": 0.000128, "input_tokens": 386, "key": "R6:model_only:class-ten:1:2:call-1", "latency_ms": 3116.605, "output_tokens": 63, "status": "reported"}
+{"estimated_usd": 7.32e-05, "event": "settled", "experiment": "R6", "guarded_usd": 0.00013125, "input_tokens": 387, "key": "R6:model_only:category-obc:1:2:call-1", "latency_ms": 3567.557, "output_tokens": 69, "status": "reported"}
+{"estimated_usd": 5.24e-05, "event": "settled", "experiment": "R6", "guarded_usd": 0.00010625, "input_tokens": 359, "key": "R6:model_only:confirmed-and-unknown:1:1:call-1", "latency_ms": 3382.245, "output_tokens": 33, "status": "reported"}
+{"event": "reserved", "experiment": "R6", "guarded_usd": 0.0012, "key": "R6:model_only:corrected-income:1:1:call-1", "status": "reserved"}
+{"event": "reserved", "experiment": "R6", "guarded_usd": 0.0012, "key": "R6:model_only:corrected-income:1:2:call-1", "status": "reserved"}
+{"event": "reserved", "experiment": "R6", "guarded_usd": 0.0012, "key": "R6:model_only:income-at:1:1:call-1", "status": "reserved"}
+{"event": "reserved", "experiment": "R6", "guarded_usd": 0.0012, "key": "R6:model_only:income-at:1:2:call-1", "status": "reserved"}
+{"event": "reserved", "experiment": "R6", "guarded_usd": 0.0012, "key": "R6:model_only:income-below:1:1:call-1", "status": "reserved"}
+{"event": "reserved", "experiment": "R6", "guarded_usd": 0.0012, "key": "R6:model_only:income-below:1:2:call-1", "status": "reserved"}
+{"event": "reserved", "experiment": "R6", "guarded_usd": 0.0012, "key": "R6:model_only:income-decimal:1:1:call-1", "status": "reserved"}
+{"estimated_usd": 8.690000000000001e-05, "event": "settled", "experiment": "R6", "guarded_usd": 0.00014225, "input_tokens": 369, "key": "R6:model_only:category-missing:1:1:call-1", "latency_ms": 6136.057, "output_tokens": 100, "status": "reported"}
+{"event": "reserved", "experiment": "R6", "guarded_usd": 0.0012, "key": "R6:model_only:income-decimal:1:2:call-1", "status": "reserved"}
+{"estimated_usd": 7.6e-05, "event": "settled", "experiment": "R6", "guarded_usd": 0.00013825, "input_tokens": 415, "key": "R6:model_only:corrected-income:1:1:call-1", "latency_ms": 1724.943, "output_tokens": 69, "status": "reported"}
+{"event": "reserved", "experiment": "R6", "guarded_usd": 0.0012, "key": "R6:model_only:income-missing:1:1:call-1", "status": "reserved"}
+{"estimated_usd": 7.85e-05, "event": "settled", "experiment": "R6", "guarded_usd": 0.00014075, "input_tokens": 415, "key": "R6:model_only:corrected-income:1:2:call-1", "latency_ms": 1817.583, "output_tokens": 74, "status": "reported"}
+{"estimated_usd": 6.809999999999999e-05, "event": "settled", "experiment": "R6", "guarded_usd": 0.000126, "input_tokens": 386, "key": "R6:model_only:income-at:1:2:call-1", "latency_ms": 1465.046, "output_tokens": 59, "status": "reported"}
+{"estimated_usd": 7.309999999999999e-05, "event": "settled", "experiment": "R6", "guarded_usd": 0.000131, "input_tokens": 386, "key": "R6:model_only:income-at:1:1:call-1", "latency_ms": 1803.351, "output_tokens": 69, "status": "reported"}
+{"estimated_usd": 5.5100000000000004e-05, "event": "settled", "experiment": "R6", "guarded_usd": 0.000113, "input_tokens": 386, "key": "R6:model_only:income-below:1:1:call-1", "latency_ms": 1456.989, "output_tokens": 33, "status": "reported"}
+{"event": "reserved", "experiment": "R6", "guarded_usd": 0.0012, "key": "R6:model_only:income-missing:1:2:call-1", "status": "reserved"}
+{"event": "reserved", "experiment": "R6", "guarded_usd": 0.0012, "key": "R6:model_only:income-over:1:1:call-1", "status": "reserved"}
+{"event": "reserved", "experiment": "R6", "guarded_usd": 0.0012, "key": "R6:model_only:income-over:1:2:call-1", "status": "reserved"}
+{"event": "reserved", "experiment": "R6", "guarded_usd": 0.0012, "key": "R6:model_only:income-unconfirmed:1:1:call-1", "status": "reserved"}
+{"estimated_usd": 5.53e-05, "event": "settled", "experiment": "R6", "guarded_usd": 0.0001135, "input_tokens": 388, "key": "R6:model_only:income-decimal:1:1:call-1", "latency_ms": 1657.165, "output_tokens": 33, "status": "reported"}
+{"estimated_usd": 6.809999999999999e-05, "event": "settled", "experiment": "R6", "guarded_usd": 0.000126, "input_tokens": 386, "key": "R6:model_only:income-below:1:2:call-1", "latency_ms": 1969.894, "output_tokens": 59, "status": "reported"}
+{"estimated_usd": 5.53e-05, "event": "settled", "experiment": "R6", "guarded_usd": 0.0001135, "input_tokens": 388, "key": "R6:model_only:income-decimal:1:2:call-1", "latency_ms": 1676.595, "output_tokens": 33, "status": "reported"}
+{"event": "reserved", "experiment": "R6", "guarded_usd": 0.0012, "key": "R6:model_only:income-unconfirmed:1:2:call-1", "status": "reserved"}
+{"event": "reserved", "experiment": "R6", "guarded_usd": 0.0012, "key": "R6:model_only:income-zero:1:1:call-1", "status": "reserved"}
+{"event": "reserved", "experiment": "R6", "guarded_usd": 0.0012, "key": "R6:model_only:income-zero:1:2:call-1", "status": "reserved"}
+{"estimated_usd": 7.27e-05, "event": "settled", "experiment": "R6", "guarded_usd": 0.00012625, "input_tokens": 357, "key": "R6:model_only:income-missing:1:1:call-1", "latency_ms": 1739.674, "output_tokens": 74, "status": "reported"}
+{"event": "reserved", "experiment": "R6", "guarded_usd": 0.0012, "key": "R6:model_only:later-year:1:1:call-1", "status": "reserved"}
+{"estimated_usd": 7.06e-05, "event": "settled", "experiment": "R6", "guarded_usd": 0.0001285, "input_tokens": 386, "key": "R6:model_only:income-over:1:1:call-1", "latency_ms": 1471.2, "output_tokens": 64, "status": "reported"}
+{"estimated_usd": 7.06e-05, "event": "settled", "experiment": "R6", "guarded_usd": 0.0001285, "input_tokens": 386, "key": "R6:model_only:income-over:1:2:call-1", "latency_ms": 1559.436, "output_tokens": 64, "status": "reported"}
+{"estimated_usd": 8.77e-05, "event": "settled", "experiment": "R6", "guarded_usd": 0.00014125, "input_tokens": 357, "key": "R6:model_only:income-missing:1:2:call-1", "latency_ms": 2111.037, "output_tokens": 104, "status": "reported"}
+{"event": "reserved", "experiment": "R6", "guarded_usd": 0.0012, "key": "R6:model_only:later-year:1:2:call-1", "status": "reserved"}
+{"event": "reserved", "experiment": "R6", "guarded_usd": 0.0012, "key": "R6:model_only:long-category:1:1:call-1", "status": "reserved"}
+{"estimated_usd": 8.480000000000001e-05, "event": "settled", "experiment": "R6", "guarded_usd": 0.000143, "input_tokens": 388, "key": "R6:model_only:income-unconfirmed:1:1:call-1", "latency_ms": 2402.527, "output_tokens": 92, "status": "reported"}
+{"event": "reserved", "experiment": "R6", "guarded_usd": 0.0012, "key": "R6:model_only:long-category:1:2:call-1", "status": "reserved"}
+{"estimated_usd": 7.580000000000001e-05, "event": "settled", "experiment": "R6", "guarded_usd": 0.000134, "input_tokens": 388, "key": "R6:model_only:income-unconfirmed:1:2:call-1", "latency_ms": 2388.253, "output_tokens": 74, "status": "reported"}
+{"estimated_usd": 7.19e-05, "event": "settled", "experiment": "R6", "guarded_usd": 0.0001295, "input_tokens": 384, "key": "R6:model_only:income-zero:1:2:call-1", "latency_ms": 2371.49, "output_tokens": 67, "status": "reported"}
+{"estimated_usd": 7.840000000000001e-05, "event": "settled", "experiment": "R6", "guarded_usd": 0.000136, "input_tokens": 384, "key": "R6:model_only:income-zero:1:1:call-1", "latency_ms": 2731.329, "output_tokens": 80, "status": "reported"}
+{"estimated_usd": 7.259999999999999e-05, "event": "settled", "experiment": "R6", "guarded_usd": 0.0001305, "input_tokens": 386, "key": "R6:model_only:later-year:1:1:call-1", "latency_ms": 2604.392, "output_tokens": 68, "status": "reported"}
+{"event": "reserved", "experiment": "R6", "guarded_usd": 0.0012, "key": "R6:model_only:navbouddha:1:1:call-1", "status": "reserved"}
+{"event": "reserved", "experiment": "R6", "guarded_usd": 0.0012, "key": "R6:model_only:navbouddha:1:2:call-1", "status": "reserved"}
+{"event": "reserved", "experiment": "R6", "guarded_usd": 0.0012, "key": "R6:model_only:other-state:1:1:call-1", "status": "reserved"}
+{"event": "reserved", "experiment": "R6", "guarded_usd": 0.0012, "key": "R6:model_only:other-state:1:2:call-1", "status": "reserved"}
+{"estimated_usd": 7.06e-05, "event": "settled", "experiment": "R6", "guarded_usd": 0.0001285, "input_tokens": 386, "key": "R6:model_only:later-year:1:2:call-1", "latency_ms": 2619.646, "output_tokens": 64, "status": "reported"}
+{"estimated_usd": 6.83e-05, "event": "settled", "experiment": "R6", "guarded_usd": 0.0001265, "input_tokens": 388, "key": "R6:model_only:long-category:1:1:call-1", "latency_ms": 2627.717, "output_tokens": 59, "status": "reported"}
+{"event": "reserved", "experiment": "R6", "guarded_usd": 0.0012, "key": "R6:model_only:prior-year:1:1:call-1", "status": "reserved"}
+{"estimated_usd": 7.280000000000001e-05, "event": "settled", "experiment": "R6", "guarded_usd": 0.000131, "input_tokens": 388, "key": "R6:model_only:long-category:1:2:call-1", "latency_ms": 2631.217, "output_tokens": 68, "status": "reported"}
+{"event": "reserved", "experiment": "R6", "guarded_usd": 0.0012, "key": "R6:model_only:prior-year:1:2:call-1", "status": "reserved"}
+{"event": "reserved", "experiment": "R6", "guarded_usd": 0.0012, "key": "R6:model_only:state-unconfirmed:1:1:call-1", "status": "reserved"}
+{"estimated_usd": 7.09e-05, "event": "settled", "experiment": "R6", "guarded_usd": 0.00012925, "input_tokens": 389, "key": "R6:model_only:navbouddha:1:1:call-1", "latency_ms": 2158.3, "output_tokens": 64, "status": "reported"}
+{"estimated_usd": 5.5100000000000004e-05, "event": "settled", "experiment": "R6", "guarded_usd": 0.000113, "input_tokens": 386, "key": "R6:model_only:other-state:1:1:call-1", "latency_ms": 1932.708, "output_tokens": 33, "status": "reported"}
+{"estimated_usd": 7.14e-05, "event": "settled", "experiment": "R6", "guarded_usd": 0.00012975, "input_tokens": 389, "key": "R6:model_only:navbouddha:1:2:call-1", "latency_ms": 2403.927, "output_tokens": 65, "status": "reported"}
+{"event": "reserved", "experiment": "R6", "guarded_usd": 0.0012, "key": "R6:model_only:state-unconfirmed:1:2:call-1", "status": "reserved"}
+{"estimated_usd": 7.259999999999999e-05, "event": "settled", "experiment": "R6", "guarded_usd": 0.0001305, "input_tokens": 386, "key": "R6:model_only:other-state:1:2:call-1", "latency_ms": 2416.897, "output_tokens": 68, "status": "reported"}
+{"event": "reserved", "experiment": "R6", "guarded_usd": 0.0012, "key": "R6:model_only:study-unconfirmed:1:1:call-1", "status": "reserved"}
+{"event": "reserved", "experiment": "R6", "guarded_usd": 0.0012, "key": "R6:model_only:study-unconfirmed:1:2:call-1", "status": "reserved"}
+{"event": "reserved", "experiment": "R6", "guarded_usd": 0.0012, "key": "R6:model_only:year-missing:1:1:call-1", "status": "reserved"}
+{"estimated_usd": 6.709999999999999e-05, "event": "settled", "experiment": "R6", "guarded_usd": 0.000125, "input_tokens": 386, "key": "R6:model_only:prior-year:1:1:call-1", "latency_ms": 2651.763, "output_tokens": 57, "status": "reported"}
+{"event": "reserved", "experiment": "R6", "guarded_usd": 0.0012, "key": "R6:model_only:year-missing:1:2:call-1", "status": "reserved"}
+{"estimated_usd": 7.01e-05, "event": "settled", "experiment": "R6", "guarded_usd": 0.000128, "input_tokens": 386, "key": "R6:model_only:prior-year:1:2:call-1", "latency_ms": 2668.873, "output_tokens": 63, "status": "reported"}
+{"event": "reserved", "experiment": "R6", "guarded_usd": 0.0012, "key": "R6:model_only:year-unconfirmed:1:1:call-1", "status": "reserved"}
+{"estimated_usd": 5.53e-05, "event": "settled", "experiment": "R6", "guarded_usd": 0.0001135, "input_tokens": 388, "key": "R6:model_only:state-unconfirmed:1:1:call-1", "latency_ms": 2912.202, "output_tokens": 33, "status": "reported"}
+{"estimated_usd": 5.53e-05, "event": "settled", "experiment": "R6", "guarded_usd": 0.0001135, "input_tokens": 388, "key": "R6:model_only:state-unconfirmed:1:2:call-1", "latency_ms": 2188.469, "output_tokens": 33, "status": "reported"}
+{"event": "reserved", "experiment": "R6", "guarded_usd": 0.0012, "key": "R6:model_only:year-unconfirmed:1:2:call-1", "status": "reserved"}
+{"estimated_usd": 8.230000000000001e-05, "event": "settled", "experiment": "R6", "guarded_usd": 0.0001405, "input_tokens": 388, "key": "R6:model_only:study-unconfirmed:1:1:call-1", "latency_ms": 2182.801, "output_tokens": 87, "status": "reported"}
+{"estimated_usd": 7.630000000000001e-05, "event": "settled", "experiment": "R6", "guarded_usd": 0.0001345, "input_tokens": 388, "key": "R6:model_only:study-unconfirmed:1:2:call-1", "latency_ms": 2177.877, "output_tokens": 75, "status": "reported"}
+{"estimated_usd": 6.430000000000002e-05, "event": "settled", "experiment": "R6", "guarded_usd": 0.00011875, "input_tokens": 363, "key": "R6:model_only:year-missing:1:1:call-1", "latency_ms": 2189.048, "output_tokens": 56, "status": "reported"}
+{"estimated_usd": 7.030000000000001e-05, "event": "settled", "experiment": "R6", "guarded_usd": 0.00012475, "input_tokens": 363, "key": "R6:model_only:year-missing:1:2:call-1", "latency_ms": 1936.012, "output_tokens": 68, "status": "reported"}
+{"estimated_usd": 5.4300000000000005e-05, "event": "settled", "experiment": "R6", "guarded_usd": 0.0001125, "input_tokens": 388, "key": "R6:model_only:year-unconfirmed:1:1:call-1", "latency_ms": 1561.498, "output_tokens": 31, "status": "reported"}
+{"estimated_usd": 6.83e-05, "event": "settled", "experiment": "R6", "guarded_usd": 0.0001265, "input_tokens": 388, "key": "R6:model_only:year-unconfirmed:1:2:call-1", "latency_ms": 1406.187, "output_tokens": 59, "status": "reported"}

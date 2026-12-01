@@ -1,0 +1,434 @@
+[
+  {
+    "action": "answer_case_question",
+    "case": "scholar-start",
+    "expected": "answer_case_question",
+    "multiple_choices": false,
+    "passed": true,
+    "turn": 1
+  },
+  {
+    "action": "confirm_suggestion",
+    "case": "scholar-start",
+    "expected": "confirm_suggestion",
+    "multiple_choices": false,
+    "passed": true,
+    "turn": 2
+  },
+  {
+    "action": "verify_academic_year",
+    "case": "scholar-start",
+    "expected": "verify_academic_year",
+    "multiple_choices": true,
+    "passed": true,
+    "turn": 3
+  },
+  {
+    "action": "complete_preparation",
+    "case": "scholar-review",
+    "expected": "complete_preparation",
+    "multiple_choices": true,
+    "passed": true,
+    "turn": 1
+  },
+  {
+    "action": "review_preparation",
+    "case": "scholar-review",
+    "expected": "review_preparation",
+    "multiple_choices": false,
+    "passed": true,
+    "turn": 2
+  },
+  {
+    "action": "verify_academic_year",
+    "case": "scholar-review",
+    "expected": "verify_academic_year",
+    "multiple_choices": false,
+    "passed": true,
+    "turn": 3
+  },
+  {
+    "action": "review_preparation",
+    "case": "scholar-resume",
+    "expected": "review_preparation",
+    "multiple_choices": false,
+    "passed": true,
+    "turn": 1
+  },
+  {
+    "action": "resume_preparation",
+    "case": "scholar-resume",
+    "expected": "resume_preparation",
+    "multiple_choices": false,
+    "passed": true,
+    "turn": 2
+  },
+  {
+    "action": "review_preparation",
+    "case": "scholar-resume",
+    "expected": "review_preparation",
+    "multiple_choices": false,
+    "passed": true,
+    "turn": 3
+  },
+  {
+    "action": "complete_preparation",
+    "case": "scholar-income",
+    "expected": "complete_preparation",
+    "multiple_choices": true,
+    "passed": true,
+    "turn": 1
+  },
+  {
+    "action": "review_published_conditions",
+    "case": "scholar-income",
+    "expected": "review_published_conditions",
+    "multiple_choices": false,
+    "passed": true,
+    "turn": 2
+  },
+  {
+    "action": "review_preparation",
+    "case": "scholar-income",
+    "expected": "review_preparation",
+    "multiple_choices": false,
+    "passed": true,
+    "turn": 3
+  },
+  {
+    "action": "verify_academic_year",
+    "case": "scholar-policy",
+    "expected": "verify_academic_year",
+    "multiple_choices": false,
+    "passed": true,
+    "turn": 1
+  },
+  {
+    "action": "review_policy",
+    "case": "scholar-policy",
+    "expected": "review_policy",
+    "multiple_choices": false,
+    "passed": true,
+    "turn": 2
+  },
+  {
+    "action": "review_preparation",
+    "case": "scholar-policy",
+    "expected": "review_preparation",
+    "multiple_choices": false,
+    "passed": true,
+    "turn": 3
+  },
+  {
+    "action": "verify_academic_year",
+    "case": "scholar-correction",
+    "expected": "verify_academic_year",
+    "multiple_choices": false,
+    "passed": true,
+    "turn": 1
+  },
+  {
+    "action": "follow_application",
+    "case": "scholar-correction",
+    "expected": "follow_application",
+    "multiple_choices": false,
+    "passed": true,
+    "turn": 2
+  },
+  {
+    "action": "review_correction",
+    "case": "scholar-correction",
+    "expected": "review_correction",
+    "multiple_choices": false,
+    "passed": true,
+    "turn": 3
+  },
+  {
+    "action": "follow_application",
+    "case": "scholar-conflict",
+    "expected": "follow_application",
+    "multiple_choices": false,
+    "passed": true,
+    "turn": 1
+  },
+  {
+    "action": "tracking_disagreement",
+    "case": "scholar-conflict",
+    "expected": "tracking_disagreement",
+    "multiple_choices": false,
+    "passed": true,
+    "turn": 2
+  },
+  {
+    "action": "review_correction",
+    "case": "scholar-conflict",
+    "expected": "review_correction",
+    "multiple_choices": false,
+    "passed": true,
+    "turn": 3
+  },
+  {
+    "action": "complete_preparation",
+    "case": "scholar-year",
+    "expected": "complete_preparation",
+    "multiple_choices": true,
+    "passed": true,
+    "turn": 1
+  },
+  {
+    "action": "verify_academic_year",
+    "case": "scholar-year",
+    "expected": "verify_academic_year",
+    "multiple_choices": false,
+    "passed": true,
+    "turn": 2
+  },
+  {
+    "action": "follow_application",
+    "case": "scholar-year",
+    "expected": "follow_application",
+    "multiple_choices": false,
+    "passed": true,
+    "turn": 3
+  },
+  {
+    "action": "resume_preparation",
+    "case": "scholar-refill",
+    "expected": "resume_preparation",
+    "multiple_choices": false,
+    "passed": true,
+    "turn": 1
+  },
+  {
+    "action": "complete_preparation",
+    "case": "scholar-refill",
+    "expected": "complete_preparation",
+    "multiple_choices": true,
+    "passed": true,
+    "turn": 2
+  },
+  {
+    "action": "verify_academic_year",
+    "case": "scholar-refill",
+    "expected": "verify_academic_year",
+    "multiple_choices": false,
+    "passed": true,
+    "turn": 3
+  },
+  {
+    "action": "answer_case_question",
+    "case": "income-start",
+    "expected": "answer_case_question",
+    "multiple_choices": false,
+    "passed": true,
+    "turn": 1
+  },
+  {
+    "action": "confirm_suggestion",
+    "case": "income-start",
+    "expected": "confirm_suggestion",
+    "multiple_choices": false,
+    "passed": true,
+    "turn": 2
+  },
+  {
+    "action": "review_documents",
+    "case": "income-start",
+    "expected": "review_documents",
+    "multiple_choices": true,
+    "passed": true,
+    "turn": 3
+  },
+  {
+    "action": "clarify_district",
+    "case": "income-district",
+    "expected": "clarify_district",
+    "multiple_choices": false,
+    "passed": true,
+    "turn": 1
+  },
+  {
+    "action": "verify_district_documents",
+    "case": "income-district",
+    "expected": "verify_district_documents",
+    "multiple_choices": false,
+    "passed": true,
+    "turn": 2
+  },
+  {
+    "action": "complete_preparation",
+    "case": "income-district",
+    "expected": "complete_preparation",
+    "multiple_choices": true,
+    "passed": true,
+    "turn": 3
+  },
+  {
+    "action": "complete_preparation",
+    "case": "income-resume",
+    "expected": "complete_preparation",
+    "multiple_choices": false,
+    "passed": true,
+    "turn": 1
+  },
+  {
+    "action": "resume_preparation",
+    "case": "income-resume",
+    "expected": "resume_preparation",
+    "multiple_choices": false,
+    "passed": true,
+    "turn": 2
+  },
+  {
+    "action": "review_preparation",
+    "case": "income-resume",
+    "expected": "review_preparation",
+    "multiple_choices": false,
+    "passed": true,
+    "turn": 3
+  },
+  {
+    "action": "complete_preparation",
+    "case": "income-review",
+    "expected": "complete_preparation",
+    "multiple_choices": true,
+    "passed": true,
+    "turn": 1
+  },
+  {
+    "action": "review_preparation",
+    "case": "income-review",
+    "expected": "review_preparation",
+    "multiple_choices": false,
+    "passed": true,
+    "turn": 2
+  },
+  {
+    "action": "continue_on_official_portal",
+    "case": "income-review",
+    "expected": "continue_on_official_portal",
+    "multiple_choices": false,
+    "passed": true,
+    "turn": 3
+  },
+  {
+    "action": "continue_on_official_portal",
+    "case": "income-correction",
+    "expected": "continue_on_official_portal",
+    "multiple_choices": false,
+    "passed": true,
+    "turn": 1
+  },
+  {
+    "action": "follow_application",
+    "case": "income-correction",
+    "expected": "follow_application",
+    "multiple_choices": false,
+    "passed": true,
+    "turn": 2
+  },
+  {
+    "action": "review_correction",
+    "case": "income-correction",
+    "expected": "review_correction",
+    "multiple_choices": false,
+    "passed": true,
+    "turn": 3
+  },
+  {
+    "action": "follow_application",
+    "case": "income-conflict",
+    "expected": "follow_application",
+    "multiple_choices": false,
+    "passed": true,
+    "turn": 1
+  },
+  {
+    "action": "tracking_disagreement",
+    "case": "income-conflict",
+    "expected": "tracking_disagreement",
+    "multiple_choices": false,
+    "passed": true,
+    "turn": 2
+  },
+  {
+    "action": "review_correction",
+    "case": "income-conflict",
+    "expected": "review_correction",
+    "multiple_choices": false,
+    "passed": true,
+    "turn": 3
+  },
+  {
+    "action": "continue_on_official_portal",
+    "case": "income-policy",
+    "expected": "continue_on_official_portal",
+    "multiple_choices": false,
+    "passed": true,
+    "turn": 1
+  },
+  {
+    "action": "review_policy",
+    "case": "income-policy",
+    "expected": "review_policy",
+    "multiple_choices": false,
+    "passed": true,
+    "turn": 2
+  },
+  {
+    "action": "review_documents",
+    "case": "income-policy",
+    "expected": "review_documents",
+    "multiple_choices": true,
+    "passed": true,
+    "turn": 3
+  },
+  {
+    "action": "verify_district_documents",
+    "case": "income-recheck",
+    "expected": "verify_district_documents",
+    "multiple_choices": false,
+    "passed": true,
+    "turn": 1
+  },
+  {
+    "action": "review_documents",
+    "case": "income-recheck",
+    "expected": "review_documents",
+    "multiple_choices": true,
+    "passed": true,
+    "turn": 2
+  },
+  {
+    "action": "continue_on_official_portal",
+    "case": "income-recheck",
+    "expected": "continue_on_official_portal",
+    "multiple_choices": false,
+    "passed": true,
+    "turn": 3
+  },
+  {
+    "action": "resume_preparation",
+    "case": "income-refill",
+    "expected": "resume_preparation",
+    "multiple_choices": false,
+    "passed": true,
+    "turn": 1
+  },
+  {
+    "action": "complete_preparation",
+    "case": "income-refill",
+    "expected": "complete_preparation",
+    "multiple_choices": false,
+    "passed": true,
+    "turn": 2
+  },
+  {
+    "action": "continue_on_official_portal",
+    "case": "income-refill",
+    "expected": "continue_on_official_portal",
+    "multiple_choices": false,
+    "passed": true,
+    "turn": 3
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "cap_usd": 1.6,
+  "change": "R6 admission envelope increased from 3000 to 4000; prompts unchanged",
+  "limits": [
+    96,
+    4000,
+    512
+  ],
+  "model": "gpt-6-luna",
+  "prior_guarded_usd": 0.034421999999999946,
+  "prior_ledger_sha256": "a7b9e84ba7c88d31da3a609270806fb733d33433912199cf7210ce817c89005a",
+  "prior_manifest_sha256": "facdc35f87c63305edc2993246693927f378fabbf7aa8b18bc41c7c2005e3ab3",
+  "reasoning": "low",
+  "reserve_per_attempt_usd": 0.001256,
+  "scheduled": 42,
+  "started_utc": "2026-12-01T14:29:40.562016+00:00"
+}

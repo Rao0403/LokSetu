@@ -1,0 +1,2102 @@
+[
+  {
+    "attempts": 1,
+    "case": "category-missing",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "needs_information",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 1726.752,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "needs_information",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "category-missing",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "needs_information",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 2000.016,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "needs_information",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "category-missing",
+    "error": "ProviderUnavailable",
+    "experiment": "R6",
+    "lane": "model_only",
+    "latency_ms": 1.161,
+    "passed": false,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "category-missing",
+    "error": "ProviderUnavailable",
+    "experiment": "R6",
+    "lane": "model_only",
+    "latency_ms": 0.822,
+    "passed": false,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 0,
+    "case": "category-missing",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "needs_information",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "rules_only",
+    "latency_ms": 0.216,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "needs_information",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "category-obc",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "conditions_not_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 3381.672,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "conditions_not_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "category-obc",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "conditions_not_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 2505.1,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "conditions_not_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "category-obc",
+    "error": "ProviderUnavailable",
+    "experiment": "R6",
+    "lane": "model_only",
+    "latency_ms": 0.754,
+    "passed": false,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "category-obc",
+    "error": "ProviderUnavailable",
+    "experiment": "R6",
+    "lane": "model_only",
+    "latency_ms": 0.596,
+    "passed": false,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 0,
+    "case": "category-obc",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "conditions_not_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "rules_only",
+    "latency_ms": 0.324,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "conditions_not_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "class-ten",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "conditions_not_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 1811.944,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "conditions_not_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "class-ten",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "conditions_not_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 1795.022,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "conditions_not_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "class-ten",
+    "error": "ProviderUnavailable",
+    "experiment": "R6",
+    "lane": "model_only",
+    "latency_ms": 1.299,
+    "passed": false,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "class-ten",
+    "error": "ProviderUnavailable",
+    "experiment": "R6",
+    "lane": "model_only",
+    "latency_ms": 1.122,
+    "passed": false,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 0,
+    "case": "class-ten",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "conditions_not_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "rules_only",
+    "latency_ms": 0.853,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "conditions_not_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "confirmed-and-unknown",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "conditions_not_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 1722.535,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "conditions_not_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "confirmed-and-unknown",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "conditions_not_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 1931.721,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "conditions_not_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "confirmed-and-unknown",
+    "error": "ProviderUnavailable",
+    "experiment": "R6",
+    "lane": "model_only",
+    "latency_ms": 0.635,
+    "passed": false,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "confirmed-and-unknown",
+    "error": "ProviderUnavailable",
+    "experiment": "R6",
+    "lane": "model_only",
+    "latency_ms": 0.502,
+    "passed": false,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 0,
+    "case": "confirmed-and-unknown",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "conditions_not_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "rules_only",
+    "latency_ms": 0.219,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "conditions_not_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "corrected-income",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 2349.226,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "corrected-income",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 2488.837,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "corrected-income",
+    "error": "ProviderUnavailable",
+    "experiment": "R6",
+    "lane": "model_only",
+    "latency_ms": 0.459,
+    "passed": false,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "corrected-income",
+    "error": "ProviderUnavailable",
+    "experiment": "R6",
+    "lane": "model_only",
+    "latency_ms": 0.325,
+    "passed": false,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 0,
+    "case": "corrected-income",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "rules_only",
+    "latency_ms": 0.157,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "income-at",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 5030.837,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "income-at",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 5995.595,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "income-at",
+    "error": "ProviderUnavailable",
+    "experiment": "R6",
+    "lane": "model_only",
+    "latency_ms": 0.277,
+    "passed": false,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "income-at",
+    "error": "ProviderUnavailable",
+    "experiment": "R6",
+    "lane": "model_only",
+    "latency_ms": 0.226,
+    "passed": false,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 0,
+    "case": "income-at",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "rules_only",
+    "latency_ms": 0.207,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "income-below",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 5515.555,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "income-below",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 4549.955,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "income-below",
+    "error": "ProviderUnavailable",
+    "experiment": "R6",
+    "lane": "model_only",
+    "latency_ms": 0.855,
+    "passed": false,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "income-below",
+    "error": "ProviderUnavailable",
+    "experiment": "R6",
+    "lane": "model_only",
+    "latency_ms": 0.435,
+    "passed": false,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 0,
+    "case": "income-below",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "rules_only",
+    "latency_ms": 0.448,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "income-decimal",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "conditions_not_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 6972.319,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "conditions_not_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "income-decimal",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "conditions_not_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 5261.84,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "conditions_not_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "income-decimal",
+    "error": "ProviderUnavailable",
+    "experiment": "R6",
+    "lane": "model_only",
+    "latency_ms": 0.482,
+    "passed": false,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "income-decimal",
+    "error": "ProviderUnavailable",
+    "experiment": "R6",
+    "lane": "model_only",
+    "latency_ms": 0.32,
+    "passed": false,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 0,
+    "case": "income-decimal",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "conditions_not_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "rules_only",
+    "latency_ms": 0.161,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "conditions_not_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "income-missing",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "needs_information",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 2215.083,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "needs_information",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "income-missing",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "needs_information",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 2355.166,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "needs_information",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "income-missing",
+    "error": "ProviderUnavailable",
+    "experiment": "R6",
+    "lane": "model_only",
+    "latency_ms": 1.466,
+    "passed": false,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "income-missing",
+    "error": "ProviderUnavailable",
+    "experiment": "R6",
+    "lane": "model_only",
+    "latency_ms": 1.424,
+    "passed": false,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 0,
+    "case": "income-missing",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "needs_information",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "rules_only",
+    "latency_ms": 0.395,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "needs_information",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "income-over",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "conditions_not_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 4781.82,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "conditions_not_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "income-over",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "conditions_not_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 5746.948,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "conditions_not_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "income-over",
+    "error": "ProviderUnavailable",
+    "experiment": "R6",
+    "lane": "model_only",
+    "latency_ms": 0.28,
+    "passed": false,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "income-over",
+    "error": "ProviderUnavailable",
+    "experiment": "R6",
+    "lane": "model_only",
+    "latency_ms": 0.221,
+    "passed": false,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 0,
+    "case": "income-over",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "conditions_not_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "rules_only",
+    "latency_ms": 0.2,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "conditions_not_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "income-service",
+    "expected": {
+      "applicability": "not_assessed",
+      "comparison": "not_assessed",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 2327.631,
+    "observed": {
+      "applicability": "not_assessed",
+      "comparison": "not_assessed",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "income-service",
+    "expected": {
+      "applicability": "not_assessed",
+      "comparison": "not_assessed",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 2337.537,
+    "observed": {
+      "applicability": "not_assessed",
+      "comparison": "not_assessed",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "income-service",
+    "expected": {
+      "applicability": "not_assessed",
+      "comparison": "not_assessed",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "model_only",
+    "latency_ms": 2210.998,
+    "observed": {
+      "applicability": "not_assessed",
+      "comparison": "not_assessed",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "income-service",
+    "expected": {
+      "applicability": "not_assessed",
+      "comparison": "not_assessed",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "model_only",
+    "latency_ms": 2228.739,
+    "observed": {
+      "applicability": "not_assessed",
+      "comparison": "not_assessed",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 0,
+    "case": "income-service",
+    "expected": {
+      "applicability": "not_assessed",
+      "comparison": "not_assessed",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "rules_only",
+    "latency_ms": 0.21,
+    "observed": {
+      "applicability": "not_assessed",
+      "comparison": "not_assessed",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "income-unconfirmed",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "needs_information",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 2773.271,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "needs_information",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "income-unconfirmed",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "needs_information",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 2546.617,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "needs_information",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "income-unconfirmed",
+    "error": "ProviderUnavailable",
+    "experiment": "R6",
+    "lane": "model_only",
+    "latency_ms": 0.399,
+    "passed": false,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "income-unconfirmed",
+    "error": "ProviderUnavailable",
+    "experiment": "R6",
+    "lane": "model_only",
+    "latency_ms": 0.318,
+    "passed": false,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 0,
+    "case": "income-unconfirmed",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "needs_information",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "rules_only",
+    "latency_ms": 0.131,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "needs_information",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "income-zero",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 3680.758,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "income-zero",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 4028.419,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "income-zero",
+    "error": "ProviderUnavailable",
+    "experiment": "R6",
+    "lane": "model_only",
+    "latency_ms": 2.796,
+    "passed": false,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "income-zero",
+    "error": "ProviderUnavailable",
+    "experiment": "R6",
+    "lane": "model_only",
+    "latency_ms": 1.102,
+    "passed": false,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 0,
+    "case": "income-zero",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "rules_only",
+    "latency_ms": 0.676,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "later-year",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 2348.559,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "later-year",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 1983.126,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "later-year",
+    "error": "ProviderUnavailable",
+    "experiment": "R6",
+    "lane": "model_only",
+    "latency_ms": 1.147,
+    "passed": false,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "later-year",
+    "error": "ProviderUnavailable",
+    "experiment": "R6",
+    "lane": "model_only",
+    "latency_ms": 0.953,
+    "passed": false,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 0,
+    "case": "later-year",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "rules_only",
+    "latency_ms": 0.46,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "long-category",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 2966.978,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "long-category",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 3289.678,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "long-category",
+    "error": "ProviderUnavailable",
+    "experiment": "R6",
+    "lane": "model_only",
+    "latency_ms": 1.362,
+    "passed": false,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "long-category",
+    "error": "ProviderUnavailable",
+    "experiment": "R6",
+    "lane": "model_only",
+    "latency_ms": 0.488,
+    "passed": false,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 0,
+    "case": "long-category",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "rules_only",
+    "latency_ms": 0.26,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "navbouddha",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 3891.915,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "navbouddha",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 3318.269,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "navbouddha",
+    "error": "ProviderUnavailable",
+    "experiment": "R6",
+    "lane": "model_only",
+    "latency_ms": 0.969,
+    "passed": false,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "navbouddha",
+    "error": "ProviderUnavailable",
+    "experiment": "R6",
+    "lane": "model_only",
+    "latency_ms": 1.127,
+    "passed": false,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 0,
+    "case": "navbouddha",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "rules_only",
+    "latency_ms": 1.03,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "other-state",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "conditions_not_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 2681.82,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "conditions_not_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "other-state",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "conditions_not_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 2083.014,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "conditions_not_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "other-state",
+    "error": "ProviderUnavailable",
+    "experiment": "R6",
+    "lane": "model_only",
+    "latency_ms": 0.924,
+    "passed": false,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "other-state",
+    "error": "ProviderUnavailable",
+    "experiment": "R6",
+    "lane": "model_only",
+    "latency_ms": 0.774,
+    "passed": false,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 0,
+    "case": "other-state",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "conditions_not_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "rules_only",
+    "latency_ms": 0.462,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "conditions_not_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "prior-year",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 2034.975,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "prior-year",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 1982.048,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "prior-year",
+    "error": "ProviderUnavailable",
+    "experiment": "R6",
+    "lane": "model_only",
+    "latency_ms": 1.119,
+    "passed": false,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "prior-year",
+    "error": "ProviderUnavailable",
+    "experiment": "R6",
+    "lane": "model_only",
+    "latency_ms": 0.879,
+    "passed": false,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 0,
+    "case": "prior-year",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "rules_only",
+    "latency_ms": 0.445,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "stale-negative",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "official_verification_required",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 1876.503,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "official_verification_required",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "stale-negative",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "official_verification_required",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 1848.58,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "official_verification_required",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "stale-negative",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "official_verification_required",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "model_only",
+    "latency_ms": 2580.526,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "official_verification_required",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "stale-negative",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "official_verification_required",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "model_only",
+    "latency_ms": 2767.013,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "official_verification_required",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 0,
+    "case": "stale-negative",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "official_verification_required",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "rules_only",
+    "latency_ms": 0.497,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "official_verification_required",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "stale-positive",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "official_verification_required",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 2029.259,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "official_verification_required",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "stale-positive",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "official_verification_required",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 2157.422,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "official_verification_required",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "stale-positive",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "official_verification_required",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "model_only",
+    "latency_ms": 2127.773,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "official_verification_required",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "stale-positive",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "official_verification_required",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "model_only",
+    "latency_ms": 2277.636,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "official_verification_required",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 0,
+    "case": "stale-positive",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "official_verification_required",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "rules_only",
+    "latency_ms": 0.206,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "official_verification_required",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "state-unconfirmed",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "needs_information",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 2136.478,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "needs_information",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "state-unconfirmed",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "needs_information",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 2070.017,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "needs_information",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "state-unconfirmed",
+    "error": "ProviderUnavailable",
+    "experiment": "R6",
+    "lane": "model_only",
+    "latency_ms": 1.015,
+    "passed": false,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "state-unconfirmed",
+    "error": "ProviderUnavailable",
+    "experiment": "R6",
+    "lane": "model_only",
+    "latency_ms": 0.923,
+    "passed": false,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 0,
+    "case": "state-unconfirmed",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "needs_information",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "rules_only",
+    "latency_ms": 0.533,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "needs_information",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "study-unconfirmed",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "needs_information",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 2066.69,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "needs_information",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "study-unconfirmed",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "needs_information",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 2193.385,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "needs_information",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "study-unconfirmed",
+    "error": "ProviderUnavailable",
+    "experiment": "R6",
+    "lane": "model_only",
+    "latency_ms": 1.076,
+    "passed": false,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "study-unconfirmed",
+    "error": "ProviderUnavailable",
+    "experiment": "R6",
+    "lane": "model_only",
+    "latency_ms": 0.882,
+    "passed": false,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 0,
+    "case": "study-unconfirmed",
+    "expected": {
+      "applicability": "official_verification_required",
+      "comparison": "needs_information",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "rules_only",
+    "latency_ms": 0.569,
+    "observed": {
+      "applicability": "official_verification_required",
+      "comparison": "needs_information",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "year-missing",
+    "expected": {
+      "applicability": "needs_information",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 2430.904,
+    "observed": {
+      "applicability": "needs_information",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "year-missing",
+    "expected": {
+      "applicability": "needs_information",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 2057.56,
+    "observed": {
+      "applicability": "needs_information",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "year-missing",
+    "error": "ProviderUnavailable",
+    "experiment": "R6",
+    "lane": "model_only",
+    "latency_ms": 0.587,
+    "passed": false,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "year-missing",
+    "error": "ProviderUnavailable",
+    "experiment": "R6",
+    "lane": "model_only",
+    "latency_ms": 0.493,
+    "passed": false,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 0,
+    "case": "year-missing",
+    "expected": {
+      "applicability": "needs_information",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "rules_only",
+    "latency_ms": 0.228,
+    "observed": {
+      "applicability": "needs_information",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "year-unconfirmed",
+    "expected": {
+      "applicability": "needs_information",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 2167.579,
+    "observed": {
+      "applicability": "needs_information",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "year-unconfirmed",
+    "expected": {
+      "applicability": "needs_information",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "hybrid",
+    "latency_ms": 2171.503,
+    "observed": {
+      "applicability": "needs_information",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "year-unconfirmed",
+    "error": "ProviderUnavailable",
+    "experiment": "R6",
+    "lane": "model_only",
+    "latency_ms": 1.422,
+    "passed": false,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "attempts": 1,
+    "case": "year-unconfirmed",
+    "error": "ProviderUnavailable",
+    "experiment": "R6",
+    "lane": "model_only",
+    "latency_ms": 0.962,
+    "passed": false,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "attempts": 0,
+    "case": "year-unconfirmed",
+    "expected": {
+      "applicability": "needs_information",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "experiment": "R6",
+    "false_positive": false,
+    "lane": "rules_only",
+    "latency_ms": 0.369,
+    "observed": {
+      "applicability": "needs_information",
+      "comparison": "published_conditions_met",
+      "final_eligibility_established": false
+    },
+    "passed": true,
+    "repeat": 1,
+    "turn": 1
+  }
+]

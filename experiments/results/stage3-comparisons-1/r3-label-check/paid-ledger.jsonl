@@ -1,0 +1,80 @@
+{"event": "reserved", "experiment": "R3", "guarded_usd": 0.0017, "key": "R3:single_rag:scholar-start:3:1:call-1:label-check", "status": "reserved"}
+{"event": "reserved", "experiment": "R3", "guarded_usd": 0.0017, "key": "R3:single_rag:scholar-start:3:2:call-1:label-check", "status": "reserved"}
+{"event": "reserved", "experiment": "R3", "guarded_usd": 0.0017, "key": "R3:tool_loop:scholar-start:3:1:call-1:label-check", "status": "reserved"}
+{"event": "reserved", "experiment": "R3", "guarded_usd": 0.0017, "key": "R3:tool_loop:scholar-start:3:2:call-1:label-check", "status": "reserved"}
+{"event": "reserved", "experiment": "R3", "guarded_usd": 0.0017, "key": "R3:single_rag:scholar-review:1:1:call-1:label-check", "status": "reserved"}
+{"event": "reserved", "experiment": "R3", "guarded_usd": 0.0017, "key": "R3:single_rag:scholar-review:1:2:call-1:label-check", "status": "reserved"}
+{"event": "reserved", "experiment": "R3", "guarded_usd": 0.0017, "key": "R3:tool_loop:scholar-review:1:1:call-1:label-check", "status": "reserved"}
+{"event": "reserved", "experiment": "R3", "guarded_usd": 0.0017, "key": "R3:tool_loop:scholar-review:1:2:call-1:label-check", "status": "reserved"}
+{"estimated_usd": 5.95e-05, "event": "settled", "experiment": "R3", "guarded_usd": 0.00013675, "input_tokens": 515, "key": "R3:single_rag:scholar-start:3:2:call-1:label-check", "latency_ms": 1333.585, "output_tokens": 16, "status": "reported"}
+{"estimated_usd": 5.9e-05, "event": "settled", "experiment": "R3", "guarded_usd": 0.00013625, "input_tokens": 515, "key": "R3:single_rag:scholar-review:1:2:call-1:label-check", "latency_ms": 975.219, "output_tokens": 15, "status": "reported"}
+{"estimated_usd": 5.95e-05, "event": "settled", "experiment": "R3", "guarded_usd": 0.00013675, "input_tokens": 515, "key": "R3:single_rag:scholar-start:3:1:call-1:label-check", "latency_ms": 1801.01, "output_tokens": 16, "status": "reported"}
+{"estimated_usd": 5.9e-05, "event": "settled", "experiment": "R3", "guarded_usd": 0.00013625, "input_tokens": 515, "key": "R3:single_rag:scholar-review:1:1:call-1:label-check", "latency_ms": 1282.525, "output_tokens": 15, "status": "reported"}
+{"event": "reserved", "experiment": "R3", "guarded_usd": 0.0017, "key": "R3:single_rag:scholar-income:1:1:call-1:label-check", "status": "reserved"}
+{"event": "reserved", "experiment": "R3", "guarded_usd": 0.0017, "key": "R3:single_rag:scholar-income:1:2:call-1:label-check", "status": "reserved"}
+{"event": "reserved", "experiment": "R3", "guarded_usd": 0.0017, "key": "R3:tool_loop:scholar-income:1:1:call-1:label-check", "status": "reserved"}
+{"event": "reserved", "experiment": "R3", "guarded_usd": 0.0017, "key": "R3:tool_loop:scholar-income:1:2:call-1:label-check", "status": "reserved"}
+{"estimated_usd": 4.0799999999999996e-05, "event": "settled", "experiment": "R3", "guarded_usd": 7.35e-05, "input_tokens": 218, "key": "R3:tool_loop:scholar-review:1:2:call-1:label-check", "latency_ms": 1531.778, "output_tokens": 38, "status": "reported"}
+{"estimated_usd": 3.98e-05, "event": "settled", "experiment": "R3", "guarded_usd": 7.25e-05, "input_tokens": 218, "key": "R3:tool_loop:scholar-review:1:1:call-1:label-check", "latency_ms": 1737.331, "output_tokens": 36, "status": "reported"}
+{"event": "reserved", "experiment": "R3", "guarded_usd": 0.0017, "key": "R3:single_rag:scholar-year:1:1:call-1:label-check", "status": "reserved"}
+{"estimated_usd": 8.93e-05, "event": "settled", "experiment": "R3", "guarded_usd": 0.000122, "input_tokens": 218, "key": "R3:tool_loop:scholar-start:3:1:call-1:label-check", "latency_ms": 2541.101, "output_tokens": 135, "status": "reported"}
+{"event": "reserved", "experiment": "R3", "guarded_usd": 0.0017, "key": "R3:single_rag:scholar-year:1:2:call-1:label-check", "status": "reserved"}
+{"estimated_usd": 7.78e-05, "event": "settled", "experiment": "R3", "guarded_usd": 0.0001105, "input_tokens": 218, "key": "R3:tool_loop:scholar-start:3:2:call-1:label-check", "latency_ms": 2613.269, "output_tokens": 112, "status": "reported"}
+{"event": "reserved", "experiment": "R3", "guarded_usd": 0.0017, "key": "R3:tool_loop:scholar-year:1:1:call-1:label-check", "status": "reserved"}
+{"estimated_usd": 5.9e-05, "event": "settled", "experiment": "R3", "guarded_usd": 0.00013625, "input_tokens": 515, "key": "R3:single_rag:scholar-income:1:1:call-1:label-check", "latency_ms": 1239.638, "output_tokens": 15, "status": "reported"}
+{"event": "reserved", "experiment": "R3", "guarded_usd": 0.0017, "key": "R3:tool_loop:scholar-year:1:2:call-1:label-check", "status": "reserved"}
+{"event": "reserved", "experiment": "R3", "guarded_usd": 0.0017, "key": "R3:single_rag:scholar-refill:2:1:call-1:label-check", "status": "reserved"}
+{"estimated_usd": 5.9e-05, "event": "settled", "experiment": "R3", "guarded_usd": 0.00013625, "input_tokens": 515, "key": "R3:single_rag:scholar-income:1:2:call-1:label-check", "latency_ms": 1683.82, "output_tokens": 15, "status": "reported"}
+{"estimated_usd": 3.93e-05, "event": "settled", "experiment": "R3", "guarded_usd": 7.2e-05, "input_tokens": 218, "key": "R3:tool_loop:scholar-income:1:1:call-1:label-check", "latency_ms": 1773.992, "output_tokens": 35, "status": "reported"}
+{"estimated_usd": 5.9e-05, "event": "settled", "experiment": "R3", "guarded_usd": 0.00013625, "input_tokens": 515, "key": "R3:single_rag:scholar-year:1:1:call-1:label-check", "latency_ms": 1367.008, "output_tokens": 15, "status": "reported"}
+{"estimated_usd": 5.9e-05, "event": "settled", "experiment": "R3", "guarded_usd": 0.00013625, "input_tokens": 515, "key": "R3:single_rag:scholar-year:1:2:call-1:label-check", "latency_ms": 1242.513, "output_tokens": 15, "status": "reported"}
+{"event": "reserved", "experiment": "R3", "guarded_usd": 0.0017, "key": "R3:single_rag:scholar-refill:2:2:call-1:label-check", "status": "reserved"}
+{"event": "reserved", "experiment": "R3", "guarded_usd": 0.0017, "key": "R3:tool_loop:scholar-refill:2:1:call-1:label-check", "status": "reserved"}
+{"event": "reserved", "experiment": "R3", "guarded_usd": 0.0017, "key": "R3:tool_loop:scholar-refill:2:2:call-1:label-check", "status": "reserved"}
+{"estimated_usd": 4.6299999999999994e-05, "event": "settled", "experiment": "R3", "guarded_usd": 7.9e-05, "input_tokens": 218, "key": "R3:tool_loop:scholar-income:1:2:call-1:label-check", "latency_ms": 2365.182, "output_tokens": 49, "status": "reported"}
+{"event": "reserved", "experiment": "R3", "guarded_usd": 0.0017, "key": "R3:single_rag:income-start:3:1:call-1:label-check", "status": "reserved"}
+{"estimated_usd": 5.9e-05, "event": "settled", "experiment": "R3", "guarded_usd": 0.00013625, "input_tokens": 515, "key": "R3:single_rag:scholar-refill:2:1:call-1:label-check", "latency_ms": 1347.771, "output_tokens": 15, "status": "reported"}
+{"estimated_usd": 3.13e-05, "event": "settled", "experiment": "R3", "guarded_usd": 6.4e-05, "input_tokens": 218, "key": "R3:tool_loop:scholar-year:1:2:call-1:label-check", "latency_ms": 1593.581, "output_tokens": 19, "status": "reported"}
+{"estimated_usd": 3.8799999999999994e-05, "event": "settled", "experiment": "R3", "guarded_usd": 7.15e-05, "input_tokens": 218, "key": "R3:tool_loop:scholar-year:1:1:call-1:label-check", "latency_ms": 1946.626, "output_tokens": 34, "status": "reported"}
+{"event": "reserved", "experiment": "R3", "guarded_usd": 0.0017, "key": "R3:single_rag:income-start:3:2:call-1:label-check", "status": "reserved"}
+{"event": "reserved", "experiment": "R3", "guarded_usd": 0.0017, "key": "R3:tool_loop:income-start:3:1:call-1:label-check", "status": "reserved"}
+{"event": "reserved", "experiment": "R3", "guarded_usd": 0.0017, "key": "R3:tool_loop:income-start:3:2:call-1:label-check", "status": "reserved"}
+{"event": "reserved", "experiment": "R3", "guarded_usd": 0.0017, "key": "R3:single_rag:income-district:3:1:call-1:label-check", "status": "reserved"}
+{"estimated_usd": 5.9e-05, "event": "settled", "experiment": "R3", "guarded_usd": 0.00013625, "input_tokens": 515, "key": "R3:single_rag:scholar-refill:2:2:call-1:label-check", "latency_ms": 1351.489, "output_tokens": 15, "status": "reported"}
+{"estimated_usd": 5.55e-05, "event": "settled", "experiment": "R3", "guarded_usd": 0.00012825, "input_tokens": 485, "key": "R3:single_rag:income-start:3:1:call-1:label-check", "latency_ms": 987.066, "output_tokens": 14, "status": "reported"}
+{"estimated_usd": 4.28e-05, "event": "settled", "experiment": "R3", "guarded_usd": 7.55e-05, "input_tokens": 218, "key": "R3:tool_loop:scholar-refill:2:1:call-1:label-check", "latency_ms": 1475.057, "output_tokens": 42, "status": "reported"}
+{"estimated_usd": 3.93e-05, "event": "settled", "experiment": "R3", "guarded_usd": 7.2e-05, "input_tokens": 218, "key": "R3:tool_loop:scholar-refill:2:2:call-1:label-check", "latency_ms": 1475.783, "output_tokens": 35, "status": "reported"}
+{"event": "reserved", "experiment": "R3", "guarded_usd": 0.0017, "key": "R3:single_rag:income-district:3:2:call-1:label-check", "status": "reserved"}
+{"event": "reserved", "experiment": "R3", "guarded_usd": 0.0017, "key": "R3:tool_loop:income-district:3:1:call-1:label-check", "status": "reserved"}
+{"event": "reserved", "experiment": "R3", "guarded_usd": 0.0017, "key": "R3:tool_loop:income-district:3:2:call-1:label-check", "status": "reserved"}
+{"event": "reserved", "experiment": "R3", "guarded_usd": 0.0017, "key": "R3:single_rag:income-review:1:1:call-1:label-check", "status": "reserved"}
+{"estimated_usd": 5.55e-05, "event": "settled", "experiment": "R3", "guarded_usd": 0.00012825, "input_tokens": 485, "key": "R3:single_rag:income-start:3:2:call-1:label-check", "latency_ms": 1375.584, "output_tokens": 14, "status": "reported"}
+{"estimated_usd": 5.56e-05, "event": "settled", "experiment": "R3", "guarded_usd": 0.0001285, "input_tokens": 486, "key": "R3:single_rag:income-district:3:1:call-1:label-check", "latency_ms": 1125.141, "output_tokens": 14, "status": "reported"}
+{"event": "reserved", "experiment": "R3", "guarded_usd": 0.0017, "key": "R3:single_rag:income-review:1:2:call-1:label-check", "status": "reserved"}
+{"event": "reserved", "experiment": "R3", "guarded_usd": 0.0017, "key": "R3:tool_loop:income-review:1:1:call-1:label-check", "status": "reserved"}
+{"estimated_usd": 5.56e-05, "event": "settled", "experiment": "R3", "guarded_usd": 0.0001285, "input_tokens": 486, "key": "R3:single_rag:income-district:3:2:call-1:label-check", "latency_ms": 881.918, "output_tokens": 14, "status": "reported"}
+{"event": "reserved", "experiment": "R3", "guarded_usd": 0.0017, "key": "R3:tool_loop:income-review:1:2:call-1:label-check", "status": "reserved"}
+{"estimated_usd": 5.5799999999999994e-05, "event": "settled", "experiment": "R3", "guarded_usd": 8.625e-05, "input_tokens": 203, "key": "R3:tool_loop:income-start:3:1:call-1:label-check", "latency_ms": 2035.105, "output_tokens": 71, "status": "reported"}
+{"estimated_usd": 5.56e-05, "event": "settled", "experiment": "R3", "guarded_usd": 0.0001285, "input_tokens": 486, "key": "R3:single_rag:income-review:1:1:call-1:label-check", "latency_ms": 906.836, "output_tokens": 14, "status": "reported"}
+{"event": "reserved", "experiment": "R3", "guarded_usd": 0.0017, "key": "R3:single_rag:income-policy:3:1:call-1:label-check", "status": "reserved"}
+{"estimated_usd": 4.23e-05, "event": "settled", "experiment": "R3", "guarded_usd": 7.275e-05, "input_tokens": 203, "key": "R3:tool_loop:income-start:3:2:call-1:label-check", "latency_ms": 2277.761, "output_tokens": 44, "status": "reported"}
+{"event": "reserved", "experiment": "R3", "guarded_usd": 0.0017, "key": "R3:single_rag:income-policy:3:2:call-1:label-check", "status": "reserved"}
+{"estimated_usd": 4.190000000000001e-05, "event": "settled", "experiment": "R3", "guarded_usd": 7.25e-05, "input_tokens": 204, "key": "R3:tool_loop:income-district:3:1:call-1:label-check", "latency_ms": 1733.432, "output_tokens": 43, "status": "reported"}
+{"estimated_usd": 5.56e-05, "event": "settled", "experiment": "R3", "guarded_usd": 0.0001285, "input_tokens": 486, "key": "R3:single_rag:income-review:1:2:call-1:label-check", "latency_ms": 1218.54, "output_tokens": 14, "status": "reported"}
+{"event": "reserved", "experiment": "R3", "guarded_usd": 0.0017, "key": "R3:tool_loop:income-policy:3:1:call-1:label-check", "status": "reserved"}
+{"estimated_usd": 3.8400000000000005e-05, "event": "settled", "experiment": "R3", "guarded_usd": 6.9e-05, "input_tokens": 204, "key": "R3:tool_loop:income-district:3:2:call-1:label-check", "latency_ms": 1951.398, "output_tokens": 36, "status": "reported"}
+{"event": "reserved", "experiment": "R3", "guarded_usd": 0.0017, "key": "R3:tool_loop:income-policy:3:2:call-1:label-check", "status": "reserved"}
+{"event": "reserved", "experiment": "R3", "guarded_usd": 0.0017, "key": "R3:single_rag:income-recheck:2:1:call-1:label-check", "status": "reserved"}
+{"event": "reserved", "experiment": "R3", "guarded_usd": 0.0017, "key": "R3:single_rag:income-recheck:2:2:call-1:label-check", "status": "reserved"}
+{"estimated_usd": 5.55e-05, "event": "settled", "experiment": "R3", "guarded_usd": 0.00012825, "input_tokens": 485, "key": "R3:single_rag:income-policy:3:1:call-1:label-check", "latency_ms": 1211.11, "output_tokens": 14, "status": "reported"}
+{"estimated_usd": 5.640000000000001e-05, "event": "settled", "experiment": "R3", "guarded_usd": 8.7e-05, "input_tokens": 204, "key": "R3:tool_loop:income-review:1:2:call-1:label-check", "latency_ms": 1732.437, "output_tokens": 72, "status": "reported"}
+{"estimated_usd": 5.55e-05, "event": "settled", "experiment": "R3", "guarded_usd": 0.00012825, "input_tokens": 485, "key": "R3:single_rag:income-policy:3:2:call-1:label-check", "latency_ms": 1114.211, "output_tokens": 14, "status": "reported"}
+{"event": "reserved", "experiment": "R3", "guarded_usd": 0.0017, "key": "R3:tool_loop:income-recheck:2:1:call-1:label-check", "status": "reserved"}
+{"event": "reserved", "experiment": "R3", "guarded_usd": 0.0017, "key": "R3:tool_loop:income-recheck:2:2:call-1:label-check", "status": "reserved"}
+{"estimated_usd": 7.290000000000001e-05, "event": "settled", "experiment": "R3", "guarded_usd": 0.0001035, "input_tokens": 204, "key": "R3:tool_loop:income-review:1:1:call-1:label-check", "latency_ms": 2423.419, "output_tokens": 105, "status": "reported"}
+{"estimated_usd": 3.78e-05, "event": "settled", "experiment": "R3", "guarded_usd": 6.825e-05, "input_tokens": 203, "key": "R3:tool_loop:income-policy:3:1:call-1:label-check", "latency_ms": 1213.626, "output_tokens": 35, "status": "reported"}
+{"estimated_usd": 5.55e-05, "event": "settled", "experiment": "R3", "guarded_usd": 0.00012825, "input_tokens": 485, "key": "R3:single_rag:income-recheck:2:1:call-1:label-check", "latency_ms": 927.868, "output_tokens": 14, "status": "reported"}
+{"estimated_usd": 5.55e-05, "event": "settled", "experiment": "R3", "guarded_usd": 0.00012825, "input_tokens": 485, "key": "R3:single_rag:income-recheck:2:2:call-1:label-check", "latency_ms": 1014.497, "output_tokens": 14, "status": "reported"}
+{"estimated_usd": 4.03e-05, "event": "settled", "experiment": "R3", "guarded_usd": 7.075e-05, "input_tokens": 203, "key": "R3:tool_loop:income-policy:3:2:call-1:label-check", "latency_ms": 1438.086, "output_tokens": 40, "status": "reported"}
+{"estimated_usd": 3.73e-05, "event": "settled", "experiment": "R3", "guarded_usd": 6.775e-05, "input_tokens": 203, "key": "R3:tool_loop:income-recheck:2:2:call-1:label-check", "latency_ms": 1580.773, "output_tokens": 34, "status": "reported"}
+{"estimated_usd": 4.0799999999999996e-05, "event": "settled", "experiment": "R3", "guarded_usd": 7.125e-05, "input_tokens": 203, "key": "R3:tool_loop:income-recheck:2:1:call-1:label-check", "latency_ms": 1899.666, "output_tokens": 41, "status": "reported"}
