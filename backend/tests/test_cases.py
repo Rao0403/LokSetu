@@ -427,6 +427,10 @@ class CaseTests(unittest.TestCase):
         self.assertEqual(request["schema"]["properties"]["action"]["enum"], ["complete_preparation", "verify_academic_year"])
         sent = json.loads(request["inputs"][0]["content"])
         self.assertEqual(set(sent), {"focus", "default", "actions"})
+        self.assertEqual(sent["actions"][1], {
+            "code": "verify_academic_year",
+            "title": "Check the official scholarship document checklist and requirements for the academic year",
+        })
         self.assertNotIn(self.token, repr(request))
         self.assertNotIn("2026-27", repr(request))
         self.assertNotIn("200000", repr(request))

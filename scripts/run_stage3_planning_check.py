@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 import subprocess
 import sys
@@ -58,12 +59,13 @@ def write(directory, name, value):
 
 
 class Meter:
-    def __init__(self, gateway, directory, ledger, turn):
+    def __init__(self, gateway, directory, ledger, turn, prior_guarded_usd):
         self.gateway, self.directory, self.ledger, self.turn = gateway, directory, ledger, turn
+        self.prior_guarded_usd = prior_guarded_usd
 
     def respond(self, **request):
         if (len(self.ledger) >= len(MATRIX) or any(row["turn"] == self.turn for row in self.ledger)
-                or sum(row["guarded_usd"] for row in self.ledger) + RESERVE > CAP
+                or self.prior_guarded_usd + sum(row["guarded_usd"] for row in self.ledger) + RESERVE > CAP
                 or request["tools"] or request["max_output_tokens"] != MODEL_OUTPUT_TOKENS):
             raise RuntimeError("Experiment budget or request contract rejected")
         row = {"turn": self.turn, "status": "reserved", "guarded_usd": RESERVE,
@@ -168,8 +170,11 @@ def check_control(service, name, case, token, factory, expected, outcome):
             and any(item["phase"] == "model_choice" and item["outcome"] == outcome for item in plans["assisted"]["trace"])}
 
 
-def run(live, directory):
-    if len(MATRIX) * RESERVE > CAP:
+def run(live, directory, prior_ledgers):
+    prior_guarded_usd = 0.0
+    for path in prior_ledgers:
+        prior_guarded_usd += sum(row["guarded_usd"] for row in json.loads(path.read_bytes()))
+    if not math.isfinite(prior_guarded_usd) or prior_guarded_usd < 0 or prior_guarded_usd + len(MATRIX) * RESERVE > CAP:
         raise ValueError("Planned reservations exceed authorized spend")
     registry = load_registry(DEFAULT_REGISTRY)
     bundle = load_publication(DEFAULT_PUBLICATION, registry, DEFAULT_REGISTRY.read_bytes())
@@ -193,6 +198,8 @@ def run(live, directory):
                                                       cwd=ROOT, text=True).strip(),
                     "started_utc": datetime.now(timezone.utc).isoformat(), "model": SETTINGS.model,
                     "reasoning_effort": SETTINGS.reasoning_effort, "cap_usd": CAP, "reserve_per_attempt_usd": RESERVE,
+                    "prior_guarded_usd": prior_guarded_usd,
+                    "prior_ledgers_sha256": [hashlib.sha256(path.read_bytes()).hexdigest() for path in prior_ledgers],
                     "max_attempts": len(MATRIX), "max_output_tokens": MODEL_OUTPUT_TOKENS, "deadline_seconds": 10,
                     "publication_sha256": hashlib.sha256(DEFAULT_PUBLICATION.read_bytes()).hexdigest(),
                     "protocol_sha256": hashlib.sha256((ROOT / "experiments/configs/stage3-planning-check.md").read_bytes()).hexdigest(),
@@ -200,7 +207,7 @@ def run(live, directory):
             for turn, (kind, focus, expected) in enumerate(MATRIX, 1):
                 case, token = new_case(service, kind)
                 if live:
-                    adapter = Meter(gateway, directory, ledger, turn)
+                    adapter = Meter(gateway, directory, ledger, turn, prior_guarded_usd)
                 else:
                     class Fixture:
                         def respond(self, **kwargs):
@@ -232,5 +239,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Run the fixed Stage 3 planning pilot. Default is offline.")
     parser.add_argument("--live", action="store_true")
     parser.add_argument("--output", type=Path, default=ROOT / "experiments/results/stage3-planning-check-1")
+    parser.add_argument("--prior-ledger", type=Path, action="append", default=[])
     args = parser.parse_args()
-    run(args.live, args.output)
+    run(args.live, args.output, args.prior_ledger)

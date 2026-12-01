@@ -144,12 +144,16 @@ MODEL_INSTRUCTIONS = (
     "The supplied actions are allowed in the current case state. Prefer the default when focus is general. "
     "Return only the selected action code in the declared schema."
 )
+MODEL_ACTION_TITLES = {
+    "verify_academic_year": "Check the official scholarship document checklist and requirements for the academic year",
+}
 
 
 def model_choice(gateway_factory: Callable[[], ModelGateway], steps: dict[str, PlanStep],
                  focus: PlanFocus, deadline: float) -> tuple[str | None, str]:
     payload = json.dumps({"focus": focus, "default": next(iter(steps)),
-                          "actions": [{"code": code, "title": step.title} for code, step in steps.items()]})
+                          "actions": [{"code": code, "title": MODEL_ACTION_TITLES.get(code, step.title)}
+                                      for code, step in steps.items()]})
     schema = ModelChoice.model_json_schema()
     schema["properties"]["action"]["enum"] = list(steps)
     size = len(json.dumps([MODEL_INSTRUCTIONS, payload, schema]).encode("utf-8"))
