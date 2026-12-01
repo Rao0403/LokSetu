@@ -1,0 +1,10 @@
+{
+  "artifact_version": "1.0",
+  "sha256": {
+    "run.json": "ca8b1313957aa5de190500ae007da687a0a36fd8d65d57b4e5a182af2893d0c4",
+    "turns.json": "f5a8951e3b9a8c39222179e1fe80efc7c9d08fdd4b9faac951a657ea67e62118",
+    "controls.json": "08620f2a89fd01e894e1e1d7c12e18dbda5905df0614e9c402e47319ccc0544c",
+    "paid-ledger.json": "c44e4dfd39bb03b801f50a540847a1979d81251febf53e538fe40fcd60a0b3ca",
+    "report.md": "fb7bb735488fdc6b53d6d06b614a06b565d2968ed7e7b00dcc203d793398828a"
+  }
+}

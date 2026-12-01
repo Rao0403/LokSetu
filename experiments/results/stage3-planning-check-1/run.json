@@ -1,0 +1,13 @@
+{
+  "commit": "9433ae3ed0ea86a03fcb9f066c2582ce58d3957c",
+  "started_utc": "2026-12-01T13:47:35.665754+00:00",
+  "model": "gpt-6-luna",
+  "reasoning_effort": "low",
+  "cap_usd": 0.25,
+  "reserve_per_attempt_usd": 0.000864,
+  "max_attempts": 10,
+  "max_output_tokens": 256,
+  "deadline_seconds": 10,
+  "publication_sha256": "af235d4f851e378a178ea09876b5601959438e92e322c07e02107eb437561694",
+  "protocol_sha256": "da008c287c4167accd5c193ff0a01fc187aaebfbaea9f85caf9e5482079c16dd"
+}
