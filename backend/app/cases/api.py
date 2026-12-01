@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from fastapi.routing import APIRoute
 from pydantic import BaseModel
 
-from app.cases.models import FACT_FIELDS, CreateCase, DocumentUpdate, DraftUpdate, FactDecision, FactProposalRequest, FactUpdate, RefreshTracking, ReportStatus, ReviewDraft, ReviewPreparation, RevisionRequest, TrackingAuthorizationRequest, TrackingConsentRequest
+from app.cases.models import FACT_FIELDS, CreateCase, DocumentUpdate, DraftUpdate, FactDecision, FactProposalRequest, FactUpdate, RefreshTracking, ReportStatus, ReviewDraft, ReviewPolicy, ReviewPreparation, RevisionRequest, TrackingAuthorizationRequest, TrackingConsentRequest
 from app.cases.tracking import TrackingUnavailable
 from app.cases.tracking_authority import TrackingPermissionDenied
 from app.cases.service import CaseService
@@ -65,6 +65,7 @@ def create_case_router(service: CaseService, *, planner_gateway=None, accounts: 
         @router.get("")
         def list_cases(request: Request):
             owner = accounts.require(request)
+            service.refresh_notices(owner=owner)
             return {"cases": [{**item, "title": service.corpus.services[item["service_id"]].title}
                               for item in service.store.list_owned(owner)]}
 
@@ -154,7 +155,7 @@ def create_case_router(service: CaseService, *, planner_gateway=None, accounts: 
         return execute("read_preparation_packet", case_id, access)
 
     @router.post("/{case_id}/policy/review")
-    def policy_review(case_id: str, request: ReviewDraft, access: CaseAccess = Depends(case_access)):
+    def policy_review(case_id: str, request: ReviewPolicy, access: CaseAccess = Depends(case_access)):
         return execute("acknowledge_policy", case_id, access, request)
 
     @router.post("/{case_id}/tracking/report")

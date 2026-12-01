@@ -41,8 +41,32 @@ SCHOLARSHIP = [group(key, DOCUMENTS[key], [key], "legacy_scholarship_documents")
 ]
 
 
-def readiness_fingerprint():
-    return digest({"version": READINESS_VERSION, "documents": DOCUMENTS, "satara": SATARA, "mumbai": MUMBAI, "scholarship": SCHOLARSHIP})
+def service_groups(service_id):
+    if service_id == "mh-mahadbt-scholarship":
+        return SCHOLARSHIP
+    if service_id == "mh-income-certificate":
+        return SATARA + MUMBAI
+    return []
+
+
+def readiness_fingerprint(service_id=None):
+    if service_id is None:
+        return digest({"version": READINESS_VERSION, "documents": DOCUMENTS, "satara": SATARA, "mumbai": MUMBAI, "scholarship": SCHOLARSHIP})
+    groups = service_groups(service_id)
+    documents = {key: DOCUMENTS[key] for group in groups for key in group["alternatives"]}
+    return digest({"documents": documents, "groups": groups})
+
+
+def service_policy_fingerprint(service_id, policy):
+    rules = policy.eligibility.get(service_id, [])
+    scope = policy.assessment_scopes.get(service_id)
+    keys = {rule.basis for rule in rules} | {group["basis"] for group in service_groups(service_id)}
+    if scope:
+        keys.update(scope.academic_year_bases.values())
+    if service_id == "mh-mahadbt-scholarship":
+        keys.update(("legacy_scholarship_limits", "scholarship_route"))
+    return digest({"rules": [rule.model_dump() for rule in rules], "scope": scope.model_dump() if scope else None,
+                   "bases": {key: policy.bases[key].model_dump() for key in keys if key in policy.bases}})
 
 
 def applicable_groups(case):

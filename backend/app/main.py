@@ -52,12 +52,12 @@ case_service = CaseService(CaseStore(store), query_runtime.corpus,
                            fact_extractor=openai_fact_extractor(query_runtime.settings) if os.getenv("OPENAI_API_KEY") else None)
 
 
-async def maintain_query_index(stop: asyncio.Event) -> None:
+async def run_periodically(stop: asyncio.Event, job, label: str) -> None:
     while not stop.is_set():
         try:
-            await asyncio.to_thread(query_runtime.refresh_index)
+            await asyncio.to_thread(job)
         except Exception as exc:
-            logging.getLogger(__name__).warning("Evidence index update failed (%s)", type(exc).__name__)
+            logging.getLogger(__name__).warning("%s failed (%s)", label, type(exc).__name__)
         try:
             await asyncio.wait_for(stop.wait(), timeout=30)
         except asyncio.TimeoutError:
@@ -67,15 +67,20 @@ async def maintain_query_index(stop: asyncio.Event) -> None:
 @asynccontextmanager
 async def lifespan(application: FastAPI):
     stop = asyncio.Event()
-    index_worker = None
+    case_cursor = 0
+
+    def refresh_case_notices():
+        nonlocal case_cursor
+        case_cursor = case_service.refresh_notices(after=case_cursor)
+
+    workers = [asyncio.create_task(run_periodically(stop, refresh_case_notices, "Case notice refresh"))]
     if os.getenv("OPENAI_API_KEY") and os.getenv("LOKSETU_BACKGROUND_INDEX", "1") != "0":
-        index_worker = asyncio.create_task(maintain_query_index(stop))
+        workers.append(asyncio.create_task(run_periodically(stop, query_runtime.refresh_index, "Evidence index update")))
     try:
         yield
     finally:
         stop.set()
-        if index_worker:
-            await index_worker
+        await asyncio.gather(*workers)
         query_runtime.close()
 
 app = FastAPI(

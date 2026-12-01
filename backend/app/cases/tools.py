@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from app.cases.models import (
     ApprovedTrackingAction, DocumentUpdate, DraftUpdate, FactDecision, FactProposalRequest, FactUpdate,
-    ReportStatus, ReviewDraft, ReviewPreparation, RevisionRequest, SimulatedTrackingAction, StrictModel,
+    ReportStatus, ReviewPolicy, ReviewPreparation, RevisionRequest, SimulatedTrackingAction, StrictModel,
 )
 from app.cases.policy import confirmed
 from app.cases.service import CaseService
@@ -34,7 +34,8 @@ def case_tools(service: CaseService, case_id: str, token: CaseAccess, *, deadlin
             case_id, token, args.expected_revision, args.expected_input_sha256), "case_write"),
         "pause_preparation": Tool(RevisionRequest, lambda args, _: service.pause_draft(case_id, token, args.expected_revision), "case_write"),
         "resume_preparation": Tool(RevisionRequest, lambda args, _: service.pause_draft(case_id, token, args.expected_revision, resume=True), "case_write"),
-        "acknowledge_policy": Tool(ReviewDraft, lambda args, _: service.review_policy(case_id, token, args.expected_revision), "case_write"),
+        "acknowledge_policy": Tool(ReviewPolicy, lambda args, _: service.review_policy(
+            case_id, token, args.expected_revision, args.expected_observed_sha256), "case_write"),
         "report_tracking_status": Tool(ReportStatus, lambda args, _: service.report_status(case_id, token, args), "case_write"),
         "advance_tracking_simulation": Tool(SimulatedTrackingAction, lambda args, timeout: service.refresh_tracking(
             case_id, token, args, timeout=timeout), "case_write"),

@@ -19,17 +19,31 @@ export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuer
   const [field, setField] = useState("resident_state");
   const [value, setValue] = useState("");
   const [confirmed, setConfirmed] = useState(false);
+  const [noticeCaseId, setNoticeCaseId] = useState(null);
   useEffect(() => {
     caseMeta().then(setMeta).catch((err) => setError(err.message));
     refreshList().catch((err) => setError(err.message));
   }, []);
   useEffect(() => { setValue(""); setConfirmed(false); }, [active?.id]);
+  useEffect(() => {
+    if (active?.id !== noticeCaseId) return;
+    const section = document.getElementById("case-policy");
+    section?.focus();
+    section?.scrollIntoView({ block: "start" });
+    setNoticeCaseId(null);
+  }, [active?.id, noticeCaseId]);
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") refreshList().catch(() => setError("Could not refresh case updates."));
+    }, 30000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   async function perform(action) {
     setError(""); setBusy(true); onBusy(true);
     try { await action(); } catch (err) { setError(err.message); } finally { setBusy(false); onBusy(false); }
   }
-  async function reload() { onUpdate(await caseRequest(access)); }
+  async function reload() { await refreshList(); onUpdate(await caseRequest(access)); }
   async function saveFact(event) {
     event.preventDefault();
     const type = meta.fact_fields[field].type;
@@ -43,7 +57,9 @@ export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuer
     setSaved((await listCases()).cases);
   }
   async function openSaved(item) {
-    onOpen(await caseRequest(item));
+    const record = await caseRequest(item);
+    onOpen(record);
+    if (item.notice && record.policy_impact.changes.length) setNoticeCaseId(record.id);
   }
   async function claim(item) {
     const claimed = await claimCase(item);
@@ -60,7 +76,7 @@ export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuer
     {error && <div className="query-alert" role="alert">{error}<button disabled={busy} onClick={() => perform(access ? reload : refreshList)}>Refresh</button></div>}
     <section className="case-card"><h3>Resume a case</h3>
       {!saved.length && <p>No cases saved to this account.</p>}
-      <div className="case-actions">{saved.map((item, index) => <button key={item.id} disabled={busy} aria-pressed={active?.id === item.id} onClick={() => perform(() => openSaved(item))}>Case {index + 1} · {item.title}</button>)}</div>
+      <div className="case-actions">{saved.map((item, index) => <button key={item.id} disabled={busy} aria-pressed={active?.id === item.id} onClick={() => perform(() => openSaved(item))}>Case {index + 1} · {item.title}{item.notice && " · Review update"}</button>)}</div>
       {legacy.length > 0 && <details><summary>Import cases saved in this browser</summary>
         <p>Choose the cases you want to move to your signed-in account.</p>
         <div className="case-actions">{legacy.map((item) => <button key={item.id} disabled={busy}
@@ -78,6 +94,7 @@ export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuer
     </section>
     {active && <>
       <section className="case-card"><div className="case-heading"><h3>{active.service_title}</h3><span>Revision {active.revision}</span></div><p>{active.goal}</p>
+        {active.policy_impact.changes.length > 0 && <p><a href="#case-policy">Review policy and evidence changes</a></p>}
         <div className="case-actions"><button disabled={busy} onClick={() => perform(reload)}>Refresh case</button><button disabled={busy} onClick={onQuery}>Ask about this service</button></div>
         <CasePlan key={`plan-${active.id}`} active={active} access={access} busy={busy} perform={perform}
           modelAvailable={Boolean(meta?.model_planning_available)} />
@@ -119,7 +136,11 @@ export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuer
       <section className="case-card" id="case-policy" tabIndex={-1}><h3>Policy and evidence changes</h3><strong>{active.policy_impact.status.replaceAll("_", " ")}</strong><p>{active.policy_impact.scope}</p>
         {active.policy_impact.changes.map((item) => <details key={`${item.kind}-${item.label}`}><summary>{item.label}: {item.kind.replaceAll("_", " ")}</summary><p>{Array.isArray(item.before) ? `Previously available sections: ${[...new Set(item.before.map((section) => section.section))].join(", ") || "None"}. Currently available sections: ${[...new Set(item.after.map((section) => section.section))].join(", ") || "None"}. The reviewed evidence revision or its availability changed.` : "The assessment or preparation definition changed. Recheck the displayed requirements and review your preparation sheet."}</p>{item.url && <a href={item.url} target="_blank" rel="noreferrer">Review official source</a>}</details>)}
         {active.policy_impact.unresolved_bases.length > 0 && <p>Evidence still needs review: {active.policy_impact.unresolved_bases.map((item) => item.replaceAll("_", " ")).join(", ")}. Acknowledging this does not resolve these gaps.</p>}
-        <button disabled={busy} onClick={() => perform(async () => onUpdate(await caseRequest(access, "/policy/review", { expected_revision: active.revision, confirmed: true })))}>{active.policy_impact.baseline_saved ? "Acknowledge observed changes and save baseline" : "Save observed policy baseline"}</button>
+        {(!active.policy_impact.baseline_saved || active.policy_impact.changes.length > 0) && <button disabled={busy} onClick={() => perform(async () => {
+          onUpdate(await caseRequest(access, "/policy/review", { expected_revision: active.revision,
+            expected_observed_sha256: active.policy_impact.observed_sha256, confirmed: true }));
+          await refreshList();
+        })}>{active.policy_impact.baseline_saved ? "Acknowledge these updates" : "Save observed policy baseline"}</button>}
         <p>{active.impact_reviews.length} acknowledgement(s) recorded.</p>
       </section>
       <TrackingPanel key={`tracking-${active.id}`} active={active} access={access} busy={busy} perform={perform} onUpdate={onUpdate} />

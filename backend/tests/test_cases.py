@@ -717,7 +717,10 @@ class CaseTests(unittest.TestCase):
     def test_policy_impact_acknowledgement_preserves_unresolved_evidence(self):
         self.assertTrue(self.case["policy_impact"]["baseline_saved"])
         policy = self.service.policy_loader()
-        self.service.policy_loader = lambda: policy.model_copy(update={"version": "test-next-version"})
+        rules = policy.eligibility[self.case["service_id"]]
+        revised = [rules[0].model_copy(update={"explanation": "Synthetic rule revision for this test."}), *rules[1:]]
+        self.service.policy_loader = lambda: policy.model_copy(update={"version": "test-next-version",
+                                                                      "eligibility": {self.case["service_id"]: revised}})
         changed = self.service.get(self.case["id"], self.token)
         self.assertEqual(changed["policy_impact"]["status"], "needs_review")
         self.assertEqual(changed["policy_impact"]["changes"][0]["kind"], "definition_changed")
@@ -729,6 +732,57 @@ class CaseTests(unittest.TestCase):
         self.assertIn("scholarship_conditions", self.case["policy_impact"]["unresolved_bases"])
         self.assertEqual(self.case["policy_impact"]["status"], "evidence_gaps")
         self.assertEqual(len(self.case["impact_reviews"]), 1)
+
+    def test_background_notice_is_private_scoped_and_invalidates_preparation_once(self):
+        app, _ = self.account_app()
+        with TestClient(app, base_url="http://localhost") as owner, TestClient(app, base_url="http://localhost") as other:
+            for client, username in ((owner, "notice-owner"), (other, "other-notice-owner")):
+                self.assertEqual(client.post("/auth/register", json={"username": username, "password": "fictional-notice-password"}).status_code, 201)
+            claimed = owner.post(self.base + "/claim", headers=self.headers).json()
+            income_case = other.post("/cases", json={"service_id": "mh-income-certificate", "goal": "Income proof"}).json()["case"]
+            fields = dict.fromkeys(("applicant_name", "correspondence_address", "purpose", "course_name", "institution_name"), "Test value")
+            draft = owner.put(self.base + "/draft", json={"expected_revision": claimed["revision"], "fields": fields}).json()
+            reviewed = owner.post(self.base + "/draft/review", json={"expected_revision": draft["revision"], "confirmed": True}).json()
+            self.assertTrue(reviewed["preparation"]["review_valid"])
+            self.evidence.record_check("mahadbt-year-notice", error="Synthetic withdrawal")
+
+            self.service.refresh_notices()
+            exported = owner.get(self.base + "/export").json()["case"]
+            self.assertEqual(exported["case_notice"]["change_count"], 1)
+            self.assertEqual(exported["events"][-1]["kind"], "preparation_review_invalidated")
+            self.assertEqual(other.get(self.base).status_code, 404)
+            self.assertIsNone(other.get("/cases").json()["cases"][0]["notice"])
+            self.assertEqual(other.get("/cases/" + income_case["id"]).json()["revision"], 1)
+            self.assertEqual(owner.get(self.base + "/packet").status_code, 409)
+
+            self.service.refresh_notices()
+            listed = owner.get("/cases").json()["cases"][0]["notice"]
+            self.assertEqual(listed, exported["case_notice"])
+            withdrawn = owner.get(self.base).json()
+            self.assertEqual(withdrawn["revision"], reviewed["revision"] + 1)
+            self.evidence.record_check("mahadbt-year-notice", error=None)
+            self.assertIsNone(owner.get("/cases").json()["cases"][0]["notice"])
+            self.assertFalse(owner.get(self.base).json()["preparation"]["review_valid"])
+
+    def test_acknowledgement_rejects_a_superseded_notice(self):
+        app, _ = self.account_app()
+        with TestClient(app, base_url="http://localhost") as client:
+            client.post("/auth/register", json={"username": "ack-owner", "password": "fictional-notice-password"})
+            client.post(self.base + "/claim", headers=self.headers)
+            self.evidence.record_check("mahadbt-year-notice", error="First source withdrawal")
+            before = client.get(self.base).json()
+            stale = {"expected_revision": before["revision"], "expected_observed_sha256": before["policy_impact"]["observed_sha256"], "confirmed": True}
+            self.evidence.record_check("maharashtra-sc-scholarship", error="Second source withdrawal")
+            self.assertEqual(client.post(self.base + "/policy/review", json=stale).status_code, 409)
+            after = client.get(self.base).json()
+            self.assertEqual(after["revision"], before["revision"])
+            self.assertEqual(len(after["policy_impact"]["changes"]), 2)
+            self.assertEqual(client.get("/cases").json()["cases"][0]["notice"]["change_count"], 2)
+            stale["expected_observed_sha256"] = after["policy_impact"]["observed_sha256"]
+            acknowledged = client.post(self.base + "/policy/review", json=stale).json()
+            self.assertFalse(acknowledged["policy_impact"]["changes"])
+            self.assertTrue(acknowledged["policy_impact"]["unresolved_bases"])
+            self.assertIsNone(client.get("/cases").json()["cases"][0]["notice"])
 
     def test_user_status_observation_order_reference_and_unavailable_api(self):
         from app.cases.models import ReportStatus

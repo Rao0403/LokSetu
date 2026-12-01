@@ -113,6 +113,10 @@ class ReviewPreparation(ReviewDraft):
     expected_input_sha256: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
 
 
+class ReviewPolicy(ReviewDraft):
+    expected_observed_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
+
+
 class ReportStatus(RevisionRequest):
     reference: str = Field(min_length=1, max_length=100, pattern=r"^[A-Za-z0-9/_ -]+$")
     status: ApplicationStatus

@@ -42,6 +42,26 @@ class CaseService:
     def get(self, case_id: str, token: CaseAccess) -> dict:
         return self.view(self.store.get(case_id, token), token)
 
+    def refresh_notices(self, *, owner: Account | None = None, after: int = 0) -> int:
+        def inspector():
+            policy, current = self.policy_loader(), self.corpus.snapshot()
+
+            def inspect(case):
+                if case["service_id"] not in self.corpus.services:
+                    return None, False
+                impact = assess_impact(case, policy, current)
+                changes = impact["changes"]
+                notice = {"observed_sha256": impact["observed_sha256"], "change_count": len(changes),
+                          "detected_at": utc_now(), "next_action": "Review policy and evidence changes."} if changes else None
+                draft = case["draft"] or {}
+                invalidate = (draft.get("status") == "reviewed" and draft.get("reviewed_revision") and draft.get("review_sha256")
+                              and not preparation_view(case, policy, current)["review_valid"])
+                return notice, invalidate
+
+            return inspect
+
+        return self.store.reconcile_notices(inspector, owner=owner, after=after)
+
     def view(self, case: dict, token: CaseAccess | None = None) -> dict:
         service = self.corpus.services[case["service_id"]]
         current = self.corpus.snapshot()
@@ -82,6 +102,7 @@ class CaseService:
             actions.append("Review the current preparation sheet and unresolved official requirements.")
         public_case = {**case}
         pending = public_case.pop("pending_fact", None)
+        public_case.pop("case_notice", None)
         tracking = tracking_view(case, self.approved_tracking)
         if isinstance(token, Account):
             tracking["approved_api_available"] = tracking["approved_api_available"] and bool(getattr(self.approved_tracking, "provider_id", None))
@@ -148,7 +169,7 @@ class CaseService:
             if expected_input_sha256 is not None and expected_input_sha256 != preparation["input_sha256"]:
                 raise CaseConflict("The preparation evidence or requirements changed. Refresh the case and review the updated sheet.")
             case["draft"].update({"reviewed_revision": case["revision"] + 1, "review_sha256": preparation["input_sha256"],
-                                  "status": "reviewed", "reviewed_at": utc_now()})
+                                  "review_schema": 2, "status": "reviewed", "reviewed_at": utc_now()})
         return self.view(self.store.mutate(case_id, token, revision, "draft_reviewed", change), token)
 
     def pause_draft(self, case_id: str, token: CaseAccess, revision: int, resume=False) -> dict:
@@ -174,13 +195,16 @@ class CaseService:
                 "official_portals": case["handoff_urls"], "limitations": case["limitations"] + [preparation["scope"]],
                 "submitted_to_government": False}
 
-    def review_policy(self, case_id: str, token: CaseAccess, revision: int) -> dict:
+    def review_policy(self, case_id: str, token: CaseAccess, revision: int, expected_observed_sha256: str | None = None) -> dict:
         def change(case):
             policy, current = self.policy_loader(), self.corpus.snapshot()
             impact = assess_impact(case, policy, current)
+            if expected_observed_sha256 is not None and expected_observed_sha256 != impact["observed_sha256"]:
+                raise CaseConflict("Policy or evidence changed again. Refresh the case before acknowledging it.")
             case["impact_reviews"] = (case["impact_reviews"] + [{"created_at": utc_now(), "changes": impact["changes"],
                 "unresolved_bases": impact["unresolved_bases"], "previous_baseline": case["policy_baseline"]}])[-20:]
-            case["policy_baseline"] = capture_policy(case, policy, current)
+            case["policy_baseline"] = impact["observed"]
+            case.pop("case_notice", None)
         return self.view(self.store.mutate(case_id, token, revision, "policy_changes_acknowledged", change), token)
 
     def report_status(self, case_id: str, token: CaseAccess, request: ReportStatus) -> dict:

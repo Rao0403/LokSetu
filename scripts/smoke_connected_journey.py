@@ -37,7 +37,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="loksetu-journey-") as directory:
         temporary = Path(directory)
         env = {**os.environ, "OPENAI_API_KEY": "", "LOKSETU_DB_PATH": str(temporary / "smoke.sqlite3"),
-               "VITE_API_BASE_URL": API_URL, "LOKSETU_BROWSER_URL": UI_URL}
+               "VITE_API_BASE_URL": API_URL, "LOKSETU_BROWSER_URL": UI_URL, "LOKSETU_SMOKE_PYTHON": sys.executable}
         commands = (
             [sys.executable, "-m", "uvicorn", "app.main:app", "--app-dir", "backend", "--host", "127.0.0.1", "--port", "8000"],
             ["node", "frontend/node_modules/vite/bin/vite.js", "frontend", "--host", "127.0.0.1", "--port", "5173", "--strictPort"],

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { chromium } from "playwright";
 
@@ -208,6 +209,22 @@ try {
   await page.getByRole("button", { name: /^Case 2/ }).waitFor({ state: "hidden" });
   await page.getByRole("button", { name: /^Case 1/ }).click();
   await page.getByRole("button", { name: "Create linked income-certificate case" }).waitFor();
+  if (process.env.LOKSETU_SMOKE_PYTHON) {
+    execFileSync(process.env.LOKSETU_SMOKE_PYTHON, ["-c", [
+      "import sys", "sys.path.insert(0, 'backend')", "from app.db.sqlite import LokSetuStore",
+      "from app.evidence.store import EvidenceStore",
+      "EvidenceStore(LokSetuStore()).record_check('mahadbt-year-notice', error='Synthetic smoke withdrawal')",
+    ].join("\n")]);
+    await page.getByRole("button", { name: "Refresh case", exact: true }).click();
+    const notice = page.getByRole("button", { name: /^Case 1.*Review update/ });
+    await notice.click();
+    await page.waitForFunction(() => document.activeElement.id === "case-policy");
+    await page.locator("#case-policy").getByText(/evidence unavailable/).waitFor();
+    await mutate("Acknowledge these updates");
+    await notice.waitFor({ state: "hidden" });
+    await page.locator("#case-policy").getByText("evidence gaps", { exact: true }).waitFor();
+    assert.equal(await downloadButton.isDisabled(), true);
+  }
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
   assert.deepEqual(errors, []);
   console.log("Connected journey passed on desktop and mobile with no live model calls.");

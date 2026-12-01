@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from app.cases.policy import digest
-from app.cases.readiness import readiness_fingerprint
+from app.cases.readiness import readiness_fingerprint, service_policy_fingerprint
 
 
 FORM_VERSION = "preparation-sheet-2026-12-01.1"
@@ -26,17 +26,21 @@ def form_fields(service_id):
     return COMMON_FIELDS + (SCHOLARSHIP_FIELDS if service_id == SCHOLARSHIP else [])
 
 
-def preparation_fingerprint():
-    return digest({"version": FORM_VERSION, "common": COMMON_FIELDS, "scholarship": SCHOLARSHIP_FIELDS, "case_fields": CASE_FIELDS})
+def preparation_fingerprint(service_id=None):
+    if service_id is None:
+        return digest({"version": FORM_VERSION, "common": COMMON_FIELDS, "scholarship": SCHOLARSHIP_FIELDS, "case_fields": CASE_FIELDS})
+    return digest({"fields": form_fields(service_id), "case_fields": CASE_FIELDS.get(service_id, ())})
 
 
-def preparation_input(case, policy, current):
+def preparation_input(case, policy, current, *, legacy=False):
     # Includes every dependency that can invalidate a citizen's review.
-    source_versions = sorted((hit.id, hit.text_sha256, hit.content_sha256) for hit in current.values() if case["service_id"] in hit.service_ids)
+    service_id = case["service_id"]
+    source_versions = sorted((hit.id, hit.text_sha256, hit.content_sha256) for hit in current.values() if service_id in hit.service_ids)
+    scope = None if legacy else service_id
     return digest({"facts": case["facts"], "documents": case["documents"],
                    "reported_or_provider_observations": [item for item in case["tracking"] if item["origin"] != "simulated"],
-                   "fields": (case["draft"] or {}).get("fields", {}), "policy": policy.fingerprint,
-                   "readiness": readiness_fingerprint(), "form": preparation_fingerprint(), "evidence": source_versions})
+                   "fields": (case["draft"] or {}).get("fields", {}), "policy": policy.fingerprint if legacy else service_policy_fingerprint(service_id, policy),
+                   "readiness": readiness_fingerprint(scope), "form": preparation_fingerprint(scope), "evidence": source_versions})
 
 
 def preparation_view(case, policy, current):
@@ -54,11 +58,13 @@ def preparation_view(case, policy, current):
             provenance[key] = {"origin": "confirmed_case_fact", "collection": fact.get("collection"),
                                "confirmed_at": fact["updated_at"]}
     input_hash = preparation_input(case, policy, current)
+    review_hash = draft.get("review_sha256")
+    review_valid = (draft.get("status") == "reviewed" and draft.get("reviewed_revision") and review_hash and not missing
+                    and (review_hash == input_hash or (not draft.get("review_schema") and review_hash == preparation_input(case, policy, current, legacy=True))))
     return {"version": FORM_VERSION, "kind": "loksetu_preparation_sheet",
             "fields": fields, "values": values, "case_fields": case_fields, "field_provenance": provenance,
             "missing_fields": missing, "input_sha256": input_hash,
-            "review_valid": bool(draft.get("status") == "reviewed" and draft.get("reviewed_revision")
-                                 and draft.get("review_sha256") == input_hash and not missing),
+            "review_valid": bool(review_valid),
             "status": draft.get("status", "not_started"),
             "scope": "Use this LokSetu sheet to organize your application. Fields marked for review apply to this sheet. Verify the official form and document requirements at the government portal."}
 

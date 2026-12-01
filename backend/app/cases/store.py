@@ -83,9 +83,39 @@ class CaseStore:
     def list_owned(self, owner: Account) -> list[dict]:
         with self.database.session() as connection:
             rows = connection.execute(
-                """SELECT id, json_extract(payload, '$.service_id') AS service_id
+                """SELECT id, json_extract(payload, '$.service_id') AS service_id,
+                          json_extract(payload, '$.case_notice') AS notice
                    FROM citizen_cases WHERE owner_id = ? ORDER BY rowid""", (owner.id,)).fetchall()
-        return [dict(row) for row in rows]
+        return [{**dict(row), "notice": json.loads(row["notice"]) if row["notice"] else None} for row in rows]
+
+    def reconcile_notices(self, inspector, *, owner: Account | None = None, after: int = 0, limit: int = 50) -> int:
+        with self.database.session() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            if owner:
+                rows = connection.execute("SELECT rowid, payload FROM citizen_cases WHERE owner_id = ? ORDER BY rowid", (owner.id,)).fetchall()
+            else:
+                rows = connection.execute("""SELECT rowid, payload FROM citizen_cases
+                    WHERE owner_id IS NOT NULL AND rowid > ? ORDER BY rowid LIMIT ?""", (after, limit)).fetchall()
+            if not rows:
+                return 0
+            inspect = inspector()
+            for row in rows:
+                case = json.loads(row["payload"])
+                notice, invalidate = inspect(case)
+                previous = case.get("case_notice")
+                if notice and previous and notice["observed_sha256"] == previous["observed_sha256"]:
+                    notice["detected_at"] = previous["detected_at"]
+                if not invalidate and notice == previous:
+                    continue
+                case["case_notice"] = notice
+                if invalidate:
+                    case["draft"].update(reviewed_revision=None, review_sha256=None)
+                    case["revision"] += 1
+                    case["updated_at"] = utc_now()
+                    self._event(connection, case, "preparation_review_invalidated", {})
+                connection.execute("UPDATE citizen_cases SET revision = ?, payload = ? WHERE id = ?",
+                                   (case["revision"], json.dumps(case, ensure_ascii=False), case["id"]))
+            return rows[-1]["rowid"] if not owner and len(rows) == limit else 0
 
     def claim(self, case_id: str, token: str, owner: Account) -> dict:
         with self.database.session() as connection:
@@ -150,7 +180,7 @@ class CaseStore:
             permissions = TrackingAuthority.history(connection, case_id)
         fields = ("id", "service_id", "goal", "revision", "created_at", "updated_at", "facts", "evidence",
                   "queries", "documents", "links", "draft", "assessments", "tracking", "impact_reviews")
-        return {key: case[key] for key in fields} | {"events": events, "data_access": permissions}
+        return {key: case[key] for key in fields} | {"events": events, "data_access": permissions, "case_notice": case.get("case_notice")}
 
     def delete(self, case_id: str, owner: Account, expected_revision: int):
         with self.database.session() as connection:
