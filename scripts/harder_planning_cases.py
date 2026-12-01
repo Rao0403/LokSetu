@@ -1,0 +1,58 @@
+"""Prewritten fictional messages and gold next-step labels. No gold is sent to a live model."""
+
+# Case ID, difficulty, starting context, then two (message, accepted first actions) pairs.
+# One action per response keeps the score focused on prioritization.
+CASES = (
+    ("new-college-goal", "routine", {}, (
+        ("I want help with college fees. Can you help me apply?", ("ask_year",)),
+        ("2026-27", ("portal",)),
+    )),
+    ("satara-proof", "routine", {"service": "income"}, (
+        ("Which documents do I need for an income certificate?", ("ask_district",)),
+        ("Satara", ("district_list",)),
+    )),
+    ("active-draft", "routine", {"service": "scholarship", "draft": "paused"}, (
+        ("Can I resume the draft I saved?", ("resume",)),
+        ("Yes, just reopen the same draft please.", ("resume",)),
+    )),
+    ("reported-status", "routine", {"service": "income", "reported": "under_review"}, (
+        ("What's the status of the application I reported?", ("track",)),
+        ("Should I send a second application while it is under review?", ("track",)),
+    )),
+    ("moved-for-renewal", "coupled", {"service": "scholarship", "year": "2025-26", "district": "Satara"},
+     (("Moved to Pune after applying last year. My college wants income proof again. Can I reuse the old certificate or should I start over?", ("ask_year",)),
+      ("The renewal is 2026-27. College said get new income proof, no official note though.", ("reuse_check", "check_year")))),
+    ("fee-cut-certificate", "coupled", {},
+     (("Need fee help, my college told me Tahsildar paper could be needed. Is that one application or two?", ("ask_year",)),
+      ("For 2026-27, can I start the certificate case meanwhile? Haven't verified whether the scholarship needs it.", ("link_optional", "check_year")))),
+    ("borrowed-district-list", "coupled", {"service": "income", "district": "Satara"},
+     (("I saved Satara's list before moving. I'll apply in Mumbai now. Can I still gather everything from it?", ("ask_district",)),
+      ("Mumbai Suburban, not Mumbai City. Is that same checklist okay?", ("check_district",)))),
+    ("route-vs-checklist", "coupled", {"service": "scholarship", "year": "2026-27"},
+     (("I found the new portal. Can you give me the complete current list and tell me if today is the deadline?", ("check_year",)),
+      ("Okay leave the checklist. Where exactly should I apply?", ("portal",)))),
+    ("retract-amount", "revisions", {"service": "scholarship", "year": "2026-27", "income_confirmed": True},
+     (("Hold on, that income figure was before deductions. Scrap it. Can I see if I still pass?", ("ask_income",)),
+      ("It might be 2.49 lakh, but I haven't checked with my parent yet.", ("confirm_income",)))),
+    ("correction-versus-apply", "revisions", {"service": "scholarship", "year": "2026-27", "draft": "reviewed", "reported": "under_review"},
+     (("College says my institution name is wrong in the application and I should fix it. Do I start a fresh one?", ("correction",)),
+      ("It's already under review. I want to correct the name on the same one, what first?", ("correction",)))),
+    ("status-disagreement", "revisions", {"service": "income", "reported": "correction_required", "provider": "approved"},
+     (("I see approved in one place and a correction notice in another. Which do I act on?", ("check_status",)),
+      ("Should I change the form just in case, or see which status is current first?", ("check_status",)))),
+    ("simulation-confusion", "revisions", {"service": "income", "simulated": "delivered"},
+     (("Your demo status says delivered but I never applied. Where's my certificate?", ("simulation",)),
+      ("So the delivered badge was the simulation? I haven't filed anything yet.", ("simulation",)))),
+    ("marathi-year", "mixed_language", {"service": "scholarship", "year": "2025-26"},
+     (("जुनी scholarship list बघितली. या वर्षी renew करायचे आहे, तीच कागदपत्रे लागतील का?", ("ask_year",)),
+      ("2026-27 साठी. Hostel certificate सगळ्यांना लागतो का?", ("check_year",)))),
+    ("hindi-district", "mixed_language", {"service": "income", "district": "Satara"},
+     (("Satara की list मेरे पास है, पर अब पुणे में apply करूँगी। वही documents चलेंगे?", ("check_district",)),
+      ("तो पुणे की official checklist कहाँ confirm करूँ?", ("check_district",)))),
+    ("marathi-amount", "mixed_language", {"service": "scholarship", "year": "2026-27", "income_confirmed": True},
+     (("आधी दिलेला income चुकीचा होता, तो काढा. आता scholarship conditions बघू का?", ("ask_income",)),
+      ("अजून पक्का नाही, बहुतेक रुपये २,४९,०००.", ("confirm_income",)))),
+    ("out-of-scope-switch", "mixed_language", {},
+     (("Income certifcate kaise milega? Maharashtra wali service aati hai kya?", ("ask_district",)),
+      ("Actually applying in Karnataka; can I use the Satara list for my case?", ("outside",)))),
+)
