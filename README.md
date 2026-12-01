@@ -26,6 +26,7 @@ V1 is the deterministic control workflow. The target product adds bounded LLM pl
 The frozen control is tagged as `baseline-v1`. Set `LOKSETU_RUNTIME_MODE=deterministic` to select it explicitly; this remains the default until an evaluated candidate is promoted.
 
 - [Final product specification and current implementation boundary](docs/final-product-spec.md)
+- [Eight-stage implementation and experiment plan](docs/eight-stage-plan.md)
 - [Remaining product work, research preparation and experiments](docs/remaining-work-and-experiments.md)
 - [Original development plan (preserved)](docs/development-plan.md)
 - [Earlier product contract](docs/product-spec.md)
