@@ -65,23 +65,35 @@ try {
 
   for (const [field, value] of Object.entries({
     category: "SC", studying_above_class_10: "true",
-    parent_guardian_annual_income: "200000", academic_year: "2026-27",
+    parent_guardian_annual_income: "200000",
   })) await confirmFact(field, value);
+  await guided.getByLabel(/Which academic year/).fill("2026-27");
+  await mutate("Suggest value");
+  await mutate("Confirm value");
 
+  const preparation = page.getByRole("region", { name: "Application preparation" });
   await page.getByText("published conditions met", { exact: true }).waitFor();
   await page.getByText("official verification required", { exact: true }).waitFor();
   await page.getByRole("link", { name: "Check this academic year on MahaDBT 2.0" }).waitFor();
+  await preparation.getByText("Confirmed guided reply", { exact: true }).waitFor();
+  await preparation.getByRole("link", { name: "Open MahaDBT 2.0 for 2026–27" }).waitFor();
   await mutate("Create linked income-certificate case");
   await page.getByRole("button", { name: /^Case 2.*Income Certificate/ }).waitFor();
   await page.getByRole("button", { name: "Open linked income-certificate case" }).click();
   await page.locator(".case-heading h3").filter({ hasText: /^Maharashtra Income Certificate$/ }).waitFor();
+  await preparation.getByText("Awaiting your confirmation", { exact: false }).waitFor();
+  await preparation.getByRole("link", { name: "View income-certificate service on Aaple Sarkar" }).waitFor();
+  await confirmFact("district", "Satara");
+  await preparation.getByText("Confirmed case fact", { exact: true }).waitFor();
   await page.getByRole("button", { name: /^Case 1.*Post-Matric Scholarship/ }).click();
   await page.locator(".case-heading h3").filter({ hasText: /Post-Matric Scholarship/ }).waitFor();
+  await page.locator('.case-workspace[aria-busy="false"]').waitFor();
+  assert.equal(await preparation.count(), 1);
   for (const [label, value] of [
     [/^Applicant name/, "Test Citizen"], [/^Correspondence address/, "Fictional test address"],
-    [/^Purpose \(preparation/, "Scholarship preparation"], [/^Course name/, "Test course"],
+    [/^Purpose \(required for review/, "Scholarship preparation"], [/^Course name/, "Test course"],
     [/^Institution name/, "Test institution"],
-  ]) await page.getByLabel(label).fill(value);
+  ]) await preparation.getByLabel(label).fill(value);
 
   const downloadButton = page.getByRole("button", { name: "Download preparation sheet" });
   async function review() {
@@ -91,6 +103,7 @@ try {
   }
 
   await mutate("Save progress / corrections");
+  await preparation.getByText("Saved from your entry on this sheet", { exact: true }).first().waitFor();
   await review();
   await mutate("Pause preparation");
   assert.equal(await downloadButton.isDisabled(), true);
@@ -101,6 +114,10 @@ try {
   const packet = JSON.parse(await readFile(await download.path(), "utf-8"));
   assert.equal(packet.submitted_to_government, false);
   assert.ok(packet.official_portals.includes("https://mahadbt2.maharashtra.gov.in/"));
+  assert.equal(packet.field_provenance.academic_year.collection, "conversation_confirmed");
+  assert.equal(packet.field_provenance.applicant_name.origin, "preparation_entry");
+  assert.equal(packet.confirmed_case_fields[0].value, "2026-27");
+  assert.equal(packet.handoff.kind, "official_portal_handoff");
 
   await confirmFact("parent_guardian_annual_income", "250001");
   await page.getByText("conditions not met", { exact: true }).waitFor();

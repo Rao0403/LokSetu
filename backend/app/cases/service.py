@@ -8,7 +8,7 @@ from app.cases.fact_assistance import FactExtractor, local_fact, next_fact_quest
 from app.cases.impact import assess_impact, capture_policy
 from app.cases.models import CreateCase, DocumentUpdate, DraftUpdate, FactDecision, FactProposalRequest, FactUpdate, RefreshTracking, ReportStatus
 from app.cases.policy import assess_eligibility, load_policy
-from app.cases.preparation import preparation_view, validate_changes
+from app.cases.preparation import preparation_handoff, preparation_view, validate_changes
 from app.cases.readiness import DOCUMENTS, assess_readiness
 from app.cases.store import CaseConflict, CaseStore
 from app.cases.tracking import ProviderStatus, SimulatedCaseTracking, TrackingUnavailable, UnavailableGovernmentTracking, append_observation, status_actions, tracking_view
@@ -52,6 +52,7 @@ class CaseService:
             route = policy.resolve("scholarship_route", current, case["service_id"])
             if route and "2026-27" in route.text:
                 applicability["handoff_url"] = next((url for url in service.handoff_urls if url in route.text), None)
+        preparation["handoff"] = preparation_handoff(case["service_id"], service.handoff_urls, applicability, readiness["scope"])
         for item in impact["changes"]:
             source = self.corpus.sources.get(item["label"])
             if source:
@@ -72,7 +73,8 @@ class CaseService:
             actions.insert(0, "Save a policy baseline so future source changes can be compared.")
         actions = status_actions(case) + actions
         if preparation["missing_fields"]:
-            actions.append("Complete the missing preparation-sheet fields: " + ", ".join(preparation["missing_fields"]))
+            missing = set(preparation["missing_fields"])
+            actions.append("Complete these preparation fields: " + ", ".join(field["label"] for field in preparation["fields"] if field["id"] in missing))
         elif not preparation["review_valid"]:
             actions.append("Review the current preparation sheet and unresolved official requirements.")
         public_case = {**case}
@@ -127,11 +129,13 @@ class CaseService:
                 "updated_at": utc_now(), "status": "editing", "reviewed_revision": None, "review_sha256": None}
         return self.view(self.store.mutate(case_id, token, request.expected_revision, "draft_saved", change, {"fields": sorted(request.fields)}), token)
 
-    def review_draft(self, case_id: str, token: str, revision: int) -> dict:
+    def review_draft(self, case_id: str, token: str, revision: int, expected_input_sha256: str | None = None) -> dict:
         def change(case):
             preparation = preparation_view(case, self.policy_loader(), self.corpus.snapshot())
             if not case["draft"] or preparation["missing_fields"] or case["draft"]["status"] == "paused":
                 raise ValueError("Complete the preparation fields before reviewing the sheet")
+            if expected_input_sha256 is not None and expected_input_sha256 != preparation["input_sha256"]:
+                raise CaseConflict("The preparation evidence or requirements changed. Refresh the case and review the updated sheet.")
             case["draft"].update({"reviewed_revision": case["revision"] + 1, "review_sha256": preparation["input_sha256"],
                                   "status": "reviewed", "reviewed_at": utc_now()})
         return self.view(self.store.mutate(case_id, token, revision, "draft_reviewed", change), token)
@@ -145,14 +149,18 @@ class CaseService:
 
     def preparation_packet(self, case_id: str, token: str) -> dict:
         case = self.get(case_id, token)
-        if not case["preparation"]["review_valid"]:
+        preparation = case["preparation"]
+        if not preparation["review_valid"]:
             raise CaseConflict("Review the current preparation sheet before downloading it. Facts, documents or policy may have changed.")
         return {"kind": "citizen_reviewed_preparation_only", "case_id": case_id, "case_revision": case["revision"],
-                "service": case["service_title"], "prepared_at": utc_now(), "fields": case["preparation"]["values"],
+                "service": case["service_title"], "prepared_at": utc_now(), "fields": preparation["values"],
+                "sheet_version": preparation["version"],
+                "confirmed_case_fields": [field for field in preparation["case_fields"] if field["value"] is not None],
+                "field_provenance": preparation["field_provenance"], "handoff": preparation["handoff"],
                 "user_statements": case["facts"], "reported_documents": case["documents"],
                 "eligibility": case["eligibility"], "readiness": case["readiness"], "policy_impact": case["policy_impact"],
                 "tracking": case["tracking_view"],
-                "official_portals": case["handoff_urls"], "limitations": case["limitations"] + [case["preparation"]["scope"]],
+                "official_portals": case["handoff_urls"], "limitations": case["limitations"] + [preparation["scope"]],
                 "submitted_to_government": False}
 
     def review_policy(self, case_id: str, token: str, revision: int) -> dict:

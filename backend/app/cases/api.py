@@ -3,7 +3,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Header, HTTPException
 from fastapi.routing import APIRoute
 
-from app.cases.models import FACT_FIELDS, CreateCase, DocumentUpdate, DraftUpdate, FactDecision, FactProposalRequest, FactUpdate, RefreshTracking, ReportStatus, ReviewDraft, RevisionRequest
+from app.cases.models import FACT_FIELDS, CreateCase, DocumentUpdate, DraftUpdate, FactDecision, FactProposalRequest, FactUpdate, RefreshTracking, ReportStatus, ReviewDraft, ReviewPreparation, RevisionRequest
 from app.cases.tracking import TrackingUnavailable
 from app.cases.service import CaseService
 from app.cases.store import CaseConflict, CaseNotFound
@@ -73,8 +73,8 @@ def create_case_router(service: CaseService) -> APIRouter:
         return service.save_draft(case_id, x_case_token, request)
 
     @router.post("/{case_id}/draft/review")
-    def review(case_id: str, request: ReviewDraft, x_case_token: str = Header(default="", max_length=100)):
-        return service.review_draft(case_id, x_case_token, request.expected_revision)
+    def review(case_id: str, request: ReviewPreparation, x_case_token: str = Header(default="", max_length=100)):
+        return service.review_draft(case_id, x_case_token, request.expected_revision, request.expected_input_sha256)
 
     @router.post("/{case_id}/draft/pause")
     def pause(case_id: str, request: RevisionRequest, x_case_token: str = Header(default="", max_length=100)):

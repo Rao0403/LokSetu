@@ -4,7 +4,9 @@ from app.cases.policy import digest
 from app.cases.readiness import readiness_fingerprint
 
 
-FORM_VERSION = "preparation-sheet-2026-11-06.1"
+FORM_VERSION = "preparation-sheet-2026-12-01.1"
+SCHOLARSHIP = "mh-mahadbt-scholarship"
+INCOME_CERTIFICATE = "mh-income-certificate"
 COMMON_FIELDS = [
     {"id": "applicant_name", "label": "Applicant name", "required": True, "max_length": 120},
     {"id": "correspondence_address", "label": "Correspondence address", "required": True, "max_length": 500},
@@ -14,14 +16,18 @@ SCHOLARSHIP_FIELDS = [
     {"id": "course_name", "label": "Course name", "required": True, "max_length": 180},
     {"id": "institution_name", "label": "Institution name", "required": True, "max_length": 200},
 ]
+CASE_FIELDS = {
+    SCHOLARSHIP: (("academic_year", "Academic year"),),
+    INCOME_CERTIFICATE: (("district", "Application district"),),
+}
 
 
 def form_fields(service_id):
-    return COMMON_FIELDS + (SCHOLARSHIP_FIELDS if service_id == "mh-mahadbt-scholarship" else [])
+    return COMMON_FIELDS + (SCHOLARSHIP_FIELDS if service_id == SCHOLARSHIP else [])
 
 
 def preparation_fingerprint():
-    return digest({"version": FORM_VERSION, "common": COMMON_FIELDS, "scholarship": SCHOLARSHIP_FIELDS})
+    return digest({"version": FORM_VERSION, "common": COMMON_FIELDS, "scholarship": SCHOLARSHIP_FIELDS, "case_fields": CASE_FIELDS})
 
 
 def preparation_input(case, policy, current):
@@ -36,14 +42,41 @@ def preparation_input(case, policy, current):
 def preparation_view(case, policy, current):
     draft = case["draft"] or {}
     values = draft.get("fields", {})
-    missing = [field["id"] for field in form_fields(case["service_id"]) if field["required"] and not values.get(field["id"], "").strip()]
+    fields = form_fields(case["service_id"])
+    missing = [field["id"] for field in fields if field["required"] and not values.get(field["id"], "").strip()]
+    provenance = {key: {"origin": "preparation_entry"} for key in values if values[key]}
+    case_fields = []
+    for key, label in CASE_FIELDS.get(case["service_id"], ()):
+        fact = case["facts"].get(key) or {}
+        confirmed = fact.get("confirmed")
+        case_fields.append({"id": key, "label": label, "value": fact["value"] if confirmed else None})
+        if confirmed:
+            provenance[key] = {"origin": "confirmed_case_fact", "collection": fact.get("collection"),
+                               "confirmed_at": fact["updated_at"]}
     input_hash = preparation_input(case, policy, current)
-    return {"version": FORM_VERSION, "fields": form_fields(case["service_id"]), "values": values,
+    return {"version": FORM_VERSION, "kind": "loksetu_preparation_sheet",
+            "fields": fields, "values": values, "case_fields": case_fields, "field_provenance": provenance,
             "missing_fields": missing, "input_sha256": input_hash,
             "review_valid": bool(draft.get("status") == "reviewed" and draft.get("reviewed_revision")
                                  and draft.get("review_sha256") == input_hash and not missing),
             "status": draft.get("status", "not_started"),
-            "scope": "LokSetu preparation sheet, not an official government form. Required fields here are prototype preparation checks; official fields and acceptance remain unverified."}
+            "scope": "Use this LokSetu sheet to organize your application. Fields marked for review apply to this sheet. Verify the official form and document requirements at the government portal."}
+
+
+def preparation_handoff(service_id, urls, applicability, readiness_scope):
+    if service_id == INCOME_CERTIFICATE:
+        instructions = "Open Aaple Sarkar to check the service form. Confirm document requirements with the office for your application district."
+        links = [{"url": url, "label": "View income-certificate service on Aaple Sarkar"} for url in urls]
+    else:
+        verified_url = (applicability or {}).get("handoff_url")
+        if verified_url:
+            instructions = "The reviewed 2026–27 notice points to MahaDBT 2.0. Confirm the scheme, checklist and deadline there before applying."
+            links = [{"url": verified_url, "label": "Open MahaDBT 2.0 for 2026–27"}]
+        else:
+            instructions = "Confirm the application route, checklist and deadline for your academic year with MahaDBT or your institution."
+            links = [{"url": url, "label": "Open " + ("MahaDBT 2.0" if "mahadbt2." in url else "MahaDBT notices")} for url in urls]
+    return {"kind": "official_portal_handoff", "instructions": instructions, "requirements_scope": readiness_scope,
+            "links": links}
 
 
 def validate_changes(service_id, changes):

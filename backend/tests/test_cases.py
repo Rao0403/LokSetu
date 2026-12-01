@@ -287,9 +287,59 @@ class CaseTests(unittest.TestCase):
         from app.cases.models import DraftUpdate
         fields = {key: "Test value" for key in ("applicant_name", "correspondence_address", "purpose", "course_name", "institution_name")}
         self.case = self.service.save_draft(self.case["id"], self.token, DraftUpdate(expected_revision=1, fields=fields))
-        self.case = self.service.review_draft(self.case["id"], self.token, self.case["revision"])
+        review_url = self.base + "/draft/review"
+        preview = {"expected_revision": self.case["revision"], "confirmed": True,
+                   "expected_input_sha256": self.case["preparation"]["input_sha256"]}
         self.evidence.record_check("maharashtra-sc-scholarship", error="Source under review")
+        refused = self.client.post(review_url, headers=self.headers, json=preview)
+        self.assertEqual(refused.status_code, 409)
+        current = self.service.get(self.case["id"], self.token)
+        self.assertEqual(current["revision"], self.case["revision"])
+        preview["expected_input_sha256"] = current["preparation"]["input_sha256"]
+        reviewed = self.client.post(review_url, headers=self.headers, json=preview)
+        self.assertEqual(reviewed.status_code, 200)
+        self.assertTrue(reviewed.json()["preparation"]["review_valid"])
+        self.evidence.record_check("mahadbt-year-notice", error="Notice under review")
         self.assertFalse(self.service.get(self.case["id"], self.token)["preparation"]["review_valid"])
+
+    def test_preparation_fields_keep_their_sources_and_use_a_year_scoped_handoff(self):
+        self.fact("academic_year", "2026-27", confirmed=False)
+        self.assertIsNone(self.case["preparation"]["case_fields"][0]["value"])
+        self.assertNotIn("academic_year", self.case["preparation"]["field_provenance"])
+        self.assertEqual(len(self.case["preparation"]["handoff"]["links"]), 2)
+        fields = {key: "Test value" for key in ("applicant_name", "correspondence_address", "purpose", "course_name", "institution_name")}
+        self.case = self.service.save_draft(self.case["id"], self.token, DraftUpdate(expected_revision=self.case["revision"], fields=fields))
+        self.fact("academic_year", "2026-27")
+        sheet = self.case["preparation"]
+        self.assertEqual(sheet["case_fields"], [{"id": "academic_year", "label": "Academic year", "value": "2026-27"}])
+        self.assertEqual(sheet["field_provenance"]["academic_year"]["origin"], "confirmed_case_fact")
+        self.assertEqual(sheet["field_provenance"]["applicant_name"], {"origin": "preparation_entry"})
+        self.assertEqual([link["url"] for link in sheet["handoff"]["links"]], ["https://mahadbt2.maharashtra.gov.in/"])
+        self.case = self.service.review_draft(self.case["id"], self.token, self.case["revision"])
+        packet = self.service.preparation_packet(self.case["id"], self.token)
+        self.assertEqual(packet["confirmed_case_fields"], sheet["case_fields"])
+        self.assertEqual(packet["field_provenance"], sheet["field_provenance"])
+        self.assertEqual(packet["handoff"], self.case["preparation"]["handoff"])
+        self.evidence.record_check("mahadbt-year-notice", error="Notice under review")
+        refreshed = self.service.get(self.case["id"], self.token)["preparation"]
+        self.assertEqual(len(refreshed["handoff"]["links"]), 2)
+        self.assertFalse(refreshed["review_valid"])
+
+    def test_income_preparation_reads_only_confirmed_district_from_the_case(self):
+        created = self.service.create(CreateCase(service_id="mh-income-certificate", goal="Proof of income"))
+        case, token = created["case"], created["access_token"]
+        fields = {"applicant_name": "Test Citizen", "correspondence_address": "Test address", "purpose": "Income proof"}
+        case = self.service.save_draft(case["id"], token, DraftUpdate(expected_revision=case["revision"], fields=fields))
+        case = self.service.update_fact(case["id"], token, FactUpdate(expected_revision=case["revision"],
+                                         field="district", value="Satara", confirmed=True))
+        sheet = case["preparation"]
+        self.assertEqual(sheet["values"], fields)
+        self.assertEqual(sheet["case_fields"], [{"id": "district", "label": "Application district", "value": "Satara"}])
+        self.assertIn("Satara", sheet["handoff"]["requirements_scope"])
+        self.assertEqual(sheet["handoff"]["links"][0]["label"], "View income-certificate service on Aaple Sarkar")
+        forged = self.client.put(f"/cases/{case['id']}/draft", headers={"X-Case-Token": token},
+                                 json={"expected_revision": case["revision"], "fields": {"district": "Pune"}})
+        self.assertEqual(forged.status_code, 422)
 
     def test_policy_impact_acknowledgement_preserves_unresolved_evidence(self):
         self.assertTrue(self.case["policy_impact"]["baseline_saved"])
