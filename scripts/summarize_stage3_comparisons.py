@@ -94,9 +94,40 @@ def summarize(directory):
     timing = {arm: round(median(row["variants"][i]["elapsed_ms"] for row in offline), 3)
               for i, arm in enumerate(("custom", "langgraph"))}
     faults = Counter(row["fault"] for row in offline if row["fault"] and row["variants"][0]["outcome"] != "mandatory_local")
-    return {"experiments": stats, "r4_offline_pairs": len(offline), "r4_offline_median_ms": timing,
-            "r4_offline_exercised_faults": dict(faults),
-            "r4_live_matching_pairs": matched, "r4_live_pairs": len(r4_pairs), **declared}
+    result = {"experiments": stats, "r4_offline_pairs": len(offline), "r4_offline_median_ms": timing,
+              "r4_offline_exercised_faults": dict(faults),
+              "r4_live_matching_pairs": matched, "r4_live_pairs": len(r4_pairs), **declared}
+    diagnostic = directory / "r3-label-check"
+    if diagnostic.is_dir():
+        diag_ledger = [json.loads(line) for line in (diagnostic / "paid-ledger.jsonl").read_text(encoding="utf-8").splitlines()]
+        diag_reserve = {row["key"]: row for row in diag_ledger if row["event"] == "reserved"}
+        diag_settled = {row["key"]: row for row in diag_ledger if row["event"] == "settled"}
+        assert len(diag_ledger) == 2 * len(diag_settled)
+        assert diag_reserve.keys() == diag_settled.keys() and not (diag_reserve.keys() & settled.keys())
+        diag_summary = read(diagnostic / "summary.json")
+        decisions = read(diagnostic / "model-decisions.json")
+        local = read(diagnostic / "focus-aware-local.json")
+        assert len(decisions) == diag_summary["evaluations"] == 40 and len(local) == 54
+        diag_guards = sum(row["guarded_usd"] for row in diag_settled.values())
+        diag_known = sum(row.get("estimated_usd", 0) for row in diag_settled.values())
+        assert abs(diag_guards - diag_summary["guarded_usd"]) < 1e-9
+        assert abs(diag_known - diag_summary["estimated_usd_known_usage"]) < 1e-9
+        result["r3_action_label_check"] = {
+            "arms": {lane: {"passed": sum(row["passed"] and row["lane"] == lane for row in decisions),
+                            "rows": sum(row["lane"] == lane for row in decisions)}
+                     for lane in ("single_rag", "tool_loop")},
+            "focus_aware_local_passed": sum(row["passed"] for row in local), "focus_aware_local_rows": len(local),
+            "model_attempts": len(diag_settled), "estimated_usd_known_usage": diag_known,
+            "guarded_usd": diag_guards,
+        }
+        result["attempts"]["R3"] += len(diag_settled)
+        result["guarded_usd"] += diag_guards
+        result["estimated_usd_known_usage"] += diag_known
+        result["unknown_usage"] += sum(row["status"] != "reported" for row in diag_settled.values())
+        assert result["attempts"]["R3"] <= run["limits"]["R3"][0]
+        assert abs(result["guarded_usd"] - diag_summary["cumulative_guarded_usd"]) < 1e-9
+        assert result["guarded_usd"] < run["cap_usd"]
+    return result
 
 
 if __name__ == "__main__":
