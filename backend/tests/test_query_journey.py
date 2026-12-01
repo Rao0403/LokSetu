@@ -262,6 +262,33 @@ class QueryWorkflowTests(QueryFixture):
         self.assertEqual(result["status"], "answered")
         self.assertEqual(result["citations"][0]["source_id"], "maharashtra-sc-scholarship")
 
+    def test_year_only_reply_explains_the_unverified_checklist_and_prefers_current_portal(self):
+        service_id = "mh-mahadbt-scholarship"
+        legacy = next(hit for hit in self.corpus.snapshot().values() if hit.section == "Legacy scholarship document guidance")
+        claim = {"text": legacy.text, "supporting_quote": legacy.text, "evidence_id": legacy.id}
+        workflow, _ = self.workflow([
+            call("search_services", {"query": "scholarship"}),
+            final({"status": "clarification", "service_id": service_id, "claims": [], "question": "Which academic year are you applying for?"}),
+            call("search_evidence", {"query": "scholarship documents", "service_id": service_id, "limit": 6}),
+            final({"status": "answered", "service_id": service_id, "claims": [claim], "question": None}),
+        ])
+        first = workflow.run(QueryRequest(message="What documents do I need to apply for this scholarship?", selected_service_id=service_id))
+        result = workflow.run(QueryRequest(message="2026-27", selected_service_id=service_id, session_id=first["session_id"]))
+        self.assertEqual(result["status"], "abstained")
+        self.assertIn("full scholarship document checklist for 2026–27", result["answer"])
+        self.assertEqual(result["preferred_handoff_url"], "https://mahadbt2.maharashtra.gov.in/")
+        self.assertEqual(result["citations"], [])
+
+    def test_expired_notice_does_not_receive_the_year_specific_handoff(self):
+        service_id = "mh-mahadbt-scholarship"
+        self.store.record_check("mahadbt-year-notice", error="Synthetic source withdrawal")
+        workflow, _ = self.workflow([
+            final({"status": "abstained", "service_id": service_id, "claims": [], "question": None}),
+        ])
+        result = workflow.run(QueryRequest(message="What is the complete 2026-27 document checklist?", selected_service_id=service_id))
+        self.assertIn("Confirm the current requirements with your institution", result["answer"])
+        self.assertIsNone(result["preferred_handoff_url"])
+
     def test_past_year_does_not_authorize_a_new_document_question(self):
         hit = next(hit for hit in self.corpus.snapshot().values()
                    if hit.source_id == "mahadbt-sc-legacy" and hit.section == "Legacy scholarship document guidance")

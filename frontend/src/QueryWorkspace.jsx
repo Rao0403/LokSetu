@@ -74,6 +74,10 @@ export default function QueryWorkspace({ onOpenSimulation }) {
   const services = status?.services || [];
   const selectedService = services.find((service) => service.id === selected);
   const visibleServices = selectedService ? [selectedService] : services;
+  const answerHandoffs = response?.preferred_handoff_url ? [response.preferred_handoff_url] : response?.handoff_urls;
+  const fallbackServices = selectedService && response?.preferred_handoff_url
+    ? [{ ...selectedService, handoff_urls: answerHandoffs }]
+    : visibleServices;
   const available = visibleServices.some((service) => service.evidence_count > 0);
   const limits = response?.limitations?.length ? response.limitations : selectedService?.limitations;
 
@@ -131,8 +135,8 @@ export default function QueryWorkspace({ onOpenSimulation }) {
           {status && !configured && <div className="query-alert" role="status"><CircleAlert size={16} /><span>{status.message}</span><button onClick={refreshStatus}>Refresh</button></div>}
           {status && !available && <div className="query-alert" role="status"><CircleAlert size={16} /><span>Current reviewed evidence is unavailable. Source verification is needed.</span><button onClick={refreshStatus}>Refresh</button></div>}
           {error && <div className="query-alert" role="alert"><CircleAlert size={16} /><span>{error}</span></div>}
-          {(!configured || !available || error || response?.status === "abstained") && visibleServices.length > 0 && <section aria-label="Official portals" className="query-inspector-section">
-            {visibleServices.map((service) => <div key={service.id}><strong>{service.title}</strong>
+          {(!configured || !available || error || response?.status === "abstained") && fallbackServices.length > 0 && <section aria-label="Official portals" className="query-inspector-section">
+            {fallbackServices.map((service) => <div key={service.id}><strong>{service.title}</strong>
               {service.handoff_urls.map((url) => <a className="query-handoff" key={url} href={url} target="_blank" rel="noreferrer">{new URL(url).hostname}<ArrowUpRight size={14} /></a>)}
             </div>)}
             {limits?.length > 0 && <ul className="query-limits">{limits.map((item) => <li key={item}>{item}</li>)}</ul>}
@@ -165,7 +169,7 @@ export default function QueryWorkspace({ onOpenSimulation }) {
           {!response?.audit_events?.length ? <p className="query-muted">No activity yet.</p> : <ol className="query-activity">{response.audit_events.filter((event) => ["tool_started", "tool_completed", "answer_validated", "dependency_unavailable", "answer_withheld", "completed", "budget_exhausted"].includes(event.event_type)).map((event) => <li key={event.sequence}><span className="query-event-dot" /><div>{activityLabel(event)}<small>{(event.elapsed_ms / 1000).toFixed(1)}s{event.payload.error ? ` / ${event.payload.error}` : ""}</small></div></li>)}</ol>}
           {response?.usage && <div className="query-usage"><span>{response.usage.model_calls} model calls</span><span>{response.usage.tool_calls} tool calls</span><span>{response.usage.input_tokens + response.usage.output_tokens} model tokens</span></div>}
         </section>
-        {response?.handoff_urls?.length > 0 && <section className="query-inspector-section"><header><ArrowUpRight size={17} /><h2>Official portals</h2></header>{response.handoff_urls.map((url) => <a className="query-handoff" key={url} href={url} target="_blank" rel="noreferrer">{new URL(url).hostname}<ArrowUpRight size={14} /></a>)}</section>}
+        {answerHandoffs?.length > 0 && <section className="query-inspector-section"><header><ArrowUpRight size={17} /><h2>Official portals</h2></header>{answerHandoffs.map((url) => <a className="query-handoff" key={url} href={url} target="_blank" rel="noreferrer">{new URL(url).hostname}<ArrowUpRight size={14} /></a>)}</section>}
       </aside>
     </main>
   );

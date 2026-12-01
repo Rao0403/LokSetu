@@ -20,6 +20,8 @@ PROMPT_VERSION = "query-tools-1.2"
 YEAR_SCOPED_SOURCES = {"mahadbt-sc-legacy", "mahadbt-year-notice"}
 YEAR_QUESTION = "Which academic year are you asking about?"
 ACADEMIC_YEAR = re.compile(r"(?<!\d)(20\d{2})\s*[-–/]\s*(?:20)?(\d{2})(?!\d)")
+YEAR_CLARIFICATION = re.compile(r"\b(?:which|what)\b[^.!?\n]{0,100}\byear\b", re.I)
+CHECKLIST_TOPIC = re.compile(r"\b(?:documents?|checklists?)\b|कागदपत्र|दस्तावेज़?|ದಾಖಲೆ", re.I)
 YEAR_TOPIC = re.compile(
     r"\b(?:documents?|checklists?|applications?|deadlines?|last\s+date|renew(?:als?|ing|ed)?|forms?|portals?)\b"
     r"|\b(?:how|when|where)\s+(?:(?:do|can|should|may)\s+(?:i|we|you|students?|applicants?)\s+|to\s+)?apply\b"
@@ -111,6 +113,10 @@ class QueryWorkflow:
         inputs: list[dict[str, Any]] = self._history(session_id)
         year = academic_year(message)
         year_dependent = bool(YEAR_TOPIC.search(message))
+        checklist_request = bool(CHECKLIST_TOPIC.search(message)) or (
+            bool(ACADEMIC_YEAR.fullmatch(message.rstrip(".!?"))) and len(inputs) >= 2
+            and YEAR_CLARIFICATION.search(inputs[-1]["content"]) is not None and bool(CHECKLIST_TOPIC.search(inputs[-2]["content"]))
+        )
         inputs.append({"role": "user", "content": json.dumps({"citizen_message": message, "selected_service_id": selected, "academic_year": year})})
         event("started", model=self.settings.model, prompt_version=self.prompt_version)
         answer = AgentAnswer(status="abstained", service_id=selected, claims=[], question=None)
@@ -210,13 +216,30 @@ class QueryWorkflow:
             event("answer_withheld", reason="invalid_output_or_tool_contract")
         if not final_received:
             answer = AgentAnswer(status="abstained", service_id=selected, claims=[], question=None)
+        current = self.corpus.snapshot()
+        checklist_handoff = None
+        if year == "2026-27" and checklist_request and answer.service_id == "mh-mahadbt-scholarship" and not any(
+            item["event_type"] == "refused" for item in events
+        ):
+            service = self.corpus.services[answer.service_id]
+            checklist_handoff = next((url for url in service.handoff_urls if any(
+                hit.source_id == "mahadbt-year-notice" and year in hit.text and url in hit.text
+                for hit in current.values()
+            )), None)
+            reason = "LokSetu has not verified the full scholarship document checklist for 2026–27."
+            reason += " Check the current checklist on MahaDBT 2.0 before gathering documents." if checklist_handoff else " Confirm the current requirements with your institution or the scholarship department."
+            if answer.status == "clarification" and YEAR_CLARIFICATION.search(answer.question or ""):
+                answer = AgentAnswer(status="abstained", service_id=answer.service_id, claims=[], question=None)
+            if answer.status != "clarification":
+                event("checklist_limit_explained", route_verified=bool(checklist_handoff))
         if answer.status == "clarification":
             text = redact(answer.question or "Which supported service do you need?")
         elif answer.status == "answered":
             text = "\n\n".join(f"{redact(claim.text)} [{index}]" for index, claim in enumerate(answer.claims, start=1))
+            if checklist_handoff:
+                text = reason + "\n\n" + text
         else:
             text = reason
-        current = self.corpus.snapshot()
         citations = []
         for index, claim in enumerate(answer.claims, start=1):
             hit = current.get(claim.evidence_id)
@@ -233,6 +256,7 @@ class QueryWorkflow:
         return {"session_id": session_id, "request_id": request_id, "runtime_mode": "openai_tools",
                 "status": answer.status, "answer": text, "selected_service": service.model_dump() if service else None,
                 "citations": citations, "limitations": service.limitations if service else [],
-                "handoff_urls": service.handoff_urls if service else [], "audit_events": events,
+                "handoff_urls": service.handoff_urls if service else [], "preferred_handoff_url": checklist_handoff,
+                "audit_events": events,
                 "usage": usage, "prompt_version": self.prompt_version, "model": self.settings.model,
                 "embedding_model": self.settings.embedding_model, "latency_ms": round((time.monotonic() - started) * 1000, 2)}

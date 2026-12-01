@@ -50,7 +50,11 @@ try {
 
   await page.getByText("published conditions met", { exact: true }).waitFor();
   await mutate("Create linked income-certificate case");
-  await page.getByRole("button", { name: /^Case 2/ }).waitFor();
+  await page.getByRole("button", { name: /^Case 2.*Income Certificate/ }).waitFor();
+  await page.getByRole("button", { name: "Open linked income-certificate case" }).click();
+  await page.locator(".case-heading h3").filter({ hasText: /^Maharashtra Income Certificate$/ }).waitFor();
+  await page.getByRole("button", { name: /^Case 1.*Post-Matric Scholarship/ }).click();
+  await page.locator(".case-heading h3").filter({ hasText: /Post-Matric Scholarship/ }).waitFor();
   for (const [label, value] of [
     [/^Applicant name/, "Test Citizen"], [/^Correspondence address/, "Fictional test address"],
     [/^Purpose \(preparation/, "Scholarship preparation"], [/^Course name/, "Test course"],

@@ -40,16 +40,24 @@ export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuer
   function remember(items) {
     localStorage.setItem(STORAGE, JSON.stringify(items)); setSaved(items);
   }
+  async function openSaved(item) {
+    const restored = await caseRequest(item);
+    const named = { ...item, title: restored.service_title };
+    if (item.title !== named.title) remember(saved.map((entry) => entry.id === item.id ? named : entry));
+    onOpen(restored, named);
+  }
+
+  const linkedIncome = saved.find((item) => item.id === active?.links?.[0]?.case_id);
 
   return <div className="case-workspace" aria-busy={busy}>
-    <header><h2>My service cases</h2><p>Save your progress and return to the next step. Case access is saved in this browser; use fictional personal details while testing this prototype.</p></header>
+    <header><h2>My service cases</h2><p>A case saves the facts you confirm, the documents you have, and your draft for one service. Open it again in this browser to continue. Use fictional details during testing.</p></header>
     {error && <div className="query-alert" role="alert">{error}<button disabled={busy || !access} onClick={() => perform(reload)}>Refresh case</button></div>}
     <section className="case-card"><h3>Resume a case</h3>
       {!saved.length && <p>No cases saved in this browser.</p>}
-      <div className="case-actions">{saved.map((item, index) => <button key={item.id} disabled={busy} aria-pressed={active?.id === item.id} onClick={() => perform(async () => onOpen(await caseRequest(item), item))}>Case {index + 1} · {item.id.slice(-6)}</button>)}</div>
+      <div className="case-actions">{saved.map((item, index) => <button key={item.id} disabled={busy} aria-pressed={active?.id === item.id} onClick={() => perform(() => openSaved(item))}>Case {index + 1} · {item.title || item.id.slice(-6)}</button>)}</div>
       <details><summary>Start another case</summary><form className="case-form" onSubmit={(event) => { event.preventDefault(); perform(async () => {
         const result = await createCase({ service_id: serviceId, goal });
-        const item = { id: result.case.id, token: result.access_token };
+        const item = { id: result.case.id, token: result.access_token, title: result.case.service_title };
         remember([...saved, item]); onOpen(result.case, item); setGoal("");
       }); }}>
         <label>Service<select aria-label="Service" value={serviceId} onChange={(event) => setServiceId(event.target.value)}>{meta?.services.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
@@ -79,12 +87,17 @@ export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuer
           {item.evidence && <a href={item.evidence.url} target="_blank" rel="noreferrer">Source · {item.evidence.section}</a>}
         </div>)}
         {active.readiness.blockers.length > 0 && <><h4>Unresolved preparation items</h4><ul>{active.readiness.blockers.map((item) => <li key={item}>{item}</li>)}</ul></>}
-        {active.readiness.dependencies.map((item) => <div key={item.service_id}><h4>Connected preparation: income certificate</h4><p>{item.explanation}</p>
-          {active.links.length ? <p>Linked income-certificate case: {active.links[0].case_id.slice(-6)}. Open it from the saved cases above. Its progress does not verify possession of a certificate.</p> : <button disabled={busy || !item.evidence} onClick={() => perform(async () => {
+        {active.readiness.dependencies.map((item) => <div key={item.service_id}><h4>Prepare an income certificate</h4><p>{item.explanation}</p>
+          <p>Use the separate case to work through the income-certificate checklist. You can return to the scholarship from your saved cases and mark the certificate as available once you actually have it.</p>
+          {active.links.length ? (linkedIncome
+            ? <button disabled={busy} onClick={() => perform(() => openSaved(linkedIncome))}>Open linked income-certificate case</button>
+            : <p>Open this linked case from the browser where it was created.</p>)
+          : <button disabled={busy || !item.evidence} onClick={() => perform(async () => {
             const result = await caseRequest(access, "/prerequisites/income-certificate", { expected_revision: active.revision });
-            remember([...saved, { id: result.prerequisite.case.id, token: result.prerequisite.access_token }]);
+            remember([...saved, { id: result.prerequisite.case.id, token: result.prerequisite.access_token, title: result.prerequisite.case.service_title }]);
             onUpdate(result.case);
           })}>Create linked income-certificate case</button>}
+          {!active.links.length && !item.evidence && <p>The source needs re-verification before you can link a case.</p>}
         </div>)}
       </section>
       <PreparationPanel active={active} access={access} busy={busy} perform={perform} onUpdate={onUpdate} />
