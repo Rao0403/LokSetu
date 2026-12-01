@@ -12,7 +12,7 @@ from app.core.districts import DISTRICT_DOCUMENT_SECTIONS, DOCUMENT_SOURCES, que
 from app.db.sqlite import LokSetuStore
 from app.llm.gateway import ModelGateway, ModelProtocolError, ProviderUnavailable, QuerySettings
 from app.query.models import AgentAnswer, QueryRequest
-from app.query.tools import QueryTools, tool_schemas
+from app.query.tools import TOOL_TYPES, QueryTools, tool_schemas
 from app.retrieval.dense import RetrievalUnavailable
 from app.retrieval.evidence import EvidenceCorpus, EvidenceRetriever
 
@@ -102,7 +102,8 @@ class QueryWorkflow:
         deadline = started + self.settings.timeout_seconds
         session_id = request.session_id or "query-" + uuid4().hex
         request_id = uuid4().hex
-        tools = QueryTools(self.corpus, self.retriever, request.selected_service_id)
+        tools = QueryTools(self.corpus, self.retriever, request.selected_service_id,
+                           deadline=deadline, max_calls=self.settings.max_tool_calls)
         events = []
         usage = {"input_tokens": 0, "output_tokens": 0, "model_calls": 0, "tool_calls": 0, "embedding_tokens": 0}
 
@@ -177,12 +178,13 @@ class QueryWorkflow:
                         if call_id in seen_calls:
                             raise ModelProtocolError("Duplicate tool call ID")
                         seen_calls.add(call_id)
-                        if usage["tool_calls"] >= self.settings.max_tool_calls or time.monotonic() >= deadline:
+                        tool_name = name if name in TOOL_TYPES else None
+                        tool_index = tools.executor.calls + 1
+                        event("tool_started", tool=tool_name, tool_index=tool_index)
+                        result = tools.execute(name, arguments)
+                        if result.get("error") == "budget_exhausted":
                             raise ModelProtocolError("Tool budget exhausted")
-                        usage["tool_calls"] += 1
-                        event("tool_started", tool=name, call_id=call_id)
-                        result = tools.execute(name, arguments, timeout=max(0.1, deadline - time.monotonic()))
-                        event("tool_completed", tool=name, call_id=call_id, error=result.get("error"), evidence_ids=[item["id"] for item in result.get("evidence", [])] if isinstance(result.get("evidence"), list) else [])
+                        event("tool_completed", tool=tool_name, tool_index=tool_index, error=result.get("error"), evidence_ids=[item["id"] for item in result.get("evidence", [])] if isinstance(result.get("evidence"), list) else [])
                         inputs.append({"type": "function_call_output", "call_id": call_id,
                                        "output": json.dumps(result, ensure_ascii=False, separators=(",", ":"))})
                     continue
@@ -276,6 +278,7 @@ class QueryWorkflow:
                 text, citations = "The evidence changed while the answer was being prepared. Please ask again.", []
                 break
             citations.append({"number": index, **hit.model_dump(), "supporting_quote": claim.supporting_quote})
+        usage["tool_calls"] = tools.executor.calls
         usage["embedding_tokens"] = tools.embedding_tokens
         event("completed", status=answer.status, latency_ms=round((time.monotonic() - started) * 1000, 2))
         with self.database.session() as connection:

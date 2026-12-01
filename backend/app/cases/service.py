@@ -182,7 +182,7 @@ class CaseService:
                 "observed_at": request.observed_at, "recorded_at": utc_now()})
         return self.view(self.store.mutate(case_id, token, request.expected_revision, "tracking_status_reported", change), token)
 
-    def refresh_tracking(self, case_id: str, token: str, request: RefreshTracking) -> dict:
+    def refresh_tracking(self, case_id: str, token: str, request: RefreshTracking, *, timeout: float = 15) -> dict:
         case = self.store.get(case_id, token)
         if case["revision"] != request.expected_revision:
             raise CaseConflict("This case changed. Refresh it before saving again.")
@@ -194,7 +194,8 @@ class CaseService:
                 raise ValueError("An official application reference is required")
             self._check_reference(case, reference)
             try:
-                observed = ProviderStatus.model_validate(self.approved_tracking.track(service_id=case["service_id"], reference=reference, timeout=15))
+                observed = ProviderStatus.model_validate(self.approved_tracking.track(
+                    service_id=case["service_id"], reference=reference, timeout=min(timeout, 15)))
             except TrackingUnavailable:
                 raise
             except Exception:

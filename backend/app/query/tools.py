@@ -2,9 +2,10 @@ from __future__ import annotations
 
 from typing import Any
 
-from pydantic import Field, ValidationError
+from pydantic import Field
 
 from app.core.text import tokenize
+from app.core.tool_executor import Tool, ToolExecutor, ToolRejected
 from app.query.models import StrictModel
 from app.retrieval.evidence import EvidenceCorpus, EvidenceHit, EvidenceRetriever
 
@@ -37,52 +38,60 @@ def tool_schemas() -> list[dict[str, Any]]:
 
 
 class QueryTools:
-    def __init__(self, corpus: EvidenceCorpus, retriever: EvidenceRetriever, service_id: str | None = None):
+    def __init__(self, corpus: EvidenceCorpus, retriever: EvidenceRetriever, service_id: str | None = None,
+                 *, deadline: float = float("inf"), max_calls: int = 6):
         self.corpus, self.retriever = corpus, retriever
         self.service_id = service_id
         self.seen: dict[str, EvidenceHit] = {}
         self.embedding_tokens = 0
+        self.executor = ToolExecutor({
+            "search_services": Tool(ServiceSearch, self.search_services),
+            "search_evidence": Tool(EvidenceSearch, self.search_evidence),
+            "read_evidence": Tool(EvidenceRead, self.read_evidence),
+        }, deadline=deadline, max_calls=max_calls)
 
     @staticmethod
     def model_passage(hit: EvidenceHit) -> dict[str, Any]:
         return {"id": hit.id, "source_id": hit.source_id, "section": hit.section,
                 "text": hit.text, "verification_scope": hit.verification_scope}
 
-    def execute(self, name: str, arguments: str, *, timeout: float) -> dict[str, Any]:
-        if name not in TOOL_TYPES:
-            return {"error": "tool_not_allowed", "message": "Only registered read-only tools may run."}
+    def execute(self, name: str, arguments: str, *, timeout: float | None = None) -> dict[str, Any]:
         try:
-            args = TOOL_TYPES[name].model_validate_json(arguments)
-        except (ValidationError, ValueError):
-            return {"error": "invalid_arguments", "message": "Tool arguments must match the declared schema."}
-        if name == "search_services":
-            terms = set(tokenize(args.query))
-            scored = []
-            for service in self.corpus.services.values():
-                if self.service_id and service.id != self.service_id:
-                    continue
-                haystack = set(tokenize(" ".join([service.title, service.state, *service.aliases])))
-                score = len(terms & haystack)
-                if score:
-                    scored.append((score, service))
-            return {"services": [service.model_dump() for _, service in sorted(scored, key=lambda item: (-item[0], item[1].id))]}
-        if name == "search_evidence":
-            if args.service_id not in self.corpus.services:
-                return {"error": "unsupported_service", "message": "Choose a service from search_services."}
-            if self.service_id and args.service_id != self.service_id:
-                return {"error": "unsupported_service", "message": "Search only within the selected service."}
-            batch = self.retriever.search(args.query, service_id=args.service_id, limit=args.limit, timeout=timeout)
-            hits = [hit for hit in batch.hits if args.service_id in hit.service_ids]
-            self.embedding_tokens += batch.embedding_tokens
-            evidence = []
-            for hit in hits:
-                previous = self.seen.get(hit.id)
-                if previous and previous.content_sha256 == hit.content_sha256 and previous.text_sha256 == hit.text_sha256:
-                    evidence.append({"id": hit.id, "already_returned": True})
-                else:
-                    evidence.append(self.model_passage(hit))
-                self.seen[hit.id] = hit
-            return {"evidence": evidence, "service_id": args.service_id}
+            return self.executor.execute(name, arguments, timeout=timeout)
+        except ToolRejected as exc:
+            return {"error": exc.code, "message": str(exc)}
+
+    def search_services(self, args: ServiceSearch, _timeout: float) -> dict:
+        terms = set(tokenize(args.query))
+        scored = []
+        for service in self.corpus.services.values():
+            if self.service_id and service.id != self.service_id:
+                continue
+            haystack = set(tokenize(" ".join([service.title, service.state, *service.aliases])))
+            score = len(terms & haystack)
+            if score:
+                scored.append((score, service))
+        return {"services": [service.model_dump() for _, service in sorted(scored, key=lambda item: (-item[0], item[1].id))]}
+
+    def search_evidence(self, args: EvidenceSearch, timeout: float) -> dict:
+        if args.service_id not in self.corpus.services:
+            return {"error": "unsupported_service", "message": "Choose a service from search_services."}
+        if self.service_id and args.service_id != self.service_id:
+            return {"error": "unsupported_service", "message": "Search only within the selected service."}
+        batch = self.retriever.search(args.query, service_id=args.service_id, limit=args.limit, timeout=timeout)
+        hits = [hit for hit in batch.hits if args.service_id in hit.service_ids]
+        self.embedding_tokens += batch.embedding_tokens
+        evidence = []
+        for hit in hits:
+            previous = self.seen.get(hit.id)
+            if previous and previous.content_sha256 == hit.content_sha256 and previous.text_sha256 == hit.text_sha256:
+                evidence.append({"id": hit.id, "already_returned": True})
+            else:
+                evidence.append(self.model_passage(hit))
+            self.seen[hit.id] = hit
+        return {"evidence": evidence, "service_id": args.service_id}
+
+    def read_evidence(self, args: EvidenceRead, _timeout: float) -> dict:
         current = self.corpus.snapshot()
         previous = self.seen.get(args.evidence_id)
         hit = current.get(args.evidence_id) if previous else None

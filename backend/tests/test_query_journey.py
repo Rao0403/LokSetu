@@ -397,6 +397,14 @@ class QueryWorkflowTests(QueryFixture):
         tools = QueryTools(self.corpus, self.retriever)
         self.assertEqual(tools.execute("submit_application", "{}", timeout=20)["error"], "tool_not_allowed")
         self.assertEqual(tools.execute("search_services", '{"query":"income","extra":true}', timeout=20)["error"], "invalid_arguments")
+        workflow, _ = self.workflow([
+            call("private-name@example.com", {"secret": "private-argument"}, "private-call-id"),
+            final({"status": "abstained", "service_id": None, "claims": [], "question": None}),
+        ])
+        result = workflow.run(QueryRequest(message="What is available?"))
+        self.assertNotIn("private-", json.dumps(result["audit_events"]))
+        completed = next(event for event in result["audit_events"] if event["event_type"] == "tool_completed")
+        self.assertEqual(completed["payload"]["error"], "tool_not_allowed")
 
     def test_loop_is_bounded_and_duplicate_calls_are_rejected(self):
         workflow, _ = self.workflow([call("search_services", {"query": "income"}, f"call-{index}") for index in range(8)])

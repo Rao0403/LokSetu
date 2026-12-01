@@ -119,3 +119,11 @@ class RefreshTracking(RevisionRequest):
     mode: Literal["simulated", "approved_api"]
     reference: str | None = Field(default=None, min_length=1, max_length=100, pattern=r"^[A-Za-z0-9/_ -]+$")
     confirmed: Literal[True]
+
+
+class SimulatedTrackingAction(RefreshTracking):
+    mode: Literal["simulated"]
+
+
+class ApprovedTrackingAction(RefreshTracking):
+    mode: Literal["approved_api"]

@@ -4,6 +4,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from time import monotonic
 from unittest.mock import Mock
 
 from fastapi import FastAPI
@@ -14,7 +15,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app.cases.api import create_case_router
 from app.cases.models import CreateCase, DraftUpdate, FactUpdate
 from app.cases.service import CaseService
-from app.cases.store import CaseStore
+from app.cases.store import CaseNotFound, CaseStore
+from app.cases.tools import case_tools
+from app.core.tool_executor import ToolRejected
 from app.db.sqlite import LokSetuStore
 from app.evidence.models import now_utc
 from app.evidence.publication import DEFAULT_PUBLICATION, load_publication, seed_publication
@@ -280,6 +283,40 @@ class CaseTests(unittest.TestCase):
         self.fact("academic_year", "2026-27")
         self.assertFalse(self.case["preparation"]["review_valid"])
         self.assertEqual(self.client.get(self.base + "/packet", headers=self.headers).status_code, 409)
+
+    def test_case_tool_progress_is_authorized_and_contains_only_planning_fields(self):
+        self.fact("academic_year", "2026-27")
+        self.case = self.service.save_draft(self.case["id"], self.token, DraftUpdate(
+            expected_revision=self.case["revision"], fields={"applicant_name": "Private Test Name"}))
+        case_id = self.case["id"]
+        deadline = monotonic() + 20
+        tools = case_tools(self.service, case_id, self.token, deadline=deadline, max_calls=4)
+        progress = tools.execute("inspect_case_progress", {})
+        self.assertEqual(progress["revision"], self.case["revision"])
+        self.assertEqual(progress["service_id"], "mh-mahadbt-scholarship")
+        self.assertNotIn("Private Test Name", repr(progress))
+        self.assertNotIn("2026-27", repr(progress))
+        self.assertNotIn(self.token, repr(progress))
+        for name in ("save_preparation", "read_preparation_packet", "refresh_approved_tracking"):
+            with self.subTest(name=name), self.assertRaises(ToolRejected) as rejected:
+                tools.execute(name, {"confirmed": True})
+            self.assertEqual(rejected.exception.code, "tool_not_allowed")
+        self.assertEqual(self.service.get(case_id, self.token)["revision"], self.case["revision"])
+        untrusted = case_tools(self.service, case_id, "wrong token", deadline=deadline, max_calls=1)
+        with self.assertRaises(CaseNotFound):
+            untrusted.execute("inspect_case_progress", {})
+        self.assertNotIn("wrong token", repr(untrusted.events))
+
+        citizen = case_tools(self.service, case_id, self.token, deadline=deadline, max_calls=2, citizen_action="advance_tracking_simulation")
+        with self.assertRaises(ToolRejected) as different_action:
+            citizen.execute("refresh_approved_tracking", {})
+        self.assertEqual(different_action.exception.code, "tool_not_allowed")
+        with self.assertRaises(ToolRejected) as wrong_mode:
+            citizen.execute("advance_tracking_simulation", {"expected_revision": self.case["revision"],
+                                                              "confirmed": True, "mode": "approved_api",
+                                                              "reference": "Private-Reference"})
+        self.assertEqual(wrong_mode.exception.code, "invalid_arguments")
+        self.assertNotIn("Private-Reference", repr(citizen.events))
 
     def test_draft_does_not_accept_unknown_fields_or_stale_evidence_review(self):
         bad = self.client.put(self.base + "/draft", headers=self.headers, json={"expected_revision": 1, "fields": {"aadhaar": "not accepted"}})
