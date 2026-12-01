@@ -3,10 +3,11 @@ from __future__ import annotations
 from fastapi import APIRouter, Header, HTTPException
 from fastapi.routing import APIRoute
 
-from app.cases.models import FACT_FIELDS, CreateCase, DocumentUpdate, DraftUpdate, FactUpdate, RefreshTracking, ReportStatus, ReviewDraft, RevisionRequest
+from app.cases.models import FACT_FIELDS, CreateCase, DocumentUpdate, DraftUpdate, FactDecision, FactProposalRequest, FactUpdate, RefreshTracking, ReportStatus, ReviewDraft, RevisionRequest
 from app.cases.tracking import TrackingUnavailable
 from app.cases.service import CaseService
 from app.cases.store import CaseConflict, CaseNotFound
+from app.llm.gateway import ProviderUnavailable
 
 
 class CaseRoute(APIRoute):
@@ -21,7 +22,7 @@ class CaseRoute(APIRoute):
                 raise HTTPException(404, str(exc)) from None
             except CaseConflict as exc:
                 raise HTTPException(409, str(exc)) from None
-            except TrackingUnavailable as exc:
+            except (TrackingUnavailable, ProviderUnavailable) as exc:
                 raise HTTPException(503, str(exc)) from None
             except ValueError as exc:
                 raise HTTPException(422, str(exc)) from None
@@ -46,6 +47,14 @@ def create_case_router(service: CaseService) -> APIRouter:
     @router.put("/{case_id}/facts")
     def facts(case_id: str, request: FactUpdate, x_case_token: str = Header(default="", max_length=100)):
         return service.update_fact(case_id, x_case_token, request)
+
+    @router.post("/{case_id}/fact-assistance/propose")
+    def propose(case_id: str, request: FactProposalRequest, x_case_token: str = Header(default="", max_length=100)):
+        return service.propose_fact(case_id, x_case_token, request)
+
+    @router.post("/{case_id}/fact-assistance/decide")
+    def decide(case_id: str, request: FactDecision, x_case_token: str = Header(default="", max_length=100)):
+        return service.decide_fact(case_id, x_case_token, request)
 
     @router.post("/{case_id}/eligibility")
     def eligibility(case_id: str, request: RevisionRequest, x_case_token: str = Header(default="", max_length=100)):

@@ -54,8 +54,17 @@ try {
     await mutate("Save fact");
   }
 
+  const guided = page.getByRole("region", { name: "Guided fact collection" });
+  await guided.getByLabel("Which state do you live in?").fill("I live in Karnataka");
+  await mutate("Suggest value");
+  await guided.getByText(/Karnataka.*Awaiting your confirmation/).waitFor();
+  await guided.getByRole("button", { name: "Correct suggestion" }).click();
+  await guided.getByLabel("Corrected value").fill("Maharashtra");
+  await mutate("Confirm corrected value");
+  await guided.getByLabel(/What category should we record/).waitFor();
+
   for (const [field, value] of Object.entries({
-    resident_state: "Maharashtra", category: "SC", studying_above_class_10: "true",
+    category: "SC", studying_above_class_10: "true",
     parent_guardian_annual_income: "200000", academic_year: "2026-27",
   })) await confirmFact(field, value);
 

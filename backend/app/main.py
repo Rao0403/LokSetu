@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from typing import Any
+import os
 from pathlib import Path
 from contextlib import asynccontextmanager
 
@@ -23,6 +24,7 @@ from app.orchestrator.runtime import get_runtime_mode
 from app.schemas.api import ChatRequest, SubmitApplicationRequest
 from app.query.api import QueryRuntime, create_query_router
 from app.cases.api import create_case_router
+from app.cases.fact_assistance import openai_fact_extractor
 from app.cases.service import CaseService
 from app.cases.store import CaseStore
 
@@ -42,7 +44,8 @@ workflow = LokSetuWorkflow(
     runtime_mode=runtime_mode,
 )
 query_runtime = QueryRuntime(store, evidence_store)
-case_service = CaseService(CaseStore(store), query_runtime.corpus)
+case_service = CaseService(CaseStore(store), query_runtime.corpus,
+                           fact_extractor=openai_fact_extractor(query_runtime.settings) if os.getenv("OPENAI_API_KEY") else None)
 
 
 @asynccontextmanager

@@ -2,24 +2,30 @@ from __future__ import annotations
 
 from uuid import uuid4
 
+from pydantic import ValidationError
+
+from app.cases.fact_assistance import FactExtractor, local_fact, next_fact_question
 from app.cases.impact import assess_impact, capture_policy
-from app.cases.models import CreateCase, DocumentUpdate, DraftUpdate, FactUpdate, RefreshTracking, ReportStatus
+from app.cases.models import CreateCase, DocumentUpdate, DraftUpdate, FactDecision, FactProposalRequest, FactUpdate, RefreshTracking, ReportStatus
 from app.cases.policy import assess_eligibility, load_policy
 from app.cases.preparation import preparation_view, validate_changes
 from app.cases.readiness import DOCUMENTS, assess_readiness
 from app.cases.store import CaseConflict, CaseStore
 from app.cases.tracking import ProviderStatus, SimulatedCaseTracking, TrackingUnavailable, UnavailableGovernmentTracking, append_observation, status_actions, tracking_view
 from app.db.sqlite import utc_now
+from app.llm.gateway import ProviderUnavailable
 from app.query.workflow import redact
 from app.retrieval.evidence import EvidenceCorpus
 
 
 class CaseService:
-    def __init__(self, store: CaseStore, corpus: EvidenceCorpus, policy_loader=load_policy, approved_tracking=None):
+    def __init__(self, store: CaseStore, corpus: EvidenceCorpus, policy_loader=load_policy, approved_tracking=None,
+                 *, fact_extractor: FactExtractor | None = None):
         self.store, self.corpus = store, corpus
         self.policy_loader = policy_loader
         self.approved_tracking = approved_tracking or UnavailableGovernmentTracking()
         self.simulated_tracking = SimulatedCaseTracking()
+        self.fact_extractor = fact_extractor
 
     def create(self, request: CreateCase) -> dict:
         if request.service_id not in self.corpus.services:
@@ -62,7 +68,11 @@ class CaseService:
             actions.append("Complete the missing preparation-sheet fields: " + ", ".join(preparation["missing_fields"]))
         elif not preparation["review_valid"]:
             actions.append("Review the current preparation sheet and unresolved official requirements.")
-        return {**case, "evidence": evidence, "service_title": service.title, "eligibility": eligibility, "readiness": readiness, "preparation": preparation,
+        public_case = {**case}
+        pending = public_case.pop("pending_fact", None)
+        return {**public_case, "evidence": evidence, "service_title": service.title, "eligibility": eligibility, "readiness": readiness, "preparation": preparation,
+                "fact_assistance": {"question": None if pending else next_fact_question(case, policy), "proposal": pending,
+                                    "model_available": self.fact_extractor is not None},
                 "policy_impact": impact, "tracking_view": tracking_view(case, self.approved_tracking),
                 "events": self.store.events(case["id"], token) if token else [],
                 "limitations": service.limitations, "handoff_urls": service.handoff_urls,
@@ -196,16 +206,89 @@ class CaseService:
         if existing and reference not in existing:
             raise ValueError("This case already tracks a different official reference. Create another case for a different application.")
 
+    @staticmethod
+    def _apply_fact(case, request: FactUpdate, *, collection: str | None = None) -> None:
+        pending = case.get("pending_fact")
+        if pending and pending["field"] == request.field:
+            case.pop("pending_fact")
+        if request.value is None:
+            case["facts"].pop(request.field, None)
+        else:
+            fact = {"value": request.value, "confirmed": request.confirmed, "origin": "user_statement", "updated_at": utc_now()}
+            if collection:
+                fact["collection"] = collection
+            case["facts"][request.field] = fact
+        if case["draft"]:
+            case["draft"]["reviewed_revision"] = None
+
     def update_fact(self, case_id: str, token: str, request: FactUpdate) -> dict:
         def change(case):
-            if request.value is None:
-                case["facts"].pop(request.field, None)
-            else:
-                case["facts"][request.field] = {"value": request.value, "confirmed": request.confirmed,
-                                                "origin": "user_statement", "updated_at": utc_now()}
-            if case["draft"]:
-                case["draft"]["reviewed_revision"] = None
+            self._apply_fact(case, request)
         return self.view(self.store.mutate(case_id, token, request.expected_revision, "fact_updated", change, {"field": request.field}), token)
+
+    def propose_fact(self, case_id: str, token: str, request: FactProposalRequest) -> dict:
+        case = self.store.get(case_id, token)
+        if case["revision"] != request.expected_revision:
+            raise CaseConflict("This case changed. Refresh it before answering again.")
+        if case.get("pending_fact"):
+            raise CaseConflict("Confirm, correct or dismiss the saved suggestion first.")
+        question = next_fact_question(case, self.policy_loader())
+        if question is None or question["field"] != request.field:
+            raise CaseConflict("The next question changed. Refresh the case before answering.")
+        reply = request.reply.strip()
+        if not reply:
+            raise ValueError("Enter a reply to the question.")
+        value = local_fact(request.field, reply)
+        source = "local"
+        if value is None and request.use_model:
+            if reply != redact(reply):
+                raise ValueError("Remove contact details and identification numbers before using model assistance.")
+            if self.fact_extractor is None:
+                raise ProviderUnavailable("Model assistance is unavailable. Enter a short reply or save the fact manually.")
+            value = self.fact_extractor(request.field, reply)
+            source = "model"
+        if value is not None:
+            try:
+                value = FactUpdate(expected_revision=request.expected_revision, field=request.field, value=value, confirmed=False).value
+            except ValidationError:
+                value = None
+        if value is None or (isinstance(value, str) and value != redact(value)):
+            return {"case": self.get(case_id, token), "message": "I couldn’t identify a value for this question. Try a shorter reply or enter it under Your facts."}
+
+        proposal = {"id": uuid4().hex, "field": request.field, "label": question["label"], "type": question["type"],
+                    "value": value, "source": source, "created_at": utc_now()}
+
+        def change(stored):
+            stored["pending_fact"] = proposal
+
+        stored = self.store.mutate(case_id, token, request.expected_revision, "fact_proposed", change,
+                                   {"field": request.field, "source": source})
+        return {"case": self.view(stored, token), "message": None}
+
+    def decide_fact(self, case_id: str, token: str, request: FactDecision) -> dict:
+        case = self.store.get(case_id, token)
+        pending = case.get("pending_fact")
+        if case["revision"] != request.expected_revision or not pending or pending["id"] != request.proposal_id:
+            raise CaseConflict("This suggestion is no longer current. Refresh the case before trying again.")
+
+        def change(stored):
+            if request.decision == "dismiss":
+                stored.pop("pending_fact")
+                return
+            value = request.value if request.decision == "correct" else pending["value"]
+            if isinstance(value, str) and value != redact(value):
+                raise ValueError("Enter the requested fact without contact details or identification numbers.")
+            try:
+                update = FactUpdate(expected_revision=request.expected_revision, field=pending["field"], value=value, confirmed=True)
+            except ValidationError:
+                raise ValueError("Enter a valid value for the suggested fact.") from None
+            collection = "conversation_corrected" if request.decision == "correct" else "conversation_confirmed"
+            self._apply_fact(stored, update, collection=collection)
+
+        kind = {"confirm": "fact_confirmed", "correct": "fact_corrected", "dismiss": "fact_proposal_dismissed"}[request.decision]
+        stored = self.store.mutate(case_id, token, request.expected_revision, kind, change,
+                                   {"field": pending["field"], "source": pending["source"]})
+        return self.view(stored, token)
 
     def record_query(self, case_id: str, token: str, message: str, result: dict) -> dict:
         def change(case):

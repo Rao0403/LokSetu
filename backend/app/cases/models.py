@@ -36,9 +36,12 @@ class RevisionRequest(StrictModel):
     expected_revision: int = Field(ge=1)
 
 
+FactValue = StrictStr | StrictInt | StrictFloat | StrictBool
+
+
 class FactUpdate(RevisionRequest):
     field: str = Field(max_length=100)
-    value: StrictStr | StrictInt | StrictFloat | StrictBool | None
+    value: FactValue | None
     confirmed: bool
 
     @model_validator(mode="after")
@@ -64,6 +67,24 @@ class FactUpdate(RevisionRequest):
                 match = re.fullmatch(r"(20\d{2})-(\d{2})", self.value)
                 if not match or (int(match[1]) + 1) % 100 != int(match[2]):
                     raise ValueError("Use consecutive academic years such as 2026-27")
+        return self
+
+
+class FactProposalRequest(RevisionRequest):
+    field: str = Field(max_length=100)
+    reply: str = Field(min_length=1, max_length=400)
+    use_model: StrictBool = False
+
+
+class FactDecision(RevisionRequest):
+    proposal_id: str = Field(pattern=r"^[a-f0-9]{32}$")
+    decision: Literal["confirm", "correct", "dismiss"]
+    value: FactValue | None = None
+
+    @model_validator(mode="after")
+    def matching_decision(self):
+        if (self.decision == "correct") != (self.value is not None):
+            raise ValueError("Provide a corrected value only when correcting the proposal")
         return self
 
 

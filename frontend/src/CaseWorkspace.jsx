@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { caseMeta, caseRequest, createCase } from "./api.js";
 import { readCaseAccess, saveCaseAccess } from "./caseAccess.js";
 import "./case.css";
+import FactAssistance from "./FactAssistance.jsx";
 import PreparationPanel from "./PreparationPanel.jsx";
 import TrackingPanel from "./TrackingPanel.jsx";
 
@@ -67,8 +68,9 @@ export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuer
         <div className="case-actions"><button disabled={busy} onClick={() => perform(reload)}>Refresh case</button><button disabled={busy} onClick={onQuery}>Ask about this service</button></div>
         <h4>Next actions</h4><ol>{active.next_actions.map((item) => <li key={item}>{item}</li>)}</ol>
       </section>
+      {active.fact_assistance && <FactAssistance key={active.id} active={active} access={access} busy={busy} perform={perform} onUpdate={onUpdate} />}
       <section className="case-card"><h3>Your facts</h3><p>These are your statements, not government-verified records. Unknown or unconfirmed facts remain unresolved.</p>
-        <dl className="case-facts">{Object.entries(active.facts).map(([key, fact]) => <div key={key}><dt>{meta?.fact_fields[key]?.label || key}</dt><dd>{String(fact.value)} <small>{fact.confirmed ? "Confirmed by you" : "Unconfirmed"}</small><button disabled={busy} onClick={() => { setField(key); setValue(String(fact.value)); setConfirmed(fact.confirmed); }}>Edit</button></dd></div>)}</dl>
+        <dl className="case-facts">{Object.entries(active.facts).map(([key, fact]) => <div key={key}><dt>{meta?.fact_fields[key]?.label || key}</dt><dd>{String(fact.value)} <small>{fact.confirmed ? "Confirmed by you" : "Unconfirmed"}{fact.collection && " · Guided reply"}</small><button disabled={busy} onClick={() => { setField(key); setValue(String(fact.value)); setConfirmed(fact.confirmed); }}>Edit</button></dd></div>)}</dl>
         {meta && <form className="case-form" onSubmit={saveFact}>
           <label>Fact<select aria-label="Fact" value={field} onChange={(event) => { setField(event.target.value); setValue(""); setConfirmed(false); }}>{Object.entries(meta.fact_fields).map(([key, spec]) => <option key={key} value={key}>{spec.label}</option>)}</select></label>
           <label>Value{meta.fact_fields[field].type === "boolean" ? <select aria-label="Value" value={value} onChange={(event) => setValue(event.target.value)}><option value="">Unknown / remove</option><option value="true">Yes</option><option value="false">No</option></select> : <input aria-label="Value" type={meta.fact_fields[field].type === "number" ? "number" : "text"} min="0" step="any" maxLength={100} value={value} onChange={(event) => setValue(event.target.value)} placeholder="Leave empty to remove" />}</label>

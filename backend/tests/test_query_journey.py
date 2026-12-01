@@ -19,6 +19,7 @@ from qdrant_client import QdrantClient
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from app.cases.fact_assistance import propose_with_model
 from app.db.sqlite import LokSetuStore
 from app.evidence.models import now_utc
 from app.evidence.publication import DEFAULT_PUBLICATION, load_publication, seed_publication
@@ -444,6 +445,35 @@ class OpenAIContractTests(unittest.TestCase):
         self.assertEqual(captured["reasoning"]["effort"], "low")
         self.assertIn("reasoning.encrypted_content", captured["include"])
         self.assertEqual(reply.input_tokens, 12)
+
+    def test_fact_extraction_is_one_bounded_tool_free_call_with_an_exact_excerpt(self):
+        requests = []
+        response = SimpleNamespace(status="completed", output=[], output_text=json.dumps({"value": 200000, "quote": "two lakh"}), usage=None)
+
+        class FakeSDK:
+            def with_options(self, **kwargs):
+                self.options = kwargs
+                return self
+
+            def create(self, **kwargs):
+                requests.append(kwargs)
+                return response
+
+        sdk = FakeSDK()
+        sdk.responses = sdk
+        gateway = OpenAIGateway(QuerySettings(), client=sdk)
+        reply = "Our annual income is two lakh rupees."
+        self.assertEqual(propose_with_model(gateway, "parent_guardian_annual_income", reply), 200000)
+        self.assertEqual(len(requests), 1)
+        arguments = requests[0]
+        self.assertFalse(arguments["store"])
+        self.assertNotIn("tools", arguments)
+        self.assertNotIn("tool_choice", arguments)
+        self.assertEqual(arguments["max_output_tokens"], 400)
+        self.assertEqual(sdk.options, {"timeout": 15, "max_retries": 0})
+        self.assertEqual(set(json.loads(arguments["input"][0]["content"])), {"field", "question", "expected_type", "reply"})
+        response.output_text = json.dumps({"value": 250000, "quote": "two and a half lakh"})
+        self.assertIsNone(propose_with_model(gateway, "parent_guardian_annual_income", reply))
 
     def test_embedding_adapter_orders_vectors_and_checks_dimensions(self):
         captured = {}

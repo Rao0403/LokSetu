@@ -93,11 +93,11 @@ class OpenAIGateway:
 
         try:
             response = self.client.with_options(timeout=max(0.1, min(timeout, 25)), max_retries=0).responses.create(
-                model=self.settings.model, instructions=instructions, input=inputs, tools=tools,
-                tool_choice="required" if require_tool else "auto", parallel_tool_calls=False,
-                text={"format": {"type": "json_schema", "name": "query_answer", "schema": schema, "strict": True}},
+                model=self.settings.model, instructions=instructions, input=inputs,
+                **({"tools": tools, "tool_choice": "required" if require_tool else "auto", "parallel_tool_calls": False,
+                    "include": ["reasoning.encrypted_content"]} if tools else {}),
+                text={"format": {"type": "json_schema", "name": "query_answer" if tools else "fact_value", "schema": schema, "strict": True}},
                 max_output_tokens=max_output_tokens, store=False,
-                include=["reasoning.encrypted_content"],
                 **({"reasoning": {"effort": self.settings.reasoning_effort}} if self.settings.reasoning_effort else {}),
             )
         except APIError as exc:

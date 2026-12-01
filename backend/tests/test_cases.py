@@ -4,6 +4,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import Mock
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -11,7 +12,7 @@ from fastapi.testclient import TestClient
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app.cases.api import create_case_router
-from app.cases.models import CreateCase, FactUpdate
+from app.cases.models import CreateCase, DraftUpdate, FactUpdate
 from app.cases.service import CaseService
 from app.cases.store import CaseStore
 from app.db.sqlite import LokSetuStore
@@ -51,6 +52,96 @@ class CaseTests(unittest.TestCase):
         self.case = self.service.update_fact(self.case["id"], self.token, FactUpdate(
             expected_revision=self.case["revision"], field=field, value=value, confirmed=confirmed))
         return self.case
+
+    def propose(self, field, reply, **options):
+        return self.client.post(self.base + "/fact-assistance/propose", headers=self.headers,
+                                json={"expected_revision": self.case["revision"], "field": field, "reply": reply, **options})
+
+    def decide(self, proposal_id, decision, **options):
+        return self.client.post(self.base + "/fact-assistance/decide", headers=self.headers,
+                                json={"expected_revision": self.case["revision"], "proposal_id": proposal_id, "decision": decision, **options})
+
+    def test_guided_suggestion_survives_reload_and_needs_explicit_confirmation(self):
+        response = self.propose("resident_state", "I live in Karnataka")
+        self.assertEqual(response.status_code, 200)
+        self.case = response.json()["case"]
+        saved = self.client.get(self.base, headers=self.headers).json()
+        proposal = saved["fact_assistance"]["proposal"]
+        self.assertEqual(proposal["value"], "Karnataka")
+        self.assertEqual(proposal["source"], "local")
+        self.assertNotIn("resident_state", saved["facts"])
+        self.assertEqual(saved["eligibility"]["status"], "needs_information")
+        self.assertNotIn("I live in Karnataka", response.text)
+
+        unauthorized = self.client.post(self.base + "/fact-assistance/decide", json={
+            "expected_revision": saved["revision"], "proposal_id": proposal["id"], "decision": "confirm"})
+        self.assertEqual(unauthorized.status_code, 404)
+        corrected = self.decide(proposal["id"], "correct", value="Maharashtra")
+        self.assertEqual(corrected.status_code, 200)
+        case = corrected.json()
+        self.assertEqual(case["facts"]["resident_state"]["value"], "Maharashtra")
+        self.assertTrue(case["facts"]["resident_state"]["confirmed"])
+        self.assertEqual(case["facts"]["resident_state"]["collection"], "conversation_corrected")
+        self.assertEqual(case["fact_assistance"]["question"]["field"], "category")
+        self.assertEqual(self.decide(proposal["id"], "confirm").status_code, 409)
+
+    def test_dismissal_and_manual_overwrite_do_not_leave_a_confirmable_suggestion(self):
+        self.case = self.propose("resident_state", "Karnataka").json()["case"]
+        proposal = self.case["fact_assistance"]["proposal"]
+        dismissed = self.decide(proposal["id"], "dismiss")
+        self.assertEqual(dismissed.status_code, 200)
+        self.case = dismissed.json()
+        self.assertIsNone(self.case["fact_assistance"]["proposal"])
+        self.assertEqual(self.case["fact_assistance"]["question"]["field"], "resident_state")
+        self.case = self.propose("resident_state", "Karnataka").json()["case"]
+        obsolete = self.case["fact_assistance"]["proposal"]["id"]
+        self.fact("resident_state", "Maharashtra")
+        self.assertIsNone(self.case["fact_assistance"]["proposal"])
+        self.assertEqual(self.decide(obsolete, "confirm").status_code, 409)
+
+    def test_confirmation_invalidates_review_while_suggestion_preserves_it(self):
+        self.fact("resident_state", "Maharashtra")
+        self.fact("category", "SC")
+        self.fact("studying_above_class_10", True)
+        fields = {name: "Fictional fixture" for name in ("applicant_name", "correspondence_address", "purpose", "course_name", "institution_name")}
+        self.case = self.service.save_draft(self.case["id"], self.token, DraftUpdate(expected_revision=self.case["revision"], fields=fields))
+        self.case = self.service.review_draft(self.case["id"], self.token, self.case["revision"])
+        self.case = self.propose("parent_guardian_annual_income", "My parent's annual income is ₹2,00,000.").json()["case"]
+        self.assertTrue(self.case["preparation"]["review_valid"])
+        self.assertEqual(self.case["eligibility"]["status"], "needs_information")
+        proposed = self.case["fact_assistance"]["proposal"]
+        self.assertEqual(proposed["value"], 200000)
+        self.case = self.decide(proposed["id"], "confirm").json()
+        self.assertFalse(self.case["preparation"]["review_valid"])
+        self.assertEqual(self.case["eligibility"]["status"], "published_conditions_met")
+
+    def test_model_fallback_is_opt_in_and_ignores_stale_or_sensitive_requests(self):
+        model = Mock(return_value="Maharashtra")
+        self.service.fact_extractor = model
+        reply = "My permanent home is in Maharashtra."
+        simple = self.propose("resident_state", reply)
+        self.assertEqual(simple.status_code, 200)
+        self.assertIsNone(simple.json()["case"]["fact_assistance"]["proposal"])
+        self.assertEqual(self.propose("category", reply, use_model=True).status_code, 409)
+        self.assertEqual(self.propose("resident_state", reply + " test@example.com", use_model=True).status_code, 422)
+        model.assert_not_called()
+        result = self.propose("resident_state", reply, use_model=True)
+        self.assertEqual(result.status_code, 200)
+        model.assert_called_once_with("resident_state", reply)
+        self.assertEqual(result.json()["case"]["fact_assistance"]["proposal"]["source"], "model")
+        self.assertNotIn("resident_state", result.json()["case"]["facts"])
+
+    def test_model_result_cannot_overwrite_a_case_changed_during_extraction(self):
+        def changed(field, reply):
+            self.fact("resident_state", "Karnataka")
+            return "Maharashtra"
+
+        self.service.fact_extractor = changed
+        result = self.propose("resident_state", "My permanent home is in Maharashtra.", use_model=True)
+        self.assertEqual(result.status_code, 409)
+        saved = self.client.get(self.base, headers=self.headers).json()
+        self.assertEqual(saved["facts"]["resident_state"]["value"], "Karnataka")
+        self.assertIsNone(saved["fact_assistance"]["proposal"])
 
     def test_case_access_resume_and_revision_conflict(self):
         self.assertEqual(self.client.get(self.base).status_code, 404)
