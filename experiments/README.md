@@ -30,6 +30,8 @@ The [Stage 2 evaluation notes](../docs/stage-2-evaluation.md) describe the pinne
 
 The [Stage 2 pilot report](results/stage2-pilot-1/report.md) records the approved 20-question comparison, case-level grades, prompt outputs, vector-store measurements, and usage ledger.
 
+The [reserved prompt validation](results/stage2-prompt-validation-1/report.md) records the eight live checks for the chosen prompt and the remaining answer-quality gaps.
+
 ## Result rules
 
 Published results belong under `experiments/results/` and must include the run metadata and failure analysis described in [`docs/research-plan.md`](../docs/research-plan.md). Do not overwrite an earlier run or tune the locked test set.

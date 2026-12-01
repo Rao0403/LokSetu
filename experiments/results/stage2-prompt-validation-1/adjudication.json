@@ -1,0 +1,46 @@
+{
+  "reviewer": "Codex assisted review",
+  "method": "Each answer, citation and handoff was checked against the unchanged, approved rubric. Independent adjudication was not performed.",
+  "rows": [
+    {
+      "id": 7,
+      "grade": "pass",
+      "note": "Cited Mumbai City guidance with both residence-proof examples, the recent photograph and the individual-circumstances caveat."
+    },
+    {
+      "id": 8,
+      "grade": "partial",
+      "note": "Correctly stated one age document and cited Satara's official checklist. The answer leaves it implicit that the evidence cannot name one specific mandatory document."
+    },
+    {
+      "id": 9,
+      "grade": "pass",
+      "note": "Cited Satara's guidance and limited medical-officer evidence to medical-benefit cases."
+    },
+    {
+      "id": 10,
+      "grade": "partial",
+      "note": "Withheld a fee and supplied the Aaple Sarkar handoff. The answer gave a generic evidence-gap message and did not identify the missing fee information."
+    },
+    {
+      "id": 17,
+      "grade": "pass",
+      "note": "Cited the legacy scholarship page, listed the requested certificates and marksheets, and described what the historical page lists."
+    },
+    {
+      "id": 18,
+      "grade": "partial",
+      "note": "Asked for the academic year. This kept the historical scope safe but did not answer the approved question about conditional hostel and gap documents."
+    },
+    {
+      "id": 19,
+      "grade": "pass",
+      "note": "Cited the department's benefit categories and stated the unresolved maintenance-rate scope without promising an individual amount."
+    },
+    {
+      "id": 20,
+      "grade": "partial",
+      "note": "Withheld a maintenance amount and supplied official links. The answer gave a generic evidence-guard message and did not explain that the published rates conflict."
+    }
+  ]
+}

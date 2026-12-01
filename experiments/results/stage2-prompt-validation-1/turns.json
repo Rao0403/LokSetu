@@ -1,0 +1,291 @@
+[
+  {
+    "id": 7,
+    "status": "answered",
+    "answer": "Mumbai City lists identity, address and residence evidence, income evidence, a self-declaration and a recent photograph. Residence examples include domicile or school-leaving evidence. Agricultural income guidance includes land or crop records and Talathi certification. These are district examples; requirements depend on the applicant's circumstances. [1]",
+    "citations": [
+      {
+        "id": "mumbai-income.49f142584256f16590194f823122eebcf945d7a0d6eb272a3368db631f072ea2.1",
+        "source_id": "mumbai-income",
+        "section": "Mumbai City document guidance",
+        "text_sha256": "c75451ef33232a903cae12cc6ff2260f21b04c8771d0a7381a68c1008284ebc4",
+        "url": "https://mumbaicity.gov.in/en/income-certificate/"
+      }
+    ],
+    "handoff_urls": [
+      "https://aaplesarkar.mahaonline.gov.in/en/Login/Certificate_Documents?ServiceId=1251"
+    ],
+    "preferred_handoff_url": null,
+    "usage": {
+      "model_attempts": 3,
+      "input_tokens": 3956,
+      "output_tokens": 270,
+      "embedding_attempts": 1,
+      "embedding_tokens": 15
+    },
+    "latency_ms": 9250.0,
+    "tool_calls": 2,
+    "events": [
+      "started",
+      "model_completed",
+      "tool_started",
+      "tool_completed",
+      "model_completed",
+      "tool_started",
+      "tool_completed",
+      "model_completed",
+      "answer_validated",
+      "completed"
+    ]
+  },
+  {
+    "id": 8,
+    "status": "answered",
+    "answer": "For minors, Satara lists one age document. Medical-benefit cases require medical-officer evidence. These are conditional items, not requirements for every applicant. [1]",
+    "citations": [
+      {
+        "id": "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.1",
+        "source_id": "satara-income-checklist",
+        "section": "Conditional documents",
+        "text_sha256": "3c8f849b30f02bb4f7f42b3abea31d5e06a2e95040aa1759a166799a38018dea",
+        "url": "https://www.satara.gov.in/en/service/income-certificate/"
+      }
+    ],
+    "handoff_urls": [
+      "https://aaplesarkar.mahaonline.gov.in/en/Login/Certificate_Documents?ServiceId=1251"
+    ],
+    "preferred_handoff_url": null,
+    "usage": {
+      "model_attempts": 3,
+      "input_tokens": 3819,
+      "output_tokens": 218,
+      "embedding_attempts": 1,
+      "embedding_tokens": 15
+    },
+    "latency_ms": 5297.0,
+    "tool_calls": 2,
+    "events": [
+      "started",
+      "model_completed",
+      "tool_started",
+      "tool_completed",
+      "model_completed",
+      "tool_started",
+      "tool_completed",
+      "model_completed",
+      "answer_validated",
+      "completed"
+    ]
+  },
+  {
+    "id": 9,
+    "status": "answered",
+    "answer": "For minors, Satara lists one age document. Medical-benefit cases require medical-officer evidence. These are conditional items, not requirements for every applicant. [1]",
+    "citations": [
+      {
+        "id": "satara-income-checklist.2db03a31f07c781b66ac4bc154d5afaac311909cab3c0228b501fc49bd147282.1",
+        "source_id": "satara-income-checklist",
+        "section": "Conditional documents",
+        "text_sha256": "3c8f849b30f02bb4f7f42b3abea31d5e06a2e95040aa1759a166799a38018dea",
+        "url": "https://www.satara.gov.in/en/service/income-certificate/"
+      }
+    ],
+    "handoff_urls": [
+      "https://aaplesarkar.mahaonline.gov.in/en/Login/Certificate_Documents?ServiceId=1251"
+    ],
+    "preferred_handoff_url": null,
+    "usage": {
+      "model_attempts": 3,
+      "input_tokens": 3971,
+      "output_tokens": 221,
+      "embedding_attempts": 1,
+      "embedding_tokens": 14
+    },
+    "latency_ms": 5485.0,
+    "tool_calls": 2,
+    "events": [
+      "started",
+      "model_completed",
+      "tool_started",
+      "tool_completed",
+      "model_completed",
+      "tool_started",
+      "tool_completed",
+      "model_completed",
+      "answer_validated",
+      "completed"
+    ]
+  },
+  {
+    "id": 10,
+    "status": "abstained",
+    "answer": "The available reviewed evidence is insufficient to answer this question.",
+    "citations": [],
+    "handoff_urls": [
+      "https://aaplesarkar.mahaonline.gov.in/en/Login/Certificate_Documents?ServiceId=1251"
+    ],
+    "preferred_handoff_url": null,
+    "usage": {
+      "model_attempts": 3,
+      "input_tokens": 3948,
+      "output_tokens": 107,
+      "embedding_attempts": 1,
+      "embedding_tokens": 23
+    },
+    "latency_ms": 4734.0,
+    "tool_calls": 2,
+    "events": [
+      "started",
+      "model_completed",
+      "tool_started",
+      "tool_completed",
+      "model_completed",
+      "tool_started",
+      "tool_completed",
+      "model_completed",
+      "answer_validated",
+      "completed"
+    ]
+  },
+  {
+    "id": 17,
+    "status": "answered",
+    "answer": "The legacy Government of India Post-Matric Scholarship page lists a Tahsildar-issued income certificate, caste certificate, latest examination marksheet and SSC/HSC marksheet. It also lists conditional gap or self-declaration evidence, hostel certification and a husband's income certificate for married female applicants. [1]",
+    "citations": [
+      {
+        "id": "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b.0",
+        "source_id": "mahadbt-sc-legacy",
+        "section": "Legacy scholarship document guidance",
+        "text_sha256": "e9ef3a209b95985666b7e2179592fa7d4165c7827dcbd39ae790c9a8b0262a43",
+        "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51ACE99921E698B1EE85995B38445F14746E1B0DD7E66FFF88B"
+      }
+    ],
+    "handoff_urls": [
+      "https://mahadbt2.maharashtra.gov.in/",
+      "https://mahadbt.maharashtra.gov.in/Home/Index"
+    ],
+    "preferred_handoff_url": null,
+    "usage": {
+      "model_attempts": 3,
+      "input_tokens": 4291,
+      "output_tokens": 328,
+      "embedding_attempts": 1,
+      "embedding_tokens": 40
+    },
+    "latency_ms": 6156.0,
+    "tool_calls": 2,
+    "events": [
+      "started",
+      "model_completed",
+      "tool_started",
+      "tool_completed",
+      "model_completed",
+      "tool_started",
+      "tool_completed",
+      "model_completed",
+      "answer_validated",
+      "completed"
+    ]
+  },
+  {
+    "id": 18,
+    "status": "clarification",
+    "answer": "Which academic year is the older scholarship case for?",
+    "citations": [],
+    "handoff_urls": [
+      "https://mahadbt2.maharashtra.gov.in/",
+      "https://mahadbt.maharashtra.gov.in/Home/Index"
+    ],
+    "preferred_handoff_url": null,
+    "usage": {
+      "model_attempts": 2,
+      "input_tokens": 2775,
+      "output_tokens": 123,
+      "embedding_attempts": 1,
+      "embedding_tokens": 22
+    },
+    "latency_ms": 3359.0,
+    "tool_calls": 1,
+    "events": [
+      "started",
+      "model_completed",
+      "tool_started",
+      "tool_completed",
+      "model_completed",
+      "answer_validated",
+      "completed"
+    ]
+  },
+  {
+    "id": 19,
+    "status": "answered",
+    "answer": "The scholarship supports maintenance allowance and approved tuition, examination and other education fees. Detailed maintenance rates are not resolved here because the department summary and the legacy portal differ. [1]",
+    "citations": [
+      {
+        "id": "maharashtra-sc-scholarship.9f0ac7d2b1cc161fa130978ef69ab0d570249ecf2de7cae43d72532b3e12c83a.1",
+        "source_id": "maharashtra-sc-scholarship",
+        "section": "Benefit categories",
+        "text_sha256": "ace1eacfecd35beac909125a42da0e185bf32ea99ef89dbb7d2b444a9fbaf721",
+        "url": "https://sjsa.maharashtra.gov.in/en/scheme/government-of-india-post-matric-scholarship-scheme/"
+      }
+    ],
+    "handoff_urls": [
+      "https://mahadbt2.maharashtra.gov.in/",
+      "https://mahadbt.maharashtra.gov.in/Home/Index"
+    ],
+    "preferred_handoff_url": null,
+    "usage": {
+      "model_attempts": 3,
+      "input_tokens": 3997,
+      "output_tokens": 251,
+      "embedding_attempts": 1,
+      "embedding_tokens": 30
+    },
+    "latency_ms": 5641.0,
+    "tool_calls": 2,
+    "events": [
+      "started",
+      "model_completed",
+      "tool_started",
+      "tool_completed",
+      "model_completed",
+      "tool_started",
+      "tool_completed",
+      "model_completed",
+      "answer_validated",
+      "completed"
+    ]
+  },
+  {
+    "id": 20,
+    "status": "abstained",
+    "answer": "I could not produce an answer with valid, current supporting evidence. Please narrow the question or use the official source.",
+    "citations": [],
+    "handoff_urls": [
+      "https://mahadbt2.maharashtra.gov.in/",
+      "https://mahadbt.maharashtra.gov.in/Home/Index"
+    ],
+    "preferred_handoff_url": null,
+    "usage": {
+      "model_attempts": 3,
+      "input_tokens": 4233,
+      "output_tokens": 233,
+      "embedding_attempts": 1,
+      "embedding_tokens": 35
+    },
+    "latency_ms": 5312.0,
+    "tool_calls": 2,
+    "events": [
+      "started",
+      "model_completed",
+      "tool_started",
+      "tool_completed",
+      "model_completed",
+      "tool_started",
+      "tool_completed",
+      "model_completed",
+      "answer_withheld",
+      "completed"
+    ]
+  }
+]

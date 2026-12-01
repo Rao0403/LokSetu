@@ -1,0 +1,98 @@
+[
+  {
+    "id": 7,
+    "usage": {
+      "model_attempts": 3,
+      "input_tokens": 3956,
+      "output_tokens": 270,
+      "embedding_attempts": 1,
+      "embedding_tokens": 15
+    },
+    "uncertain_call": false,
+    "guarded_cost_usd": 0.0006297999999999999
+  },
+  {
+    "id": 8,
+    "usage": {
+      "model_attempts": 3,
+      "input_tokens": 3819,
+      "output_tokens": 218,
+      "embedding_attempts": 1,
+      "embedding_tokens": 15
+    },
+    "uncertain_call": false,
+    "guarded_cost_usd": 0.0005866749999999999
+  },
+  {
+    "id": 9,
+    "usage": {
+      "model_attempts": 3,
+      "input_tokens": 3971,
+      "output_tokens": 221,
+      "embedding_attempts": 1,
+      "embedding_tokens": 14
+    },
+    "uncertain_call": false,
+    "guarded_cost_usd": 0.000607155
+  },
+  {
+    "id": 10,
+    "usage": {
+      "model_attempts": 3,
+      "input_tokens": 3948,
+      "output_tokens": 107,
+      "embedding_attempts": 1,
+      "embedding_tokens": 23
+    },
+    "uncertain_call": false,
+    "guarded_cost_usd": 0.00054746
+  },
+  {
+    "id": 17,
+    "usage": {
+      "model_attempts": 3,
+      "input_tokens": 4291,
+      "output_tokens": 328,
+      "embedding_attempts": 1,
+      "embedding_tokens": 40
+    },
+    "uncertain_call": false,
+    "guarded_cost_usd": 0.000701175
+  },
+  {
+    "id": 18,
+    "usage": {
+      "model_attempts": 2,
+      "input_tokens": 2775,
+      "output_tokens": 123,
+      "embedding_attempts": 1,
+      "embedding_tokens": 22
+    },
+    "uncertain_call": false,
+    "guarded_cost_usd": 0.000408815
+  },
+  {
+    "id": 19,
+    "usage": {
+      "model_attempts": 3,
+      "input_tokens": 3997,
+      "output_tokens": 251,
+      "embedding_attempts": 1,
+      "embedding_tokens": 30
+    },
+    "uncertain_call": false,
+    "guarded_cost_usd": 0.000625725
+  },
+  {
+    "id": 20,
+    "usage": {
+      "model_attempts": 3,
+      "input_tokens": 4233,
+      "output_tokens": 233,
+      "embedding_attempts": 1,
+      "embedding_tokens": 35
+    },
+    "uncertain_call": false,
+    "guarded_cost_usd": 0.000646325
+  }
+]

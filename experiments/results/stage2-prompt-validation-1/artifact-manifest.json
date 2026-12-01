@@ -1,0 +1,12 @@
+{
+  "artifact_version": "1.0",
+  "sha256": {
+    "run.json": "cab0c496b62ca8c7be70c6d2ad5fcb27f89f116e4d0336739f05b9e7d455501c",
+    "turns.json": "d1fc70009509aa11aeb708042d6bc91d71008fe56d1c0bb02aced25b8e774fbe",
+    "paid-ledger.json": "77e1c18901f292510253cff6b7d27ed2eefc4755f9af8891b1a1f0324420065e",
+    "adjudication.json": "2427d9f5f1011977f9c76e97fd9f906d951319a4c16f76e42d880e48b2c303ed",
+    "report.md": "dcfe7e9ea914bbeb8207d8882688de414928037f88220af54e7ef2aaa961db51"
+  },
+  "source_pilot_config_sha256": "6f54d0eda39d918faf89756f0275e7a3d2add4eb12b3b3910e2ee29d171d22fb",
+  "source_pilot_vectors_sha256": "9a9be911b242be4477574a74dec77700943adecf24ab1c5fd5776081bcdff649"
+}
