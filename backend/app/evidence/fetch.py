@@ -23,6 +23,18 @@ class FetchBlocked(ValueError):
     pass
 
 
+class FetchUnavailable(FetchBlocked):
+    def __init__(self, message: str, *, retry_after: float = 0):
+        super().__init__(message)
+        self.retry_after = retry_after
+
+
+def current_fetch_policy(source: SourceSpec, today: date) -> bool:
+    checked = source.policy_checked_on
+    return bool(source.access_mode == AccessMode.FETCH and source.reuse_allowed and checked
+                and 0 <= (today - checked).days <= 180)
+
+
 @dataclass(frozen=True)
 class FetchResult:
     url: str
@@ -84,10 +96,8 @@ class OfficialFetcher:
                     with self.client.stream("GET", target, headers=request_headers, extensions={"sni_hostname": host}, follow_redirects=False) as response:
                         status = response.status_code
                         if status in (429, 500, 502, 503, 504):
-                            if attempt == 2:
-                                raise FetchBlocked(f"Source unavailable (HTTP {status})")
                             retry_after = response.headers.get("Retry-After", "")
-                            if retry_after.isdigit():
+                            if retry_after.isascii() and retry_after.isdecimal():
                                 delay = float(retry_after)
                             elif retry_after:
                                 try:
@@ -97,7 +107,9 @@ class OfficialFetcher:
                             else:
                                 delay = 2 ** attempt
                             if delay > 30:
-                                raise FetchBlocked("Server Retry-After exceeds interactive retry budget")
+                                raise FetchUnavailable("Server Retry-After exceeds immediate retry budget", retry_after=delay)
+                            if attempt == 2:
+                                raise FetchUnavailable(f"Source unavailable (HTTP {status})", retry_after=delay)
                             response.close()
                             self.sleep(max(delay, 1))
                             continue
@@ -121,7 +133,7 @@ class OfficialFetcher:
                         )
                 except httpx.TransportError as exc:
                     if attempt == 2:
-                        raise FetchBlocked("Source transport failed after three attempts") from exc
+                        raise FetchUnavailable("Source transport failed after three attempts") from exc
                     self.sleep(2 ** attempt)
             else:
                 raise FetchBlocked("Source retry budget exhausted")
@@ -130,7 +142,7 @@ class OfficialFetcher:
     def fetch(self, source: SourceSpec, *, etag: str | None = None, last_modified: str | None = None) -> FetchResult:
         if source.access_mode != AccessMode.FETCH or not source.reuse_allowed:
             raise FetchBlocked(f"Source requires {source.access_mode.value}")
-        if source.policy_checked_on is None or (date.today() - source.policy_checked_on).days > 180:
+        if not current_fetch_policy(source, date.today()):
             raise FetchBlocked("Source policy review is missing or older than 180 days")
         policies: dict[str, RobotFileParser | None] = {}
 

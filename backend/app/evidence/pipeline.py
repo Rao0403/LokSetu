@@ -3,14 +3,15 @@ from __future__ import annotations
 import difflib
 import hashlib
 import logging
+from datetime import datetime, timedelta
 from typing import Any
 from uuid import uuid4
 
-from app.evidence.fetch import FetchBlocked, OfficialFetcher
-from app.evidence.models import EvidenceChunk, NoteSection, SourceDocument, SourceRegistry, SourceSpec, document_matches_source, now_utc
+from app.evidence.fetch import FetchBlocked, FetchUnavailable, OfficialFetcher, current_fetch_policy
+from app.evidence.models import AccessMode, EvidenceChunk, NoteSection, SourceDocument, SourceRegistry, SourceSpec, document_matches_source, now_utc
 from app.evidence.parsers import ExtractedSection, ManualReviewRequired, PARSER_VERSION, ParsedDocument, parse_document
 from app.evidence.storage import SnapshotStore
-from app.evidence.store import EvidenceStore
+from app.evidence.store import EvidenceStore, RefreshLease, RefreshLeaseLost
 
 
 logger = logging.getLogger(__name__)
@@ -45,8 +46,12 @@ class EvidencePipeline:
     def __init__(self, store: EvidenceStore, snapshots: SnapshotStore, fetcher: OfficialFetcher):
         self.store, self.snapshots, self.fetcher = store, snapshots, fetcher
 
-    def refresh(self, source: SourceSpec) -> dict[str, Any]:
+    def refresh(self, source: SourceSpec, *, lease: RefreshLease | None = None) -> dict[str, Any]:
         state = self.store.state(source.id)
+        retry_not_before = state.get("retry_not_before")
+        if retry_not_before and datetime.fromisoformat(retry_not_before) > self.store.clock():
+            return {"source_id": source.id, "status": "unavailable",
+                    "retry_not_before": retry_not_before, "error": "Source retry is deferred"}
         previous = self.store.document(state["latest_document_id"]) if state.get("latest_document_id") else None
         same_resource = previous is not None and document_matches_source(previous, source) and previous.capture_method == "http"
         conditional_baseline = same_resource and previous.final_url == source.url and bool(previous.etag or previous.last_modified)
@@ -58,11 +63,11 @@ class EvidencePipeline:
             if result.status_code == 304:
                 if not conditional_baseline or result.url != source.url:
                     raise FetchBlocked("Received 304 without a matching conditional HTTP source snapshot")
-                self.store.record_check(source.id, last_success_at=now_utc().isoformat(), last_status="unchanged", error=None)
+                self.store.record_check(source.id, lease=lease, last_success_at=now_utc().isoformat(), last_status="unchanged", error=None)
                 return {"source_id": source.id, "status": "unchanged", "document_id": previous.id}
             digest = hashlib.sha256(result.content).hexdigest()
             if same_resource and digest == previous.content_sha256:
-                self.store.record_check(source.id, last_success_at=now_utc().isoformat(), last_status="unchanged", error=None)
+                self.store.record_check(source.id, lease=lease, last_success_at=now_utc().isoformat(), last_status="unchanged", error=None)
                 return {"source_id": source.id, "status": "unchanged", "document_id": previous.id}
             raw_uri = self.snapshots.put(result.content, result.media_type)
             parsed = parse_document(result.content, result.media_type)
@@ -76,15 +81,33 @@ class EvidencePipeline:
                 for chunk in chunks:
                     chunk.document_id = document.id
                     chunk.id = f"{document.id}.{chunk.ordinal}"
-            self.store.save_document(document, chunks)
+            self.store.save_document(document, chunks, lease=lease)
             return {"source_id": source.id, "status": "pending_review", "document_id": document.id, "chunks": len(chunks)}
         except (FetchBlocked, ManualReviewRequired) as exc:
-            status = "manual_review" if isinstance(exc, ManualReviewRequired) else "blocked"
-            self.store.record_check(source.id, last_status=status, error=str(exc), last_fetch_status=status, last_fetch_error=str(exc))
-            return {"source_id": source.id, "status": status, "error": str(exc)}
+            status = "manual_review" if isinstance(exc, ManualReviewRequired) else "unavailable" if isinstance(exc, FetchUnavailable) else "blocked"
+            result = {"source_id": source.id, "status": status, "error": str(exc)}
+            retry_not_before = None
+            if isinstance(exc, FetchUnavailable):
+                checked_at = self.store.clock()
+                try:
+                    deadline = checked_at + timedelta(seconds=exc.retry_after)
+                except OverflowError:
+                    deadline = datetime.max.replace(tzinfo=checked_at.tzinfo)
+                retry_not_before = deadline.isoformat()
+                result.update(retryable=deadline < checked_at + timedelta(hours=source.refresh_hours),
+                              retry_not_before=retry_not_before)
+            self.store.record_check(source.id, lease=lease, last_status=status, error=str(exc), last_fetch_status=status,
+                                    last_fetch_error=str(exc), retry_not_before=retry_not_before)
+            if isinstance(exc, ManualReviewRequired):
+                task = self.store.queue_review_task(source.id, "source_recheck", lease=lease)
+                result["task_id"] = task.id
+            return result
+        except RefreshLeaseLost:
+            raise
         except Exception:
             logger.exception("Evidence refresh failed for registered source %s", source.id)
-            self.store.record_check(source.id, last_status="failed", error="Source refresh failed; inspect server logs", last_fetch_status="failed")
+            self.store.record_check(source.id, lease=lease, last_status="failed",
+                                    error="Source refresh failed; inspect server logs", last_fetch_status="failed")
             return {"source_id": source.id, "status": "failed", "error": "Source refresh failed"}
 
     def import_note(self, source: SourceSpec, sections: list[dict[str, Any]], *, verified_at, scope: str, language: str = "en") -> SourceDocument:
@@ -119,22 +142,34 @@ class EvidencePipeline:
         self.store.save_document(document, chunks)
         return document
 
-    def run_job(self, job_id: str, registry: SourceRegistry) -> None:
-        job = self.store.job(job_id)
-        job.status = "running"
-        self.store.save_job(job)
+    def _job_source(self, source_id, source, lease):
+        if source is None:
+            return {"source_id": source_id, "status": "blocked", "error": "Source is no longer registered"}
+        if current_fetch_policy(source, self.store.clock().date()):
+            return self.refresh(source, lease=lease)
+        if source.access_mode == AccessMode.MANUAL and source.factual_notes_allowed:
+            task = self.store.queue_review_task(source.id, "source_recheck", lease=lease)
+            return {"source_id": source.id, "status": "manual_review", "task_id": task.id}
+        if source.access_mode in {AccessMode.FETCH, AccessMode.PERMISSION}:
+            task = self.store.queue_review_task(source.id, "access_review", lease=lease)
+            return {"source_id": source.id, "status": "blocked", "task_id": task.id, "error": "An approved fetch policy is required"}
+        return {"source_id": source.id, "status": "blocked", "error": "Use the official handoff for this source"}
+
+    def run_job(self, job_id: str, registry: SourceRegistry) -> bool:
+        lease = self.store.claim_job(job_id)
+        if not lease:
+            return False
         try:
             sources = {source.id: source for source in registry.sources}
-            for source_id in job.source_ids:
-                job.results.append(self.refresh(sources[source_id]))
-                self.store.save_job(job)
-            job.status = "failed" if any(result["status"] == "failed" for result in job.results) else "completed"
-        except Exception:
-            job.status = "failed"
-            job.results.append({"status": "failed", "error": "Refresh job failed"})
-        finally:
-            job.finished_at = now_utc()
-            self.store.save_job(job)
+            for source_id in self.store.job(job_id).source_ids:
+                if self.store.start_attempt(lease, source_id):
+                    result = self._job_source(source_id, sources.get(source_id), lease)
+                    self.store.finish_attempt(lease, source_id, result)
+            self.store.finish_job(lease)
+            return True
+        except RefreshLeaseLost:
+            logger.info("Worker yielded expired evidence job %s", job_id)
+            return False
 
     def diff(self, document_id: str) -> dict[str, Any]:
         document = self.store.document(document_id)

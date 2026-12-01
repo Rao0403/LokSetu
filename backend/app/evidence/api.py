@@ -6,7 +6,9 @@ from datetime import datetime, timedelta
 from typing import Annotated
 from uuid import uuid4
 
-from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Query
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
+
+from app.core.accounts import Account, Accounts, COOKIE
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.evidence.fetch import OfficialFetcher
@@ -15,6 +17,7 @@ from app.evidence.pipeline import EvidencePipeline
 from app.evidence.registry import load_registry
 from app.evidence.storage import configured_snapshots
 from app.evidence.store import EvidenceStore
+from app.evidence.worker import schedule_due
 
 
 def require_admin(authorization: Annotated[str | None, Header()] = None) -> None:
@@ -39,9 +42,17 @@ class ReviewRequest(BaseModel):
     notes: str = Field(min_length=10, max_length=4000)
 
 
-def create_evidence_router(store: EvidenceStore, *, registry: SourceRegistry | None = None) -> APIRouter:
+def create_evidence_router(store: EvidenceStore, *, registry: SourceRegistry | None = None,
+                           accounts: Accounts | None = None) -> APIRouter:
     router = APIRouter()
-    admin = APIRouter(prefix="/admin/evidence", dependencies=[Depends(require_admin)])
+
+    def admin_actor(request: Request, authorization: Annotated[str | None, Header()] = None) -> Account | None:
+        if accounts and request.cookies.get(COOKIE):
+            return accounts.require(request, "admin")
+        require_admin(authorization)
+        return None
+
+    admin = APIRouter(prefix="/admin/evidence", dependencies=[Depends(admin_actor)])
 
     def current_registry() -> SourceRegistry:
         return registry or load_registry()
@@ -95,8 +106,11 @@ def create_evidence_router(store: EvidenceStore, *, registry: SourceRegistry | N
             fetcher.close()
 
     @admin.post("/documents/{document_id}/reviews", status_code=201)
-    def review(document_id: str, request: ReviewRequest):
-        item = EvidenceReview(id=uuid4().hex, document_id=document_id, reviewed_at=now_utc(), **request.model_dump())
+    def review(document_id: str, request: ReviewRequest, actor: Account | None = Depends(admin_actor)):
+        decision = request.model_dump()
+        if actor:
+            decision["reviewer"] = actor.username
+        item = EvidenceReview(id=uuid4().hex, document_id=document_id, reviewed_at=now_utc(), **decision)
         try:
             store.review(item)
         except KeyError:
@@ -105,15 +119,8 @@ def create_evidence_router(store: EvidenceStore, *, registry: SourceRegistry | N
             raise HTTPException(status_code=409, detail=str(exc)) from None
         return item.model_dump(mode="json")
 
-    def execute(job_id: str, registered: SourceRegistry) -> None:
-        fetcher = OfficialFetcher(rate_limit=store.reserve_request)
-        try:
-            pipeline(fetcher).run_job(job_id, registered)
-        finally:
-            fetcher.close()
-
     @admin.post("/refresh-jobs", status_code=202)
-    def refresh(request: RefreshRequest, tasks: BackgroundTasks):
+    def refresh(request: RefreshRequest):
         registered = current_registry()
         if set(request.source_ids) - {source.id for source in registered.sources}:
             raise HTTPException(status_code=422, detail="Refresh accepts registered source IDs only")
@@ -121,8 +128,16 @@ def create_evidence_router(store: EvidenceStore, *, registry: SourceRegistry | N
             job = store.create_job(list(dict.fromkeys(request.source_ids)))
         except ValueError as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from None
-        tasks.add_task(execute, job.id, registered)
         return job.model_dump(mode="json")
+
+    @admin.post("/schedule", status_code=202)
+    def schedule():
+        return schedule_due(store, current_registry())
+
+    @admin.get("/review-tasks")
+    def review_queue(status: str = Query(default="open", pattern=r"^(open|completed|superseded)$"),
+                     limit: int = Query(default=100, ge=1, le=200)):
+        return {"tasks": [task.model_dump(mode="json") for task in store.review_tasks(status=status, limit=limit)]}
 
     @admin.get("/refresh-jobs/{job_id}")
     def job(job_id: str):

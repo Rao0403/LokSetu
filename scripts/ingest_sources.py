@@ -126,7 +126,8 @@ def main() -> int:
         print(json.dumps({"output": str(args.out), "sha256": digest}))
     else:
         print(content)
-    if args.command == "refresh" and any(result["status"] in ("failed", "blocked", "manual_review") for result in payload["results"]):
+    if args.command == "refresh" and (payload["status"] != "completed" or any(
+            result["status"] in ("failed", "unavailable", "blocked", "manual_review") for result in payload["results"])):
         return 2
     return 0
 

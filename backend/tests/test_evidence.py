@@ -23,6 +23,7 @@ from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app.db.sqlite import LokSetuStore
+from app.core.accounts import Accounts, Credentials, create_account_router
 from app.evidence.api import create_evidence_router
 from app.evidence.fetch import FetchBlocked, OfficialFetcher
 from app.evidence.models import EvidenceReview, ReviewStatus, SourceRegistry, SourceSpec, now_utc
@@ -31,7 +32,8 @@ from app.evidence.pipeline import EvidencePipeline
 from app.evidence.publication import DEFAULT_PUBLICATION, load_publication, seed_publication
 from app.evidence.registry import DEFAULT_REGISTRY, load_registry
 from app.evidence.storage import LocalSnapshots, S3Snapshots
-from app.evidence.store import EvidenceStore
+from app.evidence.store import EvidenceStore, LEASE_DURATION, RefreshLeaseLost
+from app.evidence.worker import schedule_due, tick
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -337,6 +339,102 @@ class EvidenceWorkflowTests(EvidenceFixture):
         second = self.store.create_job([self.source.id])
         self.assertEqual(self.store.recover_job(second.id).status, "failed")
 
+    def test_scheduler_triages_policies_and_manual_tasks_do_not_refresh_evidence(self):
+        clock = now_utc()
+        self.store.clock = lambda: clock
+        manual = source(id="manual-source", access_mode="manual_review", reuse_allowed=False, refresh_hours=24)
+        expired = source(id="review-policy", policy_checked_on=(clock.date() - timedelta(days=181)).isoformat())
+        permission = source(id="permission-source", access_mode="permission_required", reuse_allowed=False)
+        handoff = source(id="handoff-source", access_mode="official_handoff", reuse_allowed=False)
+        registered = SourceRegistry(version="test", reviewed_on=clock.date(), sources=[manual, expired, permission, handoff, self.source])
+        old = (clock - timedelta(days=2)).isoformat()
+        self.store.record_check(manual.id, last_success_at=old)
+        queued = tick(self.pipeline, registered, schedule_only=True)
+        self.assertEqual(self.store.job(queued["queued_job_id"]).source_ids, [self.source.id])
+        tasks = self.store.review_tasks()
+        self.assertEqual({(task.source_id, task.kind) for task in tasks},
+                         {(manual.id, "source_recheck"), (expired.id, "access_review")})
+        self.assertEqual(self.store.state(manual.id)["last_success_at"], old)
+        self.assertEqual(self.requests, [])
+        restarted = EvidenceStore(self.store.database, clock=self.store.clock)
+        repeated = schedule_due(restarted, registered)
+        self.assertIsNone(repeated["queued_job_id"])
+        self.assertEqual(set(repeated["review_task_ids"]), set(queued["review_task_ids"]))
+
+        note = self.pipeline.import_note(manual, [{"section": "Synthetic guidance", "text": "Reviewed factual note for the fixture."}],
+                                         verified_at=clock, scope="Synthetic manually verified note")
+        self.assertEqual(len([task for task in self.store.review_tasks() if task.source_id == manual.id]), 2)
+        self.approve(note.id)
+        completed = self.store.review_tasks(status="completed")
+        self.assertEqual({task.kind for task in completed if task.source_id == manual.id}, {"source_recheck", "document_review"})
+        self.assertTrue(all(task.document_id == note.id for task in completed))
+
+    def test_durable_worker_retries_with_server_delay_and_preserves_attempts_on_restart(self):
+        clock = now_utc()
+        self.store.clock = lambda: clock
+        self.status, self.headers = 503, {"Retry-After": "120"}
+        result = tick(self.pipeline, self.registry)["processed_job"]
+        job = self.store.job(result["id"])
+        self.assertEqual(job.status, "queued")
+        self.assertEqual(job.run_after, clock + timedelta(seconds=120))
+        self.assertEqual(job.attempts[0].result["status"], "unavailable")
+        first_request_count = len(self.requests)
+        clock += timedelta(seconds=60)
+        self.assertNotIn("processed_job", tick(self.pipeline, self.registry))
+        self.assertEqual(len(self.requests), first_request_count)
+
+        clock += timedelta(seconds=61)
+        self.status, self.headers = 200, {"content-type": "text/html"}
+        restarted = EvidenceStore(self.store.database, clock=self.store.clock)
+        pipeline = EvidencePipeline(restarted, self.pipeline.snapshots, self.fetcher)
+        result = tick(pipeline, self.registry)["processed_job"]
+        self.assertEqual(result["id"], job.id)
+        self.assertEqual(result["status"], "completed")
+        self.assertEqual([attempt["result"]["status"] for attempt in result["attempts"]], ["unavailable", "pending_review"])
+        self.assertEqual(len(result["results"]), 1)
+        self.assertEqual(restarted.review_tasks()[0].document_id, result["results"][0]["document_id"])
+
+    def test_worker_honors_server_delay_past_the_next_regular_refresh(self):
+        clock = now_utc()
+        self.store.clock = lambda: clock
+        self.source = self.source.model_copy(update={"refresh_hours": 1})
+        self.registry = registry(self.source)
+        self.status, self.headers = 503, {"Retry-After": "7200"}
+        result = tick(self.pipeline, self.registry)["processed_job"]
+        self.assertEqual(result["status"], "failed")
+        self.assertIsNone(self.store.active_job_id())
+        request_count = len(self.requests)
+
+        clock += timedelta(hours=1, minutes=1)
+        self.assertIsNone(schedule_due(self.store, self.registry)["queued_job_id"])
+        manual_job = self.store.create_job([self.source.id])
+        self.pipeline.run_job(manual_job.id, self.registry)
+        self.assertEqual(len(self.requests), request_count)
+
+        clock += timedelta(hours=1)
+        self.status, self.headers = 200, {"content-type": "text/html"}
+        result = tick(self.pipeline, self.registry)["processed_job"]
+        self.assertEqual(result["results"][0]["status"], "pending_review")
+
+    def test_expired_worker_is_fenced_after_another_worker_claims_job(self):
+        clock = now_utc()
+        self.store.clock = lambda: clock
+        job = self.store.create_job([self.source.id])
+        first = self.store.claim_job(job.id)
+        self.assertTrue(self.store.start_attempt(first, self.source.id))
+        restarted = EvidenceStore(self.store.database, clock=self.store.clock)
+        self.assertIsNone(restarted.claim_job(job.id))
+        clock += LEASE_DURATION
+        second = restarted.claim_job(job.id)
+        self.assertIsNotNone(second)
+        self.assertEqual(restarted.job(job.id).attempts[0].result["status"], "interrupted")
+        with self.assertRaises(RefreshLeaseLost):
+            self.store.record_check(self.source.id, lease=first, last_status="stale_write")
+        self.assertNotIn("last_status", self.store.state(self.source.id))
+        self.assertTrue(restarted.start_attempt(second, self.source.id))
+        restarted.finish_attempt(second, self.source.id, {"source_id": self.source.id, "status": "unchanged"})
+        self.assertEqual(restarted.finish_job(second).status, "completed")
+
     def test_registry_identity_changes_withhold_old_evidence_and_validators(self):
         first = self.pipeline.refresh(self.source)
         self.approve(first["document_id"])
@@ -531,6 +629,32 @@ class EvidenceApiTests(EvidenceFixture):
                 self.assertEqual(client.get("/evidence?service_id=unknown").status_code, 404)
                 self.assertEqual(client.post("/admin/evidence/refresh-jobs", headers=auth, json={"source_ids": ["unregistered"]}).status_code, 422)
                 self.assertEqual(client.post("/admin/evidence/refresh-jobs", headers=auth, json={"source_ids": [self.source.id], "url": "https://localhost"}).status_code, 422)
+                with patch("app.evidence.api.OfficialFetcher", side_effect=AssertionError("The API only queues work")):
+                    queued = client.post("/admin/evidence/refresh-jobs", headers=auth, json={"source_ids": [self.source.id]})
+                self.assertEqual(queued.status_code, 202)
+                self.assertEqual(self.store.job(queued.json()["id"]).status, "queued")
+                self.assertEqual(client.get("/admin/evidence/review-tasks?status=completed", headers=auth).json()["tasks"][0]["decision"], "approved")
+
+    def test_evidence_administration_uses_account_role_and_review_identity(self):
+        accounts = Accounts(self.store.database)
+        accounts.register(Credentials(username="evidence-operator", password="fictional-admin-secret"), role="admin")
+        app = FastAPI()
+        app.include_router(create_account_router(accounts))
+        app.include_router(create_evidence_router(self.store, registry=self.registry, accounts=accounts))
+        candidate = self.pipeline.refresh(self.source)
+        document = self.store.document(candidate["document_id"])
+        with TestClient(app, base_url="http://localhost") as client:
+            client.post("/auth/register", json={"username": "evidence-citizen", "password": "fictional-citizen-secret"})
+            self.assertEqual(client.get("/admin/evidence/review-tasks").status_code, 403)
+            client.post("/auth/login", json={"username": "evidence-operator", "password": "fictional-admin-secret"})
+            pending = client.get("/admin/evidence/review-tasks").json()["tasks"]
+            self.assertEqual(pending[0]["document_id"], document.id)
+            reviewed = client.post(f"/admin/evidence/documents/{document.id}/reviews", json={
+                "content_sha256": document.content_sha256, "decision": "approved", "reviewer": "other-person",
+                "review_method": "human", "notes": "Reviewed the fictional policy fixture for this test.",
+            })
+            self.assertEqual(reviewed.status_code, 201)
+            self.assertEqual(reviewed.json()["reviewer"], "evidence-operator")
 
     def test_real_application_starts_with_validated_publication_and_baseline_routes(self):
         with patch.dict(os.environ, {"LOKSETU_DB_PATH": str(self.root / "application.sqlite3"), "LOKSETU_EVIDENCE_REGISTRY": str(DEFAULT_REGISTRY)}):

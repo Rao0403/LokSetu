@@ -167,13 +167,35 @@ class EvidenceReview(EvidenceModel):
         return value
 
 
+class RefreshAttempt(EvidenceModel):
+    source_id: str
+    started_at: datetime
+    finished_at: datetime | None = None
+    result: dict[str, Any] | None = None
+    retry_at: datetime | None = None
+
+
 class RefreshJob(EvidenceModel):
     id: str
     source_ids: list[str]
     status: str = Field(pattern=r"^(queued|running|completed|failed)$")
     created_at: datetime
     finished_at: datetime | None = None
+    run_after: datetime | None = None
+    attempts: list[RefreshAttempt] = Field(default_factory=list)
     results: list[dict[str, Any]] = Field(default_factory=list)
+
+
+class EvidenceReviewTask(EvidenceModel):
+    id: str
+    source_id: str
+    kind: str = Field(pattern=r"^(source_recheck|document_review|access_review)$")
+    status: str = Field(default="open", pattern=r"^(open|completed|superseded)$")
+    document_id: str | None = None
+    checked_after: datetime | None = None
+    created_at: datetime
+    finished_at: datetime | None = None
+    decision: str | None = None
 
 
 class PublishedEvidence(EvidenceModel):
