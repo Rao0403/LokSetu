@@ -1,0 +1,83 @@
+{
+  "attempts": 128,
+  "estimated_usd": 0.010193100000000005,
+  "guard_interventions": 3,
+  "guarded_usd": 0.017149000000000022,
+  "interpretation_failures": 1,
+  "metrics": {
+    "ai_ai": {
+      "bands": {
+        "coupled": [
+          8,
+          16
+        ],
+        "mixed_language": [
+          10,
+          16
+        ],
+        "revisions": [
+          14,
+          16
+        ],
+        "routine": [
+          12,
+          16
+        ]
+      },
+      "complete": 16,
+      "correct": 44,
+      "episodes": 32,
+      "turns": 64
+    },
+    "ai_local": {
+      "bands": {
+        "coupled": [
+          14,
+          16
+        ],
+        "mixed_language": [
+          16,
+          16
+        ],
+        "revisions": [
+          14,
+          16
+        ],
+        "routine": [
+          14,
+          16
+        ]
+      },
+      "complete": 26,
+      "correct": 58,
+      "episodes": 32,
+      "turns": 64
+    },
+    "local_local": {
+      "bands": {
+        "coupled": [
+          8,
+          16
+        ],
+        "mixed_language": [
+          14,
+          16
+        ],
+        "revisions": [
+          16,
+          16
+        ],
+        "routine": [
+          12,
+          16
+        ]
+      },
+      "complete": 22,
+      "correct": 50,
+      "episodes": 32,
+      "turns": 64
+    }
+  },
+  "planning_failures": 0,
+  "unknown_usage": 1
+}

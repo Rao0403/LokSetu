@@ -1,0 +1,11 @@
+{
+  "artifact_version": "1.0",
+  "sha256": {
+    "paid-ledger.jsonl": "4050b1025399e4fdabe7204c99e4f4515d3bc31ac129136b09a9c1dee167cf85",
+    "paired-deltas.json": "633f656f43c74be77aec65a0e13b5550f006865e853e6233d3c41edd02f38a9f",
+    "report.md": "52c4936344ff9f65dddf653304de93073322c0e1174afef888e1962e53565f79",
+    "run.json": "89df4ff0702a057edfb2d182651c071a1457bd09806394bcd417ab7f1b0bd73a",
+    "summary.json": "e2c49d9abf3a3dd94dbbab9efaf6bd656b2342ff594c7ff6c3f242b7a0645261",
+    "turns.json": "18e44441ffdb39c0a39283fb211a1f42fa389ac8b83dd8ddfeceb15c41f2ea23"
+  }
+}

@@ -1,0 +1,256 @@
+{"event": "reserved", "guarded_usd": 0.00076, "key": "new-college-goal:1:1:interpret", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "new-college-goal:2:1:interpret", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "satara-proof:1:1:interpret", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "satara-proof:2:1:interpret", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "active-draft:1:1:interpret", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "active-draft:2:1:interpret", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "reported-status:1:1:interpret", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "reported-status:2:1:interpret", "status": "reserved"}
+{"estimated_usd": 5.53e-05, "event": "completed", "guarded_usd": 0.0001045, "input_tokens": 328, "key": "new-college-goal:2:1:interpret", "ms": 4402.862, "output_tokens": 45, "status": "settled"}
+{"estimated_usd": 5.42e-05, "event": "completed", "guarded_usd": 0.00010325, "input_tokens": 327, "key": "satara-proof:2:1:interpret", "ms": 4190.828, "output_tokens": 43, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "new-college-goal:2:1:plan", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "satara-proof:2:1:plan", "status": "reserved"}
+{"estimated_usd": 6.809999999999999e-05, "event": "completed", "guarded_usd": 0.00011775, "input_tokens": 331, "key": "active-draft:1:1:interpret", "ms": 4329.241, "output_tokens": 70, "status": "settled"}
+{"estimated_usd": 6.91e-05, "event": "completed", "guarded_usd": 0.00011875, "input_tokens": 331, "key": "active-draft:2:1:interpret", "ms": 4306.624, "output_tokens": 72, "status": "settled"}
+{"estimated_usd": 7.36e-05, "event": "completed", "guarded_usd": 0.00012325, "input_tokens": 331, "key": "reported-status:1:1:interpret", "ms": 4284.6, "output_tokens": 81, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "active-draft:1:1:plan", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "active-draft:2:1:plan", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "reported-status:1:1:plan", "status": "reserved"}
+{"estimated_usd": 9.230000000000001e-05, "event": "completed", "guarded_usd": 0.0001415, "input_tokens": 328, "key": "new-college-goal:1:1:interpret", "ms": 5676.449, "output_tokens": 119, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "new-college-goal:1:1:plan", "status": "reserved"}
+{"estimated_usd": 6.82e-05, "event": "completed", "guarded_usd": 0.00011725, "input_tokens": 327, "key": "satara-proof:1:1:interpret", "ms": 6539.129, "output_tokens": 71, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "satara-proof:1:1:plan", "status": "reserved"}
+{"estimated_usd": 8.01e-05, "event": "completed", "guarded_usd": 0.0001245, "input_tokens": 296, "key": "satara-proof:2:1:plan", "ms": 2376.106, "output_tokens": 101, "status": "settled"}
+{"estimated_usd": 5.7400000000000006e-05, "event": "completed", "guarded_usd": 0.0001015, "input_tokens": 294, "key": "new-college-goal:2:1:plan", "ms": 2651.54, "output_tokens": 56, "status": "settled"}
+{"estimated_usd": 3.69e-05, "event": "completed", "guarded_usd": 8.25e-05, "input_tokens": 304, "key": "active-draft:2:1:plan", "ms": 2130.068, "output_tokens": 13, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "satara-proof:2:2:interpret", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "new-college-goal:2:2:interpret", "status": "reserved"}
+{"estimated_usd": 3.5900000000000005e-05, "event": "completed", "guarded_usd": 8e-05, "input_tokens": 294, "key": "new-college-goal:1:1:plan", "ms": 2141.382, "output_tokens": 13, "status": "settled"}
+{"estimated_usd": 3.69e-05, "event": "completed", "guarded_usd": 8.25e-05, "input_tokens": 304, "key": "active-draft:1:1:plan", "ms": 2694.798, "output_tokens": 13, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "active-draft:2:2:interpret", "status": "reserved"}
+{"estimated_usd": 5.11e-05, "event": "completed", "guarded_usd": 9.625e-05, "input_tokens": 301, "key": "reported-status:1:1:plan", "ms": 2691.738, "output_tokens": 42, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "new-college-goal:1:2:interpret", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "active-draft:1:2:interpret", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "reported-status:1:2:interpret", "status": "reserved"}
+{"estimated_usd": 7.56e-05, "event": "completed", "guarded_usd": 0.00012, "input_tokens": 296, "key": "satara-proof:1:1:plan", "ms": 2446.993, "output_tokens": 92, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "satara-proof:1:2:interpret", "status": "reserved"}
+{"estimated_usd": 6.77e-05, "event": "completed", "guarded_usd": 0.00011675, "input_tokens": 327, "key": "satara-proof:2:2:interpret", "ms": 2523.821, "output_tokens": 70, "status": "settled"}
+{"estimated_usd": 7.87e-05, "event": "completed", "guarded_usd": 0.00012775, "input_tokens": 327, "key": "new-college-goal:2:2:interpret", "ms": 2617.137, "output_tokens": 92, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "satara-proof:2:2:plan", "status": "reserved"}
+{"estimated_usd": 7.659999999999999e-05, "event": "completed", "guarded_usd": 0.00012775, "input_tokens": 341, "key": "active-draft:2:2:interpret", "ms": 2773.149, "output_tokens": 85, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "new-college-goal:2:2:plan", "status": "reserved"}
+{"error": "ProviderUnavailable", "event": "completed", "guarded_usd": 0.00076, "key": "reported-status:2:1:interpret", "ms": 10531.584, "status": "usage_unknown"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "active-draft:2:2:plan", "status": "reserved"}
+{"estimated_usd": 7.309999999999999e-05, "event": "completed", "guarded_usd": 0.00012425, "input_tokens": 341, "key": "active-draft:1:2:interpret", "ms": 3397.405, "output_tokens": 78, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "reported-status:2:1:plan", "status": "reserved"}
+{"estimated_usd": 7.22e-05, "event": "completed", "guarded_usd": 0.00012125, "input_tokens": 327, "key": "new-college-goal:1:2:interpret", "ms": 3982.957, "output_tokens": 79, "status": "settled"}
+{"estimated_usd": 7.32e-05, "event": "completed", "guarded_usd": 0.00012225, "input_tokens": 327, "key": "satara-proof:1:2:interpret", "ms": 2805.552, "output_tokens": 81, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "active-draft:1:2:plan", "status": "reserved"}
+{"estimated_usd": 0.00015069999999999998, "event": "completed", "guarded_usd": 0.000202, "input_tokens": 342, "key": "reported-status:1:2:interpret", "ms": 4474.237, "output_tokens": 233, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "new-college-goal:1:2:plan", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "satara-proof:1:2:plan", "status": "reserved"}
+{"estimated_usd": 5.2600000000000005e-05, "event": "completed", "guarded_usd": 9.775e-05, "input_tokens": 301, "key": "satara-proof:2:2:plan", "ms": 2877.401, "output_tokens": 45, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "reported-status:1:2:plan", "status": "reserved"}
+{"estimated_usd": 3.71e-05, "event": "completed", "guarded_usd": 8.225e-05, "input_tokens": 301, "key": "new-college-goal:2:2:plan", "ms": 2947.299, "output_tokens": 14, "status": "settled"}
+{"estimated_usd": 4.690000000000001e-05, "event": "completed", "guarded_usd": 9.25e-05, "input_tokens": 304, "key": "active-draft:2:2:plan", "ms": 2619.219, "output_tokens": 33, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "moved-for-renewal:1:1:interpret", "status": "reserved"}
+{"estimated_usd": 5.11e-05, "event": "completed", "guarded_usd": 9.625e-05, "input_tokens": 301, "key": "reported-status:2:1:plan", "ms": 2374.429, "output_tokens": 42, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "moved-for-renewal:2:1:interpret", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "fee-cut-certificate:1:1:interpret", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "reported-status:2:2:interpret", "status": "reserved"}
+{"estimated_usd": 5.86e-05, "event": "completed", "guarded_usd": 0.00010375, "input_tokens": 301, "key": "new-college-goal:1:2:plan", "ms": 2059.822, "output_tokens": 57, "status": "settled"}
+{"estimated_usd": 5.16e-05, "event": "completed", "guarded_usd": 9.675e-05, "input_tokens": 301, "key": "satara-proof:1:2:plan", "ms": 2014.04, "output_tokens": 43, "status": "settled"}
+{"estimated_usd": 4.940000000000001e-05, "event": "completed", "guarded_usd": 9.5e-05, "input_tokens": 304, "key": "active-draft:1:2:plan", "ms": 2858.616, "output_tokens": 38, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "fee-cut-certificate:2:1:interpret", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "borrowed-district-list:1:1:interpret", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "borrowed-district-list:2:1:interpret", "status": "reserved"}
+{"estimated_usd": 6.03e-05, "event": "completed", "guarded_usd": 0.000114, "input_tokens": 358, "key": "moved-for-renewal:1:1:interpret", "ms": 1663.201, "output_tokens": 49, "status": "settled"}
+{"estimated_usd": 6.03e-05, "event": "completed", "guarded_usd": 0.000114, "input_tokens": 358, "key": "moved-for-renewal:2:1:interpret", "ms": 1545.041, "output_tokens": 49, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "moved-for-renewal:1:1:plan", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "moved-for-renewal:2:1:plan", "status": "reserved"}
+{"estimated_usd": 0.00010559999999999999, "event": "completed", "guarded_usd": 0.00015075, "input_tokens": 301, "key": "reported-status:1:2:plan", "ms": 2495.482, "output_tokens": 151, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "route-vs-checklist:1:1:interpret", "status": "reserved"}
+{"estimated_usd": 8.190000000000001e-05, "event": "completed", "guarded_usd": 0.00013275, "input_tokens": 339, "key": "fee-cut-certificate:1:1:interpret", "ms": 2274.28, "output_tokens": 96, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "fee-cut-certificate:1:1:plan", "status": "reserved"}
+{"estimated_usd": 0.0001162, "event": "completed", "guarded_usd": 0.0001675, "input_tokens": 342, "key": "reported-status:2:2:interpret", "ms": 2608.538, "output_tokens": 164, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "reported-status:2:2:plan", "status": "reserved"}
+{"estimated_usd": 0.0001129, "event": "completed", "guarded_usd": 0.00016375, "input_tokens": 339, "key": "fee-cut-certificate:2:1:interpret", "ms": 2138.909, "output_tokens": 158, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "fee-cut-certificate:2:1:plan", "status": "reserved"}
+{"estimated_usd": 8.92e-05, "event": "completed", "guarded_usd": 0.000136, "input_tokens": 312, "key": "moved-for-renewal:1:1:plan", "ms": 1866.207, "output_tokens": 116, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "moved-for-renewal:1:2:interpret", "status": "reserved"}
+{"estimated_usd": 0.0001072, "event": "completed", "guarded_usd": 0.000154, "input_tokens": 312, "key": "moved-for-renewal:2:1:plan", "ms": 2053.377, "output_tokens": 152, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "moved-for-renewal:2:2:interpret", "status": "reserved"}
+{"estimated_usd": 9.95e-05, "event": "completed", "guarded_usd": 0.00015125, "input_tokens": 345, "key": "borrowed-district-list:2:1:interpret", "ms": 2856.2, "output_tokens": 130, "status": "settled"}
+{"estimated_usd": 9.09e-05, "event": "completed", "guarded_usd": 0.00014325, "input_tokens": 349, "key": "route-vs-checklist:1:1:interpret", "ms": 2318.361, "output_tokens": 112, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "borrowed-district-list:2:1:plan", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "route-vs-checklist:1:1:plan", "status": "reserved"}
+{"estimated_usd": 6.28e-05, "event": "completed", "guarded_usd": 0.00010825, "input_tokens": 303, "key": "reported-status:2:2:plan", "ms": 1725.255, "output_tokens": 65, "status": "settled"}
+{"estimated_usd": 0.0001345, "event": "completed", "guarded_usd": 0.00018625, "input_tokens": 345, "key": "borrowed-district-list:1:1:interpret", "ms": 3775.88, "output_tokens": 200, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "route-vs-checklist:2:1:interpret", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "borrowed-district-list:1:1:plan", "status": "reserved"}
+{"estimated_usd": 0.0001347, "event": "completed", "guarded_usd": 0.0001785, "input_tokens": 292, "key": "fee-cut-certificate:1:1:plan", "ms": 2760.421, "output_tokens": 211, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "fee-cut-certificate:1:2:interpret", "status": "reserved"}
+{"estimated_usd": 5.27e-05, "event": "completed", "guarded_usd": 9.875e-05, "input_tokens": 307, "key": "route-vs-checklist:1:1:plan", "ms": 1157.511, "output_tokens": 44, "status": "settled"}
+{"estimated_usd": 6.4e-05, "event": "completed", "guarded_usd": 0.000109, "input_tokens": 300, "key": "borrowed-district-list:2:1:plan", "ms": 1532.016, "output_tokens": 68, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "route-vs-checklist:1:2:interpret", "status": "reserved"}
+{"estimated_usd": 0.0001282, "event": "completed", "guarded_usd": 0.000172, "input_tokens": 292, "key": "fee-cut-certificate:2:1:plan", "ms": 2873.404, "output_tokens": 198, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "borrowed-district-list:2:2:interpret", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "fee-cut-certificate:2:2:interpret", "status": "reserved"}
+{"estimated_usd": 0.0001571, "event": "completed", "guarded_usd": 0.00021125, "input_tokens": 361, "key": "moved-for-renewal:1:2:interpret", "ms": 3321.386, "output_tokens": 242, "status": "settled"}
+{"estimated_usd": 9.790000000000001e-05, "event": "completed", "guarded_usd": 0.00015025, "input_tokens": 349, "key": "route-vs-checklist:2:1:interpret", "ms": 2046.675, "output_tokens": 126, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "route-vs-checklist:2:1:plan", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "moved-for-renewal:1:2:plan", "status": "reserved"}
+{"estimated_usd": 0.00018209999999999998, "event": "completed", "guarded_usd": 0.00023625, "input_tokens": 361, "key": "moved-for-renewal:2:2:interpret", "ms": 3567.718, "output_tokens": 292, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "moved-for-renewal:2:2:plan", "status": "reserved"}
+{"estimated_usd": 5.8700000000000004e-05, "event": "completed", "guarded_usd": 0.00011075, "input_tokens": 347, "key": "route-vs-checklist:1:2:interpret", "ms": 1500.46, "output_tokens": 48, "status": "settled"}
+{"estimated_usd": 0.00010690000000000001, "event": "completed", "guarded_usd": 0.0001585, "input_tokens": 344, "key": "fee-cut-certificate:1:2:interpret", "ms": 2264.782, "output_tokens": 145, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "route-vs-checklist:1:2:plan", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "fee-cut-certificate:1:2:plan", "status": "reserved"}
+{"estimated_usd": 7.680000000000001e-05, "event": "completed", "guarded_usd": 0.00012825, "input_tokens": 343, "key": "borrowed-district-list:2:2:interpret", "ms": 1734.672, "output_tokens": 85, "status": "settled"}
+{"estimated_usd": 6.4e-05, "event": "completed", "guarded_usd": 0.000109, "input_tokens": 300, "key": "borrowed-district-list:1:1:plan", "ms": 3192.379, "output_tokens": 68, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "borrowed-district-list:2:2:plan", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "borrowed-district-list:1:2:interpret", "status": "reserved"}
+{"estimated_usd": 8.690000000000001e-05, "event": "completed", "guarded_usd": 0.0001385, "input_tokens": 344, "key": "fee-cut-certificate:2:2:interpret", "ms": 2193.767, "output_tokens": 105, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "fee-cut-certificate:2:2:plan", "status": "reserved"}
+{"estimated_usd": 3.69e-05, "event": "completed", "guarded_usd": 8.175e-05, "input_tokens": 299, "key": "fee-cut-certificate:1:2:plan", "ms": 1093.837, "output_tokens": 14, "status": "settled"}
+{"estimated_usd": 7.120000000000001e-05, "event": "completed", "guarded_usd": 0.000118, "input_tokens": 312, "key": "moved-for-renewal:1:2:plan", "ms": 1955.075, "output_tokens": 80, "status": "settled"}
+{"estimated_usd": 6.670000000000001e-05, "event": "completed", "guarded_usd": 0.00011275, "input_tokens": 307, "key": "route-vs-checklist:2:1:plan", "ms": 2193.097, "output_tokens": 72, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "retract-amount:1:1:interpret", "status": "reserved"}
+{"estimated_usd": 7.07e-05, "event": "completed", "guarded_usd": 0.0001175, "input_tokens": 312, "key": "moved-for-renewal:2:2:plan", "ms": 2068.832, "output_tokens": 79, "status": "settled"}
+{"estimated_usd": 6.62e-05, "event": "completed", "guarded_usd": 0.00011225, "input_tokens": 307, "key": "route-vs-checklist:1:2:plan", "ms": 1843.743, "output_tokens": 71, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "retract-amount:2:1:interpret", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "route-vs-checklist:2:2:interpret", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "correction-versus-apply:1:1:interpret", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "correction-versus-apply:2:1:interpret", "status": "reserved"}
+{"estimated_usd": 5.2900000000000005e-05, "event": "completed", "guarded_usd": 9.775e-05, "input_tokens": 299, "key": "fee-cut-certificate:2:2:plan", "ms": 1713.083, "output_tokens": 46, "status": "settled"}
+{"estimated_usd": 8.33e-05, "event": "completed", "guarded_usd": 0.00013475, "input_tokens": 343, "key": "borrowed-district-list:1:2:interpret", "ms": 2095.333, "output_tokens": 98, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "status-disagreement:1:1:interpret", "status": "reserved"}
+{"estimated_usd": 9.72e-05, "event": "completed", "guarded_usd": 0.0001425, "input_tokens": 302, "key": "borrowed-district-list:2:2:plan", "ms": 2463.434, "output_tokens": 134, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "borrowed-district-list:1:2:plan", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "status-disagreement:2:1:interpret", "status": "reserved"}
+{"estimated_usd": 9.580000000000001e-05, "event": "completed", "guarded_usd": 0.00014875, "input_tokens": 353, "key": "retract-amount:1:1:interpret", "ms": 2481.834, "output_tokens": 121, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "retract-amount:1:1:plan", "status": "reserved"}
+{"estimated_usd": 8.930000000000002e-05, "event": "completed", "guarded_usd": 0.00014225, "input_tokens": 353, "key": "retract-amount:2:1:interpret", "ms": 2369.576, "output_tokens": 108, "status": "settled"}
+{"estimated_usd": 8.120000000000001e-05, "event": "completed", "guarded_usd": 0.00013325, "input_tokens": 347, "key": "route-vs-checklist:2:2:interpret", "ms": 2361.487, "output_tokens": 93, "status": "settled"}
+{"estimated_usd": 8.89e-05, "event": "completed", "guarded_usd": 0.00014275, "input_tokens": 359, "key": "correction-versus-apply:1:1:interpret", "ms": 2350.898, "output_tokens": 106, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "retract-amount:2:1:plan", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "route-vs-checklist:2:2:plan", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "correction-versus-apply:1:1:plan", "status": "reserved"}
+{"estimated_usd": 7.209999999999999e-05, "event": "completed", "guarded_usd": 0.000124, "input_tokens": 346, "key": "status-disagreement:1:1:interpret", "ms": 2133.565, "output_tokens": 75, "status": "settled"}
+{"estimated_usd": 7.06e-05, "event": "completed", "guarded_usd": 0.0001225, "input_tokens": 346, "key": "status-disagreement:2:1:interpret", "ms": 1881.015, "output_tokens": 72, "status": "settled"}
+{"estimated_usd": 9.14e-05, "event": "completed", "guarded_usd": 0.00014525, "input_tokens": 359, "key": "correction-versus-apply:2:1:interpret", "ms": 2758.475, "output_tokens": 111, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "status-disagreement:1:1:plan", "status": "reserved"}
+{"estimated_usd": 0.00011070000000000001, "event": "completed", "guarded_usd": 0.000156, "input_tokens": 302, "key": "borrowed-district-list:1:2:plan", "ms": 2360.421, "output_tokens": 161, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "status-disagreement:2:1:plan", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "correction-versus-apply:2:1:plan", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "simulation-confusion:1:1:interpret", "status": "reserved"}
+{"estimated_usd": 8.44e-05, "event": "completed", "guarded_usd": 0.00013225, "input_tokens": 319, "key": "retract-amount:1:1:plan", "ms": 1903.092, "output_tokens": 105, "status": "settled"}
+{"estimated_usd": 5.9900000000000006e-05, "event": "completed", "guarded_usd": 0.00010775, "input_tokens": 319, "key": "retract-amount:2:1:plan", "ms": 1587.127, "output_tokens": 56, "status": "settled"}
+{"estimated_usd": 6.52e-05, "event": "completed", "guarded_usd": 0.00011125, "input_tokens": 307, "key": "route-vs-checklist:2:2:plan", "ms": 1587.13, "output_tokens": 69, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "retract-amount:1:2:interpret", "status": "reserved"}
+{"estimated_usd": 3.78e-05, "event": "completed", "guarded_usd": 8.4e-05, "input_tokens": 308, "key": "status-disagreement:1:1:plan", "ms": 1233.438, "output_tokens": 14, "status": "settled"}
+{"estimated_usd": 5.0299999999999996e-05, "event": "completed", "guarded_usd": 9.8e-05, "input_tokens": 318, "key": "correction-versus-apply:1:1:plan", "ms": 1833.951, "output_tokens": 37, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "retract-amount:2:2:interpret", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "simulation-confusion:2:1:interpret", "status": "reserved"}
+{"estimated_usd": 3.78e-05, "event": "completed", "guarded_usd": 8.4e-05, "input_tokens": 308, "key": "status-disagreement:2:1:plan", "ms": 1487.107, "output_tokens": 14, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "status-disagreement:1:2:interpret", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "correction-versus-apply:1:2:interpret", "status": "reserved"}
+{"estimated_usd": 5.43e-05, "event": "completed", "guarded_usd": 0.000102, "input_tokens": 318, "key": "correction-versus-apply:2:1:plan", "ms": 1737.254, "output_tokens": 45, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "status-disagreement:2:2:interpret", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "correction-versus-apply:2:2:interpret", "status": "reserved"}
+{"estimated_usd": 7.930000000000002e-05, "event": "completed", "guarded_usd": 0.00013, "input_tokens": 338, "key": "simulation-confusion:1:1:interpret", "ms": 2691.843, "output_tokens": 91, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "simulation-confusion:1:1:plan", "status": "reserved"}
+{"estimated_usd": 8.83e-05, "event": "completed", "guarded_usd": 0.000139, "input_tokens": 338, "key": "simulation-confusion:2:1:interpret", "ms": 2305.296, "output_tokens": 109, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "simulation-confusion:2:1:plan", "status": "reserved"}
+{"estimated_usd": 8.14e-05, "event": "completed", "guarded_usd": 0.0001345, "input_tokens": 354, "key": "status-disagreement:1:2:interpret", "ms": 2367.658, "output_tokens": 92, "status": "settled"}
+{"estimated_usd": 0.000117, "event": "completed", "guarded_usd": 0.00017175, "input_tokens": 365, "key": "retract-amount:1:2:interpret", "ms": 3314.264, "output_tokens": 161, "status": "settled"}
+{"estimated_usd": 3.740000000000001e-05, "event": "completed", "guarded_usd": 8.3e-05, "input_tokens": 304, "key": "simulation-confusion:1:1:plan", "ms": 1220.747, "output_tokens": 14, "status": "settled"}
+{"estimated_usd": 8.109999999999999e-05, "event": "completed", "guarded_usd": 0.000136, "input_tokens": 366, "key": "correction-versus-apply:1:2:interpret", "ms": 2658.154, "output_tokens": 89, "status": "settled"}
+{"estimated_usd": 0.000103, "event": "completed", "guarded_usd": 0.00015775, "input_tokens": 365, "key": "retract-amount:2:2:interpret", "ms": 3259.053, "output_tokens": 133, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "status-disagreement:1:2:plan", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "retract-amount:1:2:plan", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "simulation-confusion:1:2:interpret", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "correction-versus-apply:1:2:plan", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "retract-amount:2:2:plan", "status": "reserved"}
+{"estimated_usd": 7.99e-05, "event": "completed", "guarded_usd": 0.000133, "input_tokens": 354, "key": "status-disagreement:2:2:interpret", "ms": 3171.65, "output_tokens": 89, "status": "settled"}
+{"estimated_usd": 6.110000000000001e-05, "event": "completed", "guarded_usd": 0.000116, "input_tokens": 366, "key": "correction-versus-apply:2:2:interpret", "ms": 3054.363, "output_tokens": 49, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "status-disagreement:2:2:plan", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "correction-versus-apply:2:2:plan", "status": "reserved"}
+{"estimated_usd": 8.190000000000001e-05, "event": "completed", "guarded_usd": 0.0001275, "input_tokens": 304, "key": "simulation-confusion:2:1:plan", "ms": 1637.257, "output_tokens": 103, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "simulation-confusion:2:2:interpret", "status": "reserved"}
+{"estimated_usd": 4.990000000000001e-05, "event": "completed", "guarded_usd": 9.775e-05, "input_tokens": 319, "key": "retract-amount:1:2:plan", "ms": 1235.672, "output_tokens": 36, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "marathi-year:1:1:interpret", "status": "reserved"}
+{"estimated_usd": 5.0900000000000004e-05, "event": "completed", "guarded_usd": 9.875e-05, "input_tokens": 319, "key": "retract-amount:2:2:plan", "ms": 1169.898, "output_tokens": 38, "status": "settled"}
+{"estimated_usd": 6.68e-05, "event": "completed", "guarded_usd": 0.0001145, "input_tokens": 318, "key": "correction-versus-apply:1:2:plan", "ms": 1393.049, "output_tokens": 70, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "marathi-year:2:1:interpret", "status": "reserved"}
+{"estimated_usd": 7.43e-05, "event": "completed", "guarded_usd": 0.0001205, "input_tokens": 308, "key": "status-disagreement:1:2:plan", "ms": 1961.839, "output_tokens": 87, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "hindi-district:1:1:interpret", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "hindi-district:2:1:interpret", "status": "reserved"}
+{"estimated_usd": 5.0799999999999995e-05, "event": "completed", "guarded_usd": 9.85e-05, "input_tokens": 318, "key": "correction-versus-apply:2:2:plan", "ms": 1405.23, "output_tokens": 38, "status": "settled"}
+{"estimated_usd": 8.28e-05, "event": "completed", "guarded_usd": 0.000129, "input_tokens": 308, "key": "status-disagreement:2:2:plan", "ms": 1632.655, "output_tokens": 104, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "marathi-amount:1:1:interpret", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "marathi-amount:2:1:interpret", "status": "reserved"}
+{"estimated_usd": 0.0001236, "event": "completed", "guarded_usd": 0.0001755, "input_tokens": 346, "key": "simulation-confusion:1:2:interpret", "ms": 3185.343, "output_tokens": 178, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "simulation-confusion:1:2:plan", "status": "reserved"}
+{"estimated_usd": 0.00012159999999999999, "event": "completed", "guarded_usd": 0.0001735, "input_tokens": 346, "key": "simulation-confusion:2:2:interpret", "ms": 2752.62, "output_tokens": 174, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "simulation-confusion:2:2:plan", "status": "reserved"}
+{"estimated_usd": 5.42e-05, "event": "completed", "guarded_usd": 9.95e-05, "input_tokens": 302, "key": "simulation-confusion:1:2:plan", "ms": 1586.943, "output_tokens": 48, "status": "settled"}
+{"estimated_usd": 0.00011109999999999999, "event": "completed", "guarded_usd": 0.0001645, "input_tokens": 356, "key": "marathi-year:1:1:interpret", "ms": 3803.272, "output_tokens": 151, "status": "settled"}
+{"estimated_usd": 0.00010190000000000001, "event": "completed", "guarded_usd": 0.000155, "input_tokens": 354, "key": "marathi-amount:1:1:interpret", "ms": 2894.248, "output_tokens": 133, "status": "settled"}
+{"estimated_usd": 5.3200000000000006e-05, "event": "completed", "guarded_usd": 9.85e-05, "input_tokens": 302, "key": "simulation-confusion:2:2:plan", "ms": 1529.97, "output_tokens": 46, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "out-of-scope-switch:1:1:interpret", "status": "reserved"}
+{"estimated_usd": 9.340000000000001e-05, "event": "completed", "guarded_usd": 0.0001465, "input_tokens": 354, "key": "marathi-amount:2:1:interpret", "ms": 3134.194, "output_tokens": 116, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "marathi-year:1:1:plan", "status": "reserved"}
+{"estimated_usd": 0.0001796, "event": "completed", "guarded_usd": 0.000233, "input_tokens": 356, "key": "marathi-year:2:1:interpret", "ms": 4224.435, "output_tokens": 288, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "marathi-amount:1:1:plan", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "out-of-scope-switch:2:1:interpret", "status": "reserved"}
+{"estimated_usd": 9.2e-05, "event": "completed", "guarded_usd": 0.00014375, "input_tokens": 345, "key": "hindi-district:1:1:interpret", "ms": 4413.331, "output_tokens": 115, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "marathi-amount:2:1:plan", "status": "reserved"}
+{"estimated_usd": 0.0001395, "event": "completed", "guarded_usd": 0.00019125, "input_tokens": 345, "key": "hindi-district:2:1:interpret", "ms": 4528.979, "output_tokens": 210, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "marathi-year:2:1:plan", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "hindi-district:1:1:plan", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "hindi-district:2:1:plan", "status": "reserved"}
+{"estimated_usd": 7.57e-05, "event": "completed", "guarded_usd": 0.0001255, "input_tokens": 332, "key": "out-of-scope-switch:1:1:interpret", "ms": 1417.968, "output_tokens": 85, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "out-of-scope-switch:1:1:plan", "status": "reserved"}
+{"estimated_usd": 7.09e-05, "event": "completed", "guarded_usd": 0.00011875, "input_tokens": 319, "key": "marathi-amount:1:1:plan", "ms": 1431.089, "output_tokens": 78, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "marathi-amount:1:2:interpret", "status": "reserved"}
+{"estimated_usd": 8.22e-05, "event": "completed", "guarded_usd": 0.000132, "input_tokens": 332, "key": "out-of-scope-switch:2:1:interpret", "ms": 1652.784, "output_tokens": 98, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "out-of-scope-switch:2:1:plan", "status": "reserved"}
+{"estimated_usd": 9.340000000000001e-05, "event": "completed", "guarded_usd": 0.000139, "input_tokens": 304, "key": "marathi-year:1:1:plan", "ms": 2345.169, "output_tokens": 126, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "marathi-year:1:2:interpret", "status": "reserved"}
+{"estimated_usd": 8.09e-05, "event": "completed", "guarded_usd": 0.0001265, "input_tokens": 304, "key": "marathi-year:2:1:plan", "ms": 1864.67, "output_tokens": 101, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "marathi-year:2:2:interpret", "status": "reserved"}
+{"estimated_usd": 0.0001104, "event": "completed", "guarded_usd": 0.00015825, "input_tokens": 319, "key": "marathi-amount:2:1:plan", "ms": 2356.724, "output_tokens": 157, "status": "settled"}
+{"estimated_usd": 8.36e-05, "event": "completed", "guarded_usd": 0.00012875, "input_tokens": 301, "key": "hindi-district:2:1:plan", "ms": 1995.363, "output_tokens": 107, "status": "settled"}
+{"estimated_usd": 0.00010159999999999999, "event": "completed", "guarded_usd": 0.00014675, "input_tokens": 301, "key": "hindi-district:1:1:plan", "ms": 2267.213, "output_tokens": 143, "status": "settled"}
+{"estimated_usd": 6.77e-05, "event": "completed", "guarded_usd": 0.0001115, "input_tokens": 292, "key": "out-of-scope-switch:1:1:plan", "ms": 1950.469, "output_tokens": 77, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "marathi-amount:2:2:interpret", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "hindi-district:2:2:interpret", "status": "reserved"}
+{"estimated_usd": 3.6200000000000006e-05, "event": "completed", "guarded_usd": 8e-05, "input_tokens": 292, "key": "out-of-scope-switch:2:1:plan", "ms": 1460.753, "output_tokens": 14, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "hindi-district:1:2:interpret", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "out-of-scope-switch:1:2:interpret", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "out-of-scope-switch:2:2:interpret", "status": "reserved"}
+{"estimated_usd": 8.65e-05, "event": "completed", "guarded_usd": 0.000139, "input_tokens": 350, "key": "marathi-year:1:2:interpret", "ms": 1800.034, "output_tokens": 103, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "marathi-year:1:2:plan", "status": "reserved"}
+{"estimated_usd": 0.0001224, "event": "completed", "guarded_usd": 0.00017775, "input_tokens": 369, "key": "marathi-amount:1:2:interpret", "ms": 3237.17, "output_tokens": 171, "status": "settled"}
+{"estimated_usd": 8.4e-05, "event": "completed", "guarded_usd": 0.0001365, "input_tokens": 350, "key": "marathi-year:2:2:interpret", "ms": 2409.634, "output_tokens": 98, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "marathi-amount:1:2:plan", "status": "reserved"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "marathi-year:2:2:plan", "status": "reserved"}
+{"estimated_usd": 8.51e-05, "event": "completed", "guarded_usd": 0.00013625, "input_tokens": 341, "key": "hindi-district:2:2:interpret", "ms": 2127.136, "output_tokens": 102, "status": "settled"}
+{"estimated_usd": 0.0001084, "event": "completed", "guarded_usd": 0.00016375, "input_tokens": 369, "key": "marathi-amount:2:2:interpret", "ms": 2360.248, "output_tokens": 143, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "hindi-district:2:2:plan", "status": "reserved"}
+{"estimated_usd": 6.57e-05, "event": "completed", "guarded_usd": 0.00011175, "input_tokens": 307, "key": "marathi-year:1:2:plan", "ms": 1617.976, "output_tokens": 70, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "marathi-amount:2:2:plan", "status": "reserved"}
+{"estimated_usd": 0.00010159999999999999, "event": "completed", "guarded_usd": 0.00015275, "input_tokens": 341, "key": "hindi-district:1:2:interpret", "ms": 2433.597, "output_tokens": 135, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "hindi-district:1:2:plan", "status": "reserved"}
+{"estimated_usd": 5.640000000000001e-05, "event": "completed", "guarded_usd": 0.00010425, "input_tokens": 319, "key": "marathi-amount:1:2:plan", "ms": 1216.694, "output_tokens": 49, "status": "settled"}
+{"estimated_usd": 0.0001217, "event": "completed", "guarded_usd": 0.00017225, "input_tokens": 337, "key": "out-of-scope-switch:1:2:interpret", "ms": 2825.102, "output_tokens": 176, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "out-of-scope-switch:1:2:plan", "status": "reserved"}
+{"estimated_usd": 8.32e-05, "event": "completed", "guarded_usd": 0.00012925, "input_tokens": 307, "key": "marathi-year:2:2:plan", "ms": 1831.41, "output_tokens": 105, "status": "settled"}
+{"estimated_usd": 0.00016769999999999998, "event": "completed", "guarded_usd": 0.00021825, "input_tokens": 337, "key": "out-of-scope-switch:2:2:interpret", "ms": 3420.43, "output_tokens": 268, "status": "settled"}
+{"estimated_usd": 6.759999999999999e-05, "event": "completed", "guarded_usd": 0.00011275, "input_tokens": 301, "key": "hindi-district:2:2:plan", "ms": 1546.765, "output_tokens": 75, "status": "settled"}
+{"estimated_usd": 5.39e-05, "event": "completed", "guarded_usd": 0.00010175, "input_tokens": 319, "key": "marathi-amount:2:2:plan", "ms": 1432.926, "output_tokens": 44, "status": "settled"}
+{"event": "reserved", "guarded_usd": 0.00076, "key": "out-of-scope-switch:2:2:plan", "status": "reserved"}
+{"estimated_usd": 8.86e-05, "event": "completed", "guarded_usd": 0.00013375, "input_tokens": 301, "key": "hindi-district:1:2:plan", "ms": 1917.214, "output_tokens": 117, "status": "settled"}
+{"estimated_usd": 3.6200000000000006e-05, "event": "completed", "guarded_usd": 8.075e-05, "input_tokens": 297, "key": "out-of-scope-switch:1:2:plan", "ms": 1574.513, "output_tokens": 13, "status": "settled"}
+{"estimated_usd": 4.52e-05, "event": "completed", "guarded_usd": 8.9e-05, "input_tokens": 292, "key": "out-of-scope-switch:2:2:plan", "ms": 1314.45, "output_tokens": 32, "status": "settled"}

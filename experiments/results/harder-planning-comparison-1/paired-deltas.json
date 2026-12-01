@@ -1,0 +1,30 @@
+{
+  "ai_local__vs__ai_ai": {
+    "all": {
+      "both_correct": 44,
+      "both_missed": 6,
+      "gain": 0,
+      "loss": 14
+    },
+    "harder": {
+      "both_correct": 32,
+      "both_missed": 4,
+      "gain": 0,
+      "loss": 12
+    }
+  },
+  "local_local__vs__ai_local": {
+    "all": {
+      "both_correct": 44,
+      "both_missed": 0,
+      "gain": 14,
+      "loss": 6
+    },
+    "harder": {
+      "both_correct": 34,
+      "both_missed": 0,
+      "gain": 10,
+      "loss": 4
+    }
+  }
+}

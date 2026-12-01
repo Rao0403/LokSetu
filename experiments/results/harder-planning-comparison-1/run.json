@@ -1,0 +1,19 @@
+{
+  "cap": 0.1,
+  "commit": "e5e53b7ee58890f569aeb68b85a974df1e95cdd4",
+  "embedding_calls": 0,
+  "hashes": {
+    "data/sources/published_evidence.json": "af235d4f851e378a178ea09876b5601959438e92e322c07e02107eb437561694",
+    "experiments/configs/harder-planning-comparison.md": "35c2def37090a3c9ec6be475f914f3f0676ae173eb0c6f647713f0d6c95c2c22",
+    "scripts/harder_planning_cases.py": "98ef4e482cca07c70f963727daf1bebbb11c949b6cab9d6efaa4f9e0a597bf0a",
+    "scripts/harder_planning_runtime.py": "0890c41f643a130660b6664b42fd469e21a046ccfd906fc30367a88524c3c53e",
+    "scripts/run_harder_planning_comparison.py": "4d075a6d5f38110f8413ec963cbd76f7ad9a839676b3f4964edc3a5255c2b506"
+  },
+  "max_calls": 128,
+  "model": "gpt-6-luna",
+  "reasoning": "low",
+  "repeats": 2,
+  "reserved_per_call": 0.00076,
+  "retries": 0,
+  "started_utc": "2026-12-01T14:47:02.713434+00:00"
+}

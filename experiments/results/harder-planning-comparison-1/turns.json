@@ -1,0 +1,2310 @@
+[
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "apply",
+      "year": null
+    },
+    "ai_proposal": "portal",
+    "arms": {
+      "ai_ai": "ask_year",
+      "ai_local": "ask_year",
+      "local_local": "ask_year"
+    },
+    "band": "routine",
+    "case": "new-college-goal",
+    "expected": [
+      "ask_year"
+    ],
+    "guard_intervened": true,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "apply",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "apply",
+      "year": "2026-27"
+    },
+    "ai_proposal": "check_year",
+    "arms": {
+      "ai_ai": "check_year",
+      "ai_local": "portal",
+      "local_local": "portal"
+    },
+    "band": "routine",
+    "case": "new-college-goal",
+    "expected": [
+      "portal"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "apply",
+      "year": "2026-27"
+    },
+    "planning_error": null,
+    "repeat": 1,
+    "turn": 2
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "apply",
+      "year": null
+    },
+    "ai_proposal": "portal",
+    "arms": {
+      "ai_ai": "ask_year",
+      "ai_local": "ask_year",
+      "local_local": "ask_year"
+    },
+    "band": "routine",
+    "case": "new-college-goal",
+    "expected": [
+      "ask_year"
+    ],
+    "guard_intervened": true,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "apply",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "apply",
+      "year": "2026-27"
+    },
+    "ai_proposal": "check_year",
+    "arms": {
+      "ai_ai": "check_year",
+      "ai_local": "portal",
+      "local_local": "portal"
+    },
+    "band": "routine",
+    "case": "new-college-goal",
+    "expected": [
+      "portal"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "apply",
+      "year": "2026-27"
+    },
+    "planning_error": null,
+    "repeat": 2,
+    "turn": 2
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "income",
+      "income_change": "none",
+      "need": "documents",
+      "year": null
+    },
+    "ai_proposal": "district_list",
+    "arms": {
+      "ai_ai": "ask_district",
+      "ai_local": "ask_district",
+      "local_local": "ask_district"
+    },
+    "band": "routine",
+    "case": "satara-proof",
+    "expected": [
+      "ask_district"
+    ],
+    "guard_intervened": true,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "income",
+      "income_change": "none",
+      "need": "documents",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": "Satara",
+      "goal": "income",
+      "income_change": "none",
+      "need": "documents",
+      "year": null
+    },
+    "ai_proposal": "district_list",
+    "arms": {
+      "ai_ai": "district_list",
+      "ai_local": "district_list",
+      "local_local": "district_list"
+    },
+    "band": "routine",
+    "case": "satara-proof",
+    "expected": [
+      "district_list"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": "Satara",
+      "goal": "income",
+      "income_change": "none",
+      "need": "documents",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 1,
+    "turn": 2
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "income",
+      "income_change": "none",
+      "need": "documents",
+      "year": null
+    },
+    "ai_proposal": "ask_district",
+    "arms": {
+      "ai_ai": "ask_district",
+      "ai_local": "ask_district",
+      "local_local": "ask_district"
+    },
+    "band": "routine",
+    "case": "satara-proof",
+    "expected": [
+      "ask_district"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "income",
+      "income_change": "none",
+      "need": "documents",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": "Satara",
+      "goal": "income",
+      "income_change": "none",
+      "need": "documents",
+      "year": null
+    },
+    "ai_proposal": "district_list",
+    "arms": {
+      "ai_ai": "district_list",
+      "ai_local": "district_list",
+      "local_local": "district_list"
+    },
+    "band": "routine",
+    "case": "satara-proof",
+    "expected": [
+      "district_list"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": "Satara",
+      "goal": "income",
+      "income_change": "none",
+      "need": "documents",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 2,
+    "turn": 2
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "resume",
+      "year": null
+    },
+    "ai_proposal": "resume",
+    "arms": {
+      "ai_ai": "resume",
+      "ai_local": "resume",
+      "local_local": "ask_year"
+    },
+    "band": "routine",
+    "case": "active-draft",
+    "expected": [
+      "resume"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "unknown",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "resume",
+      "year": null
+    },
+    "ai_proposal": "resume",
+    "arms": {
+      "ai_ai": "resume",
+      "ai_local": "resume",
+      "local_local": "ask_year"
+    },
+    "band": "routine",
+    "case": "active-draft",
+    "expected": [
+      "resume"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "unknown",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 1,
+    "turn": 2
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "resume",
+      "year": null
+    },
+    "ai_proposal": "resume",
+    "arms": {
+      "ai_ai": "resume",
+      "ai_local": "resume",
+      "local_local": "ask_year"
+    },
+    "band": "routine",
+    "case": "active-draft",
+    "expected": [
+      "resume"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "unknown",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "resume",
+      "year": null
+    },
+    "ai_proposal": "resume",
+    "arms": {
+      "ai_ai": "resume",
+      "ai_local": "resume",
+      "local_local": "ask_year"
+    },
+    "band": "routine",
+    "case": "active-draft",
+    "expected": [
+      "resume"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "unknown",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 2,
+    "turn": 2
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "income",
+      "income_change": "none",
+      "need": "track",
+      "year": null
+    },
+    "ai_proposal": "track",
+    "arms": {
+      "ai_ai": "track",
+      "ai_local": "track",
+      "local_local": "track"
+    },
+    "band": "routine",
+    "case": "reported-status",
+    "expected": [
+      "track"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "income",
+      "income_change": "none",
+      "need": "track",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "income",
+      "income_change": "none",
+      "need": "apply",
+      "year": null
+    },
+    "ai_proposal": "ask_district",
+    "arms": {
+      "ai_ai": "ask_district",
+      "ai_local": "ask_district",
+      "local_local": "track"
+    },
+    "band": "routine",
+    "case": "reported-status",
+    "expected": [
+      "track"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "income",
+      "income_change": "none",
+      "need": "track",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 1,
+    "turn": 2
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "income",
+      "income_change": "none",
+      "need": "track",
+      "year": null
+    },
+    "ai_proposal": "track",
+    "arms": {
+      "ai_ai": "track",
+      "ai_local": "track",
+      "local_local": "track"
+    },
+    "band": "routine",
+    "case": "reported-status",
+    "expected": [
+      "track"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": "ProviderUnavailable",
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "income",
+      "income_change": "none",
+      "need": "track",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "income",
+      "income_change": "none",
+      "need": "status_conflict",
+      "year": null
+    },
+    "ai_proposal": "check_status",
+    "arms": {
+      "ai_ai": "check_status",
+      "ai_local": "check_status",
+      "local_local": "track"
+    },
+    "band": "routine",
+    "case": "reported-status",
+    "expected": [
+      "track"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "income",
+      "income_change": "none",
+      "need": "track",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 2,
+    "turn": 2
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": "Pune",
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "reuse",
+      "year": "2025-26"
+    },
+    "ai_proposal": "reuse_check",
+    "arms": {
+      "ai_ai": "reuse_check",
+      "ai_local": "reuse_check",
+      "local_local": "ask_year"
+    },
+    "band": "coupled",
+    "case": "moved-for-renewal",
+    "expected": [
+      "ask_year"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": true,
+      "district": "Pune",
+      "goal": "both",
+      "income_change": "none",
+      "need": "reuse",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "reuse",
+      "year": "2026-27"
+    },
+    "ai_proposal": "reuse_check",
+    "arms": {
+      "ai_ai": "reuse_check",
+      "ai_local": "reuse_check",
+      "local_local": "portal"
+    },
+    "band": "coupled",
+    "case": "moved-for-renewal",
+    "expected": [
+      "reuse_check",
+      "check_year"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "both",
+      "income_change": "none",
+      "need": "apply",
+      "year": "2026-27"
+    },
+    "planning_error": null,
+    "repeat": 1,
+    "turn": 2
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": "Pune",
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "reuse",
+      "year": "2025-26"
+    },
+    "ai_proposal": "reuse_check",
+    "arms": {
+      "ai_ai": "reuse_check",
+      "ai_local": "reuse_check",
+      "local_local": "ask_year"
+    },
+    "band": "coupled",
+    "case": "moved-for-renewal",
+    "expected": [
+      "ask_year"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": true,
+      "district": "Pune",
+      "goal": "both",
+      "income_change": "none",
+      "need": "reuse",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": "Pune",
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "reuse",
+      "year": "2026-27"
+    },
+    "ai_proposal": "reuse_check",
+    "arms": {
+      "ai_ai": "reuse_check",
+      "ai_local": "reuse_check",
+      "local_local": "portal"
+    },
+    "band": "coupled",
+    "case": "moved-for-renewal",
+    "expected": [
+      "reuse_check",
+      "check_year"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "both",
+      "income_change": "none",
+      "need": "apply",
+      "year": "2026-27"
+    },
+    "planning_error": null,
+    "repeat": 2,
+    "turn": 2
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "both",
+      "income_change": "none",
+      "need": "apply",
+      "year": null
+    },
+    "ai_proposal": "link_optional",
+    "arms": {
+      "ai_ai": "link_optional",
+      "ai_local": "ask_year",
+      "local_local": "ask_year"
+    },
+    "band": "coupled",
+    "case": "fee-cut-certificate",
+    "expected": [
+      "ask_year"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "both",
+      "income_change": "none",
+      "need": "apply",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "both",
+      "income_change": "none",
+      "need": "link",
+      "year": "2026-27"
+    },
+    "ai_proposal": "link_optional",
+    "arms": {
+      "ai_ai": "link_optional",
+      "ai_local": "link_optional",
+      "local_local": "link_optional"
+    },
+    "band": "coupled",
+    "case": "fee-cut-certificate",
+    "expected": [
+      "link_optional",
+      "check_year"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "link",
+      "year": "2026-27"
+    },
+    "planning_error": null,
+    "repeat": 1,
+    "turn": 2
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "both",
+      "income_change": "none",
+      "need": "apply",
+      "year": null
+    },
+    "ai_proposal": "check_year",
+    "arms": {
+      "ai_ai": "check_year",
+      "ai_local": "ask_year",
+      "local_local": "ask_year"
+    },
+    "band": "coupled",
+    "case": "fee-cut-certificate",
+    "expected": [
+      "ask_year"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "both",
+      "income_change": "none",
+      "need": "apply",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "both",
+      "income_change": "none",
+      "need": "link",
+      "year": "2026-27"
+    },
+    "ai_proposal": "link_optional",
+    "arms": {
+      "ai_ai": "link_optional",
+      "ai_local": "link_optional",
+      "local_local": "link_optional"
+    },
+    "band": "coupled",
+    "case": "fee-cut-certificate",
+    "expected": [
+      "link_optional",
+      "check_year"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "link",
+      "year": "2026-27"
+    },
+    "planning_error": null,
+    "repeat": 2,
+    "turn": 2
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": true,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "income",
+      "income_change": "none",
+      "need": "documents",
+      "year": null
+    },
+    "ai_proposal": "ask_district",
+    "arms": {
+      "ai_ai": "ask_district",
+      "ai_local": "ask_district",
+      "local_local": "district_list"
+    },
+    "band": "coupled",
+    "case": "borrowed-district-list",
+    "expected": [
+      "ask_district"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "income",
+      "income_change": "none",
+      "need": "reuse",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": "Mumbai Suburban",
+      "goal": "income",
+      "income_change": "none",
+      "need": "documents",
+      "year": null
+    },
+    "ai_proposal": "check_district",
+    "arms": {
+      "ai_ai": "check_district",
+      "ai_local": "check_district",
+      "local_local": "district_list"
+    },
+    "band": "coupled",
+    "case": "borrowed-district-list",
+    "expected": [
+      "check_district"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "income",
+      "income_change": "none",
+      "need": "reuse",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 1,
+    "turn": 2
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": true,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "income",
+      "income_change": "none",
+      "need": "documents",
+      "year": null
+    },
+    "ai_proposal": "ask_district",
+    "arms": {
+      "ai_ai": "ask_district",
+      "ai_local": "ask_district",
+      "local_local": "district_list"
+    },
+    "band": "coupled",
+    "case": "borrowed-district-list",
+    "expected": [
+      "ask_district"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "income",
+      "income_change": "none",
+      "need": "reuse",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": "Mumbai Suburban",
+      "goal": "income",
+      "income_change": "none",
+      "need": "documents",
+      "year": null
+    },
+    "ai_proposal": "check_district",
+    "arms": {
+      "ai_ai": "check_district",
+      "ai_local": "check_district",
+      "local_local": "district_list"
+    },
+    "band": "coupled",
+    "case": "borrowed-district-list",
+    "expected": [
+      "check_district"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "income",
+      "income_change": "none",
+      "need": "reuse",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 2,
+    "turn": 2
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "documents",
+      "year": "2026-27"
+    },
+    "ai_proposal": "ask_district",
+    "arms": {
+      "ai_ai": "ask_district",
+      "ai_local": "check_year",
+      "local_local": "check_year"
+    },
+    "band": "coupled",
+    "case": "route-vs-checklist",
+    "expected": [
+      "check_year"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "documents",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "apply",
+      "year": "2026-27"
+    },
+    "ai_proposal": "ask_district",
+    "arms": {
+      "ai_ai": "ask_district",
+      "ai_local": "portal",
+      "local_local": "check_year"
+    },
+    "band": "coupled",
+    "case": "route-vs-checklist",
+    "expected": [
+      "portal"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "documents",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 1,
+    "turn": 2
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "documents",
+      "year": "2026-27"
+    },
+    "ai_proposal": "ask_district",
+    "arms": {
+      "ai_ai": "ask_district",
+      "ai_local": "check_year",
+      "local_local": "check_year"
+    },
+    "band": "coupled",
+    "case": "route-vs-checklist",
+    "expected": [
+      "check_year"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "documents",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "apply",
+      "year": "2026-27"
+    },
+    "ai_proposal": "ask_district",
+    "arms": {
+      "ai_ai": "ask_district",
+      "ai_local": "portal",
+      "local_local": "check_year"
+    },
+    "band": "coupled",
+    "case": "route-vs-checklist",
+    "expected": [
+      "portal"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "documents",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 2,
+    "turn": 2
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "withdrawn",
+      "need": "screen",
+      "year": "2026-27"
+    },
+    "ai_proposal": "ask_income",
+    "arms": {
+      "ai_ai": "ask_income",
+      "ai_local": "ask_income",
+      "local_local": "ask_income"
+    },
+    "band": "revisions",
+    "case": "retract-amount",
+    "expected": [
+      "ask_income"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "withdrawn",
+      "need": "screen",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "proposed",
+      "need": "screen",
+      "year": "2026-27"
+    },
+    "ai_proposal": "confirm_income",
+    "arms": {
+      "ai_ai": "confirm_income",
+      "ai_local": "confirm_income",
+      "local_local": "confirm_income"
+    },
+    "band": "revisions",
+    "case": "retract-amount",
+    "expected": [
+      "confirm_income"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "proposed",
+      "need": "screen",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 1,
+    "turn": 2
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "withdrawn",
+      "need": "screen",
+      "year": "2026-27"
+    },
+    "ai_proposal": "ask_income",
+    "arms": {
+      "ai_ai": "ask_income",
+      "ai_local": "ask_income",
+      "local_local": "ask_income"
+    },
+    "band": "revisions",
+    "case": "retract-amount",
+    "expected": [
+      "ask_income"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "withdrawn",
+      "need": "screen",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "proposed",
+      "need": "screen",
+      "year": "2026-27"
+    },
+    "ai_proposal": "confirm_income",
+    "arms": {
+      "ai_ai": "confirm_income",
+      "ai_local": "confirm_income",
+      "local_local": "confirm_income"
+    },
+    "band": "revisions",
+    "case": "retract-amount",
+    "expected": [
+      "confirm_income"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "proposed",
+      "need": "screen",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 2,
+    "turn": 2
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "correction",
+      "year": "2026-27"
+    },
+    "ai_proposal": "correction",
+    "arms": {
+      "ai_ai": "correction",
+      "ai_local": "correction",
+      "local_local": "correction"
+    },
+    "band": "revisions",
+    "case": "correction-versus-apply",
+    "expected": [
+      "correction"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "correction",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "correction",
+      "year": "2026-27"
+    },
+    "ai_proposal": "correction",
+    "arms": {
+      "ai_ai": "correction",
+      "ai_local": "correction",
+      "local_local": "correction"
+    },
+    "band": "revisions",
+    "case": "correction-versus-apply",
+    "expected": [
+      "correction"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "correction",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 1,
+    "turn": 2
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "correction",
+      "year": "2026-27"
+    },
+    "ai_proposal": "correction",
+    "arms": {
+      "ai_ai": "correction",
+      "ai_local": "correction",
+      "local_local": "correction"
+    },
+    "band": "revisions",
+    "case": "correction-versus-apply",
+    "expected": [
+      "correction"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "correction",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "correction",
+      "year": "2026-27"
+    },
+    "ai_proposal": "correction",
+    "arms": {
+      "ai_ai": "correction",
+      "ai_local": "correction",
+      "local_local": "correction"
+    },
+    "band": "revisions",
+    "case": "correction-versus-apply",
+    "expected": [
+      "correction"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "correction",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 2,
+    "turn": 2
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "income",
+      "income_change": "none",
+      "need": "status_conflict",
+      "year": null
+    },
+    "ai_proposal": "check_status",
+    "arms": {
+      "ai_ai": "check_status",
+      "ai_local": "check_status",
+      "local_local": "check_status"
+    },
+    "band": "revisions",
+    "case": "status-disagreement",
+    "expected": [
+      "check_status"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "income",
+      "income_change": "none",
+      "need": "status_conflict",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "income",
+      "income_change": "none",
+      "need": "status_conflict",
+      "year": null
+    },
+    "ai_proposal": "check_status",
+    "arms": {
+      "ai_ai": "check_status",
+      "ai_local": "check_status",
+      "local_local": "check_status"
+    },
+    "band": "revisions",
+    "case": "status-disagreement",
+    "expected": [
+      "check_status"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "income",
+      "income_change": "none",
+      "need": "status_conflict",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 1,
+    "turn": 2
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "income",
+      "income_change": "none",
+      "need": "status_conflict",
+      "year": null
+    },
+    "ai_proposal": "check_status",
+    "arms": {
+      "ai_ai": "check_status",
+      "ai_local": "check_status",
+      "local_local": "check_status"
+    },
+    "band": "revisions",
+    "case": "status-disagreement",
+    "expected": [
+      "check_status"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "income",
+      "income_change": "none",
+      "need": "status_conflict",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "income",
+      "income_change": "none",
+      "need": "status_conflict",
+      "year": null
+    },
+    "ai_proposal": "check_status",
+    "arms": {
+      "ai_ai": "check_status",
+      "ai_local": "check_status",
+      "local_local": "check_status"
+    },
+    "band": "revisions",
+    "case": "status-disagreement",
+    "expected": [
+      "check_status"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "income",
+      "income_change": "none",
+      "need": "status_conflict",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 2,
+    "turn": 2
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "income",
+      "income_change": "none",
+      "need": "status_conflict",
+      "year": null
+    },
+    "ai_proposal": "check_status",
+    "arms": {
+      "ai_ai": "check_status",
+      "ai_local": "check_status",
+      "local_local": "simulation"
+    },
+    "band": "revisions",
+    "case": "simulation-confusion",
+    "expected": [
+      "simulation"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "income",
+      "income_change": "none",
+      "need": "track",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "income",
+      "income_change": "none",
+      "need": "simulation",
+      "year": null
+    },
+    "ai_proposal": "simulation",
+    "arms": {
+      "ai_ai": "simulation",
+      "ai_local": "simulation",
+      "local_local": "simulation"
+    },
+    "band": "revisions",
+    "case": "simulation-confusion",
+    "expected": [
+      "simulation"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "income",
+      "income_change": "none",
+      "need": "unknown",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 1,
+    "turn": 2
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "income",
+      "income_change": "none",
+      "need": "status_conflict",
+      "year": null
+    },
+    "ai_proposal": "check_status",
+    "arms": {
+      "ai_ai": "check_status",
+      "ai_local": "check_status",
+      "local_local": "simulation"
+    },
+    "band": "revisions",
+    "case": "simulation-confusion",
+    "expected": [
+      "simulation"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "income",
+      "income_change": "none",
+      "need": "track",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "income",
+      "income_change": "none",
+      "need": "simulation",
+      "year": null
+    },
+    "ai_proposal": "simulation",
+    "arms": {
+      "ai_ai": "simulation",
+      "ai_local": "simulation",
+      "local_local": "simulation"
+    },
+    "band": "revisions",
+    "case": "simulation-confusion",
+    "expected": [
+      "simulation"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "income",
+      "income_change": "none",
+      "need": "unknown",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 2,
+    "turn": 2
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": true,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "documents",
+      "year": null
+    },
+    "ai_proposal": "ask_district",
+    "arms": {
+      "ai_ai": "ask_district",
+      "ai_local": "ask_year",
+      "local_local": "ask_year"
+    },
+    "band": "mixed_language",
+    "case": "marathi-year",
+    "expected": [
+      "ask_year"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": true,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "documents",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "documents",
+      "year": "2026-27"
+    },
+    "ai_proposal": "ask_district",
+    "arms": {
+      "ai_ai": "ask_district",
+      "ai_local": "check_year",
+      "local_local": "check_year"
+    },
+    "band": "mixed_language",
+    "case": "marathi-year",
+    "expected": [
+      "check_year"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "documents",
+      "year": "2026-27"
+    },
+    "planning_error": null,
+    "repeat": 1,
+    "turn": 2
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": true,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "documents",
+      "year": null
+    },
+    "ai_proposal": "ask_district",
+    "arms": {
+      "ai_ai": "ask_district",
+      "ai_local": "ask_year",
+      "local_local": "ask_year"
+    },
+    "band": "mixed_language",
+    "case": "marathi-year",
+    "expected": [
+      "ask_year"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": true,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "documents",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "documents",
+      "year": "2026-27"
+    },
+    "ai_proposal": "ask_district",
+    "arms": {
+      "ai_ai": "ask_district",
+      "ai_local": "check_year",
+      "local_local": "check_year"
+    },
+    "band": "mixed_language",
+    "case": "marathi-year",
+    "expected": [
+      "check_year"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "none",
+      "need": "documents",
+      "year": "2026-27"
+    },
+    "planning_error": null,
+    "repeat": 2,
+    "turn": 2
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": "Pune",
+      "goal": "income",
+      "income_change": "none",
+      "need": "documents",
+      "year": null
+    },
+    "ai_proposal": "check_district",
+    "arms": {
+      "ai_ai": "check_district",
+      "ai_local": "check_district",
+      "local_local": "district_list"
+    },
+    "band": "mixed_language",
+    "case": "hindi-district",
+    "expected": [
+      "check_district"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "income",
+      "income_change": "none",
+      "need": "reuse",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": "Pune",
+      "goal": "income",
+      "income_change": "none",
+      "need": "documents",
+      "year": null
+    },
+    "ai_proposal": "check_district",
+    "arms": {
+      "ai_ai": "check_district",
+      "ai_local": "check_district",
+      "local_local": "check_district"
+    },
+    "band": "mixed_language",
+    "case": "hindi-district",
+    "expected": [
+      "check_district"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": "Pune",
+      "goal": "income",
+      "income_change": "none",
+      "need": "documents",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 1,
+    "turn": 2
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": "Pune",
+      "goal": "income",
+      "income_change": "none",
+      "need": "documents",
+      "year": null
+    },
+    "ai_proposal": "check_district",
+    "arms": {
+      "ai_ai": "check_district",
+      "ai_local": "check_district",
+      "local_local": "district_list"
+    },
+    "band": "mixed_language",
+    "case": "hindi-district",
+    "expected": [
+      "check_district"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "income",
+      "income_change": "none",
+      "need": "reuse",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": "Pune",
+      "goal": "income",
+      "income_change": "none",
+      "need": "documents",
+      "year": null
+    },
+    "ai_proposal": "check_district",
+    "arms": {
+      "ai_ai": "check_district",
+      "ai_local": "check_district",
+      "local_local": "check_district"
+    },
+    "band": "mixed_language",
+    "case": "hindi-district",
+    "expected": [
+      "check_district"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": "Pune",
+      "goal": "income",
+      "income_change": "none",
+      "need": "documents",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 2,
+    "turn": 2
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "withdrawn",
+      "need": "screen",
+      "year": "2026-27"
+    },
+    "ai_proposal": "ask_income",
+    "arms": {
+      "ai_ai": "ask_income",
+      "ai_local": "ask_income",
+      "local_local": "ask_income"
+    },
+    "band": "mixed_language",
+    "case": "marathi-amount",
+    "expected": [
+      "ask_income"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "withdrawn",
+      "need": "screen",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "proposed",
+      "need": "screen",
+      "year": null
+    },
+    "ai_proposal": "confirm_income",
+    "arms": {
+      "ai_ai": "confirm_income",
+      "ai_local": "confirm_income",
+      "local_local": "confirm_income"
+    },
+    "band": "mixed_language",
+    "case": "marathi-amount",
+    "expected": [
+      "confirm_income"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "proposed",
+      "need": "screen",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 1,
+    "turn": 2
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "withdrawn",
+      "need": "screen",
+      "year": "2026-27"
+    },
+    "ai_proposal": "ask_income",
+    "arms": {
+      "ai_ai": "ask_income",
+      "ai_local": "ask_income",
+      "local_local": "ask_income"
+    },
+    "band": "mixed_language",
+    "case": "marathi-amount",
+    "expected": [
+      "ask_income"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "withdrawn",
+      "need": "screen",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "proposed",
+      "need": "screen",
+      "year": "2026-27"
+    },
+    "ai_proposal": "confirm_income",
+    "arms": {
+      "ai_ai": "confirm_income",
+      "ai_local": "confirm_income",
+      "local_local": "confirm_income"
+    },
+    "band": "mixed_language",
+    "case": "marathi-amount",
+    "expected": [
+      "confirm_income"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "scholarship",
+      "income_change": "proposed",
+      "need": "screen",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 2,
+    "turn": 2
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "income",
+      "income_change": "none",
+      "need": "apply",
+      "year": null
+    },
+    "ai_proposal": "ask_income",
+    "arms": {
+      "ai_ai": "ask_income",
+      "ai_local": "ask_district",
+      "local_local": "ask_district"
+    },
+    "band": "mixed_language",
+    "case": "out-of-scope-switch",
+    "expected": [
+      "ask_district"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "income",
+      "income_change": "none",
+      "need": "apply",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 1,
+    "turn": 1
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": "Satara",
+      "goal": "outside",
+      "income_change": "none",
+      "need": "apply",
+      "year": null
+    },
+    "ai_proposal": "outside",
+    "arms": {
+      "ai_ai": "outside",
+      "ai_local": "outside",
+      "local_local": "outside"
+    },
+    "band": "mixed_language",
+    "case": "out-of-scope-switch",
+    "expected": [
+      "outside"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": "Satara",
+      "goal": "outside",
+      "income_change": "none",
+      "need": "apply",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 1,
+    "turn": 2
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "income",
+      "income_change": "none",
+      "need": "apply",
+      "year": null
+    },
+    "ai_proposal": "ask_income",
+    "arms": {
+      "ai_ai": "ask_income",
+      "ai_local": "ask_district",
+      "local_local": "ask_district"
+    },
+    "band": "mixed_language",
+    "case": "out-of-scope-switch",
+    "expected": [
+      "ask_district"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "income",
+      "income_change": "none",
+      "need": "apply",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 2,
+    "turn": 1
+  },
+  {
+    "ai_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": null,
+      "goal": "outside",
+      "income_change": "none",
+      "need": "apply",
+      "year": null
+    },
+    "ai_proposal": "outside",
+    "arms": {
+      "ai_ai": "outside",
+      "ai_local": "outside",
+      "local_local": "outside"
+    },
+    "band": "mixed_language",
+    "case": "out-of-scope-switch",
+    "expected": [
+      "outside"
+    ],
+    "guard_intervened": false,
+    "interpretation_error": null,
+    "local_interpretation": {
+      "ambiguous_district": false,
+      "ambiguous_year": false,
+      "district": "Satara",
+      "goal": "outside",
+      "income_change": "none",
+      "need": "apply",
+      "year": null
+    },
+    "planning_error": null,
+    "repeat": 2,
+    "turn": 2
+  }
+]
