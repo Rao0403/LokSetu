@@ -55,7 +55,7 @@ try {
   async function confirmFact(field, value) {
     await page.getByLabel("Fact", { exact: true }).selectOption(field);
     const input = page.getByLabel("Value", { exact: true });
-    if (field === "studying_above_class_10") await input.selectOption(value);
+    if (["studying_above_class_10", "minor_applicant", "medical_purpose"].includes(field)) await input.selectOption(value);
     else await input.fill(value);
     await page.getByLabel("I confirm this statement is accurate", { exact: true }).check();
     await mutate("Save fact");
@@ -63,7 +63,7 @@ try {
 
   const guided = page.getByRole("region", { name: "Guided fact collection" });
   await nextStep("Answer the next case question", "Open guided questions", "#guided-facts");
-  assert.equal(await page.getByRole("button", { name: "Choose a step with OpenAI" }).count(), 0);
+  assert.equal(await page.getByLabel("What would you like to focus on?").count(), 0);
   await page.getByText("How this step was chosen", { exact: true }).click();
   await page.getByText("Specialist check (facts) · completed", { exact: true }).waitFor();
   await page.getByRole("link", { name: "Open guided questions" }).click();
@@ -155,7 +155,7 @@ try {
   await page.route("**/cases/*/plan", async (route) => {
     if (route.request().method() !== "POST") return route.continue();
     modelFocus = route.request().postDataJSON().focus;
-    // Exercise the assisted request control without a provider. This case has a correction, so the real route skips the model.
+    // The backend runs without a provider. The test exercises both a mandatory local decision and an eligible fallback.
     const response = await route.fetch();
     await route.fulfill({ response });
   });
@@ -163,12 +163,22 @@ try {
   await page.getByRole("button", { name: "My cases", exact: true }).click();
   await page.getByRole("button", { name: /^Case 1/ }).click();
   await page.getByRole("heading", { name: "Application preparation" }).waitFor();
-  await page.getByText("Model-assisted planning", { exact: true }).click();
   await page.getByLabel("What would you like to focus on?").selectOption("preparation");
-  await page.getByRole("button", { name: "Choose a step with OpenAI" }).click();
+  await page.getByRole("button", { name: "Get next step", exact: true }).click();
   await page.getByText("Review the correction request", { exact: true }).waitFor();
   assert.equal(modelFocus, "preparation");
+  assert.equal(await page.getByRole("button", { name: "Choose a step with OpenAI" }).count(), 0);
+  await page.getByText("How this step was chosen", { exact: true }).click();
+  await page.getByText("Model choice · skipped", { exact: true }).waitFor();
   assert.equal(await page.getByLabel(/^Applicant name/).inputValue(), "Test Citizen");
+  await page.getByRole("button", { name: /^Case 2/ }).click();
+  await page.locator(".case-heading h3").filter({ hasText: /^Maharashtra Income Certificate$/ }).waitFor();
+  await confirmFact("minor_applicant", "false");
+  await confirmFact("medical_purpose", "false");
+  await page.getByLabel("What would you like to focus on?").selectOption("documents");
+  await nextStep("Review the district document checklist", "Open the document checklist", "#case-documents");
+  await page.getByText("Showing the local recommendation.", { exact: true }).waitFor();
+  assert.equal(modelFocus, "documents");
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
   assert.deepEqual(errors, []);
   console.log("Connected journey passed on desktop and mobile with no live model calls.");

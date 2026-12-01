@@ -25,30 +25,26 @@ export default function CasePlan({ active, access, busy, perform, modelAvailable
   const changed = plan?.revision != null && plan.revision !== active.revision;
   const destination = plan && destinations[plan.step.destination];
 
-  function requestStep(useModel) {
+  function requestStep() {
     perform(async () => {
-      const nextPlan = await caseRequest(access, "/plan", useModel ? { focus } : undefined);
+      const nextPlan = await caseRequest(access, "/plan", modelAvailable ? { focus } : undefined);
       setResult({ caseView: active, plan: nextPlan });
     });
   }
 
   return <div className="case-plan">
     <h4>What should I do next?</h4>
-    <button disabled={busy} onClick={() => requestStep(false)}>Get next step</button>
-    {modelAvailable && <details>
-      <summary>Model-assisted planning</summary>
-      <div className="case-form">
-        <label>What would you like to focus on?
-          <select disabled={busy} value={focus} onChange={(event) => setFocus(event.target.value)}>
-            <option value="general">Overall next step</option>
-            <option value="documents">Documents</option>
-            <option value="preparation">Preparation sheet</option>
-          </select>
-        </label>
-        <p>When more than one step applies, OpenAI receives your selected focus and the available action labels.</p>
-        <button disabled={busy} onClick={() => requestStep(true)}>Choose a step with OpenAI</button>
-      </div>
-    </details>}
+    {modelAvailable && <div className="case-form">
+      <label>What would you like to focus on?
+        <select aria-describedby="case-planning-disclosure" disabled={busy} value={focus} onChange={(event) => setFocus(event.target.value)}>
+          <option value="general">Overall next step</option>
+          <option value="documents">Documents</option>
+          <option value="preparation">Preparation sheet</option>
+        </select>
+      </label>
+      <p id="case-planning-disclosure">When more than one step applies, OpenAI receives your selected focus and the available action labels.</p>
+    </div>}
+    <button disabled={busy} onClick={requestStep}>Get next step</button>
     {changed ? <p role="status">Your case changed. Refresh it before getting the next step again.</p> : plan && <>
       <div role="status"><p><strong>{plan.step.title}</strong></p><p>{plan.step.detail}</p></div>
       {plan.step.status !== "try_again" && plan.mode === "model_assisted" && <p>Model-assisted recommendation</p>}
