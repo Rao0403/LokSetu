@@ -80,17 +80,6 @@
     },
     {
       "schema_version": "1.0",
-      "id": "section2-koppal-ajsk-b25d9b9f0854",
-      "document_id": "koppal-ajsk.b25d9b9f0854ed20bf05d41e863b23f535e3fb748d3ac2d932f4350293388cec",
-      "content_sha256": "b25d9b9f0854ed20bf05d41e863b23f535e3fb748d3ac2d932f4350293388cec",
-      "decision": "approved",
-      "reviewer": "codex-assisted-source-review",
-      "review_method": "assisted",
-      "notes": "Source checked on 2026-11-03. Approve only the independently worded factual note with its verification limits; no full-document reuse permission, deadline, or individual eligibility determination is asserted. Independently worded factual note; source establishes service identity and issuing department only. Documents, fees, eligibility, present portal URL and processing timelines require further authoritative evidence.",
-      "reviewed_at": "2026-11-03T18:09:29+00:00"
-    },
-    {
-      "schema_version": "1.0",
       "id": "section2-chamarajanagar-gruha-lakshmi-a0d72a3d7c7f",
       "document_id": "chamarajanagar-gruha-lakshmi.a0d72a3d7c7fffcb65b791f7141c499fd3ccf346636ba9170b47693dd2543289",
       "content_sha256": "a0d72a3d7c7fffcb65b791f7141c499fd3ccf346636ba9170b47693dd2543289",
@@ -165,6 +154,39 @@
       "review_method": "assisted",
       "notes": "Assisted review of the public Aaple Sarkar caste certificate page. The note describes selected options, not every accepted document, the signed-in application form, statutory eligibility, fees or delivery timing.",
       "reviewed_at": "2026-12-01T18:38:21+00:00"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "stage5-koppal-ajsk-adc5ade46e9f",
+      "document_id": "koppal-ajsk.adc5ade46e9fa4d2d7372b80d8cab1362c8bfc9eda3641835361d8ac71417ab6",
+      "content_sha256": "adc5ade46e9fa4d2d7372b80d8cab1362c8bfc9eda3641835361d8ac71417ab6",
+      "decision": "approved",
+      "reviewer": "codex-assisted-source-review",
+      "review_method": "assisted",
+      "notes": "Assisted manual review establishes service identity, issuing department and the published Nadakacheri link. The portal timed out during this review. Live form operation, fees, timelines and individual eligibility remain unverified.",
+      "reviewed_at": "2026-12-01T18:54:44+00:00"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "stage5-tumakuru-income-f0f8adfb7975",
+      "document_id": "tumakuru-income.f0f8adfb79755195dd2179cb81afc5596c9b746559904925ca5acafb81b1d6a1",
+      "content_sha256": "f0f8adfb79755195dd2179cb81afc5596c9b746559904925ca5acafb81b1d6a1",
+      "decision": "approved",
+      "reviewer": "codex-assisted-source-review",
+      "review_method": "assisted",
+      "notes": "Assisted manual review of older public Tumakuru guidance. Examples illustrate the local document categories. The linked signed-in form, current fees, timing and statutory requirements were not verified.",
+      "reviewed_at": "2026-12-01T18:54:44+00:00"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "stage5-tumakuru-caste-c7df5a73fbd4",
+      "document_id": "tumakuru-caste.c7df5a73fbd494a6a0e3a7b235d289ab10b95affbf2c0e8e540f984c72bd800a",
+      "content_sha256": "c7df5a73fbd494a6a0e3a7b235d289ab10b95affbf2c0e8e540f984c72bd800a",
+      "decision": "approved",
+      "reviewer": "codex-assisted-source-review",
+      "review_method": "assisted",
+      "notes": "Assisted manual review of selected local examples. Detailed caste, age and eligibility assertions, fees and timelines were withheld. The full signed-in form and proof suitability require official verification.",
+      "reviewed_at": "2026-12-01T18:54:44+00:00"
     }
   ]
 }

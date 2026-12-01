@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from app.cases.policy import digest
 from app.cases.readiness import CASTE_CERTIFICATE, PM_KISAN, readiness_fingerprint, service_policy_fingerprint
+from app.core.districts import KARNATAKA_DOCUMENT_SOURCES
 
 
 FORM_VERSION = "preparation-sheet-2026-12-01.1"
@@ -29,13 +30,22 @@ def form_fields(service_id):
     if service_id == CASTE_CERTIFICATE:
         return [{"id": "document_preparation_step", "label": "Next step for this certificate", "required": True, "max_length": 80,
                  "options": ["Compare proofs with the portal", "Ask the Revenue Department about my documents", "Review the official application"]}]
+    if service_id in KARNATAKA_DOCUMENT_SOURCES:
+        return [{"id": "document_preparation_step", "label": "Next step for this certificate", "required": True, "max_length": 80,
+                 "options": ["Confirm my district checklist", "Ask the local AJSK office about my documents", "Review the official application"]}]
     return COMMON_FIELDS + (SCHOLARSHIP_FIELDS if service_id == SCHOLARSHIP else [])
 
 
 def preparation_fingerprint(service_id=None):
     if service_id is None:
         return digest({"version": FORM_VERSION, "common": COMMON_FIELDS, "scholarship": SCHOLARSHIP_FIELDS, "case_fields": CASE_FIELDS})
-    return digest({"fields": form_fields(service_id), "case_fields": CASE_FIELDS.get(service_id, ())})
+    return digest({"fields": form_fields(service_id), "case_fields": case_fields_for(service_id)})
+
+
+def case_fields_for(service_id):
+    if service_id in KARNATAKA_DOCUMENT_SOURCES:
+        return (("district", "Application district"),)
+    return CASE_FIELDS.get(service_id, ())
 
 
 def preparation_input(case, policy, current, *, legacy=False):
@@ -56,7 +66,7 @@ def preparation_view(case, policy, current):
     missing = [field["id"] for field in fields if field["required"] and not values.get(field["id"], "").strip()]
     provenance = {key: {"origin": "preparation_entry"} for key in values if values[key]}
     case_fields = []
-    for key, label in CASE_FIELDS.get(case["service_id"], ()):
+    for key, label in case_fields_for(case["service_id"]):
         fact = case["facts"].get(key) or {}
         confirmed = fact.get("confirmed")
         case_fields.append({"id": key, "label": label, "value": fact["value"] if confirmed else None})
@@ -85,6 +95,9 @@ def preparation_handoff(service_id, urls, applicability, readiness_scope):
     elif service_id == CASTE_CERTIFICATE:
         instructions = "Check the full list on Aaple Sarkar and ask the Revenue Department which proofs apply. If your institution asks for caste validity, confirm that separate process with the institution."
         links = [{"url": url, "label": "Open the caste certificate service on Aaple Sarkar"} for url in urls]
+    elif service_id in KARNATAKA_DOCUMENT_SOURCES:
+        instructions = "Use Nadakacheri or your local Atalji Janasnehi Kendra to confirm the documents and application process for your district."
+        links = [{"url": url, "label": "Open the official Nadakacheri portal"} for url in urls]
     else:
         verified_url = (applicability or {}).get("handoff_url")
         if verified_url:

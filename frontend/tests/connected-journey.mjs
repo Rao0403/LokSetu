@@ -30,7 +30,7 @@ try {
 
   await page.getByRole("button", { name: "Find a service", exact: true }).click();
   const goal = page.getByRole("textbox", { name: "What do you want to achieve?" });
-  await goal.fill("I need an income certificate in Karnataka");
+  await goal.fill("I need an income certificate in Gujarat");
   await page.getByRole("button", { name: "Find matching services" }).click();
   await page.getByText(/Use the official portal for the state in your goal/).waitFor();
   const matchingGoal = "I need help with college fees and proof of income in Maharashtra";
@@ -251,6 +251,22 @@ try {
   await mutate("Pause preparation");
   await page.getByRole("button", { name: /^Case .*Maharashtra Caste Certificate/ }).click();
   await page.getByText("Preparation paused.", { exact: true }).waitFor();
+  for (const kind of ["Income", "Caste"]) {
+    await page.getByRole("button", { name: "Find a service", exact: true }).click();
+    await goal.fill(`I need a ${kind.toLowerCase()} certificate in Tumkur`);
+    await page.getByRole("button", { name: "Find matching services" }).click();
+    await matches.getByRole("heading", { name: `Karnataka ${kind} Certificate`, exact: true }).waitFor();
+    await matches.getByRole("button", { name: "Start case", exact: true }).click();
+    await preparation.getByRole("link", { name: "Open the official Nadakacheri portal" }).waitFor();
+    await confirmFact("district", "Tumakuru");
+    await page.getByText(/Selected examples from the Tumakuru district page/).first().waitFor();
+    await preparation.getByLabel(/Next step for this certificate/).selectOption("Confirm my district checklist");
+    await mutate("Save progress / corrections");
+    await review();
+    const saved = page.getByRole("button", { name: new RegExp(`^Case .*Karnataka ${kind} Certificate`) });
+    await saved.click();
+    assert.equal(await preparation.getByLabel(/Next step for this certificate/).inputValue(), "Confirm my district checklist");
+  }
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
   assert.deepEqual(errors, []);
   console.log("Connected journey passed on desktop and mobile with no live model calls.");

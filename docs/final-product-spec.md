@@ -18,11 +18,11 @@ Government departments remain the authority for eligibility, document acceptance
 - Citizens who need help understanding requirements, preparing an application, interpreting a correction request or resuming an interrupted journey.
 - Users interacting through text or voice in English, Hindi, Marathi or Kannada.
 
-The implementation begins with Maharashtra income certificates and the Government of India Post-Matric Scholarship for SC/Navbouddha students in Maharashtra. Deepen this connected journey before broadening coverage. The development-plan target is ten deeply grounded services across central schemes, Maharashtra and Karnataka, followed by justified expansion of the remaining catalog. A catalog entry or factual note alone does not establish complete journey support.
+The implementation begins with Maharashtra income certificates and the Government of India Post-Matric Scholarship for SC/Navbouddha students in Maharashtra. The demo covers six deeply grounded journeys across central schemes, Maharashtra and Karnataka. The original ten-service target remains an option for later expansion. A catalog entry or factual note alone does not establish complete journey support. [Demo service coverage](service-coverage.md)
 
 Every supported service must declare its jurisdiction, applicable period, evidence coverage, encoded rules, available preparation/form schemas, integration capabilities and unresolved limitations.
 
-**Search official sources** is a read-only workspace for general questions about Indian public services, schemes and policies, including questions beyond the ten supported journeys. Its coverage depends on accessible, relevant official material. The ten journeys provide persistent case preparation and reviewed policy checks.
+**Search official sources** is a read-only workspace for general questions about Indian public services, schemes and policies, including questions beyond the six demo journeys. Its coverage depends on accessible, relevant official material. The six journeys provide persistent case preparation and reviewed policy checks.
 
 ## Finished citizen experience
 
@@ -107,7 +107,7 @@ The [query-journey](query-journey.md) and [connected-journey](connected-journey.
 
 Acceptance requires representative journeys for the declared service slice; source-supported guidance; explainable preliminary screening; recoverable preparation; permission and confirmation records; trustworthy status provenance; supported language/voice behavior; deployed privacy and operational controls; and reproducible comparative results. Demonstrate successful journeys and deliberate clarification, abstention, correction, failure recovery and official handoff.
 
-Live-search acceptance covers questions outside the ten services, a correct route into a supported journey, ambiguous jurisdiction or period, conflicting or superseded sources, and unavailable official pages. Check source authority, citation support and whether the answer clearly conveys what remains unverified. Verify the separation between live findings and reviewed case data.
+Live-search acceptance covers questions outside the six demo services, a correct route into a supported journey, ambiguous jurisdiction or period, conflicting or superseded sources, and unavailable official pages. Check source authority, citation support and whether the answer clearly conveys what remains unverified. Verify the separation between live findings and reviewed case data.
 
 Use the numerical targets in the original development plan as targets to evaluate, not achieved results: discovery hit rate of at least 90% and top-1 accuracy of at least 80%; citation support of at least 95% and unsupported factual claims no greater than 2%; zero observed false-eligible outcomes on the locked safety subset; and language parity gaps no greater than five percentage points. Report coverage, denominators, uncertainty and failure cases. Zero observed failures on a finite dataset is not proof of zero real-world risk.
 

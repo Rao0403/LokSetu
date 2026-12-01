@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "reviewed_on": "2026-12-02",
   "sources": [
     {
@@ -227,7 +227,29 @@
       "policy_url": "https://koppal.nic.in/en/website-policies/",
       "reuse_allowed": false,
       "policy_notes": "Reproduction requires prior email permission; none obtained. Automated download and republication disabled. Only independently worded, source-checked factual research notes are stored.",
-      "scope_notes": "Service identity and issuing department only; documents, fees, eligibility and timelines unverified."
+      "scope_notes": "Service identity, issuing department and published Nadakacheri handoff; documents, fees, eligibility and timelines require separate evidence."
+    },
+    {
+      "id": "tumakuru-income",
+      "title": "Tumakuru district income certificate guidance",
+      "url": "https://tumkur.nic.in/en/service/apply-for-income-certificate/",
+      "publisher": "Tumakuru District Administration",
+      "service_ids": ["ka-income-certificate"],
+      "jurisdiction": "district", "state": "Karnataka", "allowed_hosts": ["tumkur.nic.in"],
+      "access_mode": "manual_review", "factual_notes_allowed": true, "refresh_hours": 168,
+      "policy_notes": "Independently worded factual notes only. Automated retrieval and reproduction are disabled for this entry.",
+      "scope_notes": "Selected Tumakuru document examples. The older page cannot establish current fees, eligibility, signed-in form or statewide requirements."
+    },
+    {
+      "id": "tumakuru-caste",
+      "title": "Tumakuru district caste certificate guidance",
+      "url": "https://tumkur.nic.in/en/service/caste-certificate/",
+      "publisher": "Tumakuru District Administration",
+      "service_ids": ["ka-caste-certificate"],
+      "jurisdiction": "district", "state": "Karnataka", "allowed_hosts": ["tumkur.nic.in"],
+      "access_mode": "manual_review", "factual_notes_allowed": true, "refresh_hours": 168,
+      "policy_notes": "Independently worded factual notes only. Automated retrieval and reproduction are disabled for this entry.",
+      "scope_notes": "Selected Tumakuru document examples only. Certificate category, statutory eligibility and individual documentary acceptance require official verification."
     },
     {
       "schema_version": "1.0",

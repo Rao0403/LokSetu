@@ -8,7 +8,7 @@ from uuid import uuid4
 
 from pydantic import ValidationError
 
-from app.core.districts import DISTRICT_DOCUMENT_SECTIONS, DOCUMENT_SOURCES, question_district
+from app.core.districts import CHECKLIST_SOURCES, DISTRICT_DOCUMENT_SECTIONS, question_district
 from app.core.text import normalize_text
 from app.db.sqlite import LokSetuStore
 from app.llm.gateway import ModelGateway, ModelProtocolError, ProviderUnavailable, QuerySettings
@@ -18,7 +18,7 @@ from app.retrieval.dense import RetrievalUnavailable
 from app.retrieval.evidence import EvidenceCorpus, EvidenceRetriever
 
 
-PROMPT_VERSION = "query-tools-1.5"
+PROMPT_VERSION = "query-tools-1.6"
 YEAR_SCOPED_SOURCES = {"mahadbt-sc-legacy", "mahadbt-year-notice"}
 YEAR_QUESTION = "Which academic year are you asking about?"
 ACADEMIC_YEAR = re.compile(r"(?<!\d)(20\d{2})\s*[-–/]\s*(?:20)?(\d{2})(?!\d)")
@@ -44,6 +44,7 @@ evidence item's text EXACTLY, without paraphrasing, shortening, or adding any fa
 Never add rules, documents, deadlines, amounts, URLs or guarantees from memory.
 Preserve qualifications, alternatives, academic years, source scope, and uncertainty.
 District checklists are examples for that district, not exhaustive statewide requirements.
+When certificate services with the same name exist in multiple states, clarify the applying state unless it is stated or a service is selected.
 The Maharashtra caste certificate and caste validity are separate services. Never direct a caste validity application to the caste certificate form.
 The scholarship is specifically SC/Navbouddha post-matric scholarship, not all MahaDBT schemes.
 Ask for the academic year before current scholarship document, deadline, or application questions.
@@ -235,28 +236,32 @@ class QueryWorkflow:
             answer = AgentAnswer(status="abstained", service_id=selected, claims=[], question=None)
         current = self.corpus.snapshot()
         refused = any(item["event_type"] == "refused" for item in events)
-        caste_service = self.corpus.services.get("mh-caste-certificate")
-        validity_only = (caste_service and caste_service.discovery and (answer.service_id or selected) == caste_service.id
-                         and caste_service.discovery.excludes(f" {normalize_text(message)} "))
-        if validity_only and not refused:
-            answer = AgentAnswer(status="abstained", service_id=caste_service.id, claims=[], question=None)
-            reason = "Confirm the caste validity application process with your institution or the appropriate scrutiny committee."
+        named_service = self.corpus.services.get(answer.service_id or selected or "")
+        excluded_goal = (named_service and named_service.discovery
+                         and named_service.discovery.excludes(f" {normalize_text(message)} "))
+        if excluded_goal and not refused:
+            answer = AgentAnswer(status="abstained", service_id=named_service.id, claims=[], question=None)
+            reason = ("Confirm the caste validity application process with your institution or the appropriate scrutiny committee."
+                      if named_service.id == "mh-caste-certificate" else
+                      "This request uses a separate service. Ask your local AJSK office which application to use.")
             event("case_scope_checked", outcome="separate_service")
         district_claims = [hit for claim in answer.claims if (hit := current.get(claim.evidence_id))
                            and (hit.source_id, hit.section) in DISTRICT_DOCUMENT_SECTIONS]
-        if not refused and (answer.service_id or selected) == "mh-income-certificate" and (checklist_request or district_claims):
+        checklist_service = answer.service_id or selected
+        if not refused and not excluded_goal and checklist_service in CHECKLIST_SOURCES and (checklist_request or district_claims):
             district = question_district(message, case_district)
             if district is None:
-                answer = AgentAnswer(status="clarification", service_id="mh-income-certificate", claims=[],
+                answer = AgentAnswer(status="clarification", service_id=checklist_service, claims=[],
                                      question="Which district are you applying in?")
                 event("district_scope_checked", outcome="clarification")
             else:
-                source_id = DOCUMENT_SOURCES.get(district)
+                source_id = CHECKLIST_SOURCES[checklist_service].get(district)
                 available = any(hit.source_id == source_id and (hit.source_id, hit.section) in DISTRICT_DOCUMENT_SECTIONS
                                 for hit in current.values())
                 if not available or any(hit.source_id != source_id for hit in district_claims):
-                    answer = AgentAnswer(status="abstained", service_id="mh-income-certificate", claims=[], question=None)
-                    reason = f"I couldn’t verify an applicable income-certificate checklist for {district} in this answer. Check Aaple Sarkar or the local revenue office for that district’s requirements."
+                    answer = AgentAnswer(status="abstained", service_id=checklist_service, claims=[], question=None)
+                    destination = "Aaple Sarkar or the local revenue office" if checklist_service == "mh-income-certificate" else "Nadakacheri or the local AJSK office"
+                    reason = f"I couldn’t verify an applicable checklist for {district} in this answer. Check {destination} for that district’s requirements."
                     event("district_scope_checked", outcome="official_verification_required")
         checklist_handoff = None
         if year == "2026-27" and checklist_request and answer.service_id == "mh-mahadbt-scholarship" and not refused:
@@ -295,7 +300,7 @@ class QueryWorkflow:
         return {"session_id": session_id, "request_id": request_id, "runtime_mode": "openai_tools",
                 "status": answer.status, "answer": text, "selected_service": service.model_dump() if service else None,
                 "citations": citations, "limitations": service.limitations if service else [],
-                "handoff_urls": service.handoff_urls if service and not validity_only else [], "preferred_handoff_url": checklist_handoff,
+                "handoff_urls": service.handoff_urls if service and not excluded_goal else [], "preferred_handoff_url": checklist_handoff,
                 "audit_events": events,
                 "usage": usage, "prompt_version": self.prompt_version, "model": self.settings.model,
                 "embedding_model": self.settings.embedding_model, "latency_ms": round((time.monotonic() - started) * 1000, 2)}

@@ -118,6 +118,40 @@
       "supported_topics": ["Certificate application route", "Selected identity, address and supporting document alternatives", "Distinction from caste validity"],
       "limitations": ["The Revenue Department determines individual eligibility and documentary sufficiency.", "The signed-in form, fees and timelines are outside reviewed coverage. Caste validity uses a separate process."],
       "handoff_urls": ["https://aaplesarkar.mahaonline.gov.in/en/Login/Certificate_Documents?ServiceId=1289"]
+    },
+    {
+      "id": "ka-income-certificate",
+      "title": "Karnataka Income Certificate",
+      "state": "Karnataka",
+      "discovery": {
+        "department": "Revenue Department, Government of Karnataka",
+        "phrases": ["income certificate", "income certificates", "income proof", "proof of income", "proof of my income", "adaya pramanapatra", "ಆದಾಯ ಪ್ರಮಾಣಪತ್ರ"],
+        "exclude_phrases": ["caste and income certificate", "income and caste certificate", "caste cum income certificate"],
+        "reason": "Your goal mentions preparing proof for Karnataka's income certificate.",
+        "source_id": "koppal-ajsk", "section": "Service identity and responsible department"
+      },
+      "aliases": ["income certificate", "income proof", "proof of income", "adaya pramanapatra"],
+      "source_ids": ["koppal-ajsk", "tumakuru-income"],
+      "supported_topics": ["Revenue Department and AJSK route", "Tumakuru document examples"],
+      "limitations": ["Only Tumakuru document examples are reviewed. Verify the full checklist for your district.", "Current forms, fees, timelines and individual eligibility require official verification."],
+      "handoff_urls": ["https://nadakacheri.karnataka.gov.in/ajsk"]
+    },
+    {
+      "id": "ka-caste-certificate",
+      "title": "Karnataka Caste Certificate",
+      "state": "Karnataka",
+      "discovery": {
+        "department": "Revenue Department, Government of Karnataka",
+        "phrases": ["caste certificate", "caste proof", "jati pramanapatra", "jaati pramanapatra", "ಜಾತಿ ಪ್ರಮಾಣಪತ್ರ"],
+        "exclude_phrases": ["caste and income certificate", "income and caste certificate", "caste cum income certificate", "apply for caste validity", "apply for a caste validity certificate", "get a caste validity certificate", "apply for caste certificate validity"],
+        "reason": "Your goal mentions preparing for a Karnataka caste certificate.",
+        "source_id": "koppal-ajsk", "section": "Service identity and responsible department"
+      },
+      "aliases": ["caste certificate", "caste proof", "jati pramanapatra"],
+      "source_ids": ["koppal-ajsk", "tumakuru-caste"],
+      "supported_topics": ["Revenue Department and AJSK route", "Tumakuru document examples"],
+      "limitations": ["Only Tumakuru document examples are reviewed. The local office determines the certificate category, applicable proofs and eligibility.", "The combined caste-and-income certificate is a separate service. The signed-in form, fees and timelines require official verification."],
+      "handoff_urls": ["https://nadakacheri.karnataka.gov.in/ajsk"]
     }
   ]
 }

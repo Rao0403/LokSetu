@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
   "version": "1.0.0",
-  "exported_at": "2026-12-01T18:38:25.908558Z",
-  "sha256": "03367adb9107d6a3afb9026e765c3b5035dbae1a7f33304521d80e868a472d59",
-  "registry_sha256": "1ab604ca24ce8aac67221ea4e2f920982f16b62d8f8030932b8bfc7b02c376d6",
-  "document_count": 15,
-  "chunk_count": 22,
+  "exported_at": "2026-12-01T18:54:49.018185Z",
+  "sha256": "ed2ca7eeb6956936cad8b6f7923c532a148397ef847b51b1b5ca0022d0cf4bf0",
+  "registry_sha256": "04c7b4e3182fd90d9f3897bc86d937235a33f2d76bb24c1aab2f9484de6922a2",
+  "document_count": 17,
+  "chunk_count": 24,
   "service_ids": [
     "central-national-scholarship-portal",
     "central-pm-kisan",

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from app.core.text import expanded_terms, normalize_text
+from app.core.districts import KARNATAKA_DISTRICTS, question_district
 from app.query.workflow import redact
 from app.retrieval.evidence import EvidenceCorpus
 
@@ -23,6 +24,8 @@ def discover_services(goal: str, corpus: EvidenceCorpus) -> dict:
     excluded = {name for name in locations if any(f" {phrase} {name} " in normalized
                                                    for phrase in ("outside", "not in", "not from", "other than"))}
     locations -= excluded
+    if not locations and "karnataka" not in excluded and question_district(safe_goal, None) in KARNATAKA_DISTRICTS:
+        locations.add("karnataka")
     ambiguous_location = len(locations) > 1
     allowed = [service for service in corpus.services.values() if service.state == "India" or (
         not ambiguous_location and normalize_text(service.state) not in excluded

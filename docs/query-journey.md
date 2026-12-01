@@ -10,6 +10,8 @@ This delivery implements steps 1-5 of the agreed immediate order. The original d
 | Government of India Post-Matric Scholarship for SC/Navbouddha students in Maharashtra | Scheme identity, published conditions, benefit categories, legacy checklist guidance, academic-year portal route | Current deadline and complete 2026-27 checklist are unverified; conflicting maintenance rates are withheld |
 | PM-KISAN | Scheme period, the published landholding condition, benefit-release checks and registration channels | Complete exclusions, current local documents, live forms and payment data require official verification |
 | Maharashtra caste certificate | Application route, selected proof alternatives, and distinction from caste validity | Individual eligibility, complete documentary sufficiency, signed-in form, fees and processing times require official verification |
+| Karnataka income certificate | Nadakacheri/AJSK route and Tumakuru document examples | Other districts, signed-in form, fees, timing and individual acceptance require official verification |
+| Karnataka caste certificate | Nadakacheri/AJSK route, distinction from the combined certificate, and Tumakuru document examples | District requirements, the applicable certificate category, signed-in form, fees and timing require official verification |
 
 Source notes preserve document alternatives, conditional requirements, district boundaries and academic-year limitations. The MahaDBT notice directs 2026-27 applications to MahaDBT 2.0. See the current [service coverage](service-coverage.md) and [hash-bound review records](../data/sources/review_decisions.json).
 

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from app.cases.policy import confirmed, digest
-from app.core.districts import district_name
+from app.core.districts import KARNATAKA_DOCUMENT_SOURCES, district_name
 
 
 READINESS_VERSION = "preparation-2026-12-01.1"
@@ -29,6 +29,9 @@ DOCUMENTS = {**LEGACY_DOCUMENTS, **PM_KISAN_CHECKS,
     "voter_id": "Voter ID card", "electricity_bill": "Electricity bill",
     "school_leaving_certificate": "School leaving certificate", "relative_caste_certificate": "Relative's caste certificate",
     "caste_supporting_affidavit": "Affidavit",
+    "salary_slip": "Salary slip", "income_bank_statement": "Bank statement for income evidence",
+    "ration_card": "Ration card", "driving_licence": "Driving licence",
+    "voter_list_entry": "Voter list entry", "ka_caste_self_declaration": "Self-declaration for the caste certificate",
 }
 
 
@@ -59,6 +62,19 @@ CASTE_GROUPS = [
     group("supporting", "One suitable supporting document",
           ["school_leaving_certificate", "relative_caste_certificate", "caste_supporting_affidavit"], "caste_portal_checklist"),
 ]
+TUMAKURU_GROUPS = {
+    "ka-income-certificate": [
+        group("income", "Examples of income evidence", ["salary_slip", "income_bank_statement"], "tumakuru_income_documents"),
+        group("age", "Examples of age evidence", ["school_leaving_certificate"], "tumakuru_income_documents"),
+        group("address", "Examples of address evidence", ["ration_card", "passport"], "tumakuru_income_documents"),
+        group("identity", "Examples of identity evidence", ["voter_id", "driving_licence"], "tumakuru_income_documents"),
+    ],
+    "ka-caste-certificate": [
+        group("identity", "One listed record", ["ration_card", "voter_id", "voter_list_entry"], "tumakuru_caste_documents"),
+        group("residence", "Residence evidence", ["residence_evidence"], "tumakuru_caste_documents"),
+        group("declaration", "Self-declaration", ["ka_caste_self_declaration"], "tumakuru_caste_documents"),
+    ],
+}
 
 
 def service_groups(service_id):
@@ -70,7 +86,7 @@ def service_groups(service_id):
         return PM_KISAN_GROUPS
     if service_id == CASTE_CERTIFICATE:
         return CASTE_GROUPS
-    return []
+    return TUMAKURU_GROUPS.get(service_id, [])
 
 
 def readiness_fingerprint(service_id=None):
@@ -104,6 +120,12 @@ def applicable_groups(case):
         return SCHOLARSHIP, "Legacy scholarship guidance; current-year requirements are unverified."
     saved_district = confirmed(case, "district")
     district = district_name(saved_district)
+    if case["service_id"] in KARNATAKA_DOCUMENT_SOURCES:
+        if district == "Tumakuru":
+            return TUMAKURU_GROUPS[case["service_id"]], "Selected examples from the Tumakuru district page. Check the current requirements with your local AJSK office."
+        if not district:
+            return [], "Confirm your application district. LokSetu has reviewed document examples for Tumakuru."
+        return [], f"Confirm the checklist for {district} with your local AJSK office. LokSetu has reviewed document examples for Tumakuru."
     if district == "Satara":
         return SATARA, "Satara district examples; document suitability requires official confirmation."
     if district == "Mumbai City":

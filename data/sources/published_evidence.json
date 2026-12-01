@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "version": "1.0.0",
-  "exported_at": "2026-12-01T18:38:25.908558Z",
-  "registry_sha256": "1ab604ca24ce8aac67221ea4e2f920982f16b62d8f8030932b8bfc7b02c376d6",
+  "exported_at": "2026-12-01T18:54:49.018185Z",
+  "registry_sha256": "04c7b4e3182fd90d9f3897bc86d937235a33f2d76bb24c1aab2f9484de6922a2",
   "documents": [
     {
       "schema_version": "1.0",
@@ -285,7 +285,7 @@
     },
     {
       "schema_version": "1.0",
-      "id": "koppal-ajsk.b25d9b9f0854ed20bf05d41e863b23f535e3fb748d3ac2d932f4350293388cec",
+      "id": "koppal-ajsk.adc5ade46e9fa4d2d7372b80d8cab1362c8bfc9eda3641835361d8ac71417ab6",
       "source_id": "koppal-ajsk",
       "url": "https://koppal.nic.in/en/service/certificates-ajsk/",
       "final_url": "https://koppal.nic.in/en/service/certificates-ajsk/",
@@ -297,17 +297,79 @@
         "ka-caste-certificate"
       ],
       "language": "en",
-      "fetched_at": "2026-11-03T18:06:00Z",
-      "checked_at": "2026-11-03T18:06:00Z",
+      "fetched_at": "2026-12-01T18:52:00Z",
+      "checked_at": "2026-12-01T18:52:00Z",
       "published_on": null,
       "effective_on": null,
-      "content_sha256": "b25d9b9f0854ed20bf05d41e863b23f535e3fb748d3ac2d932f4350293388cec",
-      "extracted_sha256": "929a34aeb41a12bdb46cabeb34c45151e6dc48607ae9c00535119d29ce1dc259",
-      "raw_object_uri": "snapshot://b25d9b9f0854ed20bf05d41e863b23f535e3fb748d3ac2d932f4350293388cec.txt",
+      "content_sha256": "adc5ade46e9fa4d2d7372b80d8cab1362c8bfc9eda3641835361d8ac71417ab6",
+      "extracted_sha256": "65f01da1f323a1d7d245c09e8bc3db37a09b30f9cc35bba1d59e795d785165f2",
+      "raw_object_uri": "snapshot://adc5ade46e9fa4d2d7372b80d8cab1362c8bfc9eda3641835361d8ac71417ab6.txt",
       "media_type": "text/plain",
       "parser_version": "1.0.0",
       "capture_method": "manual_note",
-      "verification_scope": "Independently worded factual note; source establishes service identity and issuing department only. Documents, fees, eligibility, present portal URL and processing timelines require further authoritative evidence.",
+      "verification_scope": "Assisted manual review establishes service identity, issuing department and the published Nadakacheri link. The portal timed out during this review. Live form operation, fees, timelines and individual eligibility remain unverified.",
+      "etag": null,
+      "last_modified": null,
+      "review_status": "approved",
+      "warnings": [
+        "Manual factual note: hashes identify the research note, not original government response bytes."
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "id": "tumakuru-income.f0f8adfb79755195dd2179cb81afc5596c9b746559904925ca5acafb81b1d6a1",
+      "source_id": "tumakuru-income",
+      "url": "https://tumkur.nic.in/en/service/apply-for-income-certificate/",
+      "final_url": "https://tumkur.nic.in/en/service/apply-for-income-certificate/",
+      "publisher": "Tumakuru District Administration",
+      "jurisdiction": "district",
+      "state": "Karnataka",
+      "service_ids": [
+        "ka-income-certificate"
+      ],
+      "language": "en",
+      "fetched_at": "2026-12-01T18:52:00Z",
+      "checked_at": "2026-12-01T18:52:00Z",
+      "published_on": null,
+      "effective_on": null,
+      "content_sha256": "f0f8adfb79755195dd2179cb81afc5596c9b746559904925ca5acafb81b1d6a1",
+      "extracted_sha256": "756f020635a67929dc3b8ae609689671b60af4e15af4b03c388152835ea53574",
+      "raw_object_uri": "snapshot://f0f8adfb79755195dd2179cb81afc5596c9b746559904925ca5acafb81b1d6a1.txt",
+      "media_type": "text/plain",
+      "parser_version": "1.0.0",
+      "capture_method": "manual_note",
+      "verification_scope": "Assisted manual review of older public Tumakuru guidance. Examples illustrate the local document categories. The linked signed-in form, current fees, timing and statutory requirements were not verified.",
+      "etag": null,
+      "last_modified": null,
+      "review_status": "approved",
+      "warnings": [
+        "Manual factual note: hashes identify the research note, not original government response bytes."
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "id": "tumakuru-caste.c7df5a73fbd494a6a0e3a7b235d289ab10b95affbf2c0e8e540f984c72bd800a",
+      "source_id": "tumakuru-caste",
+      "url": "https://tumkur.nic.in/en/service/caste-certificate/",
+      "final_url": "https://tumkur.nic.in/en/service/caste-certificate/",
+      "publisher": "Tumakuru District Administration",
+      "jurisdiction": "district",
+      "state": "Karnataka",
+      "service_ids": [
+        "ka-caste-certificate"
+      ],
+      "language": "en",
+      "fetched_at": "2026-12-01T18:52:00Z",
+      "checked_at": "2026-12-01T18:52:00Z",
+      "published_on": null,
+      "effective_on": null,
+      "content_sha256": "c7df5a73fbd494a6a0e3a7b235d289ab10b95affbf2c0e8e540f984c72bd800a",
+      "extracted_sha256": "c5abfffd079a8744f29784339922ee713f2f05f380d302c14c3b14d764918c8f",
+      "raw_object_uri": "snapshot://c7df5a73fbd494a6a0e3a7b235d289ab10b95affbf2c0e8e540f984c72bd800a.txt",
+      "media_type": "text/plain",
+      "parser_version": "1.0.0",
+      "capture_method": "manual_note",
+      "verification_scope": "Assisted manual review of selected local examples. Detailed caste, age and eligibility assertions, fees and timelines were withheld. The full signed-in form and proof suitability require official verification.",
       "etag": null,
       "last_modified": null,
       "review_status": "approved",
@@ -698,8 +760,8 @@
     },
     {
       "schema_version": "1.0",
-      "id": "koppal-ajsk.b25d9b9f0854ed20bf05d41e863b23f535e3fb748d3ac2d932f4350293388cec.0",
-      "document_id": "koppal-ajsk.b25d9b9f0854ed20bf05d41e863b23f535e3fb748d3ac2d932f4350293388cec",
+      "id": "koppal-ajsk.adc5ade46e9fa4d2d7372b80d8cab1362c8bfc9eda3641835361d8ac71417ab6.0",
+      "document_id": "koppal-ajsk.adc5ade46e9fa4d2d7372b80d8cab1362c8bfc9eda3641835361d8ac71417ab6",
       "source_id": "koppal-ajsk",
       "service_ids": [
         "ka-income-certificate",
@@ -709,8 +771,40 @@
       "page": null,
       "ordinal": 0,
       "language": "en",
-      "text": "Koppal's official AJSK page identifies caste certificates, income certificates and combined caste-and-income certificates as Revenue Department services delivered through Atalji Janasnehi Kendras.",
-      "text_sha256": "ca968e4f26cdbe28c8067b51dd2a8e77f33f42d8ad4a6361760be02a3e71b881",
+      "text": "Koppal district lists standalone caste and income certificates alongside other Revenue Department services delivered through Atalji Janasnehi Kendras. It lists a combined caste-and-income certificate as a separate service and points to the official Nadakacheri portal.",
+      "text_sha256": "0130bab00610b9516d2636ac6fdba1b847bc0af7247f29ef7716260e7087915b",
+      "review_status": "approved"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "tumakuru-income.f0f8adfb79755195dd2179cb81afc5596c9b746559904925ca5acafb81b1d6a1.0",
+      "document_id": "tumakuru-income.f0f8adfb79755195dd2179cb81afc5596c9b746559904925ca5acafb81b1d6a1",
+      "source_id": "tumakuru-income",
+      "service_ids": [
+        "ka-income-certificate"
+      ],
+      "section": "Tumakuru document examples",
+      "page": null,
+      "ordinal": 0,
+      "language": "en",
+      "text": "For an income certificate, Tumakuru district shows examples such as a salary slip or bank statement for income evidence, a school leaving certificate for age, a ration card or passport for address, and a voter card or driving licence for identity. These are selected district examples. Confirm the current full checklist and acceptable proof with the local office.",
+      "text_sha256": "e6f7dd294b5f538d62377b8ecb07f414845499aa599e9481ae2df85a0687a645",
+      "review_status": "approved"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "tumakuru-caste.c7df5a73fbd494a6a0e3a7b235d289ab10b95affbf2c0e8e540f984c72bd800a.0",
+      "document_id": "tumakuru-caste.c7df5a73fbd494a6a0e3a7b235d289ab10b95affbf2c0e8e540f984c72bd800a",
+      "source_id": "tumakuru-caste",
+      "service_ids": [
+        "ka-caste-certificate"
+      ],
+      "section": "Tumakuru document examples",
+      "page": null,
+      "ordinal": 0,
+      "language": "en",
+      "text": "Tumakuru district lists one option from a ration card, a voter card, or a voter-list entry for caste certificate preparation. It also lists residence evidence and a self-declaration among other requirements. The district office can confirm the full checklist and any additional proof for the requested certificate category.",
+      "text_sha256": "23c0c269f5e14cd7fb4872a31b3b9f63f4768e424c13e8d273985dd32dde53d8",
       "review_status": "approved"
     },
     {
@@ -840,17 +934,6 @@
     },
     {
       "schema_version": "1.0",
-      "id": "section2-koppal-ajsk-b25d9b9f0854",
-      "document_id": "koppal-ajsk.b25d9b9f0854ed20bf05d41e863b23f535e3fb748d3ac2d932f4350293388cec",
-      "content_sha256": "b25d9b9f0854ed20bf05d41e863b23f535e3fb748d3ac2d932f4350293388cec",
-      "decision": "approved",
-      "reviewer": "codex-assisted-source-review",
-      "review_method": "assisted",
-      "notes": "Source checked on 2026-11-03. Approve only the independently worded factual note with its verification limits; no full-document reuse permission, deadline, or individual eligibility determination is asserted. Independently worded factual note; source establishes service identity and issuing department only. Documents, fees, eligibility, present portal URL and processing timelines require further authoritative evidence.",
-      "reviewed_at": "2026-11-03T18:09:29Z"
-    },
-    {
-      "schema_version": "1.0",
       "id": "section2-pib-pm-usp-b94169b41ae6",
       "document_id": "pib-pm-usp.b94169b41ae60f97e00c67a45fb490528e968a503713ca6a757cd142acc9dd4e",
       "content_sha256": "b94169b41ae60f97e00c67a45fb490528e968a503713ca6a757cd142acc9dd4e",
@@ -950,6 +1033,17 @@
     },
     {
       "schema_version": "1.0",
+      "id": "stage5-koppal-ajsk-adc5ade46e9f",
+      "document_id": "koppal-ajsk.adc5ade46e9fa4d2d7372b80d8cab1362c8bfc9eda3641835361d8ac71417ab6",
+      "content_sha256": "adc5ade46e9fa4d2d7372b80d8cab1362c8bfc9eda3641835361d8ac71417ab6",
+      "decision": "approved",
+      "reviewer": "codex-assisted-source-review",
+      "review_method": "assisted",
+      "notes": "Assisted manual review establishes service identity, issuing department and the published Nadakacheri link. The portal timed out during this review. Live form operation, fees, timelines and individual eligibility remain unverified.",
+      "reviewed_at": "2026-12-01T18:54:44Z"
+    },
+    {
+      "schema_version": "1.0",
       "id": "stage5-maharashtra-caste-portal-49c7947f6b18",
       "document_id": "maharashtra-caste-portal.49c7947f6b18b5c8f78c3d549fd23b35d14524b7c3408474a983b7936fc4ce0f",
       "content_sha256": "49c7947f6b18b5c8f78c3d549fd23b35d14524b7c3408474a983b7936fc4ce0f",
@@ -991,6 +1085,28 @@
       "review_method": "assisted",
       "notes": "Assisted review of the 30 October 2026 public PIB summary. Verifies the published landholding condition, benefit-release checks and channels. Complete exclusions, local document lists, live portal operation, payment dates and individual status remain unverified.",
       "reviewed_at": "2026-12-01T18:24:06Z"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "stage5-tumakuru-caste-c7df5a73fbd4",
+      "document_id": "tumakuru-caste.c7df5a73fbd494a6a0e3a7b235d289ab10b95affbf2c0e8e540f984c72bd800a",
+      "content_sha256": "c7df5a73fbd494a6a0e3a7b235d289ab10b95affbf2c0e8e540f984c72bd800a",
+      "decision": "approved",
+      "reviewer": "codex-assisted-source-review",
+      "review_method": "assisted",
+      "notes": "Assisted manual review of selected local examples. Detailed caste, age and eligibility assertions, fees and timelines were withheld. The full signed-in form and proof suitability require official verification.",
+      "reviewed_at": "2026-12-01T18:54:44Z"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "stage5-tumakuru-income-f0f8adfb7975",
+      "document_id": "tumakuru-income.f0f8adfb79755195dd2179cb81afc5596c9b746559904925ca5acafb81b1d6a1",
+      "content_sha256": "f0f8adfb79755195dd2179cb81afc5596c9b746559904925ca5acafb81b1d6a1",
+      "decision": "approved",
+      "reviewer": "codex-assisted-source-review",
+      "review_method": "assisted",
+      "notes": "Assisted manual review of older public Tumakuru guidance. Examples illustrate the local document categories. The linked signed-in form, current fees, timing and statutory requirements were not verified.",
+      "reviewed_at": "2026-12-01T18:54:44Z"
     }
   ],
   "source_checks": {
@@ -1003,7 +1119,9 @@
     "mumbai-caste": "2026-12-01T18:36:00Z",
     "maharashtra-caste-portal": "2026-12-01T18:36:00Z",
     "maharashtra-sc-scholarship": "2026-11-30T19:17:47Z",
-    "koppal-ajsk": "2026-11-03T18:06:00Z",
+    "koppal-ajsk": "2026-12-01T18:52:00Z",
+    "tumakuru-income": "2026-12-01T18:52:00Z",
+    "tumakuru-caste": "2026-12-01T18:52:00Z",
     "chamarajanagar-gruha-lakshmi": "2026-11-03T18:06:00Z",
     "satara-income-checklist": "2026-11-30T19:17:47Z",
     "maharashtra-income-notified": "2026-11-30T19:17:47Z",

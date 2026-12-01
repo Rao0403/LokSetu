@@ -189,6 +189,37 @@ class CaseTests(unittest.TestCase):
         self.assertTrue(all(item["status"] == "needs_evidence_review" for item in refreshed["readiness"]["requirements"]))
         self.assertEqual(self.client.get(path + "/packet", headers=headers).status_code, 409)
 
+    def test_karnataka_certificate_cases_scope_preparation_to_confirmed_district(self):
+        for kind, document in (("income", "salary_slip"), ("caste", "ka_caste_self_declaration")):
+            with self.subTest(kind=kind):
+                created = self.client.post("/cases", json={"service_id": f"ka-{kind}-certificate", "goal": "Prepare a certificate"}).json()
+                case = created["case"]
+                headers, path = {"X-Case-Token": created["access_token"]}, "/cases/" + case["id"]
+                self.assertFalse(case["readiness"]["requirements"])
+                self.assertEqual(case["fact_assistance"]["question"]["field"], "district")
+                proposed = self.client.post(path + "/fact-assistance/propose", headers=headers, json={
+                    "expected_revision": case["revision"], "field": "district", "reply": "Tumkur"}).json()["case"]
+                self.assertFalse(proposed["readiness"]["requirements"])
+                case = self.client.post(path + "/fact-assistance/decide", headers=headers, json={
+                    "expected_revision": proposed["revision"], "proposal_id": proposed["fact_assistance"]["proposal"]["id"], "decision": "confirm"}).json()
+                self.assertTrue(all(item["evidence"]["source_id"] == f"tumakuru-{kind}" for item in case["readiness"]["requirements"]))
+                self.assertEqual(case["preparation"]["case_fields"][0]["value"], "Tumakuru")
+                case = self.client.put(path + "/documents", headers=headers, json={
+                    "expected_revision": case["revision"], "document_type": document, "available": True}).json()
+                self.assertTrue(case["documents"][document]["available"])
+                case = self.client.put(path + "/draft", headers=headers, json={"expected_revision": case["revision"],
+                    "fields": {"document_preparation_step": "Confirm my district checklist"}}).json()
+                case = self.client.post(path + "/draft/review", headers=headers, json={
+                    "expected_revision": case["revision"], "expected_input_sha256": case["preparation"]["input_sha256"], "confirmed": True}).json()
+                self.assertTrue(case["preparation"]["review_valid"])
+                revised = self.client.put(path + "/facts", headers=headers, json={"expected_revision": case["revision"],
+                    "field": "district", "value": "Udupi", "confirmed": True}).json()
+                self.assertFalse(revised["readiness"]["requirements"])
+                self.assertIn("Udupi", revised["readiness"]["scope"])
+                self.assertEqual(revised["eligibility"]["status"], "not_assessed")
+                self.assertEqual(revised["preparation"]["handoff"]["links"][0]["url"], "https://nadakacheri.karnataka.gov.in/ajsk")
+                self.assertEqual(self.client.get(path + "/packet", headers=headers).status_code, 409)
+
     def test_role_and_auth_validation_do_not_expose_citizen_records_or_passwords(self):
         app, accounts = self.account_app()
         password = "made-up-admin-passphrase"

@@ -8,7 +8,7 @@ from pydantic import Field, ValidationError
 
 from app.cases.models import FACT_FIELDS, FactValue, StrictModel
 from app.cases.policy import confirmed
-from app.core.districts import district_name
+from app.core.districts import KARNATAKA_DOCUMENT_SOURCES, district_name
 from app.core.text import normalize_text
 from app.llm.gateway import ModelGateway, ModelProtocolError, OpenAIGateway, ProviderUnavailable
 from app.query.workflow import ACADEMIC_YEAR, academic_year
@@ -46,6 +46,8 @@ def next_fact_question(case, policy) -> dict | None:
         fields = ["district"]
         if district_name(confirmed(case, "district")) == "Satara":
             fields += ["minor_applicant", "medical_purpose"]
+    elif case["service_id"] in KARNATAKA_DOCUMENT_SOURCES:
+        fields = ["district"]
     else:
         fields = [rule.field for rule in policy.eligibility.get(case["service_id"], [])]
     for field in fields:

@@ -117,15 +117,33 @@
     },
     {
       "source_id": "koppal-ajsk",
-      "verified_at": "2026-11-03T18:06:00+00:00",
+      "verified_at": "2026-12-01T18:52:00+00:00",
       "content_language": "en",
       "sections": [
         {
           "section": "Service identity and responsible department",
-          "text": "Koppal's official AJSK page identifies caste certificates, income certificates and combined caste-and-income certificates as Revenue Department services delivered through Atalji Janasnehi Kendras."
+          "text": "Koppal district lists standalone caste and income certificates alongside other Revenue Department services delivered through Atalji Janasnehi Kendras. It lists a combined caste-and-income certificate as a separate service and points to the official Nadakacheri portal."
         }
       ],
-      "verification_scope": "Independently worded factual note; source establishes service identity and issuing department only. Documents, fees, eligibility, present portal URL and processing timelines require further authoritative evidence."
+      "verification_scope": "Assisted manual review establishes service identity, issuing department and the published Nadakacheri link. The portal timed out during this review. Live form operation, fees, timelines and individual eligibility remain unverified."
+    },
+    {
+      "source_id": "tumakuru-income",
+      "verified_at": "2026-12-01T18:52:00+00:00",
+      "content_language": "en",
+      "sections": [
+        {"section": "Tumakuru document examples", "text": "For an income certificate, Tumakuru district shows examples such as a salary slip or bank statement for income evidence, a school leaving certificate for age, a ration card or passport for address, and a voter card or driving licence for identity. These are selected district examples. Confirm the current full checklist and acceptable proof with the local office."}
+      ],
+      "verification_scope": "Assisted manual review of older public Tumakuru guidance. Examples illustrate the local document categories. The linked signed-in form, current fees, timing and statutory requirements were not verified."
+    },
+    {
+      "source_id": "tumakuru-caste",
+      "verified_at": "2026-12-01T18:52:00+00:00",
+      "content_language": "en",
+      "sections": [
+        {"section": "Tumakuru document examples", "text": "Tumakuru district lists one option from a ration card, a voter card, or a voter-list entry for caste certificate preparation. It also lists residence evidence and a self-declaration among other requirements. The district office can confirm the full checklist and any additional proof for the requested certificate category."}
+      ],
+      "verification_scope": "Assisted manual review of selected local examples. Detailed caste, age and eligibility assertions, fees and timelines were withheld. The full signed-in form and proof suitability require official verification."
     },
     {
       "source_id": "chamarajanagar-gruha-lakshmi",

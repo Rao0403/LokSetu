@@ -242,6 +242,22 @@ class DenseRetrievalTests(QueryFixture):
 
 
 class QueryWorkflowTests(QueryFixture):
+    def test_karnataka_checklist_withheld_outside_tumakuru(self):
+        for kind in ("income", "caste"):
+            with self.subTest(kind=kind):
+                service = f"ka-{kind}-certificate"
+                hit = next(hit for hit in self.corpus.snapshot().values() if hit.source_id == f"tumakuru-{kind}")
+                claim = {"text": hit.text, "evidence_id": hit.id, "supporting_quote": hit.text}
+                replies = [call("search_evidence", {"query": f"{kind} certificate documents", "service_id": service, "limit": 6}),
+                           final({"status": "answered", "service_id": service, "claims": [claim], "question": None})]
+                for district, expected in (("Tumkur", "answered"), ("Udupi", "abstained"), (None, "clarification")):
+                    workflow, _ = self.workflow(replies)
+                    where = f" in {district}" if district else ""
+                    answer = workflow.run(QueryRequest(message=f"Which documents do I need for a {kind} certificate{where}?",
+                                                       selected_service_id=service))
+                    self.assertEqual(answer["status"], expected)
+                    self.assertEqual(len(answer["citations"]), int(expected == "answered"))
+
     def test_caste_validity_request_never_returns_the_caste_certificate_handoff(self):
         hit = next(hit for hit in self.corpus.snapshot().values() if hit.source_id == "maharashtra-caste-portal"
                    and hit.section == "Service and application route")
@@ -563,7 +579,7 @@ class DiscoveryTests(QueryFixture):
 
     def test_expired_discovery_evidence_is_withheld_but_portal_remains(self):
         self.store.record_check("maharashtra-income-notified", last_success_at=(now_utc() - timedelta(days=30)).isoformat())
-        result = self.client.post("/query/discovery", json={"goal": "I need an income certificate"}).json()
+        result = self.client.post("/query/discovery", json={"goal": "I need an income certificate in Maharashtra"}).json()
         candidate, = result["candidates"]
         self.assertIsNone(candidate["evidence"])
         self.assertTrue(candidate["portal_urls"])
@@ -581,12 +597,23 @@ class DiscoveryTests(QueryFixture):
         candidate, = self.client.post("/query/discovery", json={"goal": "I need a caste certificate in Maharashtra"}).json()["candidates"]
         self.assertEqual(candidate["id"], "mh-caste-certificate")
         self.assertEqual(candidate["evidence"]["section"], "Service and application route")
-        for goal in ("I need a caste certificate in Karnataka", "How do I apply for caste certificate validity?"):
+        for goal in ("I need a caste certificate in Gujarat", "How do I apply for caste certificate validity?"):
             self.assertEqual(self.client.post("/query/discovery", json={"goal": goal}).json()["candidates"], [])
 
+    def test_certificate_discovery_uses_state_and_tumakuru_alias(self):
+        for kind in ("income", "caste"):
+            for location, prefix in (("Karnataka", "ka"), ("Tumkur", "ka"), ("Maharashtra", "mh")):
+                with self.subTest(kind=kind, location=location):
+                    candidate, = self.client.post("/query/discovery", json={"goal": f"I need a {kind} certificate in {location}"}).json()["candidates"]
+                    self.assertEqual(candidate["id"], f"{prefix}-{kind}-certificate")
+            candidates = self.client.post("/query/discovery", json={"goal": f"I need a {kind} certificate"}).json()["candidates"]
+            self.assertEqual({item["state"] for item in candidates}, {"Karnataka", "Maharashtra"})
+        combined = self.client.post("/query/discovery", json={"goal": "I need a caste and income certificate in Karnataka"}).json()
+        self.assertFalse(combined["candidates"])
+
     def test_outside_ambiguous_and_unmatched_goals_get_clear_boundaries(self):
-        cases = (("I need an income certificate in Karnataka", "official portal for the state"),
-                 ("I need an income certificate outside Maharashtra", "official portal for the state"),
+        cases = (("I need an income certificate in Gujarat", "official portal for the state"),
+                 ("I need an income certificate in Gujarat outside Maharashtra", "official portal for the state"),
                  ("Can I apply for a scholarship in Maharashtra or Karnataka?", "Which state"),
                  ("I need a pension", "No supported service"))
         for goal, expected in cases:
@@ -683,7 +710,8 @@ class QueryApiTests(QueryFixture):
             self.assertEqual(status.status_code, 200)
             self.assertFalse(status.json()["configured"])
             self.assertEqual({service["id"] for service in status.json()["services"]},
-                             {"mh-income-certificate", "mh-mahadbt-scholarship", "central-pm-kisan", "mh-caste-certificate"})
+                             {"mh-income-certificate", "mh-mahadbt-scholarship", "central-pm-kisan", "mh-caste-certificate",
+                              "ka-income-certificate", "ka-caste-certificate"})
             response = client.post("/query", json={"message": "Income certificate"})
             self.assertEqual(response.status_code, 503)
             self.assertEqual(response.json()["detail"]["code"], "setup_required")

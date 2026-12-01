@@ -67,7 +67,7 @@ This is the main product stage. It turns the two-service prototype into the patt
 
 **Exit check.** One provider-approved sandbox or read-only interaction works with an auditable authorization trail. Production submission is optional. If approval stays pending, the official handoff remains usable and the approved-integration acceptance item stays open.
 
-## Stage 5 — Operationalize evidence, expand to ten services, and add live search
+## Stage 5 — Operationalize evidence, complete six demo services, and add live search
 
 Begin expansion after the two-service case model, source review, and service acceptance checks stabilize. This can overlap with provider onboarding.
 
@@ -76,14 +76,16 @@ Begin expansion after the two-service case model, source review, and service acc
 | 5.1 | `feat(evidence): add durable refresh and manual-review jobs` | Schedule permitted fetches and manual-review tasks. Persist attempts, errors, retries, and review decisions. |
 | 5.2 | `feat(evidence): publish reviewed revisions and rebuild indexes in background` | Promote reviewed evidence and complete index generations, with verification and recovery on failure. |
 | 5.3 | `feat(cases): notify citizens of relevant evidence and policy changes` | Identify affected cases, invalidate dependent guidance where relevant, and deliver a reviewable next action. |
-| 5.4 | `feat(services): complete grounded journeys for the next eight services` | **Repeat per service or small related group.** Add the coverage manifest, current evidence, scoped rules and schemas, portal or provider route, and representative case scenarios together. |
-| 5.5 | `feat(query): add live search across official sources` | After the ten journeys in 5.4, add the read-only **Search official sources** page with public official citations, jurisdiction and period checks, clarification and abstention, and a link into supported journeys where applicable. Pilot the existing OpenAI Responses API with hosted `web_search` behind a separate search adapter. |
+| 5.4 | `feat(services): complete six grounded demo journeys` | Expand the original two with PM-KISAN, Maharashtra caste, Karnataka income and Karnataka caste. For each, add reviewed evidence, scoped checks and preparation, official handoff, and representative case scenarios. The remaining four journeys from the original target are deferred. |
+| 5.5 | `feat(query): add live search across official sources` | After the six demo journeys in 5.4, add the read-only **Search official sources** page with public official citations, jurisdiction and period checks, clarification and abstention, and a link into supported journeys where applicable. Pilot the existing OpenAI Responses API with hosted `web_search` behind a separate search adapter. |
 
 **Experiments.** Reuse R1 and R9 checks on the expanded corpus to measure cross-service retrieval, stale or withdrawn sources, failed publication jobs, and recovery. For 5.5, use a small matched set of public-information questions to check official-source coverage, citation support, correct abstention, latency and cost. Include wrong-jurisdiction, stale or conflicting material, and blocked or unavailable pages. Reopen an architecture comparison when expansion changes the result enough to affect the decision.
 
-**Exit check.** Ten services have explicit and tested journey coverage. A changed or withdrawn source updates the appropriate cases, and citizens can see what changed and what they should do next. General questions can use live official-source search with cited answers or a clear explanation of the verification gap. Live findings enter case guidance through the source-review workflow.
+**Exit check.** Six services have explicit and tested demo journey coverage. A changed or withdrawn source updates the appropriate cases, and citizens can see what changed and what they should do next. General questions can use live official-source search with cited answers or a clear explanation of the verification gap. Live findings enter case guidance through the source-review workflow.
 
 ## Stage 6 — Deliver four-language text, then voice
+
+Use representative scenarios from the six demo services in multilingual checks. Staging and final acceptance use the same six-service scope, with separate scenarios for live search beyond it. The evaluation gates and deployment and provider requirements still apply.
 
 | Order | Proposed commit | What it delivers |
 |---|---|---|

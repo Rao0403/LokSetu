@@ -531,18 +531,18 @@ class EvidenceStorageAndPublicationTests(unittest.TestCase):
         bundle = load_publication(DEFAULT_PUBLICATION, registered, DEFAULT_REGISTRY.read_bytes())
         services = {service for document in bundle.documents for service in document.service_ids}
         self.assertEqual(len(services), 10)
-        self.assertEqual(len(bundle.documents), 15)
+        self.assertEqual(len(bundle.documents), 17)
         self.assertTrue(all(document.capture_method == "manual_note" for document in bundle.documents))
         self.assertTrue(all(review.review_method == "assisted" for review in bundle.reviews))
         with tempfile.TemporaryDirectory() as temporary:
             store = EvidenceStore(LokSetuStore(Path(temporary) / "seed.sqlite3"))
-            self.assertEqual(seed_publication(store, bundle), 15)
+            self.assertEqual(seed_publication(store, bundle), 17)
             self.assertEqual(seed_publication(store, bundle), 0)
             # Archived publication should remain inspectable after its freshness window.
-            self.assertEqual(len(store.published(registered, include_stale=True)), 15)
+            self.assertEqual(len(store.published(registered, include_stale=True)), 17)
             store.record_check("pib-pm-kisan-verification", error="Synthetic withdrawal")
             exported = store.export(registered, DEFAULT_REGISTRY.read_bytes(), include_stale=True)
-            self.assertEqual(len(exported.documents), 14)
+            self.assertEqual(len(exported.documents), 16)
             self.assertNotIn("pib-pm-kisan-verification", exported.source_checks)
 
     def test_publication_refresh_preserves_a_local_human_review(self):
