@@ -40,13 +40,13 @@ export default function PreparationPanel({ active, access, busy, perform, onUpda
     <form className="case-form" onSubmit={save}>
       {preparation.fields.map((spec) => {
         const saved = preparation.field_provenance[spec.id] && fields[spec.id] === preparation.values[spec.id];
+        const fieldProps = { id: `prep-${spec.id}`, value: fields[spec.id] || "", disabled: busy || paused,
+          "aria-describedby": saved ? `prep-source-${spec.id}` : undefined,
+          onChange: (event) => { setFields({ ...fields, [spec.id]: event.target.value }); setDirty(true); setConfirmed(false); } };
         return <div key={spec.id}>
           <label htmlFor={`prep-${spec.id}`}>{spec.label}{spec.required && " (required for review)"}
-            <input id={`prep-${spec.id}`} value={fields[spec.id] || ""} maxLength={spec.max_length}
-              aria-describedby={saved ? `prep-source-${spec.id}` : undefined}
-              disabled={busy || paused} onChange={(event) => {
-                setFields({ ...fields, [spec.id]: event.target.value }); setDirty(true); setConfirmed(false);
-              }} />
+            {spec.options ? <select {...fieldProps}><option value="">Choose a step</option>
+              {spec.options.map((option) => <option key={option}>{option}</option>)}</select> : <input {...fieldProps} maxLength={spec.max_length} />}
           </label>
           {saved && <small id={`prep-source-${spec.id}`}>Saved from your entry on this sheet</small>}
         </div>;

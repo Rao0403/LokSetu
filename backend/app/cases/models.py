@@ -20,6 +20,7 @@ FACT_FIELDS = {
     "gap_year": {"label": "Gap in education", "type": "boolean"},
     "hostel_resident": {"label": "Hostel resident", "type": "boolean"},
     "married_female_applicant": {"label": "Married female applicant", "type": "boolean"},
+    "family_holds_cultivable_land": {"label": "Farmer family holds cultivable land", "type": "boolean"},
 }
 
 

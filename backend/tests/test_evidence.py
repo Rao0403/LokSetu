@@ -531,15 +531,19 @@ class EvidenceStorageAndPublicationTests(unittest.TestCase):
         bundle = load_publication(DEFAULT_PUBLICATION, registered, DEFAULT_REGISTRY.read_bytes())
         services = {service for document in bundle.documents for service in document.service_ids}
         self.assertEqual(len(services), 10)
-        self.assertEqual(len(bundle.documents), 13)
+        self.assertEqual(len(bundle.documents), 14)
         self.assertTrue(all(document.capture_method == "manual_note" for document in bundle.documents))
         self.assertTrue(all(review.review_method == "assisted" for review in bundle.reviews))
         with tempfile.TemporaryDirectory() as temporary:
             store = EvidenceStore(LokSetuStore(Path(temporary) / "seed.sqlite3"))
-            self.assertEqual(seed_publication(store, bundle), 13)
+            self.assertEqual(seed_publication(store, bundle), 14)
             self.assertEqual(seed_publication(store, bundle), 0)
             # Archived publication should remain inspectable after its freshness window.
-            self.assertEqual(len(store.published(registered, include_stale=True)), 13)
+            self.assertEqual(len(store.published(registered, include_stale=True)), 14)
+            store.record_check("pib-pm-kisan-verification", error="Synthetic withdrawal")
+            exported = store.export(registered, DEFAULT_REGISTRY.read_bytes(), include_stale=True)
+            self.assertEqual(len(exported.documents), 13)
+            self.assertNotIn("pib-pm-kisan-verification", exported.source_checks)
 
     def test_publication_refresh_preserves_a_local_human_review(self):
         registered = load_registry()
@@ -562,7 +566,7 @@ class EvidenceStorageAndPublicationTests(unittest.TestCase):
                                             notes="Approved previous factual capture", reviewed_at=checked_at))
                 previous_ids[source_id] = previous.id
                 updated_ids[source_id] = current.id
-            self.assertEqual(seed_publication(store, bundle), 12)
+            self.assertEqual(seed_publication(store, bundle), len(bundle.documents) - 1)
             self.assertEqual(store.state("satara-income-checklist")["active_document_id"], updated_ids["satara-income-checklist"])
             self.assertEqual(store.state("mahadbt-year-notice")["active_document_id"], previous_ids["mahadbt-year-notice"])
             self.assertEqual(store.document(previous_ids["satara-income-checklist"]).review_status, ReviewStatus.APPROVED)

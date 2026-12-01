@@ -45,7 +45,8 @@ def main() -> int:
     batch.add_argument("path", type=Path, help="Explicit hash-bound EvidenceReview records")
     diff = commands.add_parser("diff")
     diff.add_argument("document_id")
-    commands.add_parser("export")
+    commands.add_parser("export").add_argument("--include-stale", action="store_true",
+        help="Archive approved reviews with original verification dates, including expired notes")
     recovery = commands.add_parser("recover-job")
     recovery.add_argument("job_id", help="Mark an interrupted job failed; stop its worker first")
     args = parser.parse_args()
@@ -103,7 +104,7 @@ def main() -> int:
             else:
                 if args.out is None:
                     parser.error("export requires --out before the subcommand")
-                payload = store.export(registry, args.registry.read_bytes()).model_dump(mode="json")
+                payload = store.export(registry, args.registry.read_bytes(), include_stale=args.include_stale).model_dump(mode="json")
         finally:
             fetcher.close()
     content = json.dumps(payload, indent=2, ensure_ascii=False) + "\n"

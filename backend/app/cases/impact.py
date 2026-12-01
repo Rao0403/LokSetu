@@ -12,6 +12,8 @@ def relevant_bases(case, policy):
     year = confirmed(case, "academic_year")
     if assessment_scope and isinstance(year, str) and year in assessment_scope.academic_year_bases:
         keys.add(assessment_scope.academic_year_bases[year])
+    if assessment_scope and assessment_scope.scheme_period_basis:
+        keys.add(assessment_scope.scheme_period_basis)
     if case["service_id"] == "mh-mahadbt-scholarship":
         keys.update(("legacy_scholarship_documents", "legacy_scholarship_limits", "scholarship_route"))
     return sorted(keys)

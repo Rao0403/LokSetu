@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "version": "1.1.0",
-  "reviewed_on": "2026-11-04",
+  "version": "1.2.0",
+  "reviewed_on": "2026-12-01",
   "sources": [
     {
       "schema_version": "1.0",
@@ -26,6 +26,20 @@
       "reuse_allowed": true,
       "policy_notes": "PIB permits accurate reproduction with attribution without prior approval, excluding third-party material. Independently verify robots.txt on every refresh; never bypass access controls.",
       "scope_notes": "Cabinet announcement dated 2026-07-31; not a complete eligibility manual."
+    },
+    {
+      "id": "pib-pm-kisan-verification",
+      "title": "PM-KISAN eligibility verification and registration routes",
+      "url": "https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=2330414&lang=2&reg=48",
+      "publisher": "Press Information Bureau, Government of India",
+      "service_ids": ["central-pm-kisan"],
+      "jurisdiction": "central",
+      "allowed_hosts": ["www.pib.gov.in"],
+      "access_mode": "manual_review",
+      "factual_notes_allowed": true,
+      "refresh_hours": 168,
+      "policy_notes": "Use independently worded notes from public official material. Automated retrieval is not enabled for this source entry.",
+      "scope_notes": "Public summary dated 2026-10-30. Describes benefit-release steps and registration channels; does not establish a complete application checklist or individual entitlement."
     },
     {
       "schema_version": "1.0",

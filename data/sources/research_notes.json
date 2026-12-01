@@ -4,7 +4,7 @@
   "notes": [
     {
       "source_id": "pib-pm-kisan",
-      "verified_at": "2026-11-03T18:06:00+00:00",
+      "verified_at": "2026-12-01T18:23:00+00:00",
       "content_language": "en",
       "sections": [
         {
@@ -13,6 +13,17 @@
         }
       ],
       "verification_scope": "The release establishes benefit and continuation context. It does not establish all eligibility exclusions, document requirements, or an individual entitlement."
+    },
+    {
+      "source_id": "pib-pm-kisan-verification",
+      "verified_at": "2026-12-01T18:23:00+00:00",
+      "content_language": "en",
+      "sections": [
+        {"section": "Cultivable land condition", "text": "The 30 October 2026 PIB summary describes PM-KISAN as nationwide support for landholding farmer families with cultivable land. This condition is only one part of official eligibility and exclusion checks."},
+        {"section": "Benefit release checks", "text": "The PIB summary describes three steps for release of PM-KISAN benefits: link land records on the scheme portal, ensure the bank account is linked to Aadhaar, and complete e-KYC. Government verification still applies."},
+        {"section": "Registration and status routes", "text": "The PIB summary describes farmer registration through the official PM-KISAN portal, mobile app or a Common Service Centre. State authorities verify eligibility. The official mobile application also supports checking benefit-transfer status. The summary does not establish a complete application form, particular payment date or individual payment status."}
+      ],
+      "verification_scope": "Assisted review of the 30 October 2026 public PIB summary. Verifies the published landholding condition, benefit-release checks and channels. Complete exclusions, local document lists, live portal operation, payment dates and individual status remain unverified."
     },
     {
       "source_id": "pib-pm-usp",

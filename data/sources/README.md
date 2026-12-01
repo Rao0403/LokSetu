@@ -8,7 +8,7 @@
 
 `review_decisions.json` records explicit hash-bound assisted review decisions. The reviewer is Codex; no independent human, legal or department approval is claimed. Human review is supported by the same contract.
 
-`published_evidence.json` and its manifest contain 13 approved factual notes covering ten catalog service IDs. The initial query journey enables only the two audited services in `query_scope.json`; its 4 November source review adds income-document alternatives, the notified service standard, legacy scholarship guidance and the academic-year portal notice. NSP coverage is specifically PM-USP CSSS; MahaDBT coverage is specifically the SC/Navbouddha post-matric scholarship. The original catalog aliases remain unchanged for the frozen control.
+`published_evidence.json` and its manifest contain 14 approved factual notes covering ten catalog service IDs. Three services are enabled in `query_scope.json`. The Stage 5 expansion adds PM-KISAN with a rechecked Cabinet release and a source note on verification and registration. NSP coverage in the archive is specifically PM-USP CSSS. MahaDBT coverage is specifically the SC/Navbouddha post-matric scholarship. See the [active service coverage](../../docs/service-coverage.md).
 
 Coverage is not evidence completeness. In particular, the Karnataka certificate note establishes service identity only, Gruha Lakshmi exclusions remain unverified, and current application windows are not established by these notes. Source scope limitations must accompany any later RAG answer. Eligibility rules remain a later, separate reviewed artifact.
 
@@ -19,9 +19,9 @@ From the repository root, with backend dependencies installed:
 ```powershell
 python scripts/ingest_sources.py --db backend/.data/evidence-review.sqlite3 import-notes data/sources/research_notes.json
 python scripts/ingest_sources.py --db backend/.data/evidence-review.sqlite3 review-batch data/sources/review_decisions.json
-python scripts/ingest_sources.py --db backend/.data/evidence-review.sqlite3 --out backend/.data/reproduced-evidence.json export
+python scripts/ingest_sources.py --db backend/.data/evidence-review.sqlite3 --out backend/.data/reproduced-evidence.json export --include-stale
 ```
 
-Document and chunk hashes reproduce; export time changes. Snapshot note bytes are reconstructed in ignored local storage. The published hashes refer to note bytes for `manual_note` records and original response bytes only for `http` records.
+Use a fresh review database for reproduction. Document and chunk hashes reproduce; export time changes. `--include-stale` preserves archived approvals with their original verification dates. Runtime freshness checks still withhold expired material. Snapshot note bytes are reconstructed in ignored local storage. The published hashes refer to note bytes for `manual_note` records and original response bytes only for `http` records.
 
 Raw HTML/PDF source bodies stay in ignored local storage or the configured S3 bucket. The repository contains no raw government pages or citizen documents. Synthetic parser fixtures are stored separately under backend tests and are never presented as government evidence.

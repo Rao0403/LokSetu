@@ -8,8 +8,9 @@ This delivery implements steps 1-5 of the agreed immediate order. The original d
 | --- | --- | --- |
 | Maharashtra income certificate | Purpose, application routes, district document alternatives, conditional items, published 15-day standard | District guidance is not a statewide exhaustive checklist; individual approval and completion are not guaranteed |
 | Government of India Post-Matric Scholarship for SC/Navbouddha students in Maharashtra | Scheme identity, published conditions, benefit categories, legacy checklist guidance, academic-year portal route | Current deadline and complete 2026-27 checklist are unverified; conflicting maintenance rates are withheld |
+| PM-KISAN | Scheme period, the published landholding condition, benefit-release checks and registration channels | Complete exclusions, current local documents, live forms and payment data require official verification |
 
-Official sources were checked on 4 November 2026. Source notes preserve alternatives (one document from a group), conditional documents, district boundaries, and academic-year limitations. The MahaDBT notice directs 2026-27 applications to MahaDBT 2.0; the legacy checklist must not be represented as its current requirements. See `data/sources/query_scope.json`, the research notes, and their hash-bound assisted review records. The active publication now contains 13 documents covering the original ten catalog service IDs; the query journey enables only the two audited services.
+Source notes preserve document alternatives, conditional requirements, district boundaries and academic-year limitations. The MahaDBT notice directs 2026-27 applications to MahaDBT 2.0. See the current [service coverage](service-coverage.md) and [hash-bound review records](../data/sources/review_decisions.json).
 
 The evidence is independently worded official-source factual research, not synthetic policy. Capture methods remain `manual_note`; no new source-page snapshot or automated-download authorization is claimed. Reviews are assisted, not independent department or human approval.
 

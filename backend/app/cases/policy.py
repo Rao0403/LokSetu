@@ -51,6 +51,8 @@ class AssessmentScope(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
     jurisdiction: str = Field(min_length=1)
     academic_year_bases: dict[str, str]
+    scheme_period_basis: str | None = None
+    scheme_period: str | None = None
 
 
 class JourneyPolicy(BaseModel):
@@ -70,6 +72,10 @@ class JourneyPolicy(BaseModel):
         if self.schema_version == "1.1" and set(self.assessment_scopes) != {key for key, rules in self.eligibility.items() if rules}:
             raise ValueError("Each service with encoded conditions needs an assessment scope")
         for scope in self.assessment_scopes.values():
+            if bool(scope.scheme_period_basis) != bool(scope.scheme_period) or (
+                scope.scheme_period_basis and (scope.scheme_period_basis not in self.bases or scope.academic_year_bases)
+            ):
+                raise ValueError("A scheme period needs a reviewed evidence basis and a separate assessment scope")
             for year, basis in scope.academic_year_bases.items():
                 match = re.fullmatch(r"(20[0-9]{2})-([0-9]{2})", year)
                 if not match or (int(match[1]) + 1) % 100 != int(match[2]) or basis not in self.bases:
@@ -79,12 +85,18 @@ class JourneyPolicy(BaseModel):
     @property
     def fingerprint(self):
         payload = self.model_dump()
+        for scope in payload["assessment_scopes"].values():
+            for key in ("scheme_period", "scheme_period_basis"):
+                if scope[key] is None:
+                    scope.pop(key)
         if self.schema_version == "1.0" and not self.assessment_scopes:
             payload.pop("assessment_scopes")
         return digest(payload)
 
     def resolve(self, key: str, current: dict, service_id: str):
-        basis = self.bases[key]
+        basis = self.bases.get(key)
+        if basis is None:
+            return None
         return next((hit for hit in current.values() if hit.source_id == basis.source_id and hit.section == basis.section
                      and hit.text_sha256 == basis.text_sha256 and service_id in hit.service_ids), None)
 
@@ -103,6 +115,15 @@ def assessment_applicability(case: dict, policy: JourneyPolicy, current: dict) -
     scope = policy.assessment_scopes.get(service_id)
     if scope is None:
         return None
+    if scope.scheme_period_basis:
+        evidence = policy.resolve(scope.scheme_period_basis, current, service_id)
+        if evidence and scope.scheme_period not in evidence.text:
+            evidence = None
+        return {"status": "verified_period" if evidence else "official_verification_required",
+                "jurisdiction": scope.jurisdiction, "academic_year": None, "scheme_period": scope.scheme_period if evidence else None,
+                "explanation": "The reviewed publication confirms the scheme period. Verify individual eligibility and registration with the department."
+                if evidence else "LokSetu needs current evidence for the scheme period. Use the official portal to check.",
+                "evidence": evidence.model_dump() if evidence else None}
     year = confirmed(case, "academic_year")
     basis = scope.academic_year_bases.get(year) if isinstance(year, str) else None
     evidence = policy.resolve(basis, current, service_id) if basis else None

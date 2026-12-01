@@ -32,7 +32,7 @@ try {
   const goal = page.getByRole("textbox", { name: "What do you want to achieve?" });
   await goal.fill("I need an income certificate in Karnataka");
   await page.getByRole("button", { name: "Find matching services" }).click();
-  await page.getByText(/This workspace currently covers Maharashtra/).waitFor();
+  await page.getByText(/Use the official portal for the state in your goal/).waitFor();
   const matchingGoal = "I need help with college fees and proof of income in Maharashtra";
   await goal.fill(matchingGoal);
   await page.getByRole("button", { name: "Find matching services" }).click();
@@ -225,6 +225,17 @@ try {
     await page.locator("#case-policy").getByText("evidence gaps", { exact: true }).waitFor();
     assert.equal(await downloadButton.isDisabled(), true);
   }
+  await page.getByRole("button", { name: "Find a service", exact: true }).click();
+  await goal.fill("I need PM-KISAN income support in Karnataka");
+  await page.getByRole("button", { name: "Find matching services" }).click();
+  await matches.getByRole("heading", { name: "PM-KISAN Income Support", exact: true }).waitFor();
+  await matches.getByRole("button", { name: "Start case", exact: true }).click();
+  await page.getByRole("link", { name: "Open the official PM-KISAN portal" }).waitFor();
+  await preparation.getByLabel(/Registration or verification step to check/).selectOption("Complete e-KYC");
+  await mutate("Save progress / corrections");
+  await review();
+  await page.getByRole("button", { name: /^Case .*PM-KISAN/ }).click();
+  assert.equal(await preparation.getByLabel(/Registration or verification step to check/).inputValue(), "Complete e-KYC");
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
   assert.deepEqual(errors, []);
   console.log("Connected journey passed on desktop and mobile with no live model calls.");

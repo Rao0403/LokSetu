@@ -17,6 +17,13 @@ DOCUMENTS = {
     "gap_evidence": "Gap or self-declaration evidence", "hostel_certificate": "Hostel certification",
     "husband_income_certificate": "Husband's income certificate",
 }
+PM_KISAN = "central-pm-kisan"
+PM_KISAN_CHECKS = {
+    "pm_kisan_land_linked": "Land records linked on PM-KISAN",
+    "pm_kisan_bank_linked": "Bank account linked to Aadhaar",
+    "pm_kisan_ekyc_complete": "PM-KISAN e-KYC completed",
+}
+DOCUMENTS.update(PM_KISAN_CHECKS)
 
 
 def group(key, label, alternatives, basis, condition=None):
@@ -39,6 +46,7 @@ SCHOLARSHIP = [group(key, DOCUMENTS[key], [key], "legacy_scholarship_documents")
     group("hostel", "Conditional hostel evidence", ["hostel_certificate"], "legacy_scholarship_documents", "hostel_resident"),
     group("marriage", "Conditional husband's income evidence", ["husband_income_certificate"], "legacy_scholarship_documents", "married_female_applicant"),
 ]
+PM_KISAN_GROUPS = [group(key, label, [key], "pm_kisan_verification") for key, label in PM_KISAN_CHECKS.items()]
 
 
 def service_groups(service_id):
@@ -46,12 +54,15 @@ def service_groups(service_id):
         return SCHOLARSHIP
     if service_id == "mh-income-certificate":
         return SATARA + MUMBAI
+    if service_id == PM_KISAN:
+        return PM_KISAN_GROUPS
     return []
 
 
 def readiness_fingerprint(service_id=None):
     if service_id is None:
-        return digest({"version": READINESS_VERSION, "documents": DOCUMENTS, "satara": SATARA, "mumbai": MUMBAI, "scholarship": SCHOLARSHIP})
+        legacy_documents = {key: label for key, label in DOCUMENTS.items() if key not in PM_KISAN_CHECKS}
+        return digest({"version": READINESS_VERSION, "documents": legacy_documents, "satara": SATARA, "mumbai": MUMBAI, "scholarship": SCHOLARSHIP})
     groups = service_groups(service_id)
     documents = {key: DOCUMENTS[key] for group in groups for key in group["alternatives"]}
     return digest({"documents": documents, "groups": groups})
@@ -63,13 +74,17 @@ def service_policy_fingerprint(service_id, policy):
     keys = {rule.basis for rule in rules} | {group["basis"] for group in service_groups(service_id)}
     if scope:
         keys.update(scope.academic_year_bases.values())
+        if scope.scheme_period_basis:
+            keys.add(scope.scheme_period_basis)
     if service_id == "mh-mahadbt-scholarship":
         keys.update(("legacy_scholarship_limits", "scholarship_route"))
-    return digest({"rules": [rule.model_dump() for rule in rules], "scope": scope.model_dump() if scope else None,
+    return digest({"rules": [rule.model_dump() for rule in rules], "scope": scope.model_dump(exclude_none=True) if scope else None,
                    "bases": {key: policy.bases[key].model_dump() for key in keys if key in policy.bases}})
 
 
 def applicable_groups(case):
+    if case["service_id"] == PM_KISAN:
+        return PM_KISAN_GROUPS, "Published PM-KISAN verification steps for benefit release."
     if case["service_id"] == "mh-mahadbt-scholarship":
         return SCHOLARSHIP, "Legacy scholarship guidance; current-year requirements are unverified."
     saved_district = confirmed(case, "district")
@@ -87,6 +102,7 @@ def assess_readiness(case, policy, current):
     groups, scope = applicable_groups(case)
     requirements, blockers = [], []
     scholarship = case["service_id"] == "mh-mahadbt-scholarship"
+    pm_kisan = case["service_id"] == PM_KISAN
     if not groups:
         blockers.append("District-specific document requirements are not established for this case.")
     if scholarship:
@@ -109,7 +125,7 @@ def assess_readiness(case, policy, current):
         if not scholarship and status not in ("not_applicable", "reported_available"):
             blockers.append(requirement["label"] + ": " + status.replace("_", " "))
         requirements.append({**requirement, "status": status, "applies": applies,
-                             "scope": "legacy_reference" if scholarship else "district_example",
+                             "scope": "legacy_reference" if scholarship else "verification_step" if pm_kisan else "district_example",
                              "available_alternatives": available, "evidence": hit.model_dump() if hit else None,
                              "options": [{"id": key, "label": DOCUMENTS[key]} for key in requirement["alternatives"]]})
     dependencies = []

@@ -127,6 +127,42 @@ class CaseTests(unittest.TestCase):
             self.assertEqual(owner.post("/auth/login", json={"username": "citizen-owner", "password": password}).status_code, 200)
             self.assertEqual(owner.get(self.base).status_code, 200)
 
+    def test_pm_kisan_case_confirmation_preparation_and_withdrawal(self):
+        app, _ = self.account_app()
+        with TestClient(app, base_url="http://localhost") as client:
+            client.post("/auth/register", json={"username": "farmer-test", "password": "fictional-farmer-password"})
+            case = client.post("/cases", json={"service_id": "central-pm-kisan", "goal": "Check farmer income support"}).json()["case"]
+            path = "/cases/" + case["id"]
+            field = "family_holds_cultivable_land"
+            self.assertEqual(case["fact_assistance"]["question"]["field"], field)
+            self.assertEqual(case["eligibility"]["status"], "needs_information")
+            self.assertEqual(case["eligibility"]["applicability"]["scheme_period"], "2026-27 to 2030-31")
+            proposal = client.post(path + "/fact-assistance/propose", json={
+                "expected_revision": case["revision"], "field": field, "reply": "Yes"}).json()["case"]
+            self.assertEqual(proposal["eligibility"]["status"], "needs_information")
+            case = client.post(path + "/fact-assistance/decide", json={"expected_revision": proposal["revision"],
+                "proposal_id": proposal["fact_assistance"]["proposal"]["id"], "decision": "confirm"}).json()
+            self.assertEqual(case["eligibility"]["status"], "published_conditions_met")
+            case = client.put(path + "/facts", json={"expected_revision": case["revision"], "field": field, "value": False, "confirmed": True}).json()
+            self.assertEqual(case["eligibility"]["status"], "conditions_not_met")
+            self.assertEqual({item["scope"] for item in case["readiness"]["requirements"]}, {"verification_step"})
+            self.assertEqual(len(case["readiness"]["requirements"]), 3)
+            self.assertEqual(case["preparation"]["handoff"]["links"][0]["url"], "https://pmkisan.gov.in/")
+            self.assertEqual(client.put(path + "/draft", json={"expected_revision": case["revision"],
+                "fields": {"registration_or_verification_step": "Fictional bank account reference"}}).status_code, 422)
+            case = client.put(path + "/draft", json={"expected_revision": case["revision"],
+                "fields": {"registration_or_verification_step": "Complete e-KYC"}}).json()
+            case = client.post(path + "/draft/review", json={"expected_revision": case["revision"], "confirmed": True}).json()
+            self.assertTrue(case["preparation"]["review_valid"])
+            self.assertFalse(client.get(path + "/packet").json()["submitted_to_government"])
+
+            self.evidence.record_check("pib-pm-kisan-verification", error="Synthetic withdrawal")
+            case = client.get(path).json()
+            self.assertEqual(case["eligibility"]["status"], "official_verification_required")
+            self.assertTrue(all(item["status"] == "needs_evidence_review" for item in case["readiness"]["requirements"]))
+            self.assertEqual(client.get(path + "/packet").status_code, 409)
+            self.assertIsNotNone(client.get("/cases").json()["cases"][0]["notice"])
+
     def test_role_and_auth_validation_do_not_expose_citizen_records_or_passwords(self):
         app, accounts = self.account_app()
         password = "made-up-admin-passphrase"

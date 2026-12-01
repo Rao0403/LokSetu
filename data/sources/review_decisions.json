@@ -3,14 +3,25 @@
   "reviews": [
     {
       "schema_version": "1.0",
-      "id": "section2-pib-pm-kisan-0390ebb5bd6d",
-      "document_id": "pib-pm-kisan.0390ebb5bd6dc3eac696b7e5b3a513149e7372eca7112490beb11ccfd2e59f33",
-      "content_sha256": "0390ebb5bd6dc3eac696b7e5b3a513149e7372eca7112490beb11ccfd2e59f33",
+      "id": "stage5-pib-pm-kisan-757900eeb5da",
+      "document_id": "pib-pm-kisan.757900eeb5da528608a5188d1c796b605e9492b943ba624022220e39556d35eb",
+      "content_sha256": "757900eeb5da528608a5188d1c796b605e9492b943ba624022220e39556d35eb",
       "decision": "approved",
       "reviewer": "codex-assisted-source-review",
       "review_method": "assisted",
-      "notes": "Source checked on 2026-11-03. Approve only the independently worded factual note with its verification limits; no full-document reuse permission, deadline, or individual eligibility determination is asserted. The release establishes benefit and continuation context. It does not establish all eligibility exclusions, document requirements, or an individual entitlement.",
-      "reviewed_at": "2026-11-03T18:09:29+00:00"
+      "notes": "The release establishes benefit and continuation context. It does not establish all eligibility exclusions, document requirements, or an individual entitlement.",
+      "reviewed_at": "2026-12-01T18:24:06+00:00"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "stage5-pib-pm-kisan-verification-e0d08f410365",
+      "document_id": "pib-pm-kisan-verification.e0d08f410365156c3b8adaf986e62e26e248c75631ab3bf166215b31584b4074",
+      "content_sha256": "e0d08f410365156c3b8adaf986e62e26e248c75631ab3bf166215b31584b4074",
+      "decision": "approved",
+      "reviewer": "codex-assisted-source-review",
+      "review_method": "assisted",
+      "notes": "Assisted review of the 30 October 2026 public PIB summary. Verifies the published landholding condition, benefit-release checks and channels. Complete exclusions, local document lists, live portal operation, payment dates and individual status remain unverified.",
+      "reviewed_at": "2026-12-01T18:24:06+00:00"
     },
     {
       "schema_version": "1.0",

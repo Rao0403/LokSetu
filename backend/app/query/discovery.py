@@ -23,12 +23,11 @@ def discover_services(goal: str, corpus: EvidenceCorpus) -> dict:
     excluded = {name for name in locations if any(f" {phrase} {name} " in normalized
                                                    for phrase in ("outside", "not in", "not from", "other than"))}
     locations -= excluded
-    if len(locations) > 1:
-        return {"candidates": [], "message": "Which state should the service cover? Try your goal again with one state."}
-    allowed = [service for service in corpus.services.values() if normalize_text(service.state) not in excluded
-               and (not locations or normalize_text(service.state) in locations)]
-    if not allowed:
-        return {"candidates": [], "message": "This workspace currently covers Maharashtra services. Use the official portal for the state in your goal."}
+    ambiguous_location = len(locations) > 1
+    allowed = [service for service in corpus.services.values() if service.state == "India" or (
+        not ambiguous_location and normalize_text(service.state) not in excluded
+        and (not locations or normalize_text(service.state) in locations)
+    )]
 
     ranked = []
     for service in allowed:
@@ -39,7 +38,12 @@ def discover_services(goal: str, corpus: EvidenceCorpus) -> dict:
         if matches:
             ranked.append((max(len(phrase.split()) for phrase in matches), len(matches), service))
     if not ranked:
-        return {"candidates": [], "message": "No supported service matched this goal. Try mentioning proof of income or help with education costs."}
+        if ambiguous_location:
+            return {"candidates": [], "message": "Which state should the service cover? Try your goal again with one state."}
+        local = [service for service in allowed if service.state != "India"]
+        if (locations or excluded) and not local:
+            return {"candidates": [], "message": "No supported service matched this goal. Use the official portal for the state in your goal."}
+        return {"candidates": [], "message": "No supported service matched this goal. Try including the scheme name or the service you need."}
 
     current = list(corpus.snapshot().values())
     candidates = []

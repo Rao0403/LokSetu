@@ -146,7 +146,7 @@ export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuer
       <TrackingPanel key={`tracking-${active.id}`} active={active} access={access} busy={busy} perform={perform} onUpdate={onUpdate} />
       <section className="case-card" id="case-assessment" tabIndex={-1}><h3>Published-condition assessment</h3><strong>{active.eligibility.status.replaceAll("_", " ")}</strong><p>{active.eligibility.scope}</p>
         {active.eligibility.applicability && <div className="case-rule">
-          <p>{active.eligibility.applicability.jurisdiction}{active.eligibility.applicability.academic_year && ` · Academic year ${active.eligibility.applicability.academic_year}`}</p>
+          <p>{active.eligibility.applicability.jurisdiction}{active.eligibility.applicability.academic_year && ` · Academic year ${active.eligibility.applicability.academic_year}`}{active.eligibility.applicability.scheme_period && ` · Scheme period ${active.eligibility.applicability.scheme_period}`}</p>
           <p>{active.eligibility.applicability.explanation}</p>
           {active.eligibility.applicability.handoff_url && <a href={active.eligibility.applicability.handoff_url} target="_blank" rel="noreferrer">Check this academic year on MahaDBT 2.0</a>}
         </div>}

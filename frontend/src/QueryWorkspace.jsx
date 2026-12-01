@@ -10,7 +10,7 @@ const prompts = [
   "What documents are listed for an income certificate?",
   "Where can I apply for an income certificate?",
   "What are the published conditions for the SC post-matric scholarship?",
-  "Where should I apply for the scholarship for 2026-27?"
+  "What do I need to check before registering for PM-KISAN?"
 ];
 
 export default function QueryWorkspace({ onOpenSimulation }) {
@@ -146,7 +146,7 @@ export default function QueryWorkspace({ onOpenSimulation }) {
 
       <section className="query-main">
         <header className="query-header">
-          <div><h1>Service enquiries</h1><span>{selectedService?.title || "Maharashtra"}</span></div>
+          <div><h1>Service enquiries</h1>{selectedService && <span>{selectedService.title}</span>}</div>
           <span className={`query-connection ${searchReady ? "configured" : "pending"}`}><span />{!configured ? "Setup required" : !available ? "Evidence needs verification" : searchReady ? "Search ready" : "Search unavailable"}</span>
         </header>
         <nav className="case-tabs" aria-label="Workspace">
@@ -166,7 +166,7 @@ export default function QueryWorkspace({ onOpenSimulation }) {
             <div className="query-empty">
               <Landmark size={37} strokeWidth={1.4} />
               <h2>What service do you need?</h2>
-              <p>Ask about income certificates or the SC/Navbouddha post-matric scholarship.</p>
+              <p>Ask a question or choose a service to see its reviewed guidance.</p>
               {!citizen && !accountLoading && <p>Sign in with a citizen account to ask questions.</p>}
               <div className="query-suggestions">{prompts.map((prompt) => <button key={prompt} disabled={!citizen || busy || !searchReady} onClick={() => send(prompt)}>{prompt}<ArrowUpRight size={16} /></button>)}</div>
             </div>

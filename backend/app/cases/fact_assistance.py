@@ -25,6 +25,7 @@ QUESTIONS = {
     "academic_year": "Which academic year are you applying for? For example, 2026-27.",
     "minor_applicant": "Is the applicant a minor for this service? You can reply yes or no.",
     "medical_purpose": "Do you need the certificate for a medical benefit? You can reply yes or no.",
+    "family_holds_cultivable_land": "Does your farmer family hold cultivable land? You can reply yes or no.",
 }
 SHORT_TEXT = {
     "resident_state": {"maharashtra": "Maharashtra", "karnataka": "Karnataka", "महाराष्ट्र": "Maharashtra", "महाराष्ट्रात": "Maharashtra"},
@@ -46,7 +47,7 @@ def next_fact_question(case, policy) -> dict | None:
         if district_name(confirmed(case, "district")) == "Satara":
             fields += ["minor_applicant", "medical_purpose"]
     else:
-        return None
+        fields = [rule.field for rule in policy.eligibility.get(case["service_id"], [])]
     for field in fields:
         if field in QUESTIONS and confirmed(case, field) is None:
             return {"field": field, "question": QUESTIONS[field], **FACT_FIELDS[field]}

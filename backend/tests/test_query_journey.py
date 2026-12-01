@@ -100,6 +100,17 @@ class DenseRetrievalTests(QueryFixture):
         self.assertGreater(batch.embedding_tokens, 0)
         self.assertEqual(self.client.count(self.retriever._manifest()["collection"], exact=True).count, len(self.corpus.snapshot()))
 
+    def test_national_scheme_retrieves_only_its_current_sources(self):
+        self.retriever.ensure_index(timeout=20)
+        service_id = "central-pm-kisan"
+        hits = self.retriever.search("PM-KISAN land records and e-KYC", service_id=service_id, limit=6, timeout=20).hits
+        self.assertEqual({hit.source_id for hit in hits}, {"pib-pm-kisan", "pib-pm-kisan-verification"})
+        self.assertTrue(all(hit.service_ids == [service_id] for hit in hits))
+        self.store.record_check("pib-pm-kisan-verification", error="Synthetic withdrawal")
+        self.retriever.build_index(timeout=20)
+        hits = self.retriever.search("PM-KISAN", service_id=service_id, limit=6, timeout=20).hits
+        self.assertEqual({hit.source_id for hit in hits}, {"pib-pm-kisan"})
+
     def test_cold_query_does_not_build_or_call_openai(self):
         runtime = QueryRuntime(self.database, self.store, corpus=self.corpus, settings=self.settings)
         runtime.retriever = self.retriever
@@ -542,9 +553,18 @@ class DiscoveryTests(QueryFixture):
         self.assertIsNone(candidate["evidence"])
         self.assertTrue(candidate["portal_urls"])
 
+    def test_national_scheme_can_be_discovered_with_a_state_in_the_goal(self):
+        for goal in ("Can I get PM-KISAN in Karnataka?", "I need farmer income support in Maharashtra", "Is PM-KISAN in Maharashtra and Karnataka?"):
+            with self.subTest(goal=goal):
+                candidate, = self.client.post("/query/discovery", json={"goal": goal}).json()["candidates"]
+                self.assertEqual(candidate["id"], "central-pm-kisan")
+                self.assertEqual(candidate["state"], "India")
+                self.assertEqual(candidate["portal_urls"], ["https://pmkisan.gov.in/"])
+                self.assertEqual(candidate["evidence"]["section"], "Benefit and scope")
+
     def test_outside_ambiguous_and_unmatched_goals_get_clear_boundaries(self):
-        cases = (("I need an income certificate in Karnataka", "currently covers Maharashtra"),
-                 ("I need an income certificate outside Maharashtra", "currently covers Maharashtra"),
+        cases = (("I need an income certificate in Karnataka", "official portal for the state"),
+                 ("I need an income certificate outside Maharashtra", "official portal for the state"),
                  ("Can I apply for a scholarship in Maharashtra or Karnataka?", "Which state"),
                  ("I need a pension", "No supported service"))
         for goal, expected in cases:
@@ -640,7 +660,8 @@ class QueryApiTests(QueryFixture):
             status = client.get("/query/status")
             self.assertEqual(status.status_code, 200)
             self.assertFalse(status.json()["configured"])
-            self.assertEqual(len(status.json()["services"]), 2)
+            self.assertEqual({service["id"] for service in status.json()["services"]},
+                             {"mh-income-certificate", "mh-mahadbt-scholarship", "central-pm-kisan"})
             response = client.post("/query", json={"message": "Income certificate"})
             self.assertEqual(response.status_code, 503)
             self.assertEqual(response.json()["detail"]["code"], "setup_required")

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from app.cases.policy import digest
-from app.cases.readiness import readiness_fingerprint, service_policy_fingerprint
+from app.cases.readiness import PM_KISAN, readiness_fingerprint, service_policy_fingerprint
 
 
 FORM_VERSION = "preparation-sheet-2026-12-01.1"
@@ -23,6 +23,9 @@ CASE_FIELDS = {
 
 
 def form_fields(service_id):
+    if service_id == PM_KISAN:
+        return [{"id": "registration_or_verification_step", "label": "Registration or verification step to check", "required": True, "max_length": 80,
+                 "options": ["Check registration", "Check land-record linking", "Check bank linking", "Complete e-KYC", "Check benefit status"]}]
     return COMMON_FIELDS + (SCHOLARSHIP_FIELDS if service_id == SCHOLARSHIP else [])
 
 
@@ -73,6 +76,9 @@ def preparation_handoff(service_id, urls, applicability, readiness_scope):
     if service_id == INCOME_CERTIFICATE:
         instructions = "Open Aaple Sarkar to check the service form. Confirm document requirements with the office for your application district."
         links = [{"url": url, "label": "View income-certificate service on Aaple Sarkar"} for url in urls]
+    elif service_id == PM_KISAN:
+        instructions = "Use the PM-KISAN portal or a Common Service Centre to check registration and verification. Enter identity and bank information only in the official process."
+        links = [{"url": url, "label": "Open the official PM-KISAN portal"} for url in urls]
     else:
         verified_url = (applicability or {}).get("handoff_url")
         if verified_url:
@@ -92,3 +98,5 @@ def validate_changes(service_id, changes):
             raise ValueError("Unsupported preparation field: " + key)
         if len(value) > specs[key]["max_length"] or any(ord(char) < 32 and char not in "\n\t" for char in value):
             raise ValueError("Invalid or excessively long preparation field: " + key)
+        if specs[key].get("options") and value.strip() and value.strip() not in specs[key]["options"]:
+            raise ValueError("Choose a supported preparation option: " + key)

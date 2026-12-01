@@ -1,11 +1,15 @@
 {
   "schema_version": "1.1",
-  "version": "2026-12-01.1",
-  "review_scope": "Assisted comparison with the Maharashtra department's published summary. No academic year has a verified complete rule set in this publication.",
+  "version": "2026-12-01.2",
+  "review_scope": "Assisted review of published partial conditions. Scholarship year-specific rules and complete PM-KISAN exclusions require official verification.",
   "assessment_scopes": {
-    "mh-mahadbt-scholarship": {"jurisdiction": "Maharashtra", "academic_year_bases": {}}
+    "mh-mahadbt-scholarship": {"jurisdiction": "Maharashtra", "academic_year_bases": {}},
+    "central-pm-kisan": {"jurisdiction": "India", "academic_year_bases": {}, "scheme_period_basis": "pm_kisan_period", "scheme_period": "2026-27 to 2030-31"}
   },
   "bases": {
+    "pm_kisan_period": {"source_id": "pib-pm-kisan", "section": "Benefit and scope", "text_sha256": "4f676125ae3064fb7ad7f422f363bb5252e639b538a082543894df3a16f634b5"},
+    "pm_kisan_land": {"source_id": "pib-pm-kisan-verification", "section": "Cultivable land condition", "text_sha256": "77fa427e557027a68ea2e759ba854333bd395b8808997135fb7f9c1960b10a60"},
+    "pm_kisan_verification": {"source_id": "pib-pm-kisan-verification", "section": "Benefit release checks", "text_sha256": "45ff78c4215c69faa18dfa32c8534a955f113fe2a19bb48bd9993cf2fff32d8b"},
     "scholarship_conditions": {"source_id": "maharashtra-sc-scholarship", "section": "Specific scholarship conditions", "text_sha256": "314b13079d458ddaec25ecf3d1a2f6ebdd1ac8929e62cd85b5e8e658b60599b2"},
     "satara_documents": {"source_id": "satara-income-checklist", "section": "Satara document alternatives", "text_sha256": "b6f6ae38d762818305d6589a861211d498a9c7e4ffd1afa75fbeffd0f1621f1a"},
     "satara_conditional": {"source_id": "satara-income-checklist", "section": "Conditional documents", "text_sha256": "3c8f849b30f02bb4f7f42b3abea31d5e06a2e95040aa1759a166799a38018dea"},
@@ -21,6 +25,9 @@
       {"id": "education", "field": "studying_above_class_10", "operator": "equals", "expected": true, "basis": "scholarship_conditions", "explanation": "The published summary requires study above Class 10."},
       {"id": "income", "field": "parent_guardian_annual_income", "operator": "lte", "expected": 250000, "basis": "scholarship_conditions", "explanation": "The published summary specifies parent or guardian annual income up to INR 250,000 for full scholarship."}
     ],
-    "mh-income-certificate": []
+    "mh-income-certificate": [],
+    "central-pm-kisan": [
+      {"id": "cultivable_land", "field": "family_holds_cultivable_land", "operator": "equals", "expected": true, "basis": "pm_kisan_land", "explanation": "The published summary describes support for landholding farmer families with cultivable land."}
+    ]
   }
 }

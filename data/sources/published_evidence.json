@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "version": "1.0.0",
-  "exported_at": "2026-11-30T19:17:49.013327Z",
-  "registry_sha256": "76bfb098d53b0a0fb19c81b34ad2d8c23f5c1fec2eb9fef21ea49a9ad87d76b1",
+  "exported_at": "2026-12-01T18:24:11.222414Z",
+  "registry_sha256": "827f1ffe2ada9631e033300ab6c1c0f93e8633a68a629f34c498bd9cb9270ba2",
   "documents": [
     {
       "schema_version": "1.0",
-      "id": "pib-pm-kisan.0390ebb5bd6dc3eac696b7e5b3a513149e7372eca7112490beb11ccfd2e59f33",
+      "id": "pib-pm-kisan.757900eeb5da528608a5188d1c796b605e9492b943ba624022220e39556d35eb",
       "source_id": "pib-pm-kisan",
       "url": "https://www.pib.gov.in/newsite/erelcontent.aspx?lang=2&reg=48&relid=292444",
       "final_url": "https://www.pib.gov.in/newsite/erelcontent.aspx?lang=2&reg=48&relid=292444",
@@ -17,17 +17,48 @@
         "central-pm-kisan"
       ],
       "language": "en",
-      "fetched_at": "2026-11-03T18:06:00Z",
-      "checked_at": "2026-11-03T18:06:00Z",
+      "fetched_at": "2026-12-01T18:23:00Z",
+      "checked_at": "2026-12-01T18:23:00Z",
       "published_on": null,
       "effective_on": null,
-      "content_sha256": "0390ebb5bd6dc3eac696b7e5b3a513149e7372eca7112490beb11ccfd2e59f33",
+      "content_sha256": "757900eeb5da528608a5188d1c796b605e9492b943ba624022220e39556d35eb",
       "extracted_sha256": "50eb03156ccd4c871e56273f20e4b4c65f35175226bfc301b379e99ac247b718",
-      "raw_object_uri": "snapshot://0390ebb5bd6dc3eac696b7e5b3a513149e7372eca7112490beb11ccfd2e59f33.txt",
+      "raw_object_uri": "snapshot://757900eeb5da528608a5188d1c796b605e9492b943ba624022220e39556d35eb.txt",
       "media_type": "text/plain",
       "parser_version": "1.0.0",
       "capture_method": "manual_note",
       "verification_scope": "The release establishes benefit and continuation context. It does not establish all eligibility exclusions, document requirements, or an individual entitlement.",
+      "etag": null,
+      "last_modified": null,
+      "review_status": "approved",
+      "warnings": [
+        "Manual factual note: hashes identify the research note, not original government response bytes."
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "id": "pib-pm-kisan-verification.e0d08f410365156c3b8adaf986e62e26e248c75631ab3bf166215b31584b4074",
+      "source_id": "pib-pm-kisan-verification",
+      "url": "https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=2330414&lang=2&reg=48",
+      "final_url": "https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=2330414&lang=2&reg=48",
+      "publisher": "Press Information Bureau, Government of India",
+      "jurisdiction": "central",
+      "state": null,
+      "service_ids": [
+        "central-pm-kisan"
+      ],
+      "language": "en",
+      "fetched_at": "2026-12-01T18:23:00Z",
+      "checked_at": "2026-12-01T18:23:00Z",
+      "published_on": null,
+      "effective_on": null,
+      "content_sha256": "e0d08f410365156c3b8adaf986e62e26e248c75631ab3bf166215b31584b4074",
+      "extracted_sha256": "10fa229048bd7141df6888205091951e1c5d14dfa82ec60a57bc9e00dce18bdc",
+      "raw_object_uri": "snapshot://e0d08f410365156c3b8adaf986e62e26e248c75631ab3bf166215b31584b4074.txt",
+      "media_type": "text/plain",
+      "parser_version": "1.0.0",
+      "capture_method": "manual_note",
+      "verification_scope": "Assisted review of the 30 October 2026 public PIB summary. Verifies the published landholding condition, benefit-release checks and channels. Complete exclusions, local document lists, live portal operation, payment dates and individual status remain unverified.",
       "etag": null,
       "last_modified": null,
       "review_status": "approved",
@@ -412,8 +443,8 @@
   "chunks": [
     {
       "schema_version": "1.0",
-      "id": "pib-pm-kisan.0390ebb5bd6dc3eac696b7e5b3a513149e7372eca7112490beb11ccfd2e59f33.0",
-      "document_id": "pib-pm-kisan.0390ebb5bd6dc3eac696b7e5b3a513149e7372eca7112490beb11ccfd2e59f33",
+      "id": "pib-pm-kisan.757900eeb5da528608a5188d1c796b605e9492b943ba624022220e39556d35eb.0",
+      "document_id": "pib-pm-kisan.757900eeb5da528608a5188d1c796b605e9492b943ba624022220e39556d35eb",
       "source_id": "pib-pm-kisan",
       "service_ids": [
         "central-pm-kisan"
@@ -424,6 +455,54 @@
       "language": "en",
       "text": "The 31 July 2026 Cabinet release describes PM-KISAN support of INR 6,000 annually for eligible landholding farmer families, paid in three equal bank transfers. The announcement covers continuation from 2026-27 to 2030-31.",
       "text_sha256": "4f676125ae3064fb7ad7f422f363bb5252e639b538a082543894df3a16f634b5",
+      "review_status": "approved"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "pib-pm-kisan-verification.e0d08f410365156c3b8adaf986e62e26e248c75631ab3bf166215b31584b4074.0",
+      "document_id": "pib-pm-kisan-verification.e0d08f410365156c3b8adaf986e62e26e248c75631ab3bf166215b31584b4074",
+      "source_id": "pib-pm-kisan-verification",
+      "service_ids": [
+        "central-pm-kisan"
+      ],
+      "section": "Cultivable land condition",
+      "page": null,
+      "ordinal": 0,
+      "language": "en",
+      "text": "The 30 October 2026 PIB summary describes PM-KISAN as nationwide support for landholding farmer families with cultivable land. This condition is only one part of official eligibility and exclusion checks.",
+      "text_sha256": "77fa427e557027a68ea2e759ba854333bd395b8808997135fb7f9c1960b10a60",
+      "review_status": "approved"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "pib-pm-kisan-verification.e0d08f410365156c3b8adaf986e62e26e248c75631ab3bf166215b31584b4074.1",
+      "document_id": "pib-pm-kisan-verification.e0d08f410365156c3b8adaf986e62e26e248c75631ab3bf166215b31584b4074",
+      "source_id": "pib-pm-kisan-verification",
+      "service_ids": [
+        "central-pm-kisan"
+      ],
+      "section": "Benefit release checks",
+      "page": null,
+      "ordinal": 1,
+      "language": "en",
+      "text": "The PIB summary describes three steps for release of PM-KISAN benefits: link land records on the scheme portal, ensure the bank account is linked to Aadhaar, and complete e-KYC. Government verification still applies.",
+      "text_sha256": "45ff78c4215c69faa18dfa32c8534a955f113fe2a19bb48bd9993cf2fff32d8b",
+      "review_status": "approved"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "pib-pm-kisan-verification.e0d08f410365156c3b8adaf986e62e26e248c75631ab3bf166215b31584b4074.2",
+      "document_id": "pib-pm-kisan-verification.e0d08f410365156c3b8adaf986e62e26e248c75631ab3bf166215b31584b4074",
+      "source_id": "pib-pm-kisan-verification",
+      "service_ids": [
+        "central-pm-kisan"
+      ],
+      "section": "Registration and status routes",
+      "page": null,
+      "ordinal": 2,
+      "language": "en",
+      "text": "The PIB summary describes farmer registration through the official PM-KISAN portal, mobile app or a Common Service Centre. State authorities verify eligibility. The official mobile application also supports checking benefit-transfer status. The summary does not establish a complete application form, particular payment date or individual payment status.",
+      "text_sha256": "e508e0a3dc1ddce1f438bc9bb7e829ee803b2809a723d605d902b8ae2d4908cf",
       "review_status": "approved"
     },
     {
@@ -687,6 +766,72 @@
   "reviews": [
     {
       "schema_version": "1.0",
+      "id": "section2-chamarajanagar-gruha-lakshmi-a0d72a3d7c7f",
+      "document_id": "chamarajanagar-gruha-lakshmi.a0d72a3d7c7fffcb65b791f7141c499fd3ccf346636ba9170b47693dd2543289",
+      "content_sha256": "a0d72a3d7c7fffcb65b791f7141c499fd3ccf346636ba9170b47693dd2543289",
+      "decision": "approved",
+      "reviewer": "codex-assisted-source-review",
+      "review_method": "assisted",
+      "notes": "Source checked on 2026-11-03. Approve only the independently worded factual note with its verification limits; no full-document reuse permission, deadline, or individual eligibility determination is asserted. Independently worded factual note from a district summary. The summary omits exclusions; do not infer that every woman or household qualifies. Current WCD orders and application status must be verified separately.",
+      "reviewed_at": "2026-11-03T18:09:29Z"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "section2-koppal-ajsk-b25d9b9f0854",
+      "document_id": "koppal-ajsk.b25d9b9f0854ed20bf05d41e863b23f535e3fb748d3ac2d932f4350293388cec",
+      "content_sha256": "b25d9b9f0854ed20bf05d41e863b23f535e3fb748d3ac2d932f4350293388cec",
+      "decision": "approved",
+      "reviewer": "codex-assisted-source-review",
+      "review_method": "assisted",
+      "notes": "Source checked on 2026-11-03. Approve only the independently worded factual note with its verification limits; no full-document reuse permission, deadline, or individual eligibility determination is asserted. Independently worded factual note; source establishes service identity and issuing department only. Documents, fees, eligibility, present portal URL and processing timelines require further authoritative evidence.",
+      "reviewed_at": "2026-11-03T18:09:29Z"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "section2-mumbai-caste-a777131948e4",
+      "document_id": "mumbai-caste.a777131948e4c0b5c11ed275e7f514e0399adae3d04b44da11e74d5822261a0e",
+      "content_sha256": "a777131948e4c0b5c11ed275e7f514e0399adae3d04b44da11e74d5822261a0e",
+      "decision": "approved",
+      "reviewer": "codex-assisted-source-review",
+      "review_method": "assisted",
+      "notes": "Source checked on 2026-11-03. Approve only the independently worded factual note with its verification limits; no full-document reuse permission, deadline, or individual eligibility determination is asserted. Independently worded English factual note from district FAQ. No original page snapshot retained. Statewide documentary sufficiency and statutory timelines require governing rules.",
+      "reviewed_at": "2026-11-03T18:09:29Z"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "section2-pib-pm-usp-b94169b41ae6",
+      "document_id": "pib-pm-usp.b94169b41ae60f97e00c67a45fb490528e968a503713ca6a757cd142acc9dd4e",
+      "content_sha256": "b94169b41ae60f97e00c67a45fb490528e968a503713ca6a757cd142acc9dd4e",
+      "decision": "approved",
+      "reviewer": "codex-assisted-source-review",
+      "review_method": "assisted",
+      "notes": "Source checked on 2026-11-03. Approve only the independently worded factual note with its verification limits; no full-document reuse permission, deadline, or individual eligibility determination is asserted. Only PM-USP CSSS identity, administration and purpose are verified. NSP is a portal, not a single scholarship. Award rates, full eligibility and the current application deadline remain unverified.",
+      "reviewed_at": "2026-11-03T18:09:29Z"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "section2-pib-pmayg-ede30ccf9b8f",
+      "document_id": "pib-pmayg.ede30ccf9b8f2ac365eaffba84b4526ae3e9e548c4b8edcb212989333d411fd6",
+      "content_sha256": "ede30ccf9b8f2ac365eaffba84b4526ae3e9e548c4b8edcb212989333d411fd6",
+      "decision": "approved",
+      "reviewer": "codex-assisted-source-review",
+      "review_method": "assisted",
+      "notes": "Source checked on 2026-11-03. Approve only the independently worded factual note with its verification limits; no full-document reuse permission, deadline, or individual eligibility determination is asserted. Historical approval only. This note cannot establish current application availability or unconditional continuation after March 2026.",
+      "reviewed_at": "2026-11-03T18:09:29Z"
+    },
+    {
+      "schema_version": "1.0",
+      "id": "section2-pib-pmjay-9b506da4a34e",
+      "document_id": "pib-pmjay.9b506da4a34ee1ca5e6235a7dd3776c1ce8e47df5a4b6e19fdcdc76ce62d05a1",
+      "content_sha256": "9b506da4a34ee1ca5e6235a7dd3776c1ce8e47df5a4b6e19fdcdc76ce62d05a1",
+      "decision": "approved",
+      "reviewer": "codex-assisted-source-review",
+      "review_method": "assisted",
+      "notes": "Source checked on 2026-11-03. Approve only the independently worded factual note with its verification limits; no full-document reuse permission, deadline, or individual eligibility determination is asserted. Explanatory government publication; neither an individual eligibility determination nor a complete list of treatment packages.",
+      "reviewed_at": "2026-11-03T18:09:29Z"
+    },
+    {
+      "schema_version": "1.0",
       "id": "stage1-mahadbt-sc-legacy-714d8c786c81",
       "document_id": "mahadbt-sc-legacy.714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b",
       "content_sha256": "714d8c786c81ec8b23d30813292a6eae56944c2d58a2cb47a3104754919e126b",
@@ -753,84 +898,30 @@
     },
     {
       "schema_version": "1.0",
-      "id": "section2-chamarajanagar-gruha-lakshmi-a0d72a3d7c7f",
-      "document_id": "chamarajanagar-gruha-lakshmi.a0d72a3d7c7fffcb65b791f7141c499fd3ccf346636ba9170b47693dd2543289",
-      "content_sha256": "a0d72a3d7c7fffcb65b791f7141c499fd3ccf346636ba9170b47693dd2543289",
+      "id": "stage5-pib-pm-kisan-757900eeb5da",
+      "document_id": "pib-pm-kisan.757900eeb5da528608a5188d1c796b605e9492b943ba624022220e39556d35eb",
+      "content_sha256": "757900eeb5da528608a5188d1c796b605e9492b943ba624022220e39556d35eb",
       "decision": "approved",
       "reviewer": "codex-assisted-source-review",
       "review_method": "assisted",
-      "notes": "Source checked on 2026-11-03. Approve only the independently worded factual note with its verification limits; no full-document reuse permission, deadline, or individual eligibility determination is asserted. Independently worded factual note from a district summary. The summary omits exclusions; do not infer that every woman or household qualifies. Current WCD orders and application status must be verified separately.",
-      "reviewed_at": "2026-11-03T18:09:29Z"
+      "notes": "The release establishes benefit and continuation context. It does not establish all eligibility exclusions, document requirements, or an individual entitlement.",
+      "reviewed_at": "2026-12-01T18:24:06Z"
     },
     {
       "schema_version": "1.0",
-      "id": "section2-koppal-ajsk-b25d9b9f0854",
-      "document_id": "koppal-ajsk.b25d9b9f0854ed20bf05d41e863b23f535e3fb748d3ac2d932f4350293388cec",
-      "content_sha256": "b25d9b9f0854ed20bf05d41e863b23f535e3fb748d3ac2d932f4350293388cec",
+      "id": "stage5-pib-pm-kisan-verification-e0d08f410365",
+      "document_id": "pib-pm-kisan-verification.e0d08f410365156c3b8adaf986e62e26e248c75631ab3bf166215b31584b4074",
+      "content_sha256": "e0d08f410365156c3b8adaf986e62e26e248c75631ab3bf166215b31584b4074",
       "decision": "approved",
       "reviewer": "codex-assisted-source-review",
       "review_method": "assisted",
-      "notes": "Source checked on 2026-11-03. Approve only the independently worded factual note with its verification limits; no full-document reuse permission, deadline, or individual eligibility determination is asserted. Independently worded factual note; source establishes service identity and issuing department only. Documents, fees, eligibility, present portal URL and processing timelines require further authoritative evidence.",
-      "reviewed_at": "2026-11-03T18:09:29Z"
-    },
-    {
-      "schema_version": "1.0",
-      "id": "section2-mumbai-caste-a777131948e4",
-      "document_id": "mumbai-caste.a777131948e4c0b5c11ed275e7f514e0399adae3d04b44da11e74d5822261a0e",
-      "content_sha256": "a777131948e4c0b5c11ed275e7f514e0399adae3d04b44da11e74d5822261a0e",
-      "decision": "approved",
-      "reviewer": "codex-assisted-source-review",
-      "review_method": "assisted",
-      "notes": "Source checked on 2026-11-03. Approve only the independently worded factual note with its verification limits; no full-document reuse permission, deadline, or individual eligibility determination is asserted. Independently worded English factual note from district FAQ. No original page snapshot retained. Statewide documentary sufficiency and statutory timelines require governing rules.",
-      "reviewed_at": "2026-11-03T18:09:29Z"
-    },
-    {
-      "schema_version": "1.0",
-      "id": "section2-pib-pm-kisan-0390ebb5bd6d",
-      "document_id": "pib-pm-kisan.0390ebb5bd6dc3eac696b7e5b3a513149e7372eca7112490beb11ccfd2e59f33",
-      "content_sha256": "0390ebb5bd6dc3eac696b7e5b3a513149e7372eca7112490beb11ccfd2e59f33",
-      "decision": "approved",
-      "reviewer": "codex-assisted-source-review",
-      "review_method": "assisted",
-      "notes": "Source checked on 2026-11-03. Approve only the independently worded factual note with its verification limits; no full-document reuse permission, deadline, or individual eligibility determination is asserted. The release establishes benefit and continuation context. It does not establish all eligibility exclusions, document requirements, or an individual entitlement.",
-      "reviewed_at": "2026-11-03T18:09:29Z"
-    },
-    {
-      "schema_version": "1.0",
-      "id": "section2-pib-pm-usp-b94169b41ae6",
-      "document_id": "pib-pm-usp.b94169b41ae60f97e00c67a45fb490528e968a503713ca6a757cd142acc9dd4e",
-      "content_sha256": "b94169b41ae60f97e00c67a45fb490528e968a503713ca6a757cd142acc9dd4e",
-      "decision": "approved",
-      "reviewer": "codex-assisted-source-review",
-      "review_method": "assisted",
-      "notes": "Source checked on 2026-11-03. Approve only the independently worded factual note with its verification limits; no full-document reuse permission, deadline, or individual eligibility determination is asserted. Only PM-USP CSSS identity, administration and purpose are verified. NSP is a portal, not a single scholarship. Award rates, full eligibility and the current application deadline remain unverified.",
-      "reviewed_at": "2026-11-03T18:09:29Z"
-    },
-    {
-      "schema_version": "1.0",
-      "id": "section2-pib-pmayg-ede30ccf9b8f",
-      "document_id": "pib-pmayg.ede30ccf9b8f2ac365eaffba84b4526ae3e9e548c4b8edcb212989333d411fd6",
-      "content_sha256": "ede30ccf9b8f2ac365eaffba84b4526ae3e9e548c4b8edcb212989333d411fd6",
-      "decision": "approved",
-      "reviewer": "codex-assisted-source-review",
-      "review_method": "assisted",
-      "notes": "Source checked on 2026-11-03. Approve only the independently worded factual note with its verification limits; no full-document reuse permission, deadline, or individual eligibility determination is asserted. Historical approval only. This note cannot establish current application availability or unconditional continuation after March 2026.",
-      "reviewed_at": "2026-11-03T18:09:29Z"
-    },
-    {
-      "schema_version": "1.0",
-      "id": "section2-pib-pmjay-9b506da4a34e",
-      "document_id": "pib-pmjay.9b506da4a34ee1ca5e6235a7dd3776c1ce8e47df5a4b6e19fdcdc76ce62d05a1",
-      "content_sha256": "9b506da4a34ee1ca5e6235a7dd3776c1ce8e47df5a4b6e19fdcdc76ce62d05a1",
-      "decision": "approved",
-      "reviewer": "codex-assisted-source-review",
-      "review_method": "assisted",
-      "notes": "Source checked on 2026-11-03. Approve only the independently worded factual note with its verification limits; no full-document reuse permission, deadline, or individual eligibility determination is asserted. Explanatory government publication; neither an individual eligibility determination nor a complete list of treatment packages.",
-      "reviewed_at": "2026-11-03T18:09:29Z"
+      "notes": "Assisted review of the 30 October 2026 public PIB summary. Verifies the published landholding condition, benefit-release checks and channels. Complete exclusions, local document lists, live portal operation, payment dates and individual status remain unverified.",
+      "reviewed_at": "2026-12-01T18:24:06Z"
     }
   ],
   "source_checks": {
-    "pib-pm-kisan": "2026-11-03T18:06:00Z",
+    "pib-pm-kisan": "2026-12-01T18:23:00Z",
+    "pib-pm-kisan-verification": "2026-12-01T18:23:00Z",
     "pib-pm-usp": "2026-11-03T18:06:00Z",
     "pib-pmjay": "2026-11-03T18:06:00Z",
     "pib-pmayg": "2026-11-03T18:06:00Z",

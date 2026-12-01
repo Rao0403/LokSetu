@@ -290,8 +290,11 @@ class EvidenceStore:
                 documents.append(document)
         return documents
 
-    def export(self, registry: SourceRegistry, registry_bytes: bytes) -> PublishedEvidence:
-        documents = self.published(registry)
+    def export(self, registry: SourceRegistry, registry_bytes: bytes, *, include_stale: bool = False) -> PublishedEvidence:
+        documents = self.published(registry, include_stale=include_stale)
+        states = {document.source_id: self.state(document.source_id) for document in documents}
+        documents = [document for document in documents if states[document.source_id].get("latest_document_id") == document.id
+                     and not states[document.source_id].get("error") and states[document.source_id].get("last_success_at")]
         ids = {document.id for document in documents}
         with self.database.session() as connection:
             rows = connection.execute("SELECT payload FROM evidence_reviews ORDER BY id").fetchall()
@@ -300,7 +303,7 @@ class EvidenceStore:
             registry_sha256=hashlib.sha256(registry_bytes).hexdigest(), documents=documents,
             chunks=[chunk for document in documents for chunk in self.chunks(document.id)],
             reviews=[review for row in rows if (review := EvidenceReview.model_validate_json(row["payload"])).document_id in ids],
-            source_checks={document.source_id: self.state(document.source_id)["last_success_at"] for document in documents},
+            source_checks={document.source_id: states[document.source_id]["last_success_at"] for document in documents},
         )
 
     def reserve_request(self, host: str, interval: float) -> float:

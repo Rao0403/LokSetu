@@ -83,6 +83,23 @@
         "https://mahadbt2.maharashtra.gov.in/",
         "https://mahadbt.maharashtra.gov.in/Home/Index"
       ]
+    },
+    {
+      "id": "central-pm-kisan",
+      "title": "PM-KISAN Income Support",
+      "state": "India",
+      "discovery": {
+        "department": "Ministry of Agriculture and Farmers Welfare, Government of India",
+        "phrases": ["pm kisan", "pmkisan", "kisan samman nidhi", "farmer income support", "income support for farmers", "benefit for my farmland"],
+        "reason": "Your goal mentions PM-KISAN or income support for farmers.",
+        "source_id": "pib-pm-kisan",
+        "section": "Benefit and scope"
+      },
+      "aliases": ["pm kisan", "pmkisan", "kisan samman nidhi", "farmer income support", "farmland"],
+      "source_ids": ["pib-pm-kisan", "pib-pm-kisan-verification"],
+      "supported_topics": ["Scheme scope", "Published landholding condition", "Benefit-release verification", "Official registration and status routes"],
+      "limitations": ["The landholding check covers one published condition. Exclusions and individual eligibility require official verification.", "The complete registration form, local documents, live status and payment dates are outside reviewed coverage."],
+      "handoff_urls": ["https://pmkisan.gov.in/"]
     }
   ]
 }
