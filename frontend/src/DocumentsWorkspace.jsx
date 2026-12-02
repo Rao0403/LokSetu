@@ -1,6 +1,6 @@
 import { useLocale } from "./locale.jsx";
 import { useEffect, useState } from "react";
-import { documentDownloadUrl, documentRequest } from "./api.js";
+import { digilockerRequest, documentDownloadUrl, documentRequest } from "./api.js";
 
 export const documentLabels = {
   enrolment: "Synthetic college enrolment letter", original: "Original synthetic income proof",
@@ -103,8 +103,14 @@ export default function DocumentsWorkspace({ onBusy }) {
   const [error, setError] = useState("");
   const [remove, setRemove] = useState(null);
   const [previewId, setPreviewId] = useState(null);
+  const [dlStatus, setDlStatus] = useState(null);
+  const [dlSelected, setDlSelected] = useState([]);
+  const [dlConsent, setDlConsent] = useState(null);
   const load = () => documentRequest("").then((result) => setDocuments(result.documents));
-  useEffect(() => { load().catch((err) => setError(err.message)); }, []);
+  useEffect(() => {
+    load().catch((err) => setError(err.message));
+    digilockerRequest("/status").then(setDlStatus).catch(() => setDlStatus(null));
+  }, []);
   async function perform(action) {
     setBusy(true); onBusy(true); setError("");
     try { await action(); await load(); }
@@ -115,6 +121,37 @@ export default function DocumentsWorkspace({ onBusy }) {
   return <div className="case-workspace" aria-busy={busy}>
     <header><h2>{t("My documents")}</h2><p>Store only fictional demo documents. You can review each reference and choose when a case can use it.</p></header>
     {error && <p role="alert">{error}</p>}
+    {dlStatus && <section className="case-card">
+      <h3>Fetch from DigiLocker ({dlStatus.mode === "demo_sandbox" ? "Demo Sandbox" : dlStatus.provider_name})</h3>
+      {!dlStatus.available ? <p>{dlStatus.provider_name}. Manual upload remains available below.</p> : <>
+        <p>Select verified sandbox certificates to import once into your vault with explicit consent, then reuse across cases.</p>
+        {dlStatus.catalog.map((item) => <label className="case-document" key={item.uri}>
+          <input type="checkbox" disabled={busy} checked={dlSelected.includes(item.uri)} onChange={(event) => {
+            const next = event.target.checked ? [...dlSelected, item.uri] : dlSelected.filter((u) => u !== item.uri);
+            setDlSelected(next);
+            setDlConsent(null);
+          }} />
+          <span><strong>{item.title}</strong> · {item.issuer} ({item.reference})</span>
+        </label>)}
+        {!dlConsent && <div className="case-actions">
+          <button type="button" disabled={busy || !dlSelected.length} onClick={() => perform(async () => {
+            const doctypes = [...new Set(dlStatus.catalog.filter((i) => dlSelected.includes(i.uri)).map((i) => i.doctype))];
+            setDlConsent(await digilockerRequest("/consents", { doctypes, confirmed: true }));
+          })}>Review DigiLocker consent</button>
+        </div>}
+        {dlConsent && <div className="case-rule">
+          <p><strong>Consent scope:</strong> {dlConsent.destination} · {dlConsent.purpose} · Types: {dlConsent.scope.join(", ")}</p>
+          <div className="case-actions">
+            <button type="button" disabled={busy} onClick={() => perform(async () => {
+              await digilockerRequest("/pull", { consent_id: dlConsent.consent_id, uris: dlSelected, confirmed: true });
+              setDlConsent(null);
+              setDlSelected([]);
+            })}>Approve consent &amp; import to vault</button>
+            <button type="button" disabled={busy} onClick={() => setDlConsent(null)}>Cancel</button>
+          </div>
+        </div>}
+      </>}
+    </section>}
     <section className="case-card">
       <h3>Add synthetic documents</h3>
       <div className="case-actions">{Object.entries(documentLabels).filter(([kind]) => kind !== "issued").map(([kind, label]) =>
@@ -139,7 +176,7 @@ export default function DocumentsWorkspace({ onBusy }) {
     </section>
     {documents.map((item) => <section className="case-card" key={item.id}>
       <h3>{item.confirmed?.title || item.suggested.title || "Uploaded demo file"}</h3>
-      <p>{item.provenance === "simulated_provider" ? "Issued by simulated Revenue" : item.provenance === "synthetic_template" ? "Extracted from a synthetic template" : "Uploaded file · manual review required"}</p>
+      <p>{item.provenance === "simulated_provider" ? "Issued by simulated Revenue" : item.provenance === "digilocker_sandbox_verified" ? "Imported via DigiLocker Demo Sandbox (Synthetic)" : item.provenance === "synthetic_template" ? "Extracted from a synthetic template" : "Uploaded file · manual review required"}</p>
       {item.confirmed && <p>Citizen-confirmed reference {item.confirmed.reference}</p>}
       <div className="vault-split">
         {previewId === item.id ? <DocumentPreview document={item} /> : <div className="case-actions">

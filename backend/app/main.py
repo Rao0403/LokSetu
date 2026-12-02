@@ -24,6 +24,7 @@ from app.evidence.store import EvidenceStore
 from app.integrations.simulated_government import SimulatedGovernmentAdapter
 from app.integrations.department_client import DepartmentClient, SandboxUnavailable
 from app.integrations.department_journey import DepartmentJourney, create_sandbox_router
+from app.integrations.digilocker import configured_digilocker_provider, create_digilocker_router
 from app.integrations.document_vault import DocumentVault, create_vault_router
 from app.orchestrator.workflow import LokSetuWorkflow
 from app.orchestrator.runtime import get_runtime_mode
@@ -60,6 +61,7 @@ case_service = CaseService(CaseStore(store), query_runtime.corpus,
                            fact_extractor=openai_fact_extractor(query_runtime.settings) if os.getenv("OPENAI_API_KEY") else None)
 department_token = os.getenv("LOKSETU_SANDBOX_TOKEN", "")
 vault = DocumentVault(case_service.store)
+digilocker_provider = configured_digilocker_provider(store)
 department = None
 if len(department_token) >= 24:
     department = DepartmentJourney(case_service.store, DepartmentClient(int(os.getenv("LOKSETU_SANDBOX_PORT", "8011")), department_token),
@@ -135,6 +137,7 @@ app.include_router(create_goal_router(goal_service, accounts))
 app.include_router(create_assistance_router(ConversationAssistant(goal_service, goal_service.planner_gateway), accounts))
 app.include_router(create_sandbox_router(department, accounts))
 app.include_router(create_vault_router(vault, accounts, department))
+app.include_router(create_digilocker_router(digilocker_provider, vault, accounts))
 app.include_router(create_readiness_router(store, query_runtime, department, worker_health))
 
 
