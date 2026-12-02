@@ -65,6 +65,8 @@ scripts/        Ingestion, indexing, and evaluation utilities
 
 ## Local Setup
 
+For the repeatable fictional demo, use the [local demo runbook](docs/local-demo-runbook.md). The launcher starts the two backends and frontend, and the guide covers recorded replay, reset, and restore.
+
 Python 3.11 is recommended because many AI and vector packages lag the newest Python releases.
 
 ```powershell

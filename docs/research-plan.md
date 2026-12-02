@@ -26,6 +26,8 @@ The Stage 5 live smoke records the hosted goal planner and synthetic PDF extract
 
 Stage 6 text discovery achieved parity on matched fixtures. Raw speech fell short on numeric fields, so the evaluated product keeps explicit transcript review and text access. [Stage 6 R10 results](../experiments/results/stage6-r10-1/report.md)
 
+Stage 7 checks the recovery behavior of the local demo with disposable databases and loopback processes. [Stage 7 operational verification](../experiments/results/stage7-local-demo-1/report.md)
+
 ## Research Position
 
 The project will make engineering claims only when they are supported by reproducible comparisons. The deterministic v1 workflow is a baseline, not a result to be assumed superior. Each experiment changes one major factor where possible and records the exact data, code, model, prompt, retrieval index, rules, and runtime configuration.
