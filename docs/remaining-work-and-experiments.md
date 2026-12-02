@@ -1,8 +1,8 @@
 # LokSetu Remaining Product Work, Research Preparation and Experiments
 
-Planning snapshot: 16 November 2026, implementation reference `0b2336a`.
+Demo scope frozen 2 December 2026. The starting position preserves historical reference `0b2336a`.
 
-Read this with the [final product specification](final-product-spec.md). This is the current gap and evaluation plan, not a record of completed research. The original [development plan](development-plan.md) remains unchanged. Work continues feature by feature; this document does not introduce separate product versions or authorize paid experiments, provider onboarding submissions or cloud deployment.
+Read this with the [final product specification](final-product-spec.md). This is the current gap and evaluation plan, not a record of completed research. The original [development plan](development-plan.md) remains unchanged. The approved demo evaluation cap is USD 3. Provider onboarding and cloud deployment require separate approval.
 
 ## 1. Starting position
 
@@ -10,32 +10,21 @@ The reference implementation has a frozen deterministic control; a two-service O
 
 Completed checks include backend unit/contract checks, embedded-Qdrant checks with test embeddings, frontend builds and isolated browser journeys. Live OpenAI behavior and comparative performance remain unmeasured in the recorded implementation notes. The completed five-feature journey is a foundation for the final product, not evidence that all product-spec capabilities are finished.
 
-## 2. Remaining product work
+## 2. Frozen delivery scope
 
-| Area | What remains | Completion evidence |
+Stages 1 through 5.4 and completed comparison artifacts carry forward. The [eight-stage plan](eight-stage-plan.md) owns the sequence and commit boundaries. The [final product specification](final-product-spec.md) owns scope and acceptance.
+
+| Stage | Remaining work | Completion evidence |
 | --- | --- | --- |
-| **Live query validation** | Configure OpenAI, build the actual embedding index, exercise real conversations and fix failures. Recorded checks so far use test providers rather than live model runs. | A bounded live functional smoke check, captured configuration/usage and reviewed failure examples; then the user's testing of complete conversations. No claim of research superiority from a smoke check. |
-| **Evidence and service coverage** | Expand the original two to six grounded demo services across central schemes, Maharashtra and Karnataka. Keep the archived notes for other services for later expansion. | A per-service coverage manifest for evidence, current conditions, rules, documents/forms, jurisdiction/period, access permissions and supported integration/handoff. Reverify expired evidence before live use. |
-| **Live official-source search** | Add a read-only general query page at the end of Stage 5, after the six demo journeys. Start with the hosted OpenAI Responses API tool and evaluate it using public official-source questions. | Cited answers with retrieval time and jurisdiction or period where applicable. Exercise wrong-scope, unavailable and conflicting sources. Record answer support, latency and cost. Verify that case guidance requires reviewed evidence. |
-| **Conversational case assistance** | Extract proposed facts from messages, ask useful missing-information questions, obtain confirmation and connect conversation to case updates. Citizens currently enter facts and preparation fields manually. | Typed candidate facts with provenance, confirmation and correction; authorized case-update tools; consistent follow-ups and no silent use of unconfirmed decision-changing facts. |
-| **Supervisor and specialists** | Implement bounded planning, typed research/eligibility/document/form/tracking delegation, explicit conflict handling and a unified journey trace. | A complete bounded workflow, meaningful terminal states and recoverable specialist failures; equivalent comparison variants and traces. |
-| **Eligibility and official forms** | Extend reviewed rules, effective dates, jurisdiction/year handling, official-verification states and service-specific schemas. Current scholarship checks cover four partial published conditions. | Evidence-bound rule/schema publication, boundary and missing-data tests, field provenance and reviewable outcomes. Preparation-only fields remain labeled until official coverage is verified. |
-| **Consent and integrations** | Add a consent ledger, action-specific authorization/confirmation, provider authentication and one approved government sandbox or read-only integration. Real submission is not required by the agreed acceptance criterion. | Actual approved access and a working permitted interaction, consent/confirmation records where applicable, capability checks, failure handling and explicit unsupported-service handoff. |
-| **Operational workflows** | Add permitted scheduled refresh jobs, review handling and relevant case notifications. Current impact checks run on case open/refresh against local publication state, not continuous website monitoring. | Scheduled-job and retry records, review-gated material changes, affected-case identification, notification delivery/error handling and honest freshness labels. |
-| **Multilingual and voice** | Complete English, Hindi, Marathi and Kannada UI/conversations, followed by transcription, transcript correction and optional speech output. Multilingual fixtures alone do not establish multilingual capability. | Equivalent supported journeys across languages, preservation of critical values, accessible transcript review, text fallback and measured language/voice behavior. |
-| **Deployment and privacy** | Accounts/access control, retention/deletion, production storage, secrets, backups, monitoring, rate limits, recovery and the AWS deployment in the original plan. Browser-held tokens are prototype access control. | Deployed ownership/role controls, migrations, deletion and retention checks, restore/recovery verification, monitoring and reproducible infrastructure/runbook. Revisit CI scope with the user before adding workflows. |
-| **Final presentation** | Usability/accessibility fixes, coherent documentation, reproducible setup, diagrams, experiment reports and a polished demonstration. | A clear demo of success and failure paths, reproducible artifacts, supported claims, documented limitations and recorded user-testing findings. |
+| 5.5 | Live official search in the main conversation. | Cited answers, clarification and abstention under wrong jurisdiction, conflicting or unavailable sources. Live findings stay outside reviewed case guidance until publication. |
+| 5.6 | Capability registry and dynamic, persistent goal execution. | Supported, unsupported and mixed goals resume. Permitted tasks advance after dependencies or observations. Citizens can pause or cancel and inspect actions. |
+| 5.7 | Separate local Revenue and Education sandbox, officer review, receipts and events. | Consent, payload-bound authorization, idempotency, correction notices and timeout reconciliation. |
+| 5.8 | Private synthetic enrolment letter and income proof vault, confirmed extraction, and scoped reuse across cases. | Complete the flagship through correction, fresh approval and watermarked issuance. Notify about blocked tasks, corrections and application updates alongside existing policy notices. |
+| 6 | Four-language text and voice with editable transcripts, spoken responses where feasible, and text fallback. | Automated language and critical-field checks and the owner walkthrough. |
+| 7 | Reproducible local demo, private storage checks, reset and labeled recorded replay. | Restart, restore, deletion, recovery and replay. Optional AWS staging requires separate approval. |
+| 8 | Locked evaluation and portfolio artifacts. | Report search, six services and sandbox execution separately. Mark external participant testing, real integrations and new features as post-demo work. |
 
-### Implementation and research order
-
-1. Reverify the evidence needed for the initial journey, configure the live query path and conduct the user's hands-on testing. Fix blocking functional and usability issues.
-2. Prepare the new evaluation contracts and evidence-backed labels while developing conversational case assistance and the supervisor/specialist workflow.
-3. Strengthen screening, document/form schemas and consent. Compare relevant alternatives when each feature is sufficiently realistic to measure.
-4. Pursue approved integration access in parallel, because provider approval is externally controlled. Add the approved connector and failure/reconciliation behavior when access is available.
-5. Add scheduled evidence operations and six demo journeys, then pilot live official-source search in Stage 5.5. Follow with multilingual text and then voice, with focused comparisons for each. Report the six-service journey results separately from broader live-search results.
-6. Harden and deploy the selected system, run release-candidate evaluation on the locked set and finish the portfolio evidence package.
-
-Keep the existing narrow journey usable throughout. Do not postpone all research until every feature is complete, and do not require an exhaustive benchmark before every implementation task. The jointly deferred research stage begins when the user agrees the protocol and live-call budget.
+The cumulative paid API evaluation cap is USD 3. Run offline checks first and preserve the completed results. The owner walkthrough is the only pre-demo hands-on testing.
 
 ## 3. Immediate research preparation
 
@@ -131,7 +120,7 @@ The original numerical acceptance targets remain evaluation targets: at least 90
 
 The user's initial hands-on session should exercise discovery, evidence inspection, fact confirmation/correction, partial screening, prerequisite preparation, draft pause/resume/review/download, reported correction notices and official handoff. Record the task, observation, severity and expected behavior for each issue. Fix functional blockers before comparative measurement; record meaningful usability changes so before/after results remain interpretable.
 
-For broader user testing, use voluntary participants, fictional or minimized data, clearly labeled integration modes and consistent tasks. Measure completion, errors, confusion, repeated steps and perceived effort. Record participant/sample limitations; a small pilot is useful feedback, not evidence of population-wide effectiveness.
+Post-demo future work only. For broader user testing, use voluntary participants, fictional or minimized data, clearly labeled integration modes and consistent tasks. Measure completion, errors, confusion, repeated steps and perceived effort. Record participant/sample limitations; a small pilot is useful feedback, not evidence of population-wide effectiveness.
 
 Each intentionally published experiment should include:
 
@@ -147,8 +136,8 @@ Store configurations and deliberately published sanitized summaries with the rep
 
 ## 7. Completion and claim boundaries
 
-The final demonstration should show a useful representative journey, a correction and resumption, an evidence change, a failed tool, a justified abstention and an official handoff or functioning approved integration. The project is defensible through measured behavior, reproducible comparisons and clear limitations; novelty and feature count are not prerequisites.
+The final demonstration should show a useful representative journey, a correction and resumption, an evidence change, a failed tool, a justified abstention and an official handoff and a functioning simulated integration. The project is defensible through measured behavior, reproducible comparisons and clear limitations; novelty and feature count are not prerequisites.
 
-The approved sandbox/read-only integration and production/privacy requirements remain part of the documented final target. If external access is not obtained, say so and explicitly agree any scope change. Do not label an unavailable adapter, manual note, simulated receipt or ordinary portal link as a completed approved integration.
+The tested local sandbox meets the demo integration criterion. Label simulated transactions, synthetic artifacts and recorded replay. Real government API approval and external participant studies are outside demo acceptance.
 
-GitHub CI is currently removed by user preference. Nothing in this document reinstates it. Future checks, release automation and deployment controls must be reviewed when that work is scheduled. Research evaluation remains deferred for joint work until explicitly started.
+GitHub CI is currently removed by user preference. Nothing in this document reinstates it. Future checks, release automation and deployment controls must be reviewed when that work is scheduled. External participant experiments remain deferred until after the demo.

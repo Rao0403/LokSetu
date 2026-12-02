@@ -1,64 +1,32 @@
-# LokSetu V1 Architecture
+# LokSetu architecture
 
-LokSetu v1 is intentionally small: one FastAPI backend, one React frontend, curated JSON data, Qdrant-ready retrieval infrastructure, and SQLite app state. The architecture separates agent decisions from deterministic checks so the project can be evaluated and defended.
+The [frozen product specification](final-product-spec.md) defines the demo scope. The [eight-stage plan](eight-stage-plan.md) defines delivery order and the [research plan](research-plan.md) defines how to measure it.
 
-## Current V1 Workflow
+## Current application and baseline
 
-1. **Intent Router** detects whether the user wants discovery, eligibility, documents, form preparation, submission, or tracking.
-2. **Service Discovery Agent** searches the curated catalog and boosts records that match the citizen profile state.
-3. **Eligibility Agent** runs deterministic rules from the selected service record.
-4. **Form Agent** creates a reviewable application draft and identifies missing required fields.
-5. **Application Agent** calls the simulated government adapter for submission or status tracking.
-6. **Answer Composer** returns a concise response with citations and audit events.
+The React workspace calls the FastAPI backend. Six services use account-owned SQLite cases and a reviewed evidence index in Qdrant. `/query` answers reviewed-case enquiries and supports live official search for general questions. `/query/discovery` ranks the reviewed catalog. Native live-search citations carry retrieval provenance. The live path receives only the current public question and optional public clarification context. It does not read case history or publish findings into the reviewed index.
 
-The v1 orchestrator is framework-neutral and explicit. A future LangGraph, CrewAI, or LlamaIndex implementation can be benchmarked against this baseline without changing the external API.
+The original `/chat` workflow, catalog, deterministic rules and simulated adapter are the frozen research control. The current single-case supervisor and specialist functions are reusable components for the goal workflow.
 
-## Target Workflow
-
-The target runtime keeps the same external API but replaces the fixed decision path with a bounded supervisor and typed case state:
+## Target demo execution
 
 ```text
-citizen message
-  -> supervisor: classify, clarify, and plan
-  -> research agent -> official-source retrieval tools
-  -> eligibility agent -> versioned deterministic rules
-  -> document/form agent -> validation tools
-  -> confirmation gate
-  -> integration agent -> approved provider adapter
-  -> receipt/status agent -> audit and response
+Citizen conversation -> questions, discovery, official search, or case actions
+                     -> goal interpreter -> validated task composer
+                     -> persistent goal graph -> deterministic executor
+                     -> cases, document vault, or authorization gate
+                     -> separate Revenue / Education sandbox + officer review
+                     <- receipts and observations -> state updates and notices
 ```
 
-The supervisor may delegate and re-plan after a tool result, but it cannot execute an external action directly. Every proposed tool call is schema-validated, allow-listed, authorized against the current case state, bounded by step/time/tool budgets, and recorded. Submission, consent, payment, and other irreversible operations require an explicit citizen confirmation. See [the product contract](product-spec.md), [the roadmap](roadmap.md), and [ADR 0004](adr/0004-develop-and-evaluate-in-parallel.md).
+The service capability registry describes available reviewed rules, document requirements, preparation, reuse, sandbox submission, tracking and handoff with jurisdiction, applicable period and mode. Dynamically compose goal graphs from typed tasks and available capabilities. Service templates supply reviewed procedures for individual services. A broad goal can include both guided cases and handoff-only branches. A dependency or observation makes a permitted task ready, and a persistent executor advances ready work. The citizen can pause or cancel and inspect pending and completed actions. Revised inputs invalidate affected work while preserving completed actions and receipts.
 
-## Data Flow
+The model interprets language, proposes tasks, extracts candidate values and explains unfamiliar observations. Deterministic handlers enforce dependencies, eligibility, validation, ownership, consent, payload-bound approval, transitions and limits. Persist events and idempotency keys. Reconcile uncertain submissions by their key before retrying and deduplicate repeated events. The sandbox has its own database and independent Revenue and Education application state; the local deployment can run them together in one sandbox service.
 
-```text
-Citizen message + profile
-  -> /chat
-  -> router
-  -> catalog retrieval
-  -> deterministic eligibility
-  -> form draft or simulated adapter
-  -> answer + citations + audit events
-```
+A private document vault persists the fictional enrolment letter and household income proof, confirmed fields, revisions and provenance. Supply selected confirmed information to other cases with scoped, revocable consent. Document extraction, citizen confirmation and simulated verification have distinct labels. The in-app update view surfaces policy changes, blocked tasks, correction requests and application updates. Audit and traces expose decisions and state transitions without private model reasoning or credentials.
 
-## Storage
+Four-language conversation uses editable push-to-talk transcripts and spoken responses where feasible, with a text fallback and explicit review of critical values and actions. The local demo provides reset and recorded replay. Label recorded replay, synthetic documents and simulated transactions in the interface and on artifacts. Real government interactions go through official handoff. AWS staging and real integrations require separate approval.
 
-- **Qdrant:** vector database target for retrieval experiments and future semantic search.
-- **SQLite:** sessions, applications, status timelines, and audit events.
-- **JSON catalog:** curated v1 records with source URLs, eligibility rules, documents, form fields, and status flows.
+## Evidence and research boundaries
 
-## API Surface
-
-- `GET /health`
-- `GET /sources`
-- `GET /services`
-- `GET /services/{service_id}`
-- `POST /chat`
-- `POST /applications/{service_id}/submit`
-- `GET /applications/{application_id}`
-- `GET /audit/{session_id}`
-
-## Evaluation Strategy
-
-The experiment harness measures service discovery, top-1 accuracy, eligibility accuracy, citation presence, audit coverage, and latency. The first baseline is the explicit multi-agent workflow; future baselines should include single-RAG, single-LLM, framework orchestrators, and retrieval ablations.
+Reviewed publications remain the authority for case rules and checklists. New live findings enter through manual review or permitted connectors. The flagship sandbox uses versioned fictional rules with explicit provenance where an official requirement is unverified. Keep held-out evaluations and sandbox tests reproducible, and report live search, the six services and sandbox execution as separate results.

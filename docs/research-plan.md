@@ -1,12 +1,28 @@
 # LokSetu Research and Experiment Plan
 
-This document records the earlier research design. See the consolidated [remaining-work and experiment plan](remaining-work-and-experiments.md) for the current dataset status, new-runtime evaluator preparation and experiment protocol. In particular, the eight-case smoke set mentioned below has since been supplemented by 160 core and 120 stress cases; their curated-control labels still need separate evidence-based review for the new journey. No planned comparison below should be read as a completed result.
+The demo research scope is frozen as of 2 December 2026. The [remaining-work and experiment plan](remaining-work-and-experiments.md) records the current protocol and the [research report](research-report.md) links completed results. The original E-series matrix and curated control fixtures below record the historical design. Preserve those artifacts. The demo uses the focused checks below and the existing R-series protocol.
+
+## Frozen demo evaluation
+
+Run offline fixtures first. The cumulative paid API cap is USD 3, with USD 0.90 for live search, USD 0.50 for document extraction, USD 0.50 for voice, USD 0.60 for goal interpretation and locked checks, and USD 0.50 reserve. Record paid attempts, usage, costs and failures. Run the owner's walkthrough before the demo. Participant studies, including R8 and the human usability part of R10, are post-demo future work.
+
+| Stage | Check | Measures |
+| --- | --- | --- |
+| 5.5 | Live official-source search on public questions with answerable, wrong-scope, conflicting and unavailable evidence. | Citation support, jurisdiction and date applicability, clarification, appropriate abstention, latency and cost. |
+| 5.6 | Compare case-led and goal-led workflows on matched automated tasks for supported, unsupported and mixed goals. | Completion or accurate handoff, missed dependencies, unnecessary actions, resume behavior and blocked-branch handling. |
+| 5.7–5.8 | R9 sandbox transaction and recovery fixtures and synthetic document extraction checks. | Unauthorized actions, duplicate receipts, recovery after replay or timeout, isolation, extracted-field accuracy and confirmation. |
+| 6 | Automated R10 across English, Hindi, Marathi and Kannada. | Names, amounts, dates, correction, text fallback and equivalent scope across languages. |
+| 7–8 | Local reset, labeled recorded replay, restart and deletion, followed by held-out acceptance. | Report broad search and goals, the six guided services, and the sandbox independently, with denominators and failure examples. |
+
+Freeze evidence, task definitions, provider settings and grading expectations before a scored run. Keep the locked cases out of tuning. No claim about citizen effort or population-wide usability follows from automated tests or the owner's walkthrough.
+
+Stage 5.5 used a live development smoke and a citation-format recheck. The cases and paid usage are recorded separately from locked acceptance. [Stage 5.5 search pilot](../experiments/results/stage5-official-search-1/report.md)
 
 ## Research Position
 
 The project will make engineering claims only when they are supported by reproducible comparisons. The deterministic v1 workflow is a baseline, not a result to be assumed superior. Each experiment changes one major factor where possible and records the exact data, code, model, prompt, retrieval index, rules, and runtime configuration.
 
-## Baselines
+## Historical baselines
 
 1. `B0-current`: the existing deterministic router, catalog search, rule engine, form agent, and simulated adapter.
 2. `B1-single-rag`: one model call over retrieved service evidence with no specialist delegation.
@@ -16,7 +32,7 @@ The project will make engineering claims only when they are supported by reprodu
 
 Every baseline must expose the same external contract and return the same trace and evaluation fields.
 
-## Experiment Matrix
+## Historical experiment matrix
 
 | ID | Question | Variants | Primary measures |
 | --- | --- | --- | --- |
@@ -33,7 +49,7 @@ Every baseline must expose the same external contract and return the same trace 
 
 ## Evaluation Dataset
 
-The current eight cases are smoke tests. The research dataset should grow into a stratified set covering:
+The initial eight smoke cases were supplemented by 160 core and 120 stress cases. The curated-control labels need separate evidence review for the citizen workflow. The evaluation set should cover:
 
 - service discovery, eligibility, documents, forms, submission, and tracking;
 - central, Maharashtra, and Karnataka services;

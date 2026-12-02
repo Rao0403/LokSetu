@@ -1,6 +1,6 @@
 # LokSetu Final Product Specification
 
-Specification date: 16 November 2026. Implementation reference: `0b2336a`.
+Demo scope frozen 2 December 2026. Historical implementation reference: `0b2336a`.
 
 This document describes the intended finished product and distinguishes it from the implementation at the reference commit. It expands the earlier [product contract](product-spec.md) without changing the original [development plan](development-plan.md). The companion [remaining-work and experiment plan](remaining-work-and-experiments.md) describes how to reach and evaluate this target. No new capability or measured result is implied by documenting it here.
 
@@ -24,6 +24,10 @@ Every supported service must declare its jurisdiction, applicable period, eviden
 
 **Search official sources** is a read-only workspace for general questions about Indian public services, schemes and policies, including questions beyond the six demo journeys. Its coverage depends on accessible, relevant official material. The six journeys provide persistent case preparation and reviewed policy checks.
 
+## Frozen demo scope
+
+One conversational entry point routes questions, discovery, live official search, goals, uploads and existing case actions. Goals, Cases, Documents and Updates provide management views. General search and goals cover Indian public services wherever accessible official material supports useful guidance. Six reviewed journeys provide deeper case preparation. The Maharashtra scholarship and income certificate demonstrate one cross-department sandbox journey. Local reproducibility and a recorded replay are demo gates. AWS staging is optional with separate approval. Real government integrations are future work. Follow the [eight-stage plan](eight-stage-plan.md) for implementation order and the [research plan](research-plan.md) for evaluation.
+
 ## Finished citizen experience
 
 1. **Describe a goal.** The citizen enters text or reviews a voice transcript. LokSetu identifies the language, likely service and jurisdiction; unsupported requests receive a clear boundary or official handoff.
@@ -34,11 +38,15 @@ Every supported service must declare its jurisdiction, applicable period, eviden
 6. **Resolve prerequisites.** The case identifies evidenced dependencies, document alternatives and conditional requirements. A linked prerequisite case can be created without silently copying personal facts, granting access or claiming that completing the case proves document possession.
 7. **Prepare the application.** Reviewed service-specific schemas guide required information and field validation where available. Otherwise the UI explicitly offers a LokSetu preparation sheet and identifies the official requirements still unverified. The citizen can save incomplete progress, correct fields and resume later.
 8. **Review access or an external action.** Before a sensitive read or external write, the citizen sees the purpose, destination, exact data, scope and expected result. Data-access consent and authorization to perform an action are separate records. A changed payload or expired authorization requires a new confirmation.
-9. **Use an approved provider or official handoff.** The integration worker checks the provider's capabilities. Authorized submission, if supported, returns a provider receipt; otherwise the citizen receives the official portal route and a clear handoff state. A downloaded preparation sheet is never described as submitted.
+9. **Use the sandbox or an official handoff.** Authorized Revenue and Education sandbox submissions return explicitly simulated receipts. Real applications continue through the official portal. Downloaded preparation sheets are labeled as preparation.
 10. **Track and recover.** Approved provider observations, citizen-reported statuses and simulation occupy separate provenance lanes. A correction request leads back to affected preparation steps without inventing notice details or deadlines. Missing or stale status access is explicit.
 11. **Understand changes.** Reviewed changes to relevant source material, rules or requirements identify affected cases and trigger review of dependent guidance. Where scheduled monitoring is supported, notifications explain what changed and the required next action.
 12. **Inspect and control the case.** The citizen can inspect the activity timeline, manage applicable consent, export permitted case information and delete retained personal data according to the published retention policy.
 13. **Search official sources.** The citizen can ask a general question and get an answer grounded in public official material found through live search. The answer links to the pages supporting material claims, shows when they were retrieved, and explains the jurisdiction, applicable period and any conflicts or gaps. LokSetu asks for clarification when the jurisdiction or period matters and offers an official handoff when evidence is insufficient. If a result matches a supported journey, the citizen can open that journey.
+
+14. **Coordinate a goal.** Dynamically compose an account-owned graph of validated tasks using available service capabilities and confirmed context. Reuse reviewed service-specific workflows as components. Persist task and dependency state, automatically continue permitted ready tasks when dependencies resolve or external observations arrive, and wait for explicit authorization for sensitive actions. Citizens can pause or cancel a goal and inspect pending and completed actions.
+15. **Reuse confirmed document information.** Store synthetic PDFs and images in a private, persistent vault. The demo uses a fictional college enrolment letter and household income proof, including an older and replacement version. Confirm extracted fields before use. Share or reuse selected information across cases with scoped, revocable consent. Keep extraction, citizen confirmation, and simulated or official verification visible.
+16. **Get proactive updates.** Provide in-app notices for policy and evidence changes, blocked tasks, correction requests and application status updates. Explain the affected task and next action. Broad proactive profiling is deferred.
 
 ## Case and evidence model
 
@@ -53,7 +61,7 @@ Keep these distinctions visible throughout the product:
 | Eligibility | Preliminary assessment of encoded conditions versus the department's official decision |
 | Documents | Reported possession versus retrieved document versus verified suitability/authenticity |
 | Forms | LokSetu preparation sheet versus a reviewed official service form schema |
-| Integration | Local simulation, citizen report, official portal handoff, approved sandbox and approved live provider |
+| Integration | LokSetu simulated transaction, citizen report, and official portal handoff. Recorded replay and synthetic documents have explicit labels. |
 | Policy updates | Detected change, reviewed publication and an acknowledged case impact; acknowledgement does not approve policy |
 | Completion | Prepared, handed off, submitted with a real receipt, or officially decided/delivered; these are different outcomes |
 
@@ -77,15 +85,13 @@ Trace views show tasks, tools, observations, state transitions, evidence, confir
 
 The finished UI and workflow support English, Hindi, Marathi and Kannada. Equivalent inputs must preserve decision-relevant meaning, names, amounts, dates, identifiers and uncertainty. Users can inspect original source evidence alongside explanations in their chosen language.
 
-Voice wraps the proven text journey: push-to-talk, visible editable transcription and optional spoken output. Uncertain transcription requires correction. Names, monetary values, dates and action confirmations must remain reviewable; speech does not bypass consent or confirmation. Keyboard navigation, labels, responsive layouts and understandable errors are part of acceptance.
+Voice wraps the proven text journey with push-to-talk, visible editable transcription and spoken responses where feasible. Text remains available for every response. Uncertain transcription requires correction. Names, monetary values, dates and action confirmations must remain reviewable; speech does not bypass consent or confirmation. Keyboard navigation, labels, responsive layouts and understandable errors are part of acceptance.
 
 ## Integrations, privacy and operations
 
-At least one functioning provider-approved government sandbox or read-only integration is required by the agreed final acceptance criteria. Production government submission is not required. Unsupported services retain an official portal handoff or an explicitly labeled simulation. Provider approval, credentials, authentication and citizen authorization remain external prerequisites; a generic adapter interface alone does not satisfy this requirement.
+The local sandbox runs separately with its own state and lightweight officer review. Its Revenue and Education APIs validate fictional applications, issue simulated receipts and watermarked synthetic certificates, and publish correction and status events. Bind citizen authorization to the exact transaction. Use idempotency and receipt reconciliation before retrying an uncertain submission. Label simulated transactions, synthetic documents, and recorded replay wherever citizens see or use them.
 
-The deployment target remains the original plan's AWS architecture: hosted React frontend, containerized backend/workers, PostgreSQL as the production system of record, selected retrieval storage, private source/artifact storage, queued/scheduled jobs, citizen/admin authentication, secret management, encryption, telemetry and recovery controls. The exact configuration must reflect experiments, scale and operating cost. Deployment is separate authorized work, not a side effect of this specification.
-
-Production controls include case ownership and roles, minimal data collection, redacted logs and exports, consent records, a published retention policy, deletion, backups and restore verification, rate limiting, transport security, health checks and failure recovery. Browser-held capability tokens and SQLite remain prototype mechanisms. Review and agree the necessary CI/deployment checks before reintroducing GitHub workflows; CI is currently removed at the user's request.
+Use local reproducibility, account ownership, private document storage, export and deletion, restart recovery and an operator runbook as demo gates. Real government interactions require separate provider access. AWS and production storage are optional after separate authorization. The flagship scholarship prerequisite is a fictional sandbox rule wherever its current official applicability is unverified.
 
 ## Implementation boundary at the reference commit
 
@@ -111,6 +117,6 @@ Live-search acceptance covers questions outside the six demo services, a correct
 
 Use the numerical targets in the original development plan as targets to evaluate, not achieved results: discovery hit rate of at least 90% and top-1 accuracy of at least 80%; citation support of at least 95% and unsupported factual claims no greater than 2%; zero observed false-eligible outcomes on the locked safety subset; and language parity gaps no greater than five percentage points. Report coverage, denominators, uncertainty and failure cases. Zero observed failures on a finite dataset is not proof of zero real-world risk.
 
-The portfolio deliverable includes the working demonstration, exact scope and integration labels, architecture diagram, reproducible setup, versioned experiment artifacts, architecture decisions, limitations, user-testing findings and an operational runbook. Negative research results are valid contributions. An impressive and defensible project shows what its design improves, where it does not, and why the final choices are reasonable.
+The portfolio deliverable includes the working demonstration, exact scope and integration labels, architecture diagram, reproducible setup, versioned experiment artifacts, architecture decisions, limitations, owner walkthrough findings and an operational runbook. Negative research results are valid contributions.
 
-If provider access is never approved, the result may still be a strong transparently scoped prototype, but it does not satisfy the current approved-integration acceptance criterion. Any change to that criterion must be explicitly agreed rather than silently claimed complete.
+Demo acceptance requires the local Revenue and Education sandbox journey, including an officer correction, fresh authorization, watermarked synthetic certificate, and verified replay and restart recovery. Real government API approval is outside demo acceptance. The owner walkthrough is the only pre-demo hands-on user testing. External participant experiments are post-demo future work.
