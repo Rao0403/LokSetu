@@ -282,6 +282,53 @@ try {
   await progress.getByLabel("Look for other options").fill("How do I apply for PM-KISAN?");
   await progress.getByRole("button", { name: "Find more options" }).click();
   await progress.getByRole("heading", { name: /PM-KISAN/ }).waitFor();
+  if (process.env.LOKSETU_SMOKE_OFFICER_PASSWORD) {
+    const officerContext = await browser.newContext();
+    const officer = await officerContext.newPage();
+    officer.on("pageerror", (error) => errors.push(error.message));
+    await officer.goto(appUrl);
+    await officer.getByRole("button", { name: "Sign in", exact: true }).click();
+    await officer.getByLabel("Username", { exact: true }).fill("fictional-smoke-officer");
+    await officer.getByLabel("Password", { exact: true }).fill(process.env.LOKSETU_SMOKE_OFFICER_PASSWORD);
+    await officer.getByRole("button", { name: "Sign in", exact: true }).last().click();
+    const queue = officer.getByRole("region", { name: "Simulated officer review" });
+    await queue.waitFor();
+    await progress.getByRole("button", { name: "View guided case" }).click();
+    const simulation = page.getByRole("region", { name: "Simulated department application" });
+    async function sendPacket() {
+      await simulation.getByRole("button", { name: "Review fictional packet" }).click();
+      await simulation.getByRole("button", { name: "Authorize and send simulated packet" }).click();
+      await simulation.getByRole("status").getByText(/Awaiting officer review/).waitFor();
+    }
+    await sendPacket();
+    await queue.getByRole("button", { name: "Refresh officer queue" }).click();
+    await queue.getByRole("button", { name: "Request replacement proof" }).click();
+    await queue.getByText("No simulated applications await review.").waitFor();
+    await simulation.getByRole("button", { name: "Refresh simulated status" }).click();
+    await simulation.getByRole("status").getByText(/Replace the synthetic income proof/).waitFor();
+    await page.getByRole("button", { name: "My goals", exact: true }).click();
+    await progress.getByRole("region", { name: "Goal updates" }).getByText(/requested replacement income proof/).waitFor();
+    await progress.getByRole("button", { name: "View guided case" }).click();
+    await sendPacket();
+    await queue.getByRole("button", { name: "Refresh officer queue" }).click();
+    await queue.getByRole("button", { name: "Approve in simulation" }).click();
+    await queue.getByText("No simulated applications await review.").waitFor();
+    await simulation.getByRole("button", { name: "Refresh simulated status" }).click();
+    await simulation.getByText("Synthetic certificate for sandbox use only").waitFor();
+    const certificate = await simulation.locator("code").innerText();
+    await page.getByRole("button", { name: "Find a service", exact: true }).click();
+    await goal.fill("I need help with college fees in Maharashtra");
+    await page.getByRole("button", { name: "Find matching services" }).click();
+    await matches.getByRole("article").filter({ hasText: "Post-Matric Scholarship" }).getByRole("button", { name: "Start case", exact: true }).click();
+    await simulation.getByLabel("Synthetic Revenue certificate reference").fill(certificate);
+    await sendPacket();
+    await queue.getByRole("button", { name: "Refresh officer queue" }).click();
+    await queue.getByRole("button", { name: "Approve in simulation" }).click();
+    await queue.getByText("No simulated applications await review.").waitFor();
+    await simulation.getByRole("button", { name: "Refresh simulated status" }).click();
+    await simulation.getByRole("status").getByText(/Approved in simulation/).waitFor();
+    await officerContext.close();
+  }
   await page.unroute("**/query");
   await page.route("**/query/status", async (route) => {
     const response = await route.fetch();

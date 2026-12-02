@@ -7,6 +7,7 @@ import CasePlan from "./CasePlan.jsx";
 import PreparationPanel from "./PreparationPanel.jsx";
 import TrackingPanel from "./TrackingPanel.jsx";
 import CasePrivacyPanel from "./CasePrivacyPanel.jsx";
+import SandboxPanel from "./SandboxPanel.jsx";
 
 export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuery, onBusy, onDelete }) {
   const [saved, setSaved] = useState([]);
@@ -144,6 +145,7 @@ export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuer
         <p>{active.impact_reviews.length} acknowledgement(s) recorded.</p>
       </section>
       <TrackingPanel key={`tracking-${active.id}`} active={active} access={access} busy={busy} perform={perform} onUpdate={onUpdate} />
+      <SandboxPanel key={`sandbox-${active.id}`} active={active} />
       <section className="case-card" id="case-assessment" tabIndex={-1}><h3>Published-condition assessment</h3><strong>{active.eligibility.status.replaceAll("_", " ")}</strong><p>{active.eligibility.scope}</p>
         {active.eligibility.applicability && <div className="case-rule">
           <p>{active.eligibility.applicability.jurisdiction}{active.eligibility.applicability.academic_year && ` · Academic year ${active.eligibility.applicability.academic_year}`}{active.eligibility.applicability.scheme_period && ` · Scheme period ${active.eligibility.applicability.scheme_period}`}</p>

@@ -181,9 +181,17 @@ class CaseStore:
             case = self._read(connection, case_id, owner)
             events = self._events(connection, case_id)
             permissions = TrackingAuthority.history(connection, case_id)
+            sandbox = None
+            if connection.execute("SELECT 1 FROM sqlite_master WHERE name = 'sandbox_intents'").fetchone():
+                intents = connection.execute("""SELECT id, case_revision, fingerprint, expires_at, state, receipt
+                    FROM sandbox_intents WHERE case_id = ? ORDER BY rowid""", (case_id,)).fetchall()
+                observations = connection.execute("SELECT payload FROM sandbox_observations WHERE case_id = ? ORDER BY seq", (case_id,)).fetchall()
+                sandbox = {"mode": "simulated", "commands": [{**dict(row), "receipt": json.loads(row["receipt"] or "null")} for row in intents],
+                           "observations": [json.loads(row["payload"]) for row in observations]}
         fields = ("id", "service_id", "goal", "revision", "created_at", "updated_at", "facts", "evidence",
                   "queries", "documents", "links", "draft", "assessments", "tracking", "impact_reviews")
-        return {key: case[key] for key in fields} | {"events": events, "data_access": permissions, "case_notice": case.get("case_notice")}
+        return ({key: case[key] for key in fields} | {"events": events, "data_access": permissions, "case_notice": case.get("case_notice")}
+                | ({"sandbox": sandbox} if sandbox is not None else {}))
 
     def delete(self, case_id: str, owner: Account, expected_revision: int):
         with self.database.session() as connection:
@@ -210,6 +218,9 @@ class CaseStore:
             connection.execute("DELETE FROM citizen_case_events WHERE case_id = ?", (case_id,))
             connection.execute("DELETE FROM case_tracking_authorizations WHERE case_id = ?", (case_id,))
             connection.execute("DELETE FROM case_tracking_consents WHERE case_id = ?", (case_id,))
+            if connection.execute("SELECT 1 FROM sqlite_master WHERE name = 'sandbox_intents'").fetchone():
+                connection.execute("DELETE FROM sandbox_intents WHERE case_id = ?", (case_id,))
+                connection.execute("DELETE FROM sandbox_observations WHERE case_id = ?", (case_id,))
             connection.execute("DELETE FROM audit_events WHERE session_id = ?", (case["query_session_id"],))
             if connection.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'query_turns'").fetchone():
                 connection.execute("DELETE FROM query_turns WHERE session_id = ?", (case["query_session_id"],))

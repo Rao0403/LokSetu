@@ -10,6 +10,8 @@ The original `/chat` workflow, catalog, deterministic rules and simulated adapte
 
 Stage 5.6 adds account-owned goals and a versioned capability contract at `/goals/capabilities`. The goal service builds and validates a task graph from the reviewed catalog and optional official-source results. Case creation and its goal transition commit together in SQLite. The executor reconciles saved case reviews and current evidence on goal reads and in a background worker at startup and every 30 seconds. It records task transitions with revision checks and suspends progress for paused or cancelled goals. Live findings supply official guidance and handoff tasks.
 
+Stage 5.7 adds a separate loopback FastAPI process and SQLite database for simulated Revenue and Education. The case API journals approval of the reviewed command before sending it. Transport timeouts leave the command uncertain. Startup and periodic reconciliation look up receipts and import sequenced events without resubmitting. An explicit retry looks up the receipt then uses the same command key if still authorized. An expired or changed command is closed at the provider before a fresh review can proceed. The provider stores each command result and event atomically with its application transition. Active goals project observations from the linked case and surface corrections and status changes.
+
 ## Target demo execution
 
 ```text

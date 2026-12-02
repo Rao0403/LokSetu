@@ -6,19 +6,28 @@ from app.cases.preparation import preparation_view
 from app.cases.store import CaseConflict, CaseNotFound
 from app.core.accounts import Account
 from app.goals.planning import compose
+from app.integrations.department_contract import DEPARTMENTS
 from app.query.discovery import discover_services
 from app.query.official import official_url, public_question, resolve_official
 from app.query.workflow import redact
 
 
 class GoalService:
-    def __init__(self, store, cases, *, planner_gateway=None, official_search=None):
+    def __init__(self, store, cases, *, planner_gateway=None, official_search=None, sandbox=None):
         self.store, self.cases = store, cases
         self.planner_gateway, self.official_search = planner_gateway, official_search
+        self.sandbox = sandbox
 
     def capabilities(self):
         policy, evidence = self.cases.policy_loader(), self.cases.corpus.snapshot()
-        return {scope.id: service_capabilities(scope, policy, evidence) for scope in self.cases.corpus.services.values()}
+        registry = {scope.id: service_capabilities(scope, policy, evidence) for scope in self.cases.corpus.services.values()}
+        if self.sandbox:
+            for service_id, department in DEPARTMENTS.items():
+                if service_id in registry:
+                    registry[service_id]["simulated_submission"] = True
+                    registry[service_id]["tracking"].append("simulated_department")
+                    registry[service_id]["sandbox_department"] = department
+        return registry
 
     def create(self, owner, request):
         description = redact(request.description.strip())
@@ -139,9 +148,12 @@ class GoalService:
         if goal["state"] != "active":
             return
         tasks = {task["key"]: task for task in goal["tasks"]}
+        simulated_tasks = {task["candidate"]: task for task in tasks.values() if task["kind"] == "sandbox_tracking"}
         cases = {}
         policy = evidence = None
         for task in goal["tasks"]:
+            if task["kind"] == "sandbox_tracking":
+                continue
             if task["status"] == "handed_off":
                 continue
             if task["kind"] == "open_case" and task["case_id"]:
@@ -164,3 +176,26 @@ class GoalService:
                 task["status"] = "blocked"
             else:
                 task["status"] = "waiting_for_you"
+        if self.sandbox:
+            for candidate, tracking in simulated_tasks.items():
+                if candidate not in cases:
+                    tracking.update(case_id=None, status="sandbox_case_removed", observation=None)
+            for candidate, case in cases.items():
+                if candidate in DEPARTMENTS:
+                    self._observe_sandbox(conn, goal, candidate, case["id"], simulated_tasks.get(candidate))
+
+    def _observe_sandbox(self, conn, goal, candidate, case_id, task):
+        event = self.sandbox.latest(conn, case_id)
+        pending = self.sandbox.pending(conn, case_id)
+        if event is None and not pending:
+            if task and task["status"] == "awaiting_receipt":
+                task.update(status="sandbox_review_needed", observation=None)
+            return
+        if task is None:
+            opening = next(item for item in goal["tasks"] if item["candidate"] == candidate and item["kind"] == "open_case")
+            task = {"key": "sandbox:" + candidate, "kind": "sandbox_tracking", "candidate": candidate,
+                    "title": opening["title"], "depends_on": [opening["key"]]}
+            goal["tasks"].append(task)
+        status = {"submitted": "waiting_for_department", "correction_requested": "correction_required",
+                  "approved": "completed", "rejected": "sandbox_rejected"}
+        task.update(case_id=case_id, status="awaiting_receipt" if pending else status[event["status"]], observation=event)

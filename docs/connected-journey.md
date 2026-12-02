@@ -158,3 +158,20 @@ The pilot currently has no government provider credentials. Status entered by th
 Open **My goals** while signed in, or use **Plan this as a goal** from a conversation draft. Save the outcome you want and review the suggested steps. You can add to an existing goal with **Find more options**. When live official search is available, use public wording and leave out personal details.
 
 Confirm **Create guided case** to start a supported service. Reviewing its preparation sheet advances the related goal task. Broader options show any available official sources and can be recorded as handoffs. Use **Goal activity** to see transitions and **Pause goal**, **Resume goal** or **Cancel goal** to control progression. Saved goals and linked cases can be reopened by their owner.
+
+## Stage 5.7 simulated departments
+
+Set `LOKSETU_SANDBOX_TOKEN` in the local `.env` to a private random value of at least 24 characters before starting both processes. Run the department sandbox from the repository root in a separate terminal.
+
+```powershell
+python -m uvicorn app.integrations.department_sandbox:local_department_app --factory --app-dir backend --host 127.0.0.1 --port 8011
+```
+
+Use the same `LOKSETU_SANDBOX_PORT` in the main API if you change the port. Keep the sandbox SQLite file separate from the main case database. An empty sandbox token keeps the integration disabled. Provision a local administrator with `python scripts/create_local_admin.py <username>` and use a separate browser profile for the officer view under **Account**.
+
+1. As a citizen, open a Maharashtra income certificate case from a goal. Review the original fictional packet and authorize the simulated submission.
+2. In the officer view, refresh the queue and request replacement proof. The case and active goal show the correction after the next refresh. **Refresh simulated status** checks immediately.
+3. Review and authorize the replacement fictional packet. The officer can approve it and issue a synthetic certificate reference. The corrected submission keeps the same application reference and gets a new receipt.
+4. Open the Maharashtra post-matric scholarship case and enter the synthetic certificate reference to try the Education workflow. The Education sandbox accepts only a Revenue reference issued to the same demo citizen. The requirement is a fictional rule.
+
+In an outage, an uncertain command stays visible. **Check receipt and retry if eligible** first looks for the original receipt. An unexpired approval can retry the same command. If the approval expired or the case changed, reconcile it and review a new packet. The background worker reads receipts and status without sending applications. Case export includes local simulated activity. Deleting a case clears its local sandbox references and observations. The separate sandbox retains only fictional packets and pseudonymous references for its demo queue and receipts.

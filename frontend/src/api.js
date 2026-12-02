@@ -10,7 +10,7 @@ async function request(path, options = {}) {
     ...options
   });
   if (!response.ok) {
-    if (response.status === 401 && (path === "/query" || path.startsWith("/cases") || path.startsWith("/goals"))) {
+    if (response.status === 401 && (path === "/query" || path.startsWith("/cases") || path.startsWith("/goals") || path.startsWith("/sandbox"))) {
       window.dispatchEvent(new Event("loksetu-session-ended"));
     }
     const text = await response.text();
@@ -59,6 +59,9 @@ export function caseMeta() { return request("/cases/meta"); }
 export function listCases() { return request("/cases"); }
 export function goalRequest(path = "", payload) {
   return request(`/goals${path}`, payload === undefined ? {} : { method: "POST", body: JSON.stringify(payload) });
+}
+export function sandboxRequest(path, payload) {
+  return request(`/sandbox${path}`, payload === undefined ? {} : { method: "POST", body: JSON.stringify(payload) });
 }
 export function claimCase(access) {
   return request(`/cases/${encodeURIComponent(access.id)}/claim`, {

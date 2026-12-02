@@ -4,10 +4,23 @@ import { caseRequest, goalRequest } from "./api.js";
 const taskLabels = {
   open_case: "Open a guided case", review_packet: "Review the preparation packet",
   handoff: "Continue with official guidance", verify: "Verify the official route",
+  sandbox_tracking: "Follow simulated department application",
 };
 const taskStates = {
   completed: "Completed", handed_off: "Handed off", waiting_for_dependency: "Waiting for an earlier step",
   waiting_for_you: "Ready for you", waiting_for_case: "Waiting for case review", blocked: "Needs verification",
+  waiting_for_department: "Awaiting simulated review", correction_required: "Synthetic replacement proof requested",
+  sandbox_rejected: "Rejected in simulation", sandbox_case_removed: "Linked case was deleted",
+  awaiting_receipt: "Simulated receipt pending", sandbox_review_needed: "Review a new fictional packet",
+};
+
+const updateLabels = {
+  correction_required: "A simulated officer requested replacement income proof.",
+  waiting_for_department: "The simulated department received the application.",
+  sandbox_rejected: "The simulated department rejected the application.",
+  awaiting_receipt: "Check the case for the simulated receipt before trying again.",
+  sandbox_review_needed: "Review a new fictional packet to continue.",
+  blocked: "This option needs a verified official route before it can advance.",
 };
 
 export default function GoalWorkspace({ initialDescription, selectedId, onSelect, onOpenCase, onBusy, liveSearch }) {
@@ -75,6 +88,13 @@ export default function GoalWorkspace({ initialDescription, selectedId, onSelect
       <h3>{current.description}</h3>
       <p role="status">{active ? terminal ? "All planned steps recorded" : "Goal active" : `Goal ${current.state}`}</p>
       {current.discovery_notice && <p>{current.discovery_notice}</p>}
+      {current.tasks.some((task) => updateLabels[task.status] || task.observation?.status === "approved") &&
+        <section aria-label="Goal updates" aria-live="polite">
+          <h4>Updates</h4>
+          <ul>{current.tasks.filter((task) => updateLabels[task.status] || task.observation?.status === "approved").map((task) =>
+            <li key={task.key}>{task.title} · {updateLabels[task.status] || "The simulated department approved the application."}</li>
+          )}</ul>
+        </section>}
       <div className="case-actions">{[current.state === "paused" ? "resume" : "pause", "cancel"].map((action) => (
         <button key={action} disabled={busy || current.state === "cancelled"} onClick={() => {
           if (action === "cancel" && !confirmCancel) return setConfirmCancel(true);
@@ -92,6 +112,7 @@ export default function GoalWorkspace({ initialDescription, selectedId, onSelect
         {candidate.urls.map((url) => <p key={url}><a href={url} rel="noreferrer" target="_blank">{new URL(url).hostname}</a></p>)}
         <ol>{current.tasks.filter((task) => task.candidate === candidate.id).map((task) => <li key={task.key}>
           <p>{taskLabels[task.kind]} · {taskStates[task.status]}</p>
+          {task.observation && <p>Simulated reference <code>{task.observation.application_id}</code></p>}
           {task.case_id && task.kind === "open_case" && <button disabled={busy} onClick={() => perform(async () => onOpenCase(await caseRequest({ id: task.case_id })))}>View guided case</button>}
           {active && task.status === "waiting_for_you" && <button disabled={busy} onClick={() => perform(async () => {
             setGoal(await goalRequest(`/${current.id}/tasks/${task.key}/confirm`, { expected_revision: current.revision, confirmed: true }));

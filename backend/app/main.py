@@ -22,6 +22,8 @@ from app.evidence.publication import DEFAULT_PUBLICATION, load_publication, seed
 from app.evidence.registry import DEFAULT_REGISTRY, configured_registry_path, load_registry
 from app.evidence.store import EvidenceStore
 from app.integrations.simulated_government import SimulatedGovernmentAdapter
+from app.integrations.department_client import DepartmentClient
+from app.integrations.department_journey import DepartmentJourney, create_sandbox_router
 from app.orchestrator.workflow import LokSetuWorkflow
 from app.orchestrator.runtime import get_runtime_mode
 from app.schemas.api import ChatRequest, SubmitApplicationRequest
@@ -53,10 +55,15 @@ workflow = LokSetuWorkflow(
 query_runtime = QueryRuntime(store, evidence_store)
 case_service = CaseService(CaseStore(store), query_runtime.corpus,
                            fact_extractor=openai_fact_extractor(query_runtime.settings) if os.getenv("OPENAI_API_KEY") else None)
+department_token = os.getenv("LOKSETU_SANDBOX_TOKEN", "")
+department = None
+if len(department_token) >= 24:
+    department = DepartmentJourney(case_service.store, DepartmentClient(int(os.getenv("LOKSETU_SANDBOX_PORT", "8011")), department_token), department_token)
 goal_service = GoalService(GoalStore(store), case_service,
                            planner_gateway=query_runtime.get_gateway if os.getenv("OPENAI_API_KEY") else None,
                            official_search=(lambda *args, **kwargs: query_runtime.get_gateway().search_official(*args, **kwargs))
-                           if os.getenv("OPENAI_API_KEY") and os.getenv("LOKSETU_LIVE_SEARCH", "1") != "0" else None)
+                           if os.getenv("OPENAI_API_KEY") and os.getenv("LOKSETU_LIVE_SEARCH", "1") != "0" else None,
+                           sandbox=department)
 
 
 async def run_periodically(stop: asyncio.Event, job, label: str) -> None:
@@ -76,6 +83,7 @@ async def lifespan(application: FastAPI):
     stop = asyncio.Event()
     case_cursor = 0
     goal_cursor = 0
+    sandbox_cursor = 0
 
     def refresh_case_notices():
         nonlocal case_cursor
@@ -85,8 +93,14 @@ async def lifespan(application: FastAPI):
         nonlocal goal_cursor
         goal_cursor = goal_service.refresh_active(after=goal_cursor)
 
+    def refresh_sandbox():
+        nonlocal sandbox_cursor
+        sandbox_cursor = department.sync_batch(sandbox_cursor)
+
     workers = [asyncio.create_task(run_periodically(stop, refresh_case_notices, "Case notice refresh"))]
     workers.append(asyncio.create_task(run_periodically(stop, refresh_goals, "Goal task refresh")))
+    if department:
+        workers.append(asyncio.create_task(run_periodically(stop, refresh_sandbox, "Simulated department refresh")))
     if os.getenv("OPENAI_API_KEY") and os.getenv("LOKSETU_BACKGROUND_INDEX", "1") != "0":
         workers.append(asyncio.create_task(run_periodically(stop, query_runtime.refresh_index, "Evidence index update")))
     try:
@@ -94,6 +108,8 @@ async def lifespan(application: FastAPI):
     finally:
         stop.set()
         await asyncio.gather(*workers)
+        if department:
+            department.provider.http.close()
         query_runtime.close()
 
 app = FastAPI(
@@ -116,6 +132,7 @@ app.include_router(create_case_router(case_service, planner_gateway=query_runtim
                                     accounts=accounts))
 app.include_router(create_query_router(query_runtime, case_service, accounts=accounts))
 app.include_router(create_goal_router(goal_service, accounts))
+app.include_router(create_sandbox_router(department, accounts))
 
 
 @app.get("/health")

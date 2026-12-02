@@ -1,0 +1,101 @@
+import { useEffect, useState } from "react";
+import { sandboxRequest } from "./api.js";
+
+const stateLabels = {
+  submitted: "Awaiting officer review", correction_requested: "Replace the synthetic income proof",
+  approved: "Approved in simulation", rejected: "Rejected in simulation", resubmitted: "Replacement sent for review",
+};
+
+const proofLabels = { original_fixture: "Original synthetic income proof", replacement_fixture: "Replacement synthetic income proof" };
+
+export default function SandboxPanel({ active }) {
+  const [record, setRecord] = useState(null);
+  const [certificate, setCertificate] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const base = `/cases/${active.id}`;
+
+  useEffect(() => {
+    let mounted = true;
+    sandboxRequest("/status").then((status) => {
+      if (status.services.includes(active.service_id)) return sandboxRequest(base);
+      return null;
+    }).then((result) => {
+      if (mounted && result) setRecord(result);
+    }).catch((err) => { if (mounted) setError(err.message); });
+    return () => { mounted = false; };
+  }, [active.service_id, base]);
+  const hasRecord = record !== null;
+  useEffect(() => {
+    if (!hasRecord || busy) return;
+    let mounted = true;
+    const timer = window.setInterval(() => {
+      sandboxRequest(base).then((result) => {
+        if (mounted) setRecord(result);
+      }).catch((err) => { if (mounted) setError(err.message); });
+    }, 5000);
+    return () => { mounted = false; window.clearInterval(timer); };
+  }, [base, busy, hasRecord]);
+
+  if (!record) return error ? <p role="alert">{error}</p> : null;
+
+  async function perform(action) {
+    setBusy(true); setError("");
+    try { await action(); }
+    catch (err) { setError(err.message); }
+    finally { setBusy(false); }
+  }
+
+  const latest = record.latest;
+  const intent = record.intent;
+  const uncertain = ["dispatching", "uncertain"].includes(intent?.state);
+  const revenue = record.department === "revenue";
+  const proof = latest ? "replacement_fixture" : "original_fixture";
+  const canReview = (!latest || latest.status === "correction_requested") && !uncertain;
+
+  return <section className="case-card" aria-label="Simulated department application" aria-busy={busy}>
+    <h3>Simulated {revenue ? "Revenue" : "Education"} application</h3>
+    <p>Fictional rules and synthetic records. Send only the sample data shown here.</p>
+    {error && <p role="alert">{error}</p>}
+    {latest && <div role="status">
+      <p>{stateLabels[latest.status]} · {latest.application_id}</p>
+      {latest.status === "rejected" && <p>The fictional review ended without approval.</p>}
+      {latest.certificate && <p><strong>Synthetic certificate for sandbox use only</strong> <code>{latest.certificate}</code></p>}
+    </div>}
+    <button disabled={busy} onClick={() => perform(async () => setRecord(await sandboxRequest(base + "/refresh", {})))}>Refresh simulated status</button>
+    {canReview && <form className="case-form" onSubmit={(event) => {
+      event.preventDefault();
+      const packet = revenue ? { income_proof: proof } : { certificate: certificate.trim() };
+      perform(async () => {
+        const preview = await sandboxRequest(base + "/review", { expected_revision: active.revision, packet });
+        setRecord({ ...record, intent: preview });
+      });
+    }}>
+      {revenue ? <p>{proofLabels[proof]}</p> : <label>Synthetic Revenue certificate reference
+        <input value={certificate} onChange={(event) => setCertificate(event.target.value)} pattern="SYN-[a-f0-9]{32}" required disabled={busy} />
+      </label>}
+      <button disabled={busy}>Review fictional packet</button>
+    </form>}
+    {intent && <div className="case-rule">
+      <h4>{uncertain ? "Simulated receipt pending" : "Confirm simulated submission"}</h4>
+      <p>{intent.purpose} at {intent.destination} ({intent.department}).</p>
+      <p>{intent.packet.income_proof ? proofLabels[intent.packet.income_proof] : intent.packet.certificate}</p>
+      {intent.application_id && <p>Application {intent.application_id}, revision {intent.application_revision}</p>}
+      {uncertain && <p>LokSetu checks for a receipt before repeating the same authorized command.</p>}
+      <button disabled={busy} onClick={() => perform(async () => {
+        try {
+          const action = `/commands/${intent.id}${uncertain ? "/reconcile" : ""}`;
+          setRecord(await sandboxRequest(base + action, { expected_revision: active.revision, packet_sha256: intent.packet_sha256, confirmed: true }));
+        } catch (err) {
+          setRecord(await sandboxRequest(base));
+          throw err;
+        }
+      })}>{uncertain ? "Check receipt and retry if eligible" : "Authorize and send simulated packet"}</button>
+    </div>}
+    {(record.events.length > 0 || record.receipts.length > 0) && <details>
+      <summary>Simulated receipts and status history</summary>
+      <ul>{record.receipts.map((receipt) => <li key={receipt}>Simulated receipt {receipt}</li>)}</ul>
+      <ol>{record.events.map((event) => <li key={event.seq}>{stateLabels[event.kind]} · {new Date(event.observed_at).toLocaleString()}</li>)}</ol>
+    </details>}
+  </section>;
+}
