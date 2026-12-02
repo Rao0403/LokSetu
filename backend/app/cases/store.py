@@ -4,6 +4,7 @@ import hashlib
 import hmac
 import json
 import secrets
+from time import time
 from uuid import uuid4
 
 from app.core.accounts import Account
@@ -72,7 +73,19 @@ class CaseStore:
         if row is None:
             raise CaseNotFound("Case not found or access key is invalid")
         if isinstance(token, Account):
-            authorized = token.role == "citizen" and row["owner_id"] == token.id
+            if token.role == "citizen":
+                authorized = row["owner_id"] == token.id
+            elif token.role == "operator":
+                has_table = connection.execute(
+                    "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'operator_delegations'"
+                ).fetchone()
+                authorized = bool(has_table and connection.execute(
+                    """SELECT 1 FROM operator_delegations
+                       WHERE case_id = ? AND operator_id = ? AND revoked_at IS NULL AND expires_at > ?""",
+                    (case_id, token.id, int(time())),
+                ).fetchone())
+            else:
+                authorized = False
         else:
             authorized = row["owner_id"] is None and hmac.compare_digest(row["token_hash"], self._hash(token))
         if not authorized:
@@ -225,6 +238,8 @@ class CaseStore:
                 connection.execute("DELETE FROM sandbox_observations WHERE case_id = ?", (case_id,))
             if connection.execute("SELECT 1 FROM sqlite_master WHERE name = 'vault_consents'").fetchone():
                 connection.execute("DELETE FROM vault_consents WHERE case_id = ?", (case_id,))
+            if connection.execute("SELECT 1 FROM sqlite_master WHERE name = 'operator_delegations'").fetchone():
+                connection.execute("DELETE FROM operator_delegations WHERE case_id = ?", (case_id,))
             connection.execute("DELETE FROM audit_events WHERE session_id = ?", (case["query_session_id"],))
             if connection.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'query_turns'").fetchone():
                 connection.execute("DELETE FROM query_turns WHERE session_id = ?", (case["query_session_id"],))

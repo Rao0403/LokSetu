@@ -21,7 +21,7 @@ from app.db.sqlite import LokSetuStore
 COOKIE = "loksetu_session"
 SESSION_SECONDS = 8 * 60 * 60
 BROWSER_ORIGINS = ("http://localhost:5173", "http://127.0.0.1:5173")
-Role = Literal["citizen", "admin"]
+Role = Literal["citizen", "operator", "admin"]
 _hash_slots = BoundedSemaphore(2)
 
 
@@ -51,9 +51,12 @@ class Accounts:
     def __init__(self, database: LokSetuStore):
         self.database = database
         with database.session() as connection:
+            existing_accounts = connection.execute(
+                "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'accounts'"
+            ).fetchone()
             connection.executescript("""
                 CREATE TABLE IF NOT EXISTS accounts (
-                    id TEXT PRIMARY KEY, username TEXT NOT NULL UNIQUE, role TEXT NOT NULL CHECK(role IN ('citizen', 'admin')),
+                    id TEXT PRIMARY KEY, username TEXT NOT NULL UNIQUE, role TEXT NOT NULL CHECK(role IN ('citizen', 'operator', 'admin')),
                     salt BLOB NOT NULL, password_hash BLOB NOT NULL
                 );
                 CREATE TABLE IF NOT EXISTS account_sessions (
@@ -68,6 +71,18 @@ class Accounts:
                     id TEXT PRIMARY KEY, owner_id TEXT NOT NULL
                 );
             """)
+            if existing_accounts and "'operator'" not in (existing_accounts["sql"] or ""):
+                connection.execute("BEGIN IMMEDIATE")
+                connection.executescript("""
+                    CREATE TABLE accounts_v2 (
+                        id TEXT PRIMARY KEY, username TEXT NOT NULL UNIQUE,
+                        role TEXT NOT NULL CHECK(role IN ('citizen', 'operator', 'admin')),
+                        salt BLOB NOT NULL, password_hash BLOB NOT NULL
+                    );
+                    INSERT INTO accounts_v2 SELECT id, username, role, salt, password_hash FROM accounts;
+                    DROP TABLE accounts;
+                    ALTER TABLE accounts_v2 RENAME TO accounts;
+                """)
 
     def register(self, credentials: Credentials, *, role: Role = "citizen") -> Account:
         username = credentials.username.lower()

@@ -2,6 +2,7 @@ import { useLocale } from "./locale.jsx";
 import { useEffect, useState } from "react";
 import { adminOverview, authenticate } from "./api.js";
 import OfficerPanel from "./OfficerPanel.jsx";
+import OperatorPanel from "./OperatorPanel.jsx";
 import "./case.css";
 
 export default function AccountPanel({ account, onAuthenticated, onBusy }) {
@@ -58,5 +59,6 @@ export default function AccountPanel({ account, onAuthenticated, onBusy }) {
       </>}
     </div>
     {account?.role === "admin" && <OfficerPanel />}
+    {account?.role === "operator" && <OperatorPanel onBusy={onBusy} />}
   </section>;
 }

@@ -33,6 +33,7 @@ from app.query.api import QueryRuntime, create_query_router
 from app.query.voice import create_voice_router
 from app.cases.api import create_case_router
 from app.cases.fact_assistance import openai_fact_extractor
+from app.cases.operator import OperatorDelegations, create_operator_router
 from app.cases.service import CaseService
 from app.cases.store import CaseStore
 from app.goals.api import create_goal_router
@@ -131,6 +132,7 @@ app.include_router(create_evidence_router(evidence_store, accounts=accounts))
 app.include_router(create_account_router(accounts))
 app.include_router(create_case_router(case_service, planner_gateway=query_runtime.get_gateway if os.getenv("OPENAI_API_KEY") else None,
                                     accounts=accounts))
+app.include_router(create_operator_router(case_service, accounts, OperatorDelegations(case_service)))
 app.include_router(create_query_router(query_runtime, case_service, accounts=accounts))
 app.include_router(create_voice_router(accounts, query_runtime.get_gateway))
 app.include_router(create_goal_router(goal_service, accounts))

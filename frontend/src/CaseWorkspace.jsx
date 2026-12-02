@@ -1,6 +1,6 @@
 import { useLocale } from "./locale.jsx";
 import { useEffect, useState } from "react";
-import { caseMeta, caseRequest, claimCase, createCase, documentRequest, listCases } from "./api.js";
+import { caseMeta, caseRequest, claimCase, createCase, documentRequest, listCases, operatorRequest } from "./api.js";
 import { forgetCaseAccess, readCaseAccess } from "./caseAccess.js";
 import "./case.css";
 import FactAssistance from "./FactAssistance.jsx";
@@ -25,11 +25,19 @@ export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuer
   const [noticeCaseId, setNoticeCaseId] = useState(null);
   const [vaultDocs, setVaultDocs] = useState([]);
   const [vaultDocId, setVaultDocId] = useState("");
+  const [delegations, setDelegations] = useState([]);
+  const [issuedCode, setIssuedCode] = useState(null);
+  const [walkinCode, setWalkinCode] = useState("");
   useEffect(() => {
     caseMeta().then(setMeta).catch((err) => setError(err.message));
     refreshList().catch((err) => setError(err.message));
     documentRequest("").then((result) => setVaultDocs((result.documents || []).filter((doc) => doc.confirmed))).catch(() => setVaultDocs([]));
   }, []);
+  useEffect(() => {
+    if (!active?.id) { setDelegations([]); return; }
+    setIssuedCode(null);
+    operatorRequest(`/cases/${active.id}/delegations`).then((res) => setDelegations(res.delegations || [])).catch(() => setDelegations([]));
+  }, [active?.id]);
   useEffect(() => { setValue(""); setConfirmed(false); }, [active?.id]);
   useEffect(() => {
     if (active?.id !== noticeCaseId) return;
@@ -97,6 +105,20 @@ export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuer
         <label>{t("What do you want to achieve?")}<input value={goal} maxLength={400} required onChange={(event) => setGoal(event.target.value)} placeholder="Describe your goal without identity or account numbers" /></label>
         <button disabled={busy || !meta}>{t("Create case")}</button>
       </form></details>
+      <details><summary>Claim a walk-in CSC / Seva Kendra case</summary>
+        <form className="case-form" onSubmit={(event) => {
+          event.preventDefault();
+          perform(async () => {
+            const res = await operatorRequest("/cases/claim", { code: walkinCode });
+            setWalkinCode("");
+            onOpen(res.case);
+            await refreshList();
+          });
+        }}>
+          <label>Claim code from CSC operator<input value={walkinCode} onChange={(e) => setWalkinCode(e.target.value)} placeholder="CSC-XXXX-XXXX" required disabled={busy} /></label>
+          <button disabled={busy}>Claim assisted case</button>
+        </form>
+      </details>
     </section>
     {active && <>
       <section className="case-card"><div className="case-heading"><h3>{t(active.service_title)}</h3><span>Revision {active.revision}</span></div><p>{active.goal}</p>
@@ -109,7 +131,7 @@ export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuer
       </section>
       {active.fact_assistance && <FactAssistance key={`facts-${active.id}`} active={active} access={access} busy={busy} perform={perform} onUpdate={onUpdate} />}
       <section className="case-card" id="case-facts" tabIndex={-1}><h3>{t("Your facts")}</h3><p>These are your statements, not government-verified records. Unknown or unconfirmed facts remain unresolved.</p>
-        <dl className="case-facts">{Object.entries(active.facts).map(([key, fact]) => <div key={key}><dt>{meta?.fact_fields[key]?.label || key}</dt><dd>{String(fact.value)} <small>{fact.origin === "digilocker_sandbox_verified" ? `Auto-filled from DigiLocker Sandbox (${fact.document_reference || "verified"})` : fact.document_reference ? `Auto-filled from Vault (${fact.document_reference})` : fact.confirmed ? "Confirmed by you" : "Unconfirmed"}{fact.collection && " · Guided reply"}</small><button disabled={busy} onClick={() => { setField(key); setValue(String(fact.value)); setConfirmed(fact.confirmed); }}>{t("Edit")}</button></dd></div>)}</dl>
+        <dl className="case-facts">{Object.entries(active.facts).map(([key, fact]) => <div key={key}><dt>{meta?.fact_fields[key]?.label || key}</dt><dd>{String(fact.value)} <small>{fact.origin === "digilocker_sandbox_verified" ? `Auto-filled from DigiLocker Sandbox (${fact.document_reference || "verified"})` : fact.document_reference ? `Auto-filled from Vault (${fact.document_reference})` : fact.origin === "operator_assisted" ? `Prepared by CSC operator (${fact.assisted_by || "assisted"})` : fact.confirmed ? "Confirmed by you" : "Unconfirmed"}{fact.collection && " · Guided reply"}</small><button disabled={busy} onClick={() => { setField(key); setValue(String(fact.value)); setConfirmed(fact.confirmed); }}>{t("Edit")}</button></dd></div>)}</dl>
         {meta && <form className="case-form" onSubmit={saveFact}>
           <label>{t("Fact")}<select aria-label={t("Fact")} value={field} onChange={(event) => { setField(event.target.value); setValue(""); setConfirmed(false); }}>{Object.entries(meta.fact_fields).map(([key, spec]) => <option key={key} value={key}>{spec.label}</option>)}</select></label>
           <label>{t("Value")}{meta.fact_fields[field].type === "boolean" ? <select aria-label={t("Value")} value={value} onChange={(event) => setValue(event.target.value)}><option value="">Unknown / remove</option><option value="true">{t("Yes")}</option><option value="false">{t("No")}</option></select> : <input aria-label={t("Value")} type={meta.fact_fields[field].type === "number" ? "number" : "text"} min="0" step="any" maxLength={100} value={value} onChange={(event) => setValue(event.target.value)} placeholder="Leave empty to remove" />}</label>
@@ -167,6 +189,24 @@ export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuer
       </section>
       <TrackingPanel key={`tracking-${active.id}`} active={active} access={access} busy={busy} perform={perform} onUpdate={onUpdate} />
       <SandboxPanel key={`sandbox-${active.id}`} active={active} />
+      <section className="case-card"><h3>CSC / Assisted-Operator Access</h3>
+        <p>Generate a 60-minute assistance code so a verified CSC / Seva Kendra operator can help fill this case without seeing your other cases or vault.</p>
+        <div className="case-actions">
+          <button type="button" disabled={busy} onClick={() => perform(async () => {
+            const res = await operatorRequest("/delegations", { case_id: active.id, expires_minutes: 60, confirmed: true });
+            setIssuedCode(res);
+            setDelegations((await operatorRequest(`/cases/${active.id}/delegations`)).delegations || []);
+          })}>Generate CSC assistance code</button>
+        </div>
+        {issuedCode && <p role="status"><strong>Share this code with your operator:</strong> <code>{issuedCode.code}</code></p>}
+        {delegations.filter((item) => item.active).map((item) => <p key={item.id}>
+          Active assistance {item.operator_username ? `(${item.operator_username})` : "(awaiting operator)"}{" "}
+          <button type="button" disabled={busy} onClick={() => perform(async () => {
+            await operatorRequest(`/delegations/${item.id}`, undefined, "DELETE");
+            setDelegations((await operatorRequest(`/cases/${active.id}/delegations`)).delegations || []);
+          })}>Revoke operator access</button>
+        </p>)}
+      </section>
       <section className="case-card" id="case-assessment" tabIndex={-1}><h3>{t("Published-condition assessment")}</h3><strong>{active.eligibility.status.replaceAll("_", " ")}</strong><p>{active.eligibility.scope}</p>
         {active.eligibility.applicability && <div className="case-rule">
           <p>{active.eligibility.applicability.jurisdiction}{active.eligibility.applicability.academic_year && ` · Academic year ${active.eligibility.applicability.academic_year}`}{active.eligibility.applicability.scheme_period && ` · Scheme period ${active.eligibility.applicability.scheme_period}`}</p>

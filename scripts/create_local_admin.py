@@ -19,18 +19,20 @@ from app.db.sqlite import LokSetuStore
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("username")
+    parser.add_argument("--role", choices=("admin", "operator"), default="admin")
     args = parser.parse_args()
     if not sys.stdin.isatty():
         parser.error("Use an interactive console to enter the password without echo.")
     load_dotenv(ROOT / ".env", override=False)
-    password = getpass("New administrator password: ")
+    label = "operator" if args.role == "operator" else "administrator"
+    password = getpass(f"New {label} password: ")
     if password != getpass("Confirm the password: "):
         parser.error("Passwords did not match.")
     try:
-        account = Accounts(LokSetuStore()).register(Credentials(username=args.username, password=password), role="admin")
+        account = Accounts(LokSetuStore()).register(Credentials(username=args.username, password=password), role=args.role)
     except (ValidationError, HTTPException):
         parser.error("Use an available username and a password of 12 to 128 characters.")
-    print(f"Created local administrator {account.username}.")
+    print(f"Created local {label} {account.username}.")
 
 
 if __name__ == "__main__":

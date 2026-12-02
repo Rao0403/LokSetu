@@ -81,6 +81,9 @@ export function documentRequest(path, payload, method = payload === undefined ? 
 export function digilockerRequest(path, payload) {
   return request(`/integrations/digilocker${path}`, payload === undefined ? {} : { method: "POST", body: JSON.stringify(payload) });
 }
+export function operatorRequest(path, payload, method = payload === undefined ? "GET" : "POST") {
+  return request(`/operator${path}`, { method, body: payload === undefined ? undefined : JSON.stringify(payload) });
+}
 export function documentDownloadUrl(id, inline = false) { return `${API_BASE}/documents/${encodeURIComponent(id)}/download${inline ? "?inline=true" : ""}`; }
 export function claimCase(access) {
   return request(`/cases/${encodeURIComponent(access.id)}/claim`, {

@@ -35,7 +35,7 @@ export default function PreparationPanel({ active, access, busy, perform, onUpda
     {preparation.case_fields.length > 0 && <dl className="case-facts">
       {preparation.case_fields.map((field) => <div key={field.id}><dt>{t(field.label)}</dt><dd>
         {field.value ?? t("Awaiting your confirmation")}
-        {field.value !== null && <small>{preparation.field_provenance[field.id]?.origin === "digilocker_sandbox_verified" ? `Auto-filled from DigiLocker Sandbox (${preparation.field_provenance[field.id].document_reference || "verified"})` : preparation.field_provenance[field.id]?.document_reference ? `Auto-filled from Vault (${preparation.field_provenance[field.id].document_reference})` : preparation.field_provenance[field.id]?.collection ? "Confirmed guided reply" : "Confirmed case fact"}</small>}
+        {field.value !== null && <small>{preparation.field_provenance[field.id]?.origin === "digilocker_sandbox_verified" ? `Auto-filled from DigiLocker Sandbox (${preparation.field_provenance[field.id].document_reference || "verified"})` : preparation.field_provenance[field.id]?.document_reference ? `Auto-filled from Vault (${preparation.field_provenance[field.id].document_reference})` : preparation.field_provenance[field.id]?.origin === "operator_assisted" ? "Prepared by CSC operator" : preparation.field_provenance[field.id]?.collection ? "Confirmed guided reply" : "Confirmed case fact"}</small>}
         <a href="#case-facts">{field.value === null ? "Confirm in Your facts" : "Update in Your facts"}</a>
       </dd></div>)}
     </dl>}
@@ -50,7 +50,7 @@ export default function PreparationPanel({ active, access, busy, perform, onUpda
             {spec.options ? <select {...fieldProps}><option value="">{t("Choose a step")}</option>
               {spec.options.map((option) => <option key={option} value={option}>{t(option)}</option>)}</select> : <input {...fieldProps} maxLength={spec.max_length} />}
           </label>
-          {saved && <small id={`prep-source-${spec.id}`}>{preparation.field_provenance[spec.id]?.origin === "digilocker_sandbox_verified" ? `Auto-filled from DigiLocker Sandbox (${preparation.field_provenance[spec.id].reference || "verified"})` : preparation.field_provenance[spec.id]?.document_id ? `Auto-filled from Vault (${preparation.field_provenance[spec.id].reference || "linked"})` : "Saved from your entry on this sheet"}</small>}
+          {saved && <small id={`prep-source-${spec.id}`}>{preparation.field_provenance[spec.id]?.origin === "digilocker_sandbox_verified" ? `Auto-filled from DigiLocker Sandbox (${preparation.field_provenance[spec.id].reference || "verified"})` : preparation.field_provenance[spec.id]?.document_id ? `Auto-filled from Vault (${preparation.field_provenance[spec.id].reference || "linked"})` : preparation.field_provenance[spec.id]?.origin === "operator_assisted" ? `Prepared by CSC operator (${preparation.field_provenance[spec.id].assisted_by || "assisted"})` : "Saved from your entry on this sheet"}</small>}
         </div>;
       })}
       <button disabled={busy || paused || !dirty}>{t("Save progress / corrections")}</button>
