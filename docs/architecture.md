@@ -14,6 +14,8 @@ Stage 5.7 adds a separate loopback FastAPI process and SQLite database for simul
 
 Stage 5.8 stores private demo documents and revision-scoped sharing grants in the citizen database. The case API derives the sandbox packet from confirmed references and checks that the same grants remain valid at dispatch. An opted-in goal composes the fictional Revenue prerequisite from the sandbox capability, reopens its preparation step after a correction, and checks the linked certificate before Education submission. The local PDF extractor and manual confirmation keep document processing independent of the model provider.
 
+Stage 6 passes the citizen’s chosen locale to the query API. Local aliases augment discovery and retrieval while original questions and evidence remain available. Reviewed answers validate exact citations first. A bounded translation may then produce a separate display explanation, with deterministic checks for protected numeric and reference tokens. The authenticated transcription endpoint receives a bounded WAV recording only after the citizen requests transcription. It returns an editable draft. The text submission and case permission checks still govern every action.
+
 ## Target demo execution
 
 ```text

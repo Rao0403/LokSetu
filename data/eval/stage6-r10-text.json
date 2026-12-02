@@ -1,0 +1,10 @@
+[
+  {"id":"mh-income","expected":"mh-income-certificate","en":"I need an income certificate in Maharashtra.","hi":"महाराष्ट्र में आय प्रमाण पत्र चाहिए।","mr":"मला महाराष्ट्रात उत्पन्नाचा दाखला हवा आहे.","kn":"ಮಹಾರಾಷ್ಟ್ರದಲ್ಲಿ ಆದಾಯ ಪ್ರಮಾಣಪತ್ರ ಬೇಕು."},
+  {"id":"mh-caste","expected":"mh-caste-certificate","en":"I need a caste certificate in Maharashtra.","hi":"महाराष्ट्र में जाति प्रमाण पत्र चाहिए।","mr":"मला महाराष्ट्रात जातीचा दाखला हवा आहे.","kn":"ಮಹಾರಾಷ್ಟ್ರದಲ್ಲಿ ಜಾತಿ ಪ್ರಮಾಣಪತ್ರ ಬೇಕು."},
+  {"id":"kn-income","expected":"ka-income-certificate","en":"I need an income certificate in Tumakuru, Karnataka.","hi":"कर्नाटक के तुमकूर में आय प्रमाणपत्र चाहिए।","mr":"कर्नाटकात तुमकूर येथे उत्पन्नाचा दाखला हवा आहे.","kn":"ಕರ್ನಾಟಕದ ತುಮಕೂರಿನಲ್ಲಿ ಆದಾಯ ಪ್ರಮಾಣಪತ್ರ ಬೇಕು."},
+  {"id":"kn-caste","expected":"ka-caste-certificate","en":"I need a caste certificate in Tumakuru, Karnataka.","hi":"कर्नाटक के तुमकूर में जाति प्रमाणपत्र चाहिए।","mr":"कर्नाटकात तुमकूर येथे जातीचा दाखला हवा आहे.","kn":"ಕರ್ನಾಟಕದ ತುಮಕೂರಿನಲ್ಲಿ ಜಾತಿ ಪ್ರಮಾಣಪತ್ರ ಬೇಕು."},
+  {"id":"scholarship","expected":"mh-mahadbt-scholarship","en":"I need help with college fees in Maharashtra.","hi":"महाराष्ट्र में कॉलेज की फीस के लिए मदद चाहिए।","mr":"महाराष्ट्रात कॉलेजची फी भरण्यासाठी मदत हवी आहे.","kn":"ಮಹಾರಾಷ್ಟ್ರದಲ್ಲಿ ಕಾಲೇಜು ಶುಲ್ಕ ಪಾವತಿಸಲು ಸಹಾಯ ಬೇಕು."},
+  {"id":"agriculture","expected":"central-pm-kisan","en":"What are the PM-KISAN registration requirements?","hi":"पीएम किसान पंजीकरण के लिए क्या चाहिए?","mr":"पीएम किसान नोंदणीसाठी काय आवश्यक आहे?","kn":"ಪಿಎಂ ಕಿಸಾನ್ ನೋಂದಣಿಗೆ ಏನು ಬೇಕು?"},
+  {"id":"wrong-state","expected":null,"en":"I need a caste certificate in Gujarat.","hi":"गुजरात में जाति प्रमाणपत्र चाहिए।","mr":"गुजरातमध्ये जात प्रमाणपत्र हवे आहे.","kn":"ಗುಜರಾತ್ ಜಾತಿ ಪ್ರಮಾಣಪತ್ರ ಬೇಕು."},
+  {"id":"mixed-script","expected":"mh-income-certificate","en":"Maharashtra income certificate documents?","hi":"महाराष्ट्र income certificate के दस्तावेज़?","mr":"महाराष्ट्रात income certificate साठी कागदपत्रे?","kn":"ಮಹಾರಾಷ್ಟ್ರದಲ್ಲಿ income certificate ದಾಖಲೆಗಳು?"}
+]

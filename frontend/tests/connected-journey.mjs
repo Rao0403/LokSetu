@@ -5,7 +5,9 @@ import { chromium } from "playwright";
 
 const appUrl = process.env.LOKSETU_BROWSER_URL || "http://127.0.0.1:5173";
 const channel = process.env.LOKSETU_BROWSER_CHANNEL;
-const browser = await chromium.launch(channel ? { channel } : {});
+const browser = await chromium.launch({
+  ...(channel ? { channel } : {}), args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
+});
 
 try {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, acceptDownloads: true });
@@ -370,6 +372,48 @@ try {
   assert.equal(await liveAnswer.getByRole("link", { name: "Official source fixture" }).getAttribute("href"), official);
   assert.equal(searchRequest.mode, "official");
   assert.equal(searchRequest.case_id, null);
+  await page.getByRole("combobox", { name: "Language", exact: true }).selectOption("kn");
+  assert.equal(await page.locator("html").getAttribute("lang"), "kn");
+  await page.getByRole("button", { name: "ಸೇವೆ ಹುಡುಕಿ" }).click();
+  await page.getByLabel("ನೀವು ಏನು ಸಾಧಿಸಲು ಬಯಸುತ್ತೀರಿ?").fill("ಕರ್ನಾಟಕದ ತುಮಕೂರಿನಲ್ಲಿ ಆದಾಯ ಪ್ರಮಾಣಪತ್ರ ಬೇಕು.");
+  await page.getByRole("button", { name: "ಹೊಂದುವ ಸೇವೆಗಳನ್ನು ಹುಡುಕಿ" }).click();
+  await page.getByRole("heading", { name: "ಕರ್ನಾಟಕ ಆದಾಯ ಪ್ರಮಾಣಪತ್ರ" }).waitFor();
+  await page.route("**/voice/status", (route) => route.fulfill({ json: { available: true, maximum_seconds: 20 } }));
+  let micRequests = 0;
+  await page.route("**/voice/transcribe?locale=mr", (route) => {
+    micRequests++;
+    assert.equal(route.request().headers()["content-type"], "audio/wav");
+    assert.equal(route.request().postDataBuffer().subarray(0, 4).toString(), "RIFF");
+    return route.fulfill({ json: { text: "मला 2025-26 साठी माहिती हवी आहे", needs_review: true, uncertain: true, detected_languages: [] } });
+  });
+  await page.getByRole("combobox", { name: "ಭಾಷೆ", exact: true }).selectOption("mr");
+  await page.reload();
+  assert.equal(await page.locator("html").getAttribute("lang"), "mr");
+  await page.getByRole("button", { name: "आवाज रेकॉर्ड करा" }).focus();
+  await page.keyboard.press("Enter");
+  const stopMic = page.getByRole("button", { name: "रेकॉर्डिंग थांबवा" });
+  await stopMic.waitFor();
+  await page.waitForTimeout(500);
+  await stopMic.click();
+  assert.equal(micRequests, 0);
+  await page.getByRole("button", { name: "रेकॉर्डिंगचे लिप्यंतर करा" }).click();
+  await page.getByText("लिप्यंतर अपूर्ण असू शकते. ते बदला किंवा प्रश्न टाइप करा.").waitFor();
+  const reviewed = "मला Anika Rao, 2026-27 आणि ₹125,000 यांसाठी माहिती हवी आहे";
+  await page.getByRole("textbox", { name: "लिप्यंतर तपासा", exact: true }).fill(reviewed);
+  await page.getByRole("button", { name: "तपासलेले लिप्यंतर वापरा" }).click();
+  const composer = page.getByRole("textbox", { name: "तुमचा प्रश्न" });
+  assert.equal(await composer.inputValue(), reviewed);
+  assert.equal(micRequests, 1);
+  assert.notEqual(searchRequest.message, reviewed);
+  await composer.dispatchEvent("keydown", { key: "Enter", isComposing: true });
+  assert.notEqual(searchRequest.message, reviewed);
+  await page.getByRole("button", { name: "प्रश्न पाठवा" }).click();
+  await liveAnswer.waitFor();
+  assert.equal(searchRequest.message, reviewed);
+  assert.equal(searchRequest.locale, "mr");
+  await page.getByRole("button", { name: "उत्तर ऐका" }).click();
+  assert.equal(await liveAnswer.isVisible(), true);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
   assert.deepEqual(errors, []);
   console.log("Connected journey passed on desktop and mobile with no live model calls.");
 } finally {

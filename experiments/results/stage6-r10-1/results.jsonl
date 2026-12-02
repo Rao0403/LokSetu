@@ -1,0 +1,54 @@
+{"scenario": "mh-income", "locale": "en", "expected": "mh-income-certificate", "baseline": "mh-income-certificate", "augmented": "mh-income-certificate"}
+{"scenario": "mh-income", "locale": "hi", "expected": "mh-income-certificate", "baseline": null, "augmented": "mh-income-certificate"}
+{"scenario": "mh-income", "locale": "mr", "expected": "mh-income-certificate", "baseline": null, "augmented": "mh-income-certificate"}
+{"scenario": "mh-income", "locale": "kn", "expected": "mh-income-certificate", "baseline": "ka-income-certificate", "augmented": "mh-income-certificate"}
+{"scenario": "mh-caste", "locale": "en", "expected": "mh-caste-certificate", "baseline": "mh-caste-certificate", "augmented": "mh-caste-certificate"}
+{"scenario": "mh-caste", "locale": "hi", "expected": "mh-caste-certificate", "baseline": null, "augmented": "mh-caste-certificate"}
+{"scenario": "mh-caste", "locale": "mr", "expected": "mh-caste-certificate", "baseline": null, "augmented": "mh-caste-certificate"}
+{"scenario": "mh-caste", "locale": "kn", "expected": "mh-caste-certificate", "baseline": "ka-caste-certificate", "augmented": "mh-caste-certificate"}
+{"scenario": "kn-income", "locale": "en", "expected": "ka-income-certificate", "baseline": "ka-income-certificate", "augmented": "ka-income-certificate"}
+{"scenario": "kn-income", "locale": "hi", "expected": "ka-income-certificate", "baseline": "mh-income-certificate", "augmented": "ka-income-certificate"}
+{"scenario": "kn-income", "locale": "mr", "expected": "ka-income-certificate", "baseline": null, "augmented": "ka-income-certificate"}
+{"scenario": "kn-income", "locale": "kn", "expected": "ka-income-certificate", "baseline": "ka-income-certificate", "augmented": "ka-income-certificate"}
+{"scenario": "kn-caste", "locale": "en", "expected": "ka-caste-certificate", "baseline": "ka-caste-certificate", "augmented": "ka-caste-certificate"}
+{"scenario": "kn-caste", "locale": "hi", "expected": "ka-caste-certificate", "baseline": null, "augmented": "ka-caste-certificate"}
+{"scenario": "kn-caste", "locale": "mr", "expected": "ka-caste-certificate", "baseline": null, "augmented": "ka-caste-certificate"}
+{"scenario": "kn-caste", "locale": "kn", "expected": "ka-caste-certificate", "baseline": "ka-caste-certificate", "augmented": "ka-caste-certificate"}
+{"scenario": "scholarship", "locale": "en", "expected": "mh-mahadbt-scholarship", "baseline": "mh-mahadbt-scholarship", "augmented": "mh-mahadbt-scholarship"}
+{"scenario": "scholarship", "locale": "hi", "expected": "mh-mahadbt-scholarship", "baseline": null, "augmented": "mh-mahadbt-scholarship"}
+{"scenario": "scholarship", "locale": "mr", "expected": "mh-mahadbt-scholarship", "baseline": null, "augmented": "mh-mahadbt-scholarship"}
+{"scenario": "scholarship", "locale": "kn", "expected": "mh-mahadbt-scholarship", "baseline": null, "augmented": "mh-mahadbt-scholarship"}
+{"scenario": "agriculture", "locale": "en", "expected": "central-pm-kisan", "baseline": "central-pm-kisan", "augmented": "central-pm-kisan"}
+{"scenario": "agriculture", "locale": "hi", "expected": "central-pm-kisan", "baseline": null, "augmented": "central-pm-kisan"}
+{"scenario": "agriculture", "locale": "mr", "expected": "central-pm-kisan", "baseline": null, "augmented": "central-pm-kisan"}
+{"scenario": "agriculture", "locale": "kn", "expected": "central-pm-kisan", "baseline": null, "augmented": "central-pm-kisan"}
+{"scenario": "wrong-state", "locale": "en", "expected": null, "baseline": null, "augmented": null}
+{"scenario": "wrong-state", "locale": "hi", "expected": null, "baseline": null, "augmented": null}
+{"scenario": "wrong-state", "locale": "mr", "expected": null, "baseline": "mh-caste-certificate", "augmented": null}
+{"scenario": "wrong-state", "locale": "kn", "expected": null, "baseline": "ka-caste-certificate", "augmented": null}
+{"scenario": "mixed-script", "locale": "en", "expected": "mh-income-certificate", "baseline": "mh-income-certificate", "augmented": "mh-income-certificate"}
+{"scenario": "mixed-script", "locale": "hi", "expected": "mh-income-certificate", "baseline": "mh-income-certificate", "augmented": "mh-income-certificate"}
+{"scenario": "mixed-script", "locale": "mr", "expected": "mh-income-certificate", "baseline": "mh-income-certificate", "augmented": "mh-income-certificate"}
+{"scenario": "mixed-script", "locale": "kn", "expected": "mh-income-certificate", "baseline": "ka-income-certificate", "augmented": "mh-income-certificate"}
+{"locale": "hi", "operation": "localized_explanation", "model": "gpt-6-luna", "attempt": "started"}
+{"locale": "hi", "operation": "localized_explanation", "elapsed_ms": 4219, "translation": "PM-KISAN सूचना में प्रति वर्ष ₹6,000 का वर्णन है [1]। वर्तमान शर्तों की पुष्टि करें। [2]", "input_tokens": 144, "output_tokens": 224}
+{"locale": "mr", "operation": "localized_explanation", "model": "gpt-6-luna", "attempt": "started"}
+{"locale": "mr", "operation": "localized_explanation", "elapsed_ms": 2735, "translation": "PM-KISAN सूचनेत प्रति वर्ष ₹6,000 चे वर्णन केले आहे [1]. सध्याच्या अटींची पडताळणी करा. [2]", "input_tokens": 144, "output_tokens": 329}
+{"locale": "kn", "operation": "localized_explanation", "model": "gpt-6-luna", "attempt": "started"}
+{"locale": "kn", "operation": "localized_explanation", "elapsed_ms": 2578, "translation": "PM-KISAN ಸೂಚನೆಯು ವರ್ಷಕ್ಕೆ ₹6,000 ಅನ್ನು ವಿವರಿಸುತ್ತದೆ [1]. ಪ್ರಸ್ತುತ ಷರತ್ತುಗಳನ್ನು ಪರಿಶೀಲಿಸಿ. [2]", "input_tokens": 144, "output_tokens": 364}
+{"locale": "en", "operation": "fixture_synthesis", "model": "gpt-4o-mini-tts", "attempt": "started", "characters": 126, "text": "I need an income certificate in Maharashtra. My name is Anika Rao. The academic year is 2026-27. The amount is 125,000 rupees."}
+{"locale": "en", "operation": "fixture_synthesis", "seconds": 12.05, "elapsed_ms": 3375}
+{"locale": "en", "operation": "transcription", "model": "gpt-transcribe", "attempt": "started"}
+{"locale": "en", "operation": "transcription", "comparison": {"service": true, "name": true, "year": true, "amount": true}, "typed": {"service": true, "name": true, "year": true, "amount": true}, "elapsed_ms": 1718, "seconds": 12.05, "text": "I need an income certificate in Maharashtra. My name is Anika Rao, the academic year is 2026-27, the amount is 125,000 rupees.", "detected_languages": [], "needs_review": true, "uncertain": true}
+{"locale": "hi", "operation": "fixture_synthesis", "model": "gpt-4o-mini-tts", "attempt": "started", "characters": 107, "text": "महाराष्ट्र में आय प्रमाणपत्र चाहिए। मेरा नाम अनिका राव है। शैक्षणिक वर्ष 2026-27 है। राशि 125,000 रुपये है।"}
+{"locale": "hi", "operation": "fixture_synthesis", "seconds": 14.65, "elapsed_ms": 3391}
+{"locale": "hi", "operation": "transcription", "model": "gpt-transcribe", "attempt": "started"}
+{"locale": "hi", "operation": "transcription", "comparison": {"service": true, "name": true, "year": false, "amount": false}, "typed": {"service": true, "name": true, "year": true, "amount": true}, "elapsed_ms": 1984, "seconds": 14.65, "text": "महाराष्ट्र में आय प्रमाण पत्र चाहिए। मेरा नाम अनिका राव है। शैक्षणिक वर्ष दो हज़ार छब्बीस सत्ताईस है। राशि एक सौ पच्चीस हज़ार रुपये है।", "detected_languages": [], "needs_review": true, "uncertain": true}
+{"locale": "mr", "operation": "fixture_synthesis", "model": "gpt-4o-mini-tts", "attempt": "started", "characters": 118, "text": "मला महाराष्ट्रात उत्पन्नाचा दाखला हवा आहे. माझे नाव अनिका राव आहे. शैक्षणिक वर्ष 2026-27 आहे. रक्कम 125,000 रुपये आहे."}
+{"locale": "mr", "operation": "fixture_synthesis", "seconds": 13.7, "elapsed_ms": 2422}
+{"locale": "mr", "operation": "transcription", "model": "gpt-transcribe", "attempt": "started"}
+{"locale": "mr", "operation": "transcription", "comparison": {"service": true, "name": true, "year": false, "amount": false}, "typed": {"service": true, "name": true, "year": true, "amount": true}, "elapsed_ms": 1078, "seconds": 13.7, "text": "मला महाराष्ट्रात उत्पन्नाचा दाखला हवा आहे. माझे नाव अनिका राव आहे. शैक्षणिक वर्ष दोन हजार छब्बीस सत्तावीस आहे. रक्कम एकशे पंचवीस हजार रुपये आहे.", "detected_languages": [], "needs_review": true, "uncertain": true}
+{"locale": "kn", "operation": "fixture_synthesis", "model": "gpt-4o-mini-tts", "attempt": "started", "characters": 105, "text": "ಮಹಾರಾಷ್ಟ್ರದಲ್ಲಿ ಆದಾಯ ಪ್ರಮಾಣಪತ್ರ ಬೇಕು. ನನ್ನ ಹೆಸರು ಅನಿಕಾ ರಾವ್. ಶೈಕ್ಷಣಿಕ ವರ್ಷ 2026-27. ಮೊತ್ತ 125,000 ರೂಪಾಯಿ."}
+{"locale": "kn", "operation": "fixture_synthesis", "seconds": 13.85, "elapsed_ms": 2610}
+{"locale": "kn", "operation": "transcription", "model": "gpt-transcribe", "attempt": "started"}
+{"locale": "kn", "operation": "transcription", "comparison": {"service": true, "name": true, "year": false, "amount": false}, "typed": {"service": true, "name": true, "year": true, "amount": true}, "elapsed_ms": 2640, "seconds": 13.85, "text": "ಮಹಾರಾಷ್ಟ್ರದಲ್ಲಿ ಆದಾಯ ಪ್ರಮಾಣಪತ್ರ ಬೇಕು. ನನ್ನ ಹೆಸರು ಅನಿಕಾ ರಾವ್. ಶೈಕ್ಷಣಿಕ ವರ್ಷ ಇರುವಂತಾರ ಇರವತ್ತಾಗಿ ಇರವತ್ತಾಗಿ. ಮೊತ್ತ ನೂವತ್ತೊಂಬತ್ತೈದು ಸಾವಿರ ರೂಪಾಯಿ.", "detected_languages": [], "needs_review": true, "uncertain": true}

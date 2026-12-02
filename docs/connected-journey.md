@@ -184,3 +184,11 @@ In an outage, an uncertain command stays visible. **Check receipt and retry if e
 4. Save the issued synthetic certificate to **My documents**. Its downloadable PDF bears a **SYNTHETIC - DEMO ONLY** watermark. The Education case can now receive the confirmed certificate fields and synthetic enrolment letter. Review and authorize that packet and approve it in the officer view.
 
 **My documents** keeps saved PDFs and images private to the account. The demo extracts the title and reference of the built-in PDF templates. Other uploads use manual confirmation and remain private. Document revision changes, revoked sharing and deletion invalidate future packet use. Case deletion clears shares to that case. Documents stored separately remain in the vault until their owner deletes them.
+
+## Stage 6 language and voice
+
+Choose English, हिन्दी, मराठी or ಕನ್ನಡ with **Language**. LokSetu remembers the choice in the browser. The selected language changes common workspace controls, discovery guidance and supported answer explanations. The underlying case data, amounts, identifiers and original source passages remain accessible. Some provider messages, specialist notes and source passages appear in their original language.
+
+With OpenAI configured, use **Record voice** in the conversation, goal, discovery or guided fact form. Stop within 20 seconds. **Transcribe recording** sends that recording to OpenAI. Edit and review the returned text, paying particular attention to names, years and amounts. **Use reviewed transcript** fills the existing field. You still choose whether to send the question or confirm a case value. Set `LOKSETU_VOICE=0` to disable hosted transcription. Typing is available whenever the corresponding text workflow is available.
+
+**Read answer aloud** uses an on-device voice in the answer’s language when the browser provides one. The answer stays visible if playback is unavailable. The automated R10 results cover matched discovery and synthetic speech and identify numeric transcription limitations. [Stage 6 R10 results](../experiments/results/stage6-r10-1/report.md)
