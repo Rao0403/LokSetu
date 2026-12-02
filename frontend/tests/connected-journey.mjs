@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
 
 const appUrl = process.env.LOKSETU_BROWSER_URL || "http://127.0.0.1:5173";
 const channel = process.env.LOKSETU_BROWSER_CHANNEL;
+const replayPath = process.env.LOKSETU_REPLAY_RECORD;
+const recording = [];
 const browser = await chromium.launch({
   ...(channel ? { channel } : {}), args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
 });
@@ -285,10 +287,15 @@ try {
   await progress.getByRole("button", { name: "Find more options" }).click();
   await progress.getByRole("heading", { name: /PM-KISAN/ }).waitFor();
   if (process.env.LOKSETU_SMOKE_OFFICER_PASSWORD) {
-    await progress.getByLabel("Look for other options").fill("I need help with college fees in Maharashtra");
-    await progress.getByRole("button", { name: "Find more options" }).click();
+    await page.getByLabel("What is your goal?").fill("I need help with college fees in Maharashtra");
+    await page.getByRole("button", { name: "Save goal" }).click();
     await progress.getByRole("button", { name: "Add simulated department journey" }).click();
-    await progress.getByText("Prepare simulated department packet · Waiting for an earlier step", { exact: true }).waitFor();
+    const educationGoal = progress.locator(".case-rule").filter({ has: page.getByRole("heading", { name: /Post-Matric Scholarship/ }) });
+    const revenueGoal = progress.locator(".case-rule").filter({ has: page.getByRole("heading", { name: "Maharashtra Income Certificate" }) });
+    await educationGoal.getByText("Prepare simulated department packet · Waiting for an earlier step", { exact: true }).waitFor();
+    recording.push({ id: "goal", title: "Save the college funding goal",
+      detail: "The saved goal connects a guided scholarship case with the fictional Revenue prerequisite.",
+      observation: "Education waits for the earlier step." });
     const officerContext = await browser.newContext();
     const officer = await officerContext.newPage();
     officer.on("pageerror", (error) => errors.push(error.message));
@@ -299,7 +306,8 @@ try {
     await officer.getByRole("button", { name: "Sign in", exact: true }).last().click();
     const queue = officer.getByRole("region", { name: "Simulated officer review" });
     await queue.waitFor();
-    await progress.getByRole("button", { name: "View guided case" }).click();
+    await revenueGoal.getByRole("button", { name: "Create guided case" }).click();
+    await revenueGoal.getByRole("button", { name: "View guided case" }).click();
     const simulation = page.getByRole("region", { name: "Simulated department application" });
     async function addAndShare(label) {
       const proof = simulation.locator(".case-rule").filter({ has: page.getByRole("heading", { name: label, exact: true }) });
@@ -314,6 +322,11 @@ try {
     }
     await addAndShare("Original synthetic income proof");
     await sendPacket();
+    const firstReference = (await simulation.getByRole("status").innerText()).match(/SIM-[a-f0-9]{32}/)?.[0];
+    assert.ok(firstReference);
+    recording.push({ id: "revenue", title: "Authorize the simulated Revenue packet",
+      detail: "The citizen confirms document fields, shares them with the case, and authorizes the reviewed packet.",
+      observation: "Awaiting officer review." });
     await queue.getByRole("button", { name: "Refresh officer queue" }).click();
     await queue.getByRole("button", { name: "Request replacement proof" }).click();
     await queue.getByText("No simulated applications await review.").waitFor();
@@ -321,9 +334,16 @@ try {
     await simulation.getByRole("status").getByText(/Replace the synthetic income proof/).waitFor();
     await page.getByRole("button", { name: "My goals", exact: true }).click();
     await progress.getByRole("region", { name: "Goal updates" }).getByText(/requested replacement income proof/).waitFor();
-    await progress.getByRole("button", { name: "View guided case" }).click();
+    recording.push({ id: "correction", title: "Receive an officer correction",
+      detail: "The simulator requests replacement proof. LokSetu brings the correction into the saved goal.",
+      observation: "A simulated officer requested replacement income proof." });
+    await revenueGoal.getByRole("button", { name: "View guided case" }).click();
     await addAndShare("Replacement synthetic income proof");
     await sendPacket();
+    assert.match(await simulation.getByRole("status").innerText(), new RegExp(firstReference));
+    recording.push({ id: "replacement", title: "Review and approve the replacement packet",
+      detail: "The citizen shares the replacement and approves the updated packet before it is sent.",
+      observation: "The application keeps the same simulated reference." });
     await queue.getByRole("button", { name: "Refresh officer queue" }).click();
     await queue.getByRole("button", { name: "Approve in simulation" }).click();
     await queue.getByText("No simulated applications await review.").waitFor();
@@ -331,16 +351,21 @@ try {
     await simulation.getByText("Synthetic certificate for sandbox use only").waitFor();
     await simulation.getByRole("button", { name: "Save synthetic certificate to My documents" }).click();
     await simulation.getByText("Saved to My documents.").waitFor();
+    recording.push({ id: "certificate", title: "Save the synthetic certificate",
+      detail: "The simulated officer approves the replacement. The citizen saves the issued certificate to the private vault.",
+      observation: "Synthetic certificate for sandbox use only." });
     await page.getByRole("button", { name: "My goals", exact: true }).click();
-    const scholarship = progress.locator(".case-rule").filter({ has: page.getByRole("heading", { name: /Post-Matric Scholarship/ }) });
-    await scholarship.getByRole("button", { name: "Create guided case" }).click();
-    await scholarship.getByRole("button", { name: "View guided case" }).click();
+    await educationGoal.getByRole("button", { name: "Create guided case" }).click();
+    await educationGoal.getByRole("button", { name: "View guided case" }).click();
     await addAndShare("Synthetic college enrolment letter");
     const issued = simulation.locator(".case-rule").filter({ has: page.getByRole("heading", { name: "Synthetic Revenue certificate", exact: true }) });
     await issued.getByLabel("Saved proof").selectOption({ index: 1 });
     await issued.getByRole("button", { name: "Confirm document fields" }).click();
     await issued.getByRole("button", { name: "Share synthetic revenue certificate with this case" }).click();
     await sendPacket();
+    recording.push({ id: "education", title: "Reuse confirmed fields in Education",
+      detail: "The citizen shares the enrolment letter and the confirmed certificate fields, then authorizes Education submission.",
+      observation: "Awaiting officer review." });
     await queue.getByRole("button", { name: "Refresh officer queue" }).click();
     await queue.getByRole("button", { name: "Approve in simulation" }).click();
     await queue.getByText("No simulated applications await review.").waitFor();
@@ -348,6 +373,9 @@ try {
     await simulation.getByRole("status").getByText(/Approved in simulation/).waitFor();
     await page.getByRole("button", { name: "My goals", exact: true }).click();
     await progress.getByText("Simulated department journey complete.", { exact: true }).waitFor();
+    recording.push({ id: "complete", title: "Observe simulated Education approval",
+      detail: "LokSetu reads the simulated approval and updates the goal.",
+      observation: "Simulated department journey complete." });
     await officerContext.close();
   }
   await page.unroute("**/query");
@@ -414,6 +442,40 @@ try {
   await page.getByRole("button", { name: "उत्तर ऐका" }).click();
   assert.equal(await liveAnswer.isVisible(), true);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
+  if (replayPath) {
+    assert.equal(recording.length, 7);
+    await writeFile(replayPath, JSON.stringify({ format: 1, steps: recording }, null, 2) + "\n");
+  } else {
+    const replayContext = await browser.newContext({ viewport: { width: 390, height: 840 } });
+    const replay = await replayContext.newPage();
+    const apiCalls = [];
+    await replay.route("**/*", (route) => {
+      if (new URL(route.request().url()).port === "8000") {
+        apiCalls.push(route.request().url());
+        return route.abort();
+      }
+      return route.continue();
+    });
+    await replay.goto(appUrl + "/#recorded-replay");
+    await replay.getByRole("heading", { name: "Recorded replay" }).waitFor();
+    await replay.getByRole("button", { name: "Next step" }).focus();
+    await replay.keyboard.press("Enter");
+    await replay.getByRole("heading", { name: "Authorize the simulated Revenue packet" }).waitFor();
+    await replay.getByRole("button", { name: "Observe simulated Education approval" }).click();
+    await replay.getByText("Simulated department journey complete.", { exact: false }).waitFor();
+    assert.deepEqual(apiCalls, []);
+    assert.equal(await replay.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
+    await replayContext.close();
+
+    const outageContext = await browser.newContext();
+    const outage = await outageContext.newPage();
+    await outage.route("**/ready", (route) => route.fulfill({ json: { state: "degraded", sandbox: "unavailable" } }));
+    await outage.goto(appUrl);
+    const banner = outage.getByRole("status").filter({ hasText: "The simulated departments are unavailable." });
+    await banner.getByRole("link", { name: "Open recorded replay" }).click();
+    await outage.getByRole("heading", { name: "Recorded replay" }).waitFor();
+    await outageContext.close();
+  }
   assert.deepEqual(errors, []);
   console.log("Connected journey passed on desktop and mobile with no live model calls.");
 } finally {

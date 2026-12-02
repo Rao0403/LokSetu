@@ -41,7 +41,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="loksetu-journey-") as directory:
         temporary = Path(directory)
         env = {**os.environ, "OPENAI_API_KEY": "", "LOKSETU_DB_PATH": str(temporary / "smoke.sqlite3"),
-               "VITE_API_BASE_URL": API_URL, "LOKSETU_BROWSER_URL": UI_URL, "LOKSETU_SMOKE_PYTHON": sys.executable,
+               "VITE_API_BASE_URL": API_URL, "VITE_LOCAL_DEMO": "1", "LOKSETU_BROWSER_URL": UI_URL, "LOKSETU_SMOKE_PYTHON": sys.executable,
                "LOKSETU_SANDBOX_PORT": "8011", "LOKSETU_SANDBOX_TOKEN": token_urlsafe(32),
                "LOKSETU_SANDBOX_DB_PATH": str(temporary / "departments.sqlite3"), "LOKSETU_SMOKE_OFFICER_PASSWORD": token_urlsafe(24)}
         commands = (
