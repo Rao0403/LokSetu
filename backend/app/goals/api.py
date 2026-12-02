@@ -19,7 +19,10 @@ def create_goal_router(service, accounts):
 
     @router.post("", status_code=201)
     def create(payload: GoalRequest, request: Request):
-        return service.create(accounts.require(request), payload)
+        owner = accounts.require(request)
+        if payload.search_official and (service.official_search or service.planner_gateway):
+            accounts.limit_auth(owner.id, "hosted_goals")
+        return service.create(owner, payload)
 
     @router.get("/{goal_id}")
     def view(goal_id: str, request: Request):
@@ -35,7 +38,10 @@ def create_goal_router(service, accounts):
 
     @router.post("/{goal_id}/research")
     def research(goal_id: str, payload: GoalResearch, request: Request):
-        return service.research(accounts.require(request), goal_id, payload)
+        owner = accounts.require(request)
+        if service.official_search:
+            accounts.limit_auth(owner.id, "hosted_goals")
+        return service.research(owner, goal_id, payload)
 
     @router.post("/{goal_id}/tasks/{key}/confirm")
     def confirm(goal_id: str, key: str, payload: ReviewDraft, request: Request):

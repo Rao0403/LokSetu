@@ -5,6 +5,7 @@ import json
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
+from threading import Lock
 from typing import Protocol
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -98,6 +99,8 @@ class EvidenceCorpus:
         self.sources = {source.id: source for source in registry.sources}
         self.registry_loader = registry_loader
         self.clock = clock
+        self._snapshot_lock = Lock()
+        self._snapshot_cache = None
         for service in services:
             if any(source_id not in self.sources or service.id not in self.sources[source_id].service_ids for source_id in service.source_ids):
                 raise ValueError("Query scope references an unregistered service/source relationship")
@@ -105,7 +108,6 @@ class EvidenceCorpus:
                 raise ValueError("Discovery evidence must belong to the service scope")
 
     def snapshot(self) -> dict[str, EvidenceHit]:
-        hits = {}
         allowed = {source_id for service in self.services.values() for source_id in service.source_ids}
         registry = self.registry_loader() if self.registry_loader else self.registry
         sources = {source.id: source for source in registry.sources}
@@ -113,23 +115,36 @@ class EvidenceCorpus:
         # Read publication state, documents and chunks from one consistent SQLite snapshot.
         with self.store.database.session() as connection:
             connection.execute("BEGIN")
-            rows = connection.execute("""
+            rows = tuple(map(tuple, connection.execute("""
                 SELECT d.payload AS document_payload, s.payload AS state_payload, c.payload AS chunk_payload
                 FROM evidence_source_state s
                 JOIN evidence_documents d ON d.id = json_extract(s.payload, '$.active_document_id')
                 JOIN evidence_chunks c ON c.document_id = d.id
                 ORDER BY d.id, c.id
-            """).fetchall()
-            for row in rows:
-                document = SourceDocument.model_validate_json(row["document_payload"])
-                chunk = EvidenceChunk.model_validate_json(row["chunk_payload"])
-                state = json.loads(row["state_payload"])
+            """)))
+        with self._snapshot_lock:
+            cached = self._snapshot_cache
+            if cached and cached[0] == rows and cached[1] == registry and cached[2] <= timestamp < cached[3]:
+                return cached[4].copy()
+            hits = {}
+            valid_until = timestamp + timedelta(hours=1)
+            for raw_document, raw_state, raw_chunk in rows:
+                document = SourceDocument.model_validate_json(raw_document)
+                chunk = EvidenceChunk.model_validate_json(raw_chunk)
+                state = json.loads(raw_state)
                 source = sources.get(document.source_id)
                 if source is None or source.id not in allowed or not document_matches_source(document, source):
                     continue
                 verified = datetime.fromisoformat(state["last_success_at"])
-                if verified.tzinfo is None or not timedelta(0) <= timestamp - verified <= timedelta(hours=source.refresh_hours):
+                if verified.tzinfo is None:
                     continue
+                expires = verified + timedelta(hours=source.refresh_hours)
+                if verified > timestamp:
+                    valid_until = min(valid_until, verified)
+                    continue
+                if timestamp > expires:
+                    continue
+                valid_until = min(valid_until, expires)
                 if state.get("error") or state.get("active_document_id") != state.get("latest_document_id"):
                     continue
                 if document.review_status != ReviewStatus.APPROVED or not (source.reuse_allowed if document.capture_method == "http" else source.factual_notes_allowed):
@@ -153,7 +168,8 @@ class EvidenceCorpus:
                         verification_scope=document.verification_scope, language=chunk.language,
                         state=document.state, jurisdiction=document.jurisdiction,
                     )
-        return hits
+            self._snapshot_cache = (rows, registry, timestamp, valid_until, hits)
+            return hits.copy()
 
     @staticmethod
     def fingerprint(hits: dict[str, EvidenceHit], model: str, dimensions: int) -> str:

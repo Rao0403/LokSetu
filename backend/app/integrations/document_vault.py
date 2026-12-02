@@ -326,7 +326,10 @@ def create_vault_router(vault, accounts, sandbox):
     @router.post("")
     def upload(payload: Upload, request: Request):
         owner = accounts.require(request)
-        content = base64.b64decode(payload.content, validate=True)
+        try:
+            content = base64.b64decode(payload.content, validate=True)
+        except ValueError:
+            raise HTTPException(422, "Choose a valid PDF or image file.") from None
         return vault.add(owner, payload.media, content)
 
     @router.post("/issued/{case_id}")

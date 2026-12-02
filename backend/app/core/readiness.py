@@ -31,6 +31,8 @@ class WorkerHealth:
             except Exception as exc:
                 logging.getLogger(__name__).warning("%s worker failed (%s)", name, type(exc).__name__)
                 state = "failed"
+            duration = (monotonic() - self.workers[name][2]) * 1000
+            logging.getLogger("uvicorn.error.loksetu").info("worker name=%s state=%s duration_ms=%.1f", name, state, duration)
             self.workers[name] = (state, utc_now(), monotonic())
             try:
                 await asyncio.wait_for(stop.wait(), timeout=self.interval)

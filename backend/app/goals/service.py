@@ -99,8 +99,8 @@ class GoalService:
 
         return self.store.mutate(owner, goal_id, append, revision=request.expected_revision, event="options_updated")
 
-    def refresh(self, owner, goal_id):
-        goal = self.store.mutate(owner, goal_id, lambda conn, goal: self._advance(conn, owner, goal))
+    def refresh(self, owner, goal_id, *, reviewed=None):
+        goal = self.store.refresh(owner, goal_id, lambda conn, goal: self._advance(conn, owner, goal, reviewed))
         if self.sandbox and self.sandbox.vault and goal["state"] == "active" and goal.get("sandbox_dependencies"):
             for task in goal["tasks"]:
                 event = task.get("observation")
@@ -167,8 +167,14 @@ class GoalService:
 
     def refresh_active(self, after=0):
         rows = self.store.active(after)
+        if not rows:
+            return 0
+        reviewed = (self.cases.policy_loader(), self.cases.corpus.snapshot())
         for row in rows:
-            self.refresh(Account(row["owner_id"], "", "citizen"), row["id"])
+            try:
+                self.refresh(Account(row["owner_id"], "", "citizen"), row["id"], reviewed=reviewed)
+            except CaseNotFound:
+                continue
         return rows[-1]["rowid"] if len(rows) == 50 else 0
 
     def control(self, owner, goal_id, request):
@@ -206,13 +212,13 @@ class GoalService:
         case, _ = self.cases.store.create_in(conn, scope.id, goal["description"], baseline, owner)
         task.update(case_id=case["id"], status="completed")
 
-    def _advance(self, conn, owner, goal):
+    def _advance(self, conn, owner, goal, reviewed=None):
         if goal["state"] != "active":
             return
         tasks = {task["key"]: task for task in goal["tasks"]}
         simulated_tasks = {task["candidate"]: task for task in tasks.values() if task["kind"] == "sandbox_tracking"}
         cases = {}
-        policy = evidence = None
+        policy, evidence = reviewed or (None, None)
         work = {}
         for task in goal["tasks"]:
             if task["kind"] in {"sandbox_tracking", "sandbox_preparation"}:

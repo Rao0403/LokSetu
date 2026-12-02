@@ -302,7 +302,10 @@ def create_assistance_router(service, accounts):
 
     @router.post("/turn")
     def turn(payload: Turn, request: Request):
-        return service.turn(accounts.require(request), payload)
+        owner = accounts.require(request)
+        if payload.use_live and (service.gateway or service.goals.official_search):
+            accounts.limit_auth(owner.id, "hosted_goals")
+        return service.turn(owner, payload)
 
     @router.post("/plans/{draft}/approve")
     def approve(draft: str, payload: Approval, request: Request):

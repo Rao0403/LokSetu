@@ -2,9 +2,11 @@ from __future__ import annotations
 
 import math
 import os
+import logging
 from collections import deque
 from dataclasses import dataclass, field
 from typing import Any, Literal, Protocol
+from time import perf_counter
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -73,6 +75,12 @@ OFFICIAL_SEARCH_DOMAINS = ("gov.in", "nic.in")
 OFFICIAL_SEARCH_CALLS = 2
 
 
+def log_usage(operation, model, start, input_tokens=0, output_tokens=0, tools=0, outcome="ok"):
+    logging.getLogger("uvicorn.error.loksetu").info(
+        "provider operation=%s model=%s outcome=%s duration_ms=%.1f input_tokens=%d output_tokens=%d tools=%d",
+        operation, model, outcome, (perf_counter() - start) * 1000, input_tokens, output_tokens, tools)
+
+
 class OpenAIGateway:
     def __init__(self, settings: QuerySettings, *, client=None):
         self.settings = settings
@@ -95,6 +103,7 @@ class OpenAIGateway:
     def search_official(self, question: str, *, instructions: str, timeout: float) -> ModelReply:
         from openai import APIError
 
+        start = perf_counter()
         try:
             response = self.client.with_options(timeout=max(0.1, min(timeout, 25)), max_retries=0).responses.create(
                 model=self.settings.model, instructions=instructions, input=question, store=False,
@@ -106,9 +115,12 @@ class OpenAIGateway:
                 **({"reasoning": {"effort": "low"}} if self.settings.reasoning_effort else {}),
             )
         except APIError as exc:
+            log_usage("official_search", self.settings.model, start, outcome="unavailable")
             raise ProviderUnavailable("Live official-source search is temporarily unavailable.") from exc
         output = [item.model_dump(mode="json", exclude_none=True) for item in response.output]
         usage = response.usage
+        log_usage("official_search", self.settings.model, start, usage.input_tokens if usage else 0,
+                  usage.output_tokens if usage else 0, sum(item.get("type") == "web_search_call" for item in output), response.status)
         return ModelReply(output=output, input_tokens=usage.input_tokens if usage else 0,
                           output_tokens=usage.output_tokens if usage else 0,
                           refused=response.status != "completed")
@@ -116,6 +128,7 @@ class OpenAIGateway:
     def respond(self, *, instructions: str, inputs: list[dict[str, Any]], tools: list[dict[str, Any]], schema: dict[str, Any], require_tool: bool, timeout: float, max_output_tokens: int) -> ModelReply:
         from openai import APIError
 
+        start = perf_counter()
         try:
             response = self.client.with_options(timeout=max(0.1, min(timeout, 25)), max_retries=0).responses.create(
                 model=self.settings.model, instructions=instructions, input=inputs,
@@ -126,13 +139,16 @@ class OpenAIGateway:
                 **({"reasoning": {"effort": self.settings.reasoning_effort}} if self.settings.reasoning_effort else {}),
             )
         except APIError as exc:
+            log_usage("responses", self.settings.model, start, outcome="unavailable")
             # Provider messages can contain request details; expose only a stable error.
             raise ProviderUnavailable("OpenAI could not complete the request. Check credentials, quota, model access, or connectivity.") from exc
+        usage = response.usage
+        log_usage("responses", self.settings.model, start, usage.input_tokens if usage else 0,
+                  usage.output_tokens if usage else 0, outcome=response.status)
         if response.status != "completed":
             raise ModelProtocolError("OpenAI returned an incomplete response")
         output = [item.model_dump(mode="json", exclude_none=True) for item in response.output]
         refused = any(part.get("type") == "refusal" for item in output for part in item.get("content", []))
-        usage = response.usage
         return ModelReply(
             output=output, text=response.output_text,
             input_tokens=usage.input_tokens if usage else 0,
@@ -146,18 +162,22 @@ class OpenAIGateway:
         sizes = [len(text.encode("utf-8")) for text in texts]
         if not texts or len(texts) > 128 or sum(sizes) > 200000 or any(not text.strip() or size > 6000 for text, size in zip(texts, sizes)):
             raise ValueError("Embedding inputs must be 1-128 nonempty, bounded evidence strings")
+        start = perf_counter()
         try:
             response = self.client.with_options(timeout=max(0.1, min(timeout, 25)), max_retries=0).embeddings.create(
                 model=self.model, input=texts, dimensions=self.dimensions, encoding_format="float",
             )
         except APIError as exc:
+            log_usage("embeddings", self.model, start, outcome="unavailable")
             raise ProviderUnavailable("OpenAI embeddings are unavailable. Check credentials, quota, or connectivity.") from exc
         items = sorted(response.data, key=lambda item: item.index)
         if [item.index for item in items] != list(range(len(texts))):
             raise ModelProtocolError("Embedding response does not match its inputs")
         vectors = [list(item.embedding) for item in items]
         validate_vectors(vectors, len(texts), self.dimensions)
-        return EmbeddingBatch(vectors, response.usage.total_tokens if response.usage else 0)
+        tokens = response.usage.total_tokens if response.usage else 0
+        log_usage("embeddings", self.model, start, tokens)
+        return EmbeddingBatch(vectors, tokens)
 
 
 def validate_vectors(vectors: list[list[float]], count: int, dimensions: int) -> None:

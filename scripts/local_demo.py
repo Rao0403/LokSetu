@@ -162,7 +162,7 @@ def create_officer(generation):
 
 
 def server_commands():
-    uvicorn = [sys.executable, "-m", "uvicorn"]
+    uvicorn = [sys.executable, "-m", "uvicorn", "--no-access-log"]
     return {
         8011: uvicorn + ["app.integrations.department_sandbox:local_department_app", "--factory", "--app-dir", "backend", "--host", "127.0.0.1", "--port", "8011"],
         8000: uvicorn + ["app.main:app", "--app-dir", "backend", "--host", "127.0.0.1", "--port", "8000"],

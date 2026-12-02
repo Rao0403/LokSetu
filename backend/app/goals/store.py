@@ -16,6 +16,7 @@ class GoalStore:
                     id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, state TEXT NOT NULL, payload TEXT NOT NULL
                 );
                 CREATE INDEX IF NOT EXISTS citizen_goal_owner ON citizen_goals(owner_id);
+                CREATE INDEX IF NOT EXISTS citizen_goal_state ON citizen_goals(state);
             """)
 
     def create(self, owner, description, candidates, tasks, mode, notice):
@@ -74,3 +75,15 @@ class GoalStore:
                                                    "revision": goal["revision"], "changes": changes}])[-100:]
             self.write_in(conn, owner, goal)
             return goal
+
+    def refresh(self, owner, goal_id, advance):
+        # Preview with a deferred read transaction. Only an actual state change needs a write lock.
+        with self.database.session() as conn:
+            conn.execute("BEGIN")
+            goal = self._read(conn, owner, goal_id)
+            previous = json.dumps(goal, ensure_ascii=False)
+            advance(conn, goal)
+            if previous == json.dumps(goal, ensure_ascii=False):
+                return goal
+        # Re-evaluate under the write lock so a concurrent pause, deletion or case update wins.
+        return self.mutate(owner, goal_id, advance)

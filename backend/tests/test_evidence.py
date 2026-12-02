@@ -660,7 +660,7 @@ class EvidenceApiTests(EvidenceFixture):
             self.assertEqual(reviewed.status_code, 201)
             self.assertEqual(reviewed.json()["reviewer"], "evidence-operator")
 
-    def test_real_application_starts_with_validated_publication_and_baseline_routes(self):
+    def test_real_application_starts_with_publication_and_excludes_research_routes(self):
         with patch.dict(os.environ, {"LOKSETU_DB_PATH": str(self.root / "application.sqlite3"), "LOKSETU_EVIDENCE_REGISTRY": str(DEFAULT_REGISTRY)}):
             specification = importlib.util.spec_from_file_location("loksetu_main_contract", ROOT / "backend" / "app" / "main.py")
             module = importlib.util.module_from_spec(specification)
@@ -671,6 +671,16 @@ class EvidenceApiTests(EvidenceFixture):
                 self.assertEqual(health.json()["runtime_mode"], "deterministic")
                 self.assertEqual(client.get("/evidence").status_code, 200)
                 self.assertEqual(client.get("/services/mh-income-certificate").status_code, 200)
+                self.assertEqual(client.post("/chat", json={}).status_code, 404)
+                self.assertEqual(client.post("/applications/fake/submit", json={}).status_code, 404)
+                self.assertEqual(client.get("/applications/fake").status_code, 404)
+                self.assertEqual(client.get("/audit/fake").status_code, 404)
+                origin = {"Origin": "http://127.0.0.1:5173"}
+                oversized = client.post("/query", content=b" " * (256 * 1024 + 1), headers=origin)
+                self.assertEqual(oversized.status_code, 413)
+                self.assertEqual(oversized.headers["access-control-allow-origin"], origin["Origin"])
+                self.assertEqual(oversized.headers["cache-control"], "private, no-store")
+                self.assertIn("app;dur=", health.headers["server-timing"])
 
 
 if __name__ == "__main__":
