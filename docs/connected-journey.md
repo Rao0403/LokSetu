@@ -192,3 +192,10 @@ Choose English, हिन्दी, मराठी or ಕನ್ನಡ with **La
 With OpenAI configured, use **Record voice** in the conversation, goal, discovery or guided fact form. Stop within 20 seconds. **Transcribe recording** sends that recording to OpenAI. Edit and review the returned text, paying particular attention to names, years and amounts. **Use reviewed transcript** fills the existing field. You still choose whether to send the question or confirm a case value. Set `LOKSETU_VOICE=0` to disable hosted transcription. Typing is available whenever the corresponding text workflow is available.
 
 **Read answer aloud** uses an on-device voice in the answer’s language when the browser provides one. The answer stays visible if playback is unavailable. The automated R10 results cover matched discovery and synthetic speech and identify numeric transcription limitations. [Stage 6 R10 results](../experiments/results/stage6-r10-1/report.md)
+## Start in the conversation
+
+In **Questions**, describe what you need help with. LokSetu asks for a missing detail where it changes the possible options. Direct questions still use reviewed answers or official-source search. Enable **Search official websites** when you want hosted interpretation and broader discovery using public wording.
+
+Review the proposed options in the same conversation. Each option shows the action LokSetu can support. Approving the selected plan saves the goal and opens its chosen guided cases. An official-source-only option stays an official handoff. You can also opt into the fictional Revenue and Education journey when it is available.
+
+The conversation shows the next action as cases progress. Guided questions and preparation can be handled in chat. Open the linked case for document operations, official routes or authorization of simulated submissions. To resume, ask for your saved case or select **Continue in conversation** from its case or goal. Separate approval remains required to share documents or send a simulated application.

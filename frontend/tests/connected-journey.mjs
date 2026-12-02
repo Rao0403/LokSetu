@@ -442,6 +442,34 @@ try {
   await page.getByRole("button", { name: "उत्तर ऐका" }).click();
   assert.equal(await liveAnswer.isVisible(), true);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
+  await page.getByRole("combobox", { name: "भाषा", exact: true }).selectOption("en");
+  await page.getByRole("button", { name: "New conversation" }).click();
+  const conversationInput = page.getByRole("textbox", { name: "Your question" });
+  async function describe(text) {
+    await conversationInput.fill(text);
+    await page.getByRole("button", { name: "Send question" }).click();
+  }
+  await describe("My family is struggling and needs help");
+  await page.getByText(/What would make the biggest difference right now/).waitFor();
+  await describe("Income certificate");
+  await page.getByText("Which state or union territory would you apply in?", { exact: true }).waitFor();
+  await describe("Maharashtra");
+  const proposedOptions = page.getByRole("region", { name: "Options and proposed plan" });
+  await proposedOptions.getByRole("checkbox", { name: "Maharashtra Income Certificate" }).and(page.locator(":checked")).waitFor();
+  await proposedOptions.getByRole("heading", { name: "Proposed steps" }).waitFor();
+  await proposedOptions.getByRole("button", { name: "Approve selected plan" }).click();
+  await proposedOptions.getByRole("button", { name: "Plan approved" }).waitFor();
+  const nextAction = page.getByRole("region", { name: "Current next step" });
+  const guidedQuestion = nextAction.getByRole("region", { name: "Guided fact collection" });
+  await guidedQuestion.getByRole("textbox").fill("Mumbai City");
+  await guidedQuestion.getByRole("button", { name: "Suggest value" }).click();
+  await guidedQuestion.getByRole("button", { name: "Confirm value", exact: true }).click();
+  await nextAction.getByRole("heading", { name: "Review the district document checklist", exact: true }).waitFor();
+  await page.getByRole("button", { name: "My goals", exact: true }).click();
+  await page.getByRole("button", { name: "Continue in conversation" }).click();
+  await nextAction.getByRole("heading", { name: "Review the district document checklist", exact: true }).waitFor();
+  await nextAction.getByRole("button", { name: "Open this step in the case" }).click();
+  await page.locator("#case-documents").and(page.locator(":focus")).waitFor();
   if (replayPath) {
     assert.equal(recording.length, 7);
     await writeFile(replayPath, JSON.stringify({ format: 1, steps: recording }, null, 2) + "\n");

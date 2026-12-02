@@ -16,6 +16,8 @@ Stage 5.8 stores private demo documents and revision-scoped sharing grants in th
 
 Stage 6 passes the citizen’s chosen locale to the query API. Local aliases augment discovery and retrieval while original questions and evidence remain available. Reviewed answers validate exact citations first. A bounded translation may then produce a separate display explanation, with deterministic checks for protected numeric and reference tokens. The authenticated transcription endpoint receives a bounded WAV recording only after the citizen requests transcription. It returns an editable draft. The text submission and case permission checks still govern every action.
 
+The conversation entry point can ask for a missing goal detail, find options, and resume an owned case. Optional hosted interpretation supplies public search terms. The capability registry and existing goal executor choose the permitted steps. Plan approval resolves an expiring, account-bound proposal and saves the goal with its selected guided cases in one SQLite transaction. The conversation reads the same case state and simulated observations as the management workspaces, and uses the existing fact, draft and authorization APIs for changes.
+
 ## Target demo execution
 
 ```text
