@@ -219,8 +219,12 @@ class CaseStore:
             connection.execute("DELETE FROM case_tracking_authorizations WHERE case_id = ?", (case_id,))
             connection.execute("DELETE FROM case_tracking_consents WHERE case_id = ?", (case_id,))
             if connection.execute("SELECT 1 FROM sqlite_master WHERE name = 'sandbox_intents'").fetchone():
+                if connection.execute("SELECT 1 FROM sqlite_master WHERE name = 'sandbox_document_bindings'").fetchone():
+                    connection.execute("DELETE FROM sandbox_document_bindings WHERE intent_id IN (SELECT id FROM sandbox_intents WHERE case_id = ?)", (case_id,))
                 connection.execute("DELETE FROM sandbox_intents WHERE case_id = ?", (case_id,))
                 connection.execute("DELETE FROM sandbox_observations WHERE case_id = ?", (case_id,))
+            if connection.execute("SELECT 1 FROM sqlite_master WHERE name = 'vault_consents'").fetchone():
+                connection.execute("DELETE FROM vault_consents WHERE case_id = ?", (case_id,))
             connection.execute("DELETE FROM audit_events WHERE session_id = ?", (case["query_session_id"],))
             if connection.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'query_turns'").fetchone():
                 connection.execute("DELETE FROM query_turns WHERE session_id = ?", (case["query_session_id"],))
