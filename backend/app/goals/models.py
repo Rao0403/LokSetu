@@ -5,11 +5,13 @@ from typing import Literal
 from pydantic import Field
 
 from app.cases.models import RevisionRequest, StrictModel
+from app.core.locales import Locale
 
 
 class GoalRequest(StrictModel):
     description: str = Field(min_length=1, max_length=400)
     search_official: bool = False
+    locale: Locale = "en"
 
 
 TaskKind = Literal["open_case", "review_packet", "handoff", "verify"]
@@ -32,3 +34,4 @@ class GoalAction(RevisionRequest):
 
 class GoalResearch(RevisionRequest):
     question: str = Field(min_length=1, max_length=400)
+    locale: Locale = "en"

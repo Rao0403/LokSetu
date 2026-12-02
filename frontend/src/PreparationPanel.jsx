@@ -1,7 +1,9 @@
+import { useLocale } from "./locale.jsx";
 import { useEffect, useState } from "react";
 import { caseRequest, downloadJson } from "./api.js";
 
 export default function PreparationPanel({ active, access, busy, perform, onUpdate }) {
+  const { t } = useLocale();
   const preparation = active.preparation;
   const [fields, setFields] = useState(preparation.values);
   const [confirmed, setConfirmed] = useState(false);
@@ -28,11 +30,11 @@ export default function PreparationPanel({ active, access, busy, perform, onUpda
     downloadJson(packet, `LokSetu-${active.id.slice(-6)}-preparation.json`);
   }
 
-  return <section className="case-card" id="application-preparation" tabIndex={-1} aria-labelledby="preparation-title"><h3 id="preparation-title">Application preparation</h3><p>{preparation.scope}</p>
-    {active.draft && <p>{paused ? "Preparation paused." : `Saved draft version ${active.draft.version}.`}</p>}
+  return <section className="case-card" id="application-preparation" tabIndex={-1} aria-labelledby="preparation-title"><h3 id="preparation-title">{t("Application preparation")}</h3><p>{preparation.scope}</p>
+    {active.draft && <p>{paused ? t("Preparation paused.") : `Saved draft version ${active.draft.version}.`}</p>}
     {preparation.case_fields.length > 0 && <dl className="case-facts">
-      {preparation.case_fields.map((field) => <div key={field.id}><dt>{field.label}</dt><dd>
-        {field.value ?? "Awaiting your confirmation"}
+      {preparation.case_fields.map((field) => <div key={field.id}><dt>{t(field.label)}</dt><dd>
+        {field.value ?? t("Awaiting your confirmation")}
         {field.value !== null && <small>{preparation.field_provenance[field.id].collection ? "Confirmed guided reply" : "Confirmed case fact"}</small>}
         <a href="#case-facts">{field.value === null ? "Confirm in Your facts" : "Update in Your facts"}</a>
       </dd></div>)}
@@ -44,28 +46,28 @@ export default function PreparationPanel({ active, access, busy, perform, onUpda
           "aria-describedby": saved ? `prep-source-${spec.id}` : undefined,
           onChange: (event) => { setFields({ ...fields, [spec.id]: event.target.value }); setDirty(true); setConfirmed(false); } };
         return <div key={spec.id}>
-          <label htmlFor={`prep-${spec.id}`}>{spec.label}{spec.required && " (required for review)"}
-            {spec.options ? <select {...fieldProps}><option value="">Choose a step</option>
-              {spec.options.map((option) => <option key={option}>{option}</option>)}</select> : <input {...fieldProps} maxLength={spec.max_length} />}
+          <label htmlFor={`prep-${spec.id}`}>{t(spec.label)}{spec.required && t(" (required for review)")}
+            {spec.options ? <select {...fieldProps}><option value="">{t("Choose a step")}</option>
+              {spec.options.map((option) => <option key={option} value={option}>{t(option)}</option>)}</select> : <input {...fieldProps} maxLength={spec.max_length} />}
           </label>
           {saved && <small id={`prep-source-${spec.id}`}>Saved from your entry on this sheet</small>}
         </div>;
       })}
-      <button disabled={busy || paused || !dirty}>Save progress / corrections</button>
+      <button disabled={busy || paused || !dirty}>{t("Save progress / corrections")}</button>
     </form>
-    {missing.length > 0 && <p>Needed for review: {missing.map((spec) => spec.label).join(", ")}. You can save an incomplete draft.</p>}
-    {active.draft && <div className="case-actions"><button disabled={busy || dirty} onClick={() => perform(async () => onUpdate(await caseRequest(access, `/draft/${paused ? "resume" : "pause"}`, { expected_revision: active.revision })))}>{paused ? "Resume preparation" : "Pause preparation"}</button></div>}
-    <h4>Review and download</h4>
+    {missing.length > 0 && <p>{t("Needed for review: {fields}. You can save an incomplete draft.", { fields: missing.map((spec) => t(spec.label)).join(", ") })}</p>}
+    {active.draft && <div className="case-actions"><button disabled={busy || dirty} onClick={() => perform(async () => onUpdate(await caseRequest(access, `/draft/${paused ? "resume" : "pause"}`, { expected_revision: active.revision })))}>{paused ? t("Resume preparation") : t("Pause preparation")}</button></div>}
+    <h4>{t("Review and download")}</h4>
     <p>{preparation.handoff.requirements_scope}</p>
-    {active.readiness.blockers.length > 0 && <details><summary>Items to check before applying</summary>
+    {active.readiness.blockers.length > 0 && <details><summary>{t("Items to check before applying")}</summary>
       <ul>{active.readiness.blockers.map((item) => <li key={item}>{item}</li>)}</ul>
     </details>}
-    {dirty && <p>Save your changes before reviewing or downloading.</p>}
-    <label className="case-document"><input type="checkbox" checked={confirmed} disabled={!canReview} onChange={(event) => setConfirmed(event.target.checked)} />I reviewed the saved fields and understand what I still need to check.</label>
-    <div className="case-actions"><button disabled={!canReview || !confirmed} onClick={review}>Confirm review</button><button disabled={busy || dirty || !preparation.review_valid} onClick={() => perform(download)}>Download preparation sheet</button></div>
+    {dirty && <p>{t("Save your changes before reviewing or downloading.")}</p>}
+    <label className="case-document"><input type="checkbox" checked={confirmed} disabled={!canReview} onChange={(event) => setConfirmed(event.target.checked)} />{t("I reviewed the saved fields and understand what I still need to check.")}</label>
+    <div className="case-actions"><button disabled={!canReview || !confirmed} onClick={review}>{t("Confirm review")}</button><button disabled={busy || dirty || !preparation.review_valid} onClick={() => perform(download)}>{t("Download preparation sheet")}</button></div>
     {preparation.review_valid ? <p>Your review matches the saved facts, documents and evidence.</p> : preparation.status === "reviewed" && <p>The saved review is out of date. Review again after checking the changes.</p>}
     {active.draft?.history.length > 0 && <details><summary>Saved correction history</summary>{active.draft.history.map((item) => <div key={item.version}><h4>Draft {item.version}</h4><dl>{Object.entries(item.fields).map(([key, value]) => <div key={key}><dt>{preparation.fields.find((spec) => spec.id === key)?.label || key}</dt><dd>{value || "Not provided"}</dd></div>)}</dl></div>)}</details>}
-    <h4>Continue on an official portal</h4><p>{preparation.handoff.instructions}</p>
+    <h4>{t("Continue on an official portal")}</h4><p>{preparation.handoff.instructions}</p>
     <p>Enter the application yourself on the official portal. Opening the link leaves your saved preparation in LokSetu.</p>
     {preparation.handoff.links.map(({ url, label }) => <p key={url}><a href={url} target="_blank" rel="noreferrer">{label}</a></p>)}
   </section>;

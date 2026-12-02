@@ -127,7 +127,7 @@ def create_query_router(runtime: QueryRuntime, case_service=None, *, accounts: A
         if not request.goal.strip():
             raise HTTPException(status_code=422, detail="Describe your goal")
         response.headers["Cache-Control"] = "no-store"
-        return discover_services(request.goal, runtime.corpus)
+        return discover_services(request.goal, runtime.corpus, request.locale)
 
     @router.post("/query")
     def query(request: QueryRequest, http_request: Request, response: Response, x_case_token: str = Header(default="", max_length=100)):
@@ -164,7 +164,7 @@ def create_query_router(runtime: QueryRuntime, case_service=None, *, accounts: A
                 raise HTTPException(status_code=503, detail="Live official-source search is disabled. Choose a supported service for reviewed guidance.")
             result = resolve_official(request.message.strip(), request.official_context,
                                       lambda *args, **kwargs: runtime.get_gateway().search_official(*args, **kwargs),
-                                      timeout=runtime.settings.timeout_seconds)
+                                      timeout=runtime.settings.timeout_seconds, locale=request.locale)
             if result["status"] == "answered":
                 goal = " ".join(filter(None, (request.official_context, request.message)))
                 result["reviewed_services"] = [{"id": item["id"], "title": item["title"]}

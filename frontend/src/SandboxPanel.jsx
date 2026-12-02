@@ -1,3 +1,4 @@
+import { useLocale } from "./locale.jsx";
 import { useEffect, useState } from "react";
 import { documentRequest, sandboxRequest } from "./api.js";
 import { VaultProof } from "./DocumentsWorkspace.jsx";
@@ -10,6 +11,7 @@ const stateLabels = {
 const proofLabels = { original_fixture: "Original synthetic income proof", replacement_fixture: "Replacement synthetic income proof" };
 
 export default function SandboxPanel({ active }) {
+  const { t } = useLocale();
   const [record, setRecord] = useState(null);
   const [certificate, setCertificate] = useState("");
   const [savedCertificate, setSavedCertificate] = useState(false);
@@ -73,7 +75,7 @@ export default function SandboxPanel({ active }) {
       setSavedCertificate(true);
     })}>Save synthetic certificate to My documents</button>}
     {savedCertificate && <p role="status">Saved to My documents.</p>}
-    <button disabled={busy} onClick={() => perform(async () => setRecord(await sandboxRequest(base + "/refresh", {})))}>Refresh simulated status</button>
+    <button disabled={busy} onClick={() => perform(async () => setRecord(await sandboxRequest(base + "/refresh", {})))}>{t("Refresh simulated status")}</button>
     {canReview && record.document_vault && required.map((kind, index) => <VaultProof
       key={kind} caseId={active.id} kind={kind} purpose={revenue ? "income_proof" : index === 0 ? "enrolment" : "revenue_certificate"}
       busy={busy} perform={perform} onShared={reload} />)}
@@ -91,7 +93,7 @@ export default function SandboxPanel({ active }) {
         : revenue ? <p>{proofLabels[proof]}</p> : <label>Synthetic Revenue certificate reference
         <input value={certificate} onChange={(event) => setCertificate(event.target.value)} pattern="SYN-[a-f0-9]{32}" required disabled={busy} />
       </label>}
-      <button disabled={busy || (record.document_vault && !chosenGrants.every(Boolean))}>Review fictional packet</button>
+      <button disabled={busy || (record.document_vault && !chosenGrants.every(Boolean))}>{t("Review fictional packet")}</button>
     </form>}
     {intent && <div className="case-rule">
       <h4>{uncertain ? "Simulated receipt pending" : "Confirm simulated submission"}</h4>
@@ -108,7 +110,7 @@ export default function SandboxPanel({ active }) {
           setRecord(await sandboxRequest(base));
           throw err;
         }
-      })}>{uncertain ? "Check receipt and retry if eligible" : "Authorize and send simulated packet"}</button>
+      })}>{uncertain ? "Check receipt and retry if eligible" : t("Authorize and send simulated packet")}</button>
     </div>}
     {(record.events.length > 0 || record.receipts.length > 0) && <details>
       <summary>Simulated receipts and status history</summary>

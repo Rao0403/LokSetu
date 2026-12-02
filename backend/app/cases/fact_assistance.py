@@ -9,6 +9,7 @@ from pydantic import Field, ValidationError
 from app.cases.models import FACT_FIELDS, FactValue, StrictModel
 from app.cases.policy import confirmed
 from app.core.districts import KARNATAKA_DOCUMENT_SOURCES, district_name
+from app.core.locales import ascii_digits, search_text
 from app.core.text import normalize_text
 from app.llm.gateway import ModelGateway, ModelProtocolError, OpenAIGateway, ProviderUnavailable
 from app.query.workflow import ACADEMIC_YEAR, academic_year
@@ -57,7 +58,7 @@ def next_fact_question(case, policy) -> dict | None:
 
 
 def local_fact(field: str, reply: str) -> FactValue | None:
-    text = reply.strip().rstrip("!?")
+    text = ascii_digits(reply.strip().rstrip("!?"))
     normalized = normalize_text(text)
     if FACT_FIELDS[field]["type"] == "boolean":
         if normalized in {"yes", "true", "हो", "हाँ", "ಹೌದು"}:
@@ -76,8 +77,8 @@ def local_fact(field: str, reply: str) -> FactValue | None:
     prefix = REPLY_PREFIX.get(field)
     value = prefix.sub("", normalized) if prefix else normalized
     if field == "district":
-        return district_name(value)
-    return SHORT_TEXT.get(field, {}).get(value)
+        return district_name(search_text(value))
+    return SHORT_TEXT.get(field, {}).get(search_text(value))
 
 
 class ModelFact(StrictModel):

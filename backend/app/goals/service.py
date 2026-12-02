@@ -39,7 +39,7 @@ class GoalService:
         notice = None
         if request.search_official:
             if self.official_search:
-                live, notice = self._live_candidates(request.description.strip(), candidates)
+                live, notice = self._live_candidates(request.description.strip(), candidates, request.locale)
                 candidates.extend(live)
             else:
                 notice = "Live official search is unavailable. Reviewed options are still available."
@@ -57,8 +57,8 @@ class GoalService:
                  "capabilities": capabilities[item["id"]]}
                 for item in discover_services(question, self.cases.corpus)["candidates"]]
 
-    def _live_candidates(self, question, existing):
-        result = resolve_official(question, None, self.official_search, timeout=22)
+    def _live_candidates(self, question, existing, locale):
+        result = resolve_official(question, None, self.official_search, timeout=22, locale=locale)
         if result["status"] != "answered":
             return [], result["answer"]
         known = {url for candidate in existing for url in candidate["urls"]}
@@ -86,7 +86,7 @@ class GoalService:
         additions = [candidate for candidate in self._catalog_candidates(request.question) if candidate["id"] not in known_ids]
         notice = None
         if self.official_search and len(existing) + len(additions) < 6:
-            live, notice = self._live_candidates(request.question, existing + additions)
+            live, notice = self._live_candidates(request.question, existing + additions, request.locale)
             additions.extend(live)
         additions = additions[:max(0, 6 - len(existing))]
 

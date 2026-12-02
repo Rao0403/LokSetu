@@ -43,8 +43,15 @@ export function queryStatus() {
   return request("/query/status");
 }
 
-export function discoverServices(goal) {
-  return request("/query/discovery", { method: "POST", body: JSON.stringify({ goal }) });
+export function discoverServices(goal, locale = "en") {
+  return request("/query/discovery", { method: "POST", body: JSON.stringify({ goal, locale }) });
+}
+
+export function voiceStatus() { return request("/voice/status"); }
+export function transcribeRecording(audio, locale, signal) {
+  return request(`/voice/transcribe?locale=${encodeURIComponent(locale)}`, {
+    method: "POST", body: audio, headers: { "Content-Type": "audio/wav" }, signal,
+  });
 }
 
 export function resolveQuery(payload, signal) {

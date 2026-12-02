@@ -29,6 +29,7 @@ from app.orchestrator.workflow import LokSetuWorkflow
 from app.orchestrator.runtime import get_runtime_mode
 from app.schemas.api import ChatRequest, SubmitApplicationRequest
 from app.query.api import QueryRuntime, create_query_router
+from app.query.voice import create_voice_router
 from app.cases.api import create_case_router
 from app.cases.fact_assistance import openai_fact_extractor
 from app.cases.service import CaseService
@@ -134,6 +135,7 @@ app.include_router(create_account_router(accounts))
 app.include_router(create_case_router(case_service, planner_gateway=query_runtime.get_gateway if os.getenv("OPENAI_API_KEY") else None,
                                     accounts=accounts))
 app.include_router(create_query_router(query_runtime, case_service, accounts=accounts))
+app.include_router(create_voice_router(accounts, query_runtime.get_gateway))
 app.include_router(create_goal_router(goal_service, accounts))
 app.include_router(create_sandbox_router(department, accounts))
 app.include_router(create_vault_router(vault, accounts, department))

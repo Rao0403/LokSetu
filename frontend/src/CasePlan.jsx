@@ -1,3 +1,4 @@
+import { useLocale } from "./locale.jsx";
 import { useState } from "react";
 import { caseRequest } from "./api.js";
 
@@ -19,6 +20,7 @@ const phaseNames = {
 };
 
 export default function CasePlan({ active, access, busy, perform, modelAvailable }) {
+  const { t } = useLocale();
   const [result, setResult] = useState(null);
   const [focus, setFocus] = useState("general");
   const plan = result?.caseView === active ? result.plan : null;
@@ -33,23 +35,23 @@ export default function CasePlan({ active, access, busy, perform, modelAvailable
   }
 
   return <div className="case-plan">
-    <h4>What should I do next?</h4>
+    <h4>{t("What should I do next?")}</h4>
     {modelAvailable && <div className="case-form">
       <label>What would you like to focus on?
         <select aria-describedby="case-planning-disclosure" disabled={busy} value={focus} onChange={(event) => setFocus(event.target.value)}>
           <option value="general">Overall next step</option>
           <option value="documents">Documents</option>
-          <option value="preparation">Preparation sheet</option>
+          <option value="preparation">{t("Preparation sheet")}</option>
         </select>
       </label>
       <p id="case-planning-disclosure">When more than one step applies, OpenAI receives your selected focus and the available action labels.</p>
     </div>}
-    <button disabled={busy} onClick={requestStep}>Get next step</button>
+    <button disabled={busy} onClick={requestStep}>{t("Get next step")}</button>
     {changed ? <p role="status">Your case changed. Refresh it before getting the next step again.</p> : plan && <>
-      <div role="status"><p><strong>{plan.step.title}</strong></p><p>{plan.step.detail}</p></div>
+      <div role="status"><p><strong>{t(plan.step.title)}</strong></p><p>{t(plan.step.detail)}</p></div>
       {plan.step.status !== "try_again" && plan.mode === "model_assisted" && <p>Model-assisted recommendation</p>}
       {plan.step.status !== "try_again" && plan.mode === "local_fallback" && <p>Showing the local recommendation.</p>}
-      {destination && <a href={`#${destination[0]}`}>{destination[1]}</a>}
+      {destination && <a href={`#${destination[0]}`}>{t(destination[1])}</a>}
       <details>
         <summary>How this step was chosen</summary>
         <ol>{plan.trace.map((item) => <li key={item.phase}>

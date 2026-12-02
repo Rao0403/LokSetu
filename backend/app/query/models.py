@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+from app.core.locales import Locale
 
 
 class StrictModel(BaseModel):
@@ -16,10 +17,12 @@ class QueryRequest(StrictModel):
     case_id: str | None = Field(default=None, pattern=r"^case-[a-f0-9]{32}$")
     mode: Literal["reviewed", "auto", "official"] = "reviewed"
     official_context: str | None = Field(default=None, min_length=1, max_length=3000)
+    locale: Locale = "en"
 
 
 class DiscoveryRequest(StrictModel):
     goal: str = Field(min_length=1, max_length=400)
+    locale: Locale = "en"
 
 
 class GroundedClaim(StrictModel):

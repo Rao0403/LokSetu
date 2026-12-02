@@ -5,6 +5,7 @@ import re
 from urllib.parse import urlsplit
 
 from app.evidence.models import now_utc
+from app.core.locales import LANGUAGES, Locale, localize
 from app.llm.gateway import OFFICIAL_SEARCH_DOMAINS, ModelReply, ProviderUnavailable
 from app.query.workflow import redact
 
@@ -40,16 +41,20 @@ def official_url(url) -> bool:
         return False
 
 
-def resolve_official(question: str, context: str | None, search, *, timeout: float) -> dict:
+def resolve_official(question: str, context: str | None, search, *, timeout: float, locale: Locale = "en") -> dict:
     result = {"session_id": None, "selected_service": None, "source_mode": "live_official",
+              "locale": locale,
               "status": "abstained", "answer": "I couldn’t verify an answer from current official sources. Try naming the service, jurisdiction, or period.",
               "answer_blocks": [], "citations": [], "handoff_urls": [], "audit_events": [],
               "usage": {"input_tokens": 0, "output_tokens": 0, "model_calls": 0, "tool_calls": 0}}
     if not all(public_question(text) for text in (question, context or "")):
-        return {**result, "answer": "Remove personal identifiers or links, then ask a general question about the service."}
+        return {**result, "answer": localize("Remove personal identifiers or links, then ask a general question about the service.", locale)}
     try:
+        instructions = INSTRUCTIONS
+        if locale != "en":
+            instructions += f"\nWrite the prose in {LANGUAGES[locale]}. Preserve names, numbers, dates, identifiers and URLs verbatim. Keep the status line in English."
         reply = search(json.dumps({"question": question, "earlier_public_question": context}, ensure_ascii=False),
-                       instructions=INSTRUCTIONS, timeout=timeout)
+                       instructions=instructions, timeout=timeout)
     except ProviderUnavailable:
         return {**result, "answer": "Live official-source search is temporarily unavailable. Try again or choose a supported service for reviewed guidance."}
     calls = [item for item in reply.output if item.get("type") == "web_search_call"]

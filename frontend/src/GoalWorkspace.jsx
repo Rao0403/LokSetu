@@ -1,3 +1,5 @@
+import { useLocale } from "./locale.jsx";
+import { VoiceInput } from "./VoiceControls.jsx";
 import { useEffect, useState } from "react";
 import { caseRequest, goalRequest } from "./api.js";
 
@@ -28,6 +30,7 @@ const updateLabels = {
 };
 
 export default function GoalWorkspace({ initialDescription, selectedId, onSelect, onOpenCase, onBusy, liveSearch }) {
+  const { locale, t } = useLocale();
   const [description, setDescription] = useState(initialDescription);
   const [search, setSearch] = useState(false);
   const [question, setQuestion] = useState("");
@@ -62,7 +65,7 @@ export default function GoalWorkspace({ initialDescription, selectedId, onSelect
   async function start(event) {
     event.preventDefault();
     await perform(async () => {
-      const created = await goalRequest("", { description, search_official: search && liveSearch });
+      const created = await goalRequest("", { description, search_official: search && liveSearch, locale });
       setGoal(created); onSelect(created.id); setDescription("");
       setQuestion("");
       setGoals((await goalRequest()).goals);
@@ -76,32 +79,33 @@ export default function GoalWorkspace({ initialDescription, selectedId, onSelect
   const simulationComplete = current?.sandbox_dependencies && departmentTasks.length > 0 && departmentTasks.every((task) => task.observation?.status === "approved");
 
   return <div className="case-workspace" aria-busy={busy}>
-    <header><h2>My goals</h2><p>Save what you want to achieve and follow the options that can help.</p></header>
+    <header><h2>{t("My goals")}</h2><p>Save what you want to achieve and follow the options that can help.</p></header>
     {error && <p role="alert" className="query-alert">{error}</p>}
     <form className="case-card case-form" onSubmit={start}>
-      <label>What is your goal?<textarea required maxLength={400} rows={3} value={description} disabled={busy}
+      <label>{t("What is your goal?")}<textarea required maxLength={400} rows={3} value={description} disabled={busy}
         onChange={(event) => setDescription(event.target.value)} /></label>
       {liveSearch && <label className="case-check"><input type="checkbox" checked={search} disabled={busy}
         onChange={(event) => setSearch(event.target.checked)} /> Search official websites for more options. Use public wording without personal details.</label>}
       {description.length > 400 && <p>Shorten the goal to 400 characters to save it.</p>}
-      <button disabled={busy || !description.trim() || description.length > 400}>Save goal</button>
+      <VoiceInput key={locale} maxLength={400} disabled={busy} onUse={setDescription} />
+      <button disabled={busy || !description.trim() || description.length > 400}>{t("Save goal")}</button>
     </form>
-    {goals.length > 0 && <section className="case-card"><h3>Saved goals</h3><div className="case-actions">
+    {goals.length > 0 && <section className="case-card"><h3>{t("Saved goals")}</h3><div className="case-actions">
       {goals.map((item) => <button key={item.id} disabled={busy} aria-pressed={selectedId === item.id}
         onClick={() => { setConfirmCancel(false); setQuestion(""); onSelect(item.id); }}>{item.description}</button>)}
     </div></section>}
-    {current && <section className="case-card" aria-label="Goal progress">
+    {current && <section className="case-card" aria-label={t("Goal progress")}>
       <h3>{current.description}</h3>
-      <p role="status">{active ? terminal ? "All planned steps recorded" : "Goal active" : `Goal ${current.state}`}</p>
-      {simulationComplete && <p>Simulated department journey complete.</p>}
+      <p role="status">{t(active ? terminal ? "All planned steps recorded" : t("Goal active") : `Goal ${current.state}`)}</p>
+      {simulationComplete && <p>{t("Simulated department journey complete.")}</p>}
       {current.discovery_notice && <p>{current.discovery_notice}</p>}
       {active && !current.sandbox_dependencies && current.sandbox_available &&
         <button disabled={busy} onClick={() => perform(async () => {
           setGoal(await goalRequest(`/${current.id}/sandbox`, { expected_revision: current.revision, confirmed: true }));
-        })}>Add simulated department journey</button>}
+        })}>{t("Add simulated department journey")}</button>}
       {current.tasks.some((task) => updateLabels[task.status] || task.observation?.status === "approved") &&
         <section aria-label="Goal updates" aria-live="polite">
-          <h4>Updates</h4>
+          <h4>{t("Updates")}</h4>
           <ul>{current.tasks.filter((task) => updateLabels[task.status] || task.observation?.status === "approved").map((task) =>
             <li key={task.key}>{task.title} · {updateLabels[task.status] || "The simulated department approved the application."}</li>
           )}</ul>
@@ -113,36 +117,36 @@ export default function GoalWorkspace({ initialDescription, selectedId, onSelect
             setGoal(await goalRequest(`/${current.id}/state`, { action, expected_revision: current.revision }));
             setConfirmCancel(false);
           });
-        }}>{action === "cancel" && confirmCancel ? "Confirm cancellation" : `${action[0].toUpperCase()}${action.slice(1)} goal`}</button>
+        }}>{t(action === "cancel" && confirmCancel ? t("Confirm cancellation") : `${action[0].toUpperCase()}${action.slice(1)} goal`)}</button>
       ))}</div>
       {current.candidates.map((candidate) => <div className="case-rule" key={candidate.id}>
-        <h4>{candidate.title}</h4>
-        <p>{candidate.source === "reviewed_catalog" ? "Reviewed service" : candidate.source === "live_official" ? "Live official guidance" : "Official guidance still needed"}</p>
+        <h4>{t(candidate.title)}</h4>
+        <p>{t(candidate.source === "reviewed_catalog" ? t("Reviewed service") : candidate.source === "live_official" ? t("Live official guidance") : t("Official guidance still needed"))}</p>
         {candidate.guidance?.map((text, index) => <p key={index}>{text}</p>)}
         {candidate.retrieved_at && <p>Source checked {new Date(candidate.retrieved_at).toLocaleDateString()}</p>}
         {candidate.urls.map((url) => <p key={url}><a href={url} rel="noreferrer" target="_blank">{new URL(url).hostname}</a></p>)}
         <ol>{current.tasks.filter((task) => task.candidate === candidate.id).map((task) => <li key={task.key}>
-          <p>{taskLabels[task.kind]} · {taskStates[task.status]}</p>
+          <p>{t(taskLabels[task.kind])} · {t(taskStates[task.status])}</p>
           {task.observation && <p>Simulated reference <code>{task.observation.application_id}</code></p>}
-          {task.case_id && task.kind === "open_case" && <button disabled={busy} onClick={() => perform(async () => onOpenCase(await caseRequest({ id: task.case_id })))}>View guided case</button>}
+          {task.case_id && task.kind === "open_case" && <button disabled={busy} onClick={() => perform(async () => onOpenCase(await caseRequest({ id: task.case_id })))}>{t("View guided case")}</button>}
           {active && task.status === "waiting_for_you" && <button disabled={busy} onClick={() => perform(async () => {
             setGoal(await goalRequest(`/${current.id}/tasks/${task.key}/confirm`, { expected_revision: current.revision, confirmed: true }));
-          })}>{task.kind === "open_case" ? "Create guided case" : "Record official handoff"}</button>}
+          })}>{task.kind === "open_case" ? t("Create guided case") : t("Record official handoff")}</button>}
         </li>)}</ol>
       </div>)}
       {active && current.candidates.length < 6 && <form className="case-form" onSubmit={(event) => {
         event.preventDefault();
         perform(async () => {
-          setGoal(await goalRequest(`/${current.id}/research`, { question, expected_revision: current.revision }));
+          setGoal(await goalRequest(`/${current.id}/research`, { question, expected_revision: current.revision, locale }));
           setQuestion("");
         });
       }}>
-        <label>Look for other options<textarea required rows={2} maxLength={400} value={question} disabled={busy}
+        <label>{t("Look for other options")}<textarea required rows={2} maxLength={400} value={question} disabled={busy}
           onChange={(event) => setQuestion(event.target.value)} /></label>
         {liveSearch && <p>This can search official websites. Leave out personal details.</p>}
-        <button disabled={busy || !question.trim()}>Find more options</button>
+        <button disabled={busy || !question.trim()}>{t("Find more options")}</button>
       </form>}
-      {current.events.length > 0 && <details><summary>Goal activity</summary><ol>{current.events.map((event) =>
+      {current.events.length > 0 && <details><summary>{t("Goal activity")}</summary><ol>{current.events.map((event) =>
         <li key={event.revision}><p>{event.kind.startsWith("confirmed:") ? "Task confirmed" : event.kind.replaceAll("_", " ")} · {new Date(event.at).toLocaleString()}</p>
           {event.changes.length > 0 && <ul>{event.changes.map((change) => {
             const task = current.tasks.find((item) => item.key === change.key);

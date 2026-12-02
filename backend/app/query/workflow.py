@@ -9,10 +9,12 @@ from uuid import uuid4
 from pydantic import ValidationError
 
 from app.core.districts import CHECKLIST_SOURCES, DISTRICT_DOCUMENT_SECTIONS, question_district
+from app.core.locales import LANGUAGES, ascii_digits, localize, search_text
 from app.core.text import normalize_text
 from app.db.sqlite import LokSetuStore
 from app.llm.gateway import ModelGateway, ModelProtocolError, ProviderUnavailable, QuerySettings
 from app.query.models import AgentAnswer, QueryRequest
+from app.query.localized_answer import explain
 from app.query.tools import TOOL_TYPES, QueryTools, tool_schemas
 from app.retrieval.dense import RetrievalUnavailable
 from app.retrieval.evidence import EvidenceCorpus, EvidenceRetriever
@@ -74,7 +76,7 @@ def redact(text: str) -> str:
 
 
 def academic_year(message: str) -> str | None:
-    years = {f"{start}-{end}" for start, end in ACADEMIC_YEAR.findall(message)
+    years = {f"{start}-{end}" for start, end in ACADEMIC_YEAR.findall(ascii_digits(message))
              if (int(start) + 1) % 100 == int(end)}
     return next(iter(years)) if len(years) == 1 else None
 
@@ -116,20 +118,24 @@ class QueryWorkflow:
             self.database.log_audit(session_id, "query_" + event_type, record["payload"], case_id=request.case_id)
 
         message = redact(request.message.strip())
+        routing_text = search_text(message)
         selected = request.selected_service_id
         if selected is not None and selected not in self.corpus.services:
             raise ValueError("Selected service is outside the query journey scope")
         inputs: list[dict[str, Any]] = self._history(session_id)
         year = academic_year(message)
-        year_dependent = bool(YEAR_TOPIC.search(message))
+        year_dependent = bool(YEAR_TOPIC.search(message) or YEAR_TOPIC.search(routing_text))
         legacy_reference = bool(
             not year and CHECKLIST_TOPIC.search(message) and LEGACY_REFERENCE.search(message)
             and LEGACY_CONTENT_QUESTION.search(message) and not CURRENT_REQUEST.search(message)
         )
         checklist_request = bool(CHECKLIST_TOPIC.search(message)) or (
-            bool(ACADEMIC_YEAR.fullmatch(message.rstrip(".!?"))) and len(inputs) >= 2
+            bool(ACADEMIC_YEAR.fullmatch(ascii_digits(message.rstrip(".!?")))) and len(inputs) >= 2
             and YEAR_CLARIFICATION.search(inputs[-1]["content"]) is not None and bool(CHECKLIST_TOPIC.search(inputs[-2]["content"]))
         )
+        instructions = self.instructions
+        if request.locale != "en":
+            instructions += f"\nAsk clarifying questions in {LANGUAGES[request.locale]}. For factual answers, keep every claim and supporting quote verbatim in its source language."
         inputs.append({"role": "user", "content": json.dumps({"citizen_message": message, "selected_service_id": selected, "academic_year": year})})
         event("started", model=self.settings.model, prompt_version=self.prompt_version)
         answer = AgentAnswer(status="abstained", service_id=selected, claims=[], question=None)
@@ -148,14 +154,14 @@ class QueryWorkflow:
                     event("budget_exhausted", kind="context")
                     break
                 # UTF-8 bytes conservatively bound text tokens; include schema and framing overhead.
-                input_bound = len(json.dumps({"instructions": self.instructions, "inputs": inputs, "tools": tool_schemas(), "schema": AgentAnswer.model_json_schema()}, ensure_ascii=False).encode("utf-8")) + 2048
+                input_bound = len(json.dumps({"instructions": instructions, "inputs": inputs, "tools": tool_schemas(), "schema": AgentAnswer.model_json_schema()}, ensure_ascii=False).encode("utf-8")) + 2048
                 output_budget = min(self.settings.max_output_tokens, self.settings.max_total_tokens - usage["input_tokens"] - usage["output_tokens"] - input_bound)
                 if output_budget < 256:
                     reason = "The query reached its token budget. Please start a new conversation with a narrower question."
                     event("budget_exhausted", kind="input_and_output_tokens")
                     break
                 reply = self.gateway.respond(
-                    instructions=self.instructions, inputs=inputs, tools=tool_schemas(), schema=AgentAnswer.model_json_schema(),
+                    instructions=instructions, inputs=inputs, tools=tool_schemas(), schema=AgentAnswer.model_json_schema(),
                     require_tool=step == 0, timeout=remaining,
                     max_output_tokens=output_budget,
                 )
@@ -238,7 +244,7 @@ class QueryWorkflow:
         refused = any(item["event_type"] == "refused" for item in events)
         named_service = self.corpus.services.get(answer.service_id or selected or "")
         excluded_goal = (named_service and named_service.discovery
-                         and named_service.discovery.excludes(f" {normalize_text(message)} "))
+                         and any(named_service.discovery.excludes(f" {text} ") for text in (normalize_text(message), routing_text)))
         if excluded_goal and not refused:
             answer = AgentAnswer(status="abstained", service_id=named_service.id, claims=[], question=None)
             reason = ("Confirm the caste validity application process with your institution or the appropriate scrutiny committee."
@@ -249,7 +255,7 @@ class QueryWorkflow:
                            and (hit.source_id, hit.section) in DISTRICT_DOCUMENT_SECTIONS]
         checklist_service = answer.service_id or selected
         if not refused and not excluded_goal and checklist_service in CHECKLIST_SOURCES and (checklist_request or district_claims):
-            district = question_district(message, case_district)
+            district = question_district(routing_text, case_district)
             if district is None:
                 answer = AgentAnswer(status="clarification", service_id=checklist_service, claims=[],
                                      question="Which district are you applying in?")
@@ -294,11 +300,27 @@ class QueryWorkflow:
             citations.append({"number": index, **hit.model_dump(), "supporting_quote": claim.supporting_quote})
         usage["tool_calls"] = tools.executor.calls
         usage["embedding_tokens"] = tools.embedding_tokens
+        translation = None
+        if request.locale != "en":
+            translation = localize(text, request.locale)
+            if translation == text:
+                translation = None
+                remaining = deadline - time.monotonic()
+                translation_bound = len(text.encode("utf-8")) + 3000
+                can_translate = not any(item["event_type"] in {"dependency_unavailable", "refused", "budget_exhausted"} for item in events)
+                if can_translate and remaining > 1 and usage["input_tokens"] + usage["output_tokens"] + translation_bound < self.settings.max_total_tokens:
+                    translation, reply = explain(text, request.locale, self.gateway, timeout=remaining)
+                    usage["model_calls"] += 1
+                    if reply:
+                        usage["input_tokens"] += reply.input_tokens
+                        usage["output_tokens"] += reply.output_tokens
+            event("localized_explanation", locale=request.locale, available=bool(translation))
         event("completed", status=answer.status, latency_ms=round((time.monotonic() - started) * 1000, 2))
         self.database.log_query_turn(session_id, message, text, case_id=request.case_id)
         service = self.corpus.services.get(answer.service_id or "")
         return {"session_id": session_id, "request_id": request_id, "runtime_mode": "openai_tools",
-                "status": answer.status, "answer": text, "selected_service": service.model_dump() if service else None,
+                "status": answer.status, "answer": text, "answer_explanation": translation, "locale": request.locale,
+                "selected_service": service.model_dump() if service else None,
                 "citations": citations, "limitations": service.limitations if service else [],
                 "handoff_urls": service.handoff_urls if service and not excluded_goal else [], "preferred_handoff_url": checklist_handoff,
                 "audit_events": events,

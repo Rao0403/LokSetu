@@ -89,3 +89,45 @@
 @media (max-width: 1150px) { .query-shell { grid-template-columns: 220px minmax(0, 1fr); } .query-evidence-sidebar { grid-column: 2; height: auto; border-top: 1px solid #e4e9eb; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; } .query-header { padding: 20px; } .query-conversation { padding: 22px; } .query-composer-area { padding: 12px 22px 20px; } .query-sidebar { grid-row: 1 / span 2; } }
 @media (max-width: 720px) { .query-shell { grid-template-columns: minmax(0, 1fr); } .query-sidebar { grid-row: auto; padding: 17px; border-right: 0; border-bottom: 1px solid #dfe5e7; gap: 15px; } .query-brand { padding: 0; } .query-brand > span { font-size: 21px; } .query-new { position: absolute; top: 19px; right: 17px; width: 38px; height: 38px; min-height: 38px; overflow: hidden; font-size: 0 !important; gap: 0; padding: 0; } .query-new svg { width: 17px; flex-shrink: 0; } .query-section-label { display: none; } .query-service-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; } .query-service-list button { padding: 8px; font-size: 10px; gap: 5px; min-height: 62px; } .query-service-list small { display: none; } .query-service-list button svg { width: 13px; } .query-sidebar-bottom { display: flex; justify-content: space-between; gap: 12px; margin-top: 0; padding: 0; } .query-main { height: 76dvh; min-height: 540px; } .query-header { min-height: 80px; padding: 16px; gap: 8px; } .query-header h1 { font-size: 16px; } .query-connection { font-size: 9px; } .query-conversation { padding: 20px 17px; } .query-empty { margin-top: 28px; } .query-empty h2 { font-size: 22px; } .query-empty > p { font-size: 12px; } .query-suggestions { gap: 8px; margin-top: 20px; } .query-suggestions button { padding: 12px; font-size: 11px; min-height: 100px; } .query-composer-area { padding: 12px 15px 16px; } .query-evidence-sidebar { grid-column: 1; display: block; padding: 22px; border-left: 0; } }
 @media (prefers-reduced-motion: reduce) { .query-spinner { animation: none; } }
+.query-language {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  flex-wrap: wrap;
+}
+
+.query-language-select {
+  font: inherit;
+  padding: .25rem;
+  max-width: 100%;
+}
+
+.voice-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  margin-block: .5rem;
+}
+
+.voice-controls label,
+.voice-controls p {
+  flex-basis: 100%;
+}
+
+.voice-controls textarea {
+  display: block;
+  width: 100%;
+  font: inherit;
+}
+
+.voice-controls button {
+  font: inherit;
+  padding: .4rem .65rem;
+}
+
+.voice-controls button:focus-visible,
+.query-language-select:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}

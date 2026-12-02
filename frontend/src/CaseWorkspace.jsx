@@ -1,3 +1,4 @@
+import { useLocale } from "./locale.jsx";
 import { useEffect, useState } from "react";
 import { caseMeta, caseRequest, claimCase, createCase, listCases } from "./api.js";
 import { forgetCaseAccess, readCaseAccess } from "./caseAccess.js";
@@ -10,6 +11,7 @@ import CasePrivacyPanel from "./CasePrivacyPanel.jsx";
 import SandboxPanel from "./SandboxPanel.jsx";
 
 export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuery, onBusy, onDelete }) {
+  const { t } = useLocale();
   const [saved, setSaved] = useState([]);
   const [legacy, setLegacy] = useState(readCaseAccess);
   const [meta, setMeta] = useState(null);
@@ -73,46 +75,46 @@ export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuer
   const linkedIncome = saved.find((item) => item.id === active?.links?.[0]?.case_id);
 
   return <div className="case-workspace" aria-busy={busy}>
-    <header><h2>My service cases</h2><p>Your account saves the facts, documents and draft for each service. Use fictional details during testing.</p></header>
-    {error && <div className="query-alert" role="alert">{error}<button disabled={busy} onClick={() => perform(access ? reload : refreshList)}>Refresh</button></div>}
-    <section className="case-card"><h3>Resume a case</h3>
-      {!saved.length && <p>No cases saved to this account.</p>}
+    <header><h2>{t("My service cases")}</h2><p>Your account saves the facts, documents and draft for each service. Use fictional details during testing.</p></header>
+    {error && <div className="query-alert" role="alert">{t(error)}<button disabled={busy} onClick={() => perform(access ? reload : refreshList)}>{t("Refresh")}</button></div>}
+    <section className="case-card"><h3>{t("Resume a case")}</h3>
+      {!saved.length && <p>{t("No cases saved to this account.")}</p>}
       <div className="case-actions">{saved.map((item, index) => <button key={item.id} disabled={busy} aria-pressed={active?.id === item.id} onClick={() => perform(() => openSaved(item))}>Case {index + 1} · {item.title}{item.notice && " · Review update"}</button>)}</div>
       {legacy.length > 0 && <details><summary>Import cases saved in this browser</summary>
         <p>Choose the cases you want to move to your signed-in account.</p>
         <div className="case-actions">{legacy.map((item) => <button key={item.id} disabled={busy}
           onClick={() => perform(() => claim(item))}>Import {item.title || item.id.slice(-6)}</button>)}</div>
       </details>}
-      <details><summary>Start another case</summary><form className="case-form" onSubmit={(event) => { event.preventDefault(); perform(async () => {
+      <details><summary>{t("Start another case")}</summary><form className="case-form" onSubmit={(event) => { event.preventDefault(); perform(async () => {
         const result = await createCase({ service_id: serviceId, goal });
         onOpen(result.case); setGoal("");
         await refreshList();
       }); }}>
-        <label>Service<select aria-label="Service" value={serviceId} onChange={(event) => setServiceId(event.target.value)}>{meta?.services.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
-        <label>What do you want to achieve?<input value={goal} maxLength={400} required onChange={(event) => setGoal(event.target.value)} placeholder="Describe your goal without identity or account numbers" /></label>
-        <button disabled={busy || !meta}>Create case</button>
+        <label>{t("Service")}<select aria-label={t("Service")} value={serviceId} onChange={(event) => setServiceId(event.target.value)}>{meta?.services.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
+        <label>{t("What do you want to achieve?")}<input value={goal} maxLength={400} required onChange={(event) => setGoal(event.target.value)} placeholder="Describe your goal without identity or account numbers" /></label>
+        <button disabled={busy || !meta}>{t("Create case")}</button>
       </form></details>
     </section>
     {active && <>
-      <section className="case-card"><div className="case-heading"><h3>{active.service_title}</h3><span>Revision {active.revision}</span></div><p>{active.goal}</p>
+      <section className="case-card"><div className="case-heading"><h3>{t(active.service_title)}</h3><span>Revision {active.revision}</span></div><p>{active.goal}</p>
         {active.policy_impact.changes.length > 0 && <p><a href="#case-policy">Review policy and evidence changes</a></p>}
-        <div className="case-actions"><button disabled={busy} onClick={() => perform(reload)}>Refresh case</button><button disabled={busy} onClick={onQuery}>Ask about this service</button></div>
+        <div className="case-actions"><button disabled={busy} onClick={() => perform(reload)}>{t("Refresh case")}</button><button disabled={busy} onClick={onQuery}>{t("Ask about this service")}</button></div>
         <CasePlan key={`plan-${active.id}`} active={active} access={access} busy={busy} perform={perform}
           modelAvailable={Boolean(meta?.model_planning_available)} />
-        <details><summary>All case checks and suggestions</summary><ol>{active.next_actions.map((item) => <li key={item}>{item}</li>)}</ol></details>
+        <details><summary>All case checks and suggestions</summary><ol>{active.next_actions.map((item) => <li key={item}>{t(item)}</li>)}</ol></details>
       </section>
       {active.fact_assistance && <FactAssistance key={`facts-${active.id}`} active={active} access={access} busy={busy} perform={perform} onUpdate={onUpdate} />}
-      <section className="case-card" id="case-facts" tabIndex={-1}><h3>Your facts</h3><p>These are your statements, not government-verified records. Unknown or unconfirmed facts remain unresolved.</p>
-        <dl className="case-facts">{Object.entries(active.facts).map(([key, fact]) => <div key={key}><dt>{meta?.fact_fields[key]?.label || key}</dt><dd>{String(fact.value)} <small>{fact.confirmed ? "Confirmed by you" : "Unconfirmed"}{fact.collection && " · Guided reply"}</small><button disabled={busy} onClick={() => { setField(key); setValue(String(fact.value)); setConfirmed(fact.confirmed); }}>Edit</button></dd></div>)}</dl>
+      <section className="case-card" id="case-facts" tabIndex={-1}><h3>{t("Your facts")}</h3><p>These are your statements, not government-verified records. Unknown or unconfirmed facts remain unresolved.</p>
+        <dl className="case-facts">{Object.entries(active.facts).map(([key, fact]) => <div key={key}><dt>{meta?.fact_fields[key]?.label || key}</dt><dd>{String(fact.value)} <small>{fact.confirmed ? "Confirmed by you" : "Unconfirmed"}{fact.collection && " · Guided reply"}</small><button disabled={busy} onClick={() => { setField(key); setValue(String(fact.value)); setConfirmed(fact.confirmed); }}>{t("Edit")}</button></dd></div>)}</dl>
         {meta && <form className="case-form" onSubmit={saveFact}>
-          <label>Fact<select aria-label="Fact" value={field} onChange={(event) => { setField(event.target.value); setValue(""); setConfirmed(false); }}>{Object.entries(meta.fact_fields).map(([key, spec]) => <option key={key} value={key}>{spec.label}</option>)}</select></label>
-          <label>Value{meta.fact_fields[field].type === "boolean" ? <select aria-label="Value" value={value} onChange={(event) => setValue(event.target.value)}><option value="">Unknown / remove</option><option value="true">Yes</option><option value="false">No</option></select> : <input aria-label="Value" type={meta.fact_fields[field].type === "number" ? "number" : "text"} min="0" step="any" maxLength={100} value={value} onChange={(event) => setValue(event.target.value)} placeholder="Leave empty to remove" />}</label>
-          <label className="case-check"><input type="checkbox" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} />I confirm this statement is accurate</label>
-          <button disabled={busy}>Save fact</button>
+          <label>{t("Fact")}<select aria-label={t("Fact")} value={field} onChange={(event) => { setField(event.target.value); setValue(""); setConfirmed(false); }}>{Object.entries(meta.fact_fields).map(([key, spec]) => <option key={key} value={key}>{spec.label}</option>)}</select></label>
+          <label>{t("Value")}{meta.fact_fields[field].type === "boolean" ? <select aria-label={t("Value")} value={value} onChange={(event) => setValue(event.target.value)}><option value="">Unknown / remove</option><option value="true">{t("Yes")}</option><option value="false">{t("No")}</option></select> : <input aria-label={t("Value")} type={meta.fact_fields[field].type === "number" ? "number" : "text"} min="0" step="any" maxLength={100} value={value} onChange={(event) => setValue(event.target.value)} placeholder="Leave empty to remove" />}</label>
+          <label className="case-check"><input type="checkbox" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} />{t("I confirm this statement is accurate")}</label>
+          <button disabled={busy}>{t("Save fact")}</button>
         </form>}
       </section>
-      <section className="case-card"><h3>Evidence attached to this case</h3>{!active.evidence.length && <p>Ask a question within this case to attach cited evidence.</p>}{active.evidence.map((item) => <p key={item.id}><a href={item.url} target="_blank" rel="noreferrer">{item.title}</a> · {item.current ? "Current reviewed evidence" : "Needs re-verification"}</p>)}</section>
-      <section className="case-card" id="case-documents" tabIndex={-1}><h3>Documents and preparation readiness</h3><strong>{active.readiness.status.replaceAll("_", " ")}</strong><p>{active.readiness.scope}</p><p>{active.readiness.limitation}</p>
+      <section className="case-card"><h3>{t("Evidence attached to this case")}</h3>{!active.evidence.length && <p>Ask a question within this case to attach cited evidence.</p>}{active.evidence.map((item) => <p key={item.id}><a href={item.url} target="_blank" rel="noreferrer">{item.title}</a> · {item.current ? "Current reviewed evidence" : "Needs re-verification"}</p>)}</section>
+      <section className="case-card" id="case-documents" tabIndex={-1}><h3>{t("Documents and preparation readiness")}</h3><strong>{active.readiness.status.replaceAll("_", " ")}</strong><p>{active.readiness.scope}</p><p>{active.readiness.limitation}</p>
         <p>These are preparation checks, not clearance for government submission. Choose alternatives suitable for your circumstances.</p>
         {active.readiness.requirements.some((item) => item.scope === "legacy_reference") && <h4>Legacy scholarship checklist for reference</h4>}
         {active.readiness.requirements.map((item) => <div className="case-rule" key={item.id}><h4>{item.label} · {item.status.replaceAll("_", " ")}</h4>
@@ -134,7 +136,7 @@ export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuer
         </div>)}
       </section>
       <PreparationPanel key={`preparation-${active.id}`} active={active} access={access} busy={busy} perform={perform} onUpdate={onUpdate} />
-      <section className="case-card" id="case-policy" tabIndex={-1}><h3>Policy and evidence changes</h3><strong>{active.policy_impact.status.replaceAll("_", " ")}</strong><p>{active.policy_impact.scope}</p>
+      <section className="case-card" id="case-policy" tabIndex={-1}><h3>{t("Policy and evidence changes")}</h3><strong>{active.policy_impact.status.replaceAll("_", " ")}</strong><p>{active.policy_impact.scope}</p>
         {active.policy_impact.changes.map((item) => <details key={`${item.kind}-${item.label}`}><summary>{item.label}: {item.kind.replaceAll("_", " ")}</summary><p>{Array.isArray(item.before) ? `Previously available sections: ${[...new Set(item.before.map((section) => section.section))].join(", ") || "None"}. Currently available sections: ${[...new Set(item.after.map((section) => section.section))].join(", ") || "None"}. The reviewed evidence revision or its availability changed.` : "The assessment or preparation definition changed. Recheck the displayed requirements and review your preparation sheet."}</p>{item.url && <a href={item.url} target="_blank" rel="noreferrer">Review official source</a>}</details>)}
         {active.policy_impact.unresolved_bases.length > 0 && <p>Evidence still needs review: {active.policy_impact.unresolved_bases.map((item) => item.replaceAll("_", " ")).join(", ")}. Acknowledging this does not resolve these gaps.</p>}
         {(!active.policy_impact.baseline_saved || active.policy_impact.changes.length > 0) && <button disabled={busy} onClick={() => perform(async () => {
@@ -146,7 +148,7 @@ export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuer
       </section>
       <TrackingPanel key={`tracking-${active.id}`} active={active} access={access} busy={busy} perform={perform} onUpdate={onUpdate} />
       <SandboxPanel key={`sandbox-${active.id}`} active={active} />
-      <section className="case-card" id="case-assessment" tabIndex={-1}><h3>Published-condition assessment</h3><strong>{active.eligibility.status.replaceAll("_", " ")}</strong><p>{active.eligibility.scope}</p>
+      <section className="case-card" id="case-assessment" tabIndex={-1}><h3>{t("Published-condition assessment")}</h3><strong>{active.eligibility.status.replaceAll("_", " ")}</strong><p>{active.eligibility.scope}</p>
         {active.eligibility.applicability && <div className="case-rule">
           <p>{active.eligibility.applicability.jurisdiction}{active.eligibility.applicability.academic_year && ` · Academic year ${active.eligibility.applicability.academic_year}`}{active.eligibility.applicability.scheme_period && ` · Scheme period ${active.eligibility.applicability.scheme_period}`}</p>
           <p>{active.eligibility.applicability.explanation}</p>

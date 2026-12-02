@@ -1,3 +1,4 @@
+import { useLocale } from "./locale.jsx";
 import { useEffect, useState } from "react";
 import { documentDownloadUrl, documentRequest } from "./api.js";
 
@@ -7,15 +8,16 @@ export const documentLabels = {
 };
 
 function ConfirmFields({ document, disabled, onConfirm }) {
+  const { t } = useLocale();
   const fields = document.confirmed || document.suggested;
   return <form className="case-form" onSubmit={(event) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     onConfirm({ expected_revision: document.revision, confirmed: true, title: form.get("title"), reference: form.get("reference") });
   }}>
-    <label>Document title<input name="title" defaultValue={fields.title || ""} maxLength={100} required disabled={disabled} /></label>
-    <label>Document reference<input name="reference" defaultValue={fields.reference || ""} maxLength={80} required disabled={disabled} /></label>
-    <button disabled={disabled}>Confirm document fields</button>
+    <label>{t("Document title")}<input name="title" defaultValue={fields.title || ""} maxLength={100} required disabled={disabled} /></label>
+    <label>{t("Document reference")}<input name="reference" defaultValue={fields.reference || ""} maxLength={80} required disabled={disabled} /></label>
+    <button disabled={disabled}>{t("Confirm document fields")}</button>
   </form>;
 }
 
@@ -51,6 +53,7 @@ export function VaultProof({ caseId, kind, purpose, busy, perform, onShared }) {
 }
 
 export default function DocumentsWorkspace({ onBusy }) {
+  const { t } = useLocale();
   const [documents, setDocuments] = useState([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -65,7 +68,7 @@ export default function DocumentsWorkspace({ onBusy }) {
   }
 
   return <div className="case-workspace" aria-busy={busy}>
-    <header><h2>My documents</h2><p>Store only fictional demo documents. You can review each reference and choose when a case can use it.</p></header>
+    <header><h2>{t("My documents")}</h2><p>Store only fictional demo documents. You can review each reference and choose when a case can use it.</p></header>
     {error && <p role="alert">{error}</p>}
     <section className="case-card">
       <h3>Add synthetic documents</h3>
@@ -86,8 +89,8 @@ export default function DocumentsWorkspace({ onBusy }) {
           await documentRequest("", { media: file.type, content });
           form.reset();
         });
-      }}><label>Upload a fictional PDF or image<input name="file" type="file" required accept="application/pdf,image/png,image/jpeg" disabled={busy} /></label>
-        <button disabled={busy}>Store document</button></form>
+      }}><label>{t("Upload a fictional PDF or image")}<input name="file" type="file" required accept="application/pdf,image/png,image/jpeg" disabled={busy} /></label>
+        <button disabled={busy}>{t("Store document")}</button></form>
     </section>
     {documents.map((item) => <section className="case-card" key={item.id}>
       <h3>{item.confirmed?.title || item.suggested.title || "Uploaded demo file"}</h3>
@@ -96,13 +99,13 @@ export default function DocumentsWorkspace({ onBusy }) {
       <ConfirmFields key={item.revision} document={item} disabled={busy} onConfirm={(payload) => perform(() => documentRequest(`/${item.id}/confirm`, payload))} />
       {item.consents.filter((grant) => !grant.revoked && grant.revision === item.revision).map((grant) =>
         <p key={grant.id}>{grant.purpose.replaceAll("_", " ")} shared with case {grant.case_id.slice(-8)}{" "}
-          <button disabled={busy} onClick={() => perform(() => documentRequest(`/${item.id}/consents/${grant.id}`, undefined, "DELETE"))}>Revoke sharing</button></p>)}
+          <button disabled={busy} onClick={() => perform(() => documentRequest(`/${item.id}/consents/${grant.id}`, undefined, "DELETE"))}>{t("Revoke sharing")}</button></p>)}
       <div className="case-actions">
-        <a href={documentDownloadUrl(item.id)}>Download</a>
+        <a href={documentDownloadUrl(item.id)}>{t("Download")}</a>
         <button disabled={busy} onClick={() => {
           if (remove === item.id) perform(() => documentRequest(`/${item.id}`, undefined, "DELETE"));
           else setRemove(item.id);
-        }}>{remove === item.id ? "Confirm document deletion" : "Delete document"}</button>
+        }}>{remove === item.id ? "Confirm document deletion" : t("Delete document")}</button>
       </div>
     </section>)}
   </div>;

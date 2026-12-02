@@ -369,6 +369,7 @@ class CaseService:
     def record_query(self, case_id: str, token: CaseAccess, message: str, result: dict) -> dict:
         def change(case):
             case["queries"] = (case["queries"] + [{"question": redact(message), "answer": result["answer"],
+                "answer_explanation": result.get("answer_explanation"), "locale": result.get("locale", "en"),
                 "status": result["status"], "created_at": utc_now(), "citations": result["citations"]}])[-12:]
             evidence = {item["id"]: item for item in case["evidence"]}
             for item in result["citations"]:

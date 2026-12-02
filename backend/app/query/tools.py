@@ -5,6 +5,7 @@ from typing import Any
 from pydantic import Field
 
 from app.core.text import tokenize
+from app.core.locales import retrieval_query, search_text
 from app.core.tool_executor import Tool, ToolExecutor, ToolRejected
 from app.query.models import StrictModel
 from app.retrieval.evidence import EvidenceCorpus, EvidenceHit, EvidenceRetriever
@@ -62,7 +63,7 @@ class QueryTools:
             return {"error": exc.code, "message": str(exc)}
 
     def search_services(self, args: ServiceSearch, _timeout: float) -> dict:
-        terms = set(tokenize(args.query))
+        terms = set(tokenize(search_text(args.query)))
         scored = []
         for service in self.corpus.services.values():
             if self.service_id and service.id != self.service_id:
@@ -78,7 +79,7 @@ class QueryTools:
             return {"error": "unsupported_service", "message": "Choose a service from search_services."}
         if self.service_id and args.service_id != self.service_id:
             return {"error": "unsupported_service", "message": "Search only within the selected service."}
-        batch = self.retriever.search(args.query, service_id=args.service_id, limit=args.limit, timeout=timeout)
+        batch = self.retriever.search(retrieval_query(args.query), service_id=args.service_id, limit=args.limit, timeout=timeout)
         hits = [hit for hit in batch.hits if args.service_id in hit.service_ids]
         self.embedding_tokens += batch.embedding_tokens
         evidence = []
