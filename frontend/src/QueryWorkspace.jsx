@@ -20,6 +20,8 @@ export default function QueryWorkspace({ onOpenSimulation }) {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [sessionId, setSessionId] = useState(null);
+  const [officialMode, setOfficialMode] = useState(false);
+  const [officialContext, setOfficialContext] = useState(null);
   const [response, setResponse] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -54,6 +56,7 @@ export default function QueryWorkspace({ onOpenSimulation }) {
 
   function clearCase() {
     setMessages([]); setSessionId(null); setResponse(null); setError(""); setInput(""); setSelected(null);
+    setOfficialContext(null); setOfficialMode(false);
     setActiveCase(null);
   }
 
@@ -74,6 +77,7 @@ export default function QueryWorkspace({ onOpenSimulation }) {
     setActiveCase(item); setSelected(item.service_id); setSessionId(item.query_session_id);
     setMessages(item.queries.flatMap((query) => [{ role: "user", text: query.question }, { role: "assistant", text: query.answer, result: query }]));
     setResponse(null); setError(""); setPage("case");
+    setOfficialContext(null); setOfficialMode(false);
   }
 
   function selectService(id) {
@@ -88,8 +92,11 @@ export default function QueryWorkspace({ onOpenSimulation }) {
     setBusy(true); setError(""); setInput("");
     setMessages((items) => [...items, { role: "user", text: question }]);
     try {
-      const result = await resolveQuery({ message: question, session_id: sessionId, selected_service_id: selected, case_id: activeCase?.id || null }, abort.signal);
+      const mode = activeCase || selected || sessionId ? "reviewed" : officialMode || officialContext ? "official" : "auto";
+      const result = await resolveQuery({ message: question, session_id: sessionId, selected_service_id: selected,
+        case_id: activeCase?.id || null, mode, ...(mode === "official" && officialContext ? { official_context: officialContext } : {}) }, abort.signal);
       setSessionId(result.session_id); setResponse(result);
+      setOfficialContext(result.source_mode === "live_official" && result.status === "clarification" ? officialContext || question : null);
       if (result.case) setActiveCase(result.case);
       if (result.selected_service && !activeCase) setSelected(result.selected_service.id);
       setMessages((items) => [...items, { role: "assistant", text: result.answer, result }]);
@@ -118,7 +125,9 @@ export default function QueryWorkspace({ onOpenSimulation }) {
     ? (answerHandoffs.length ? [{ ...selectedService, handoff_urls: answerHandoffs }] : [])
     : visibleServices;
   const available = visibleServices.some((service) => service.evidence_count > 0);
-  const searchReady = configured && available && indexStatus === "ready";
+  const liveAvailable = Boolean(status?.live_search_available) && !activeCase && !selected && !sessionId;
+  const reviewedReady = configured && available && indexStatus === "ready";
+  const searchReady = liveAvailable || reviewedReady;
   const limits = response?.limitations?.length ? response.limitations : selectedService?.limitations;
 
   return (
@@ -147,7 +156,7 @@ export default function QueryWorkspace({ onOpenSimulation }) {
       <section className="query-main">
         <header className="query-header">
           <div><h1>Service enquiries</h1>{selectedService && <span>{selectedService.title}</span>}</div>
-          <span className={`query-connection ${searchReady ? "configured" : "pending"}`}><span />{!configured ? "Setup required" : !available ? "Evidence needs verification" : searchReady ? "Search ready" : "Search unavailable"}</span>
+          <span className={`query-connection ${searchReady ? "configured" : "pending"}`}><span />{!configured ? "Setup required" : searchReady ? "Search ready" : !available ? "Evidence needs verification" : "Search unavailable"}</span>
         </header>
         <nav className="case-tabs" aria-label="Workspace">
           <button disabled={busy} aria-pressed={page === "query"} onClick={() => setPage("query")}>Questions{activeCase ? " · current case" : ""}</button>
@@ -174,17 +183,26 @@ export default function QueryWorkspace({ onOpenSimulation }) {
           {messages.map((message, index) => (
             <article className={`query-message ${message.role}`} key={index}>
               <div className="query-speaker">{message.role === "user" ? "You" : "LokSetu"}{message.result?.status === "clarification" && <span>Clarification</span>}{message.result?.status === "abstained" && <span>Not verified</span>}</div>
-              <div className="query-message-text">{message.text}</div>
-              {message.result?.citations?.length > 0 && <details className="query-inline-sources"><summary><BookOpen size={14} />{message.result.citations.length} supporting sources<ChevronDown size={14} /></summary>{message.result.citations.map((citation) => <div className="query-inline-source" key={`${citation.number}-${citation.id}`}><a href={citation.url} target="_blank" rel="noreferrer">[{citation.number}] {citation.title}<ArrowUpRight size={13} /></a><blockquote>{citation.supporting_quote}</blockquote><small>{citation.section}{citation.page ? ` / Page ${citation.page}` : ""}</small></div>)}</details>}
+              {message.result?.source_mode === "live_official" && <small>Live official-source search</small>}
+              <div className="query-message-text">{message.result?.answer_blocks?.length ? message.result.answer_blocks.map((block, position) => (
+                <p key={position}>{block.text} {block.citation_numbers.map((number) => {
+                  const citation = message.result.citations.find((item) => item.number === number);
+                  return <a href={citation.url} key={number} target="_blank" rel="noreferrer" aria-label={citation.title}>[{number}] </a>;
+                })}</p>
+              )) : message.text}</div>
+              {message.result?.reviewed_services?.length > 0 && <div className="case-actions">
+                {message.result.reviewed_services.map((service) => <button key={service.id} disabled={busy} onClick={() => selectService(service.id)}>Open reviewed guidance for {service.title}</button>)}
+              </div>}
+              {message.result?.source_mode !== "live_official" && message.result?.citations?.length > 0 && <details className="query-inline-sources"><summary><BookOpen size={14} />{message.result.citations.length} supporting sources<ChevronDown size={14} /></summary>{message.result.citations.map((citation) => <div className="query-inline-source" key={`${citation.number}-${citation.id}`}><a href={citation.url} target="_blank" rel="noreferrer">[{citation.number}] {citation.title}<ArrowUpRight size={13} /></a><blockquote>{citation.supporting_quote}</blockquote><small>{citation.section}{citation.page ? ` / Page ${citation.page}` : ""}</small></div>)}</details>}
             </article>
           ))}
-          {busy && <div className="query-progress"><Loader2 size={16} className="query-spinner" />Checking reviewed evidence</div>}
+          {busy && <div className="query-progress"><Loader2 size={16} className="query-spinner" />Checking sources</div>}
           <div ref={bottom} />
         </div>
         <div className="query-composer-area">
           {connectionError && <div className="query-alert" role="alert"><CircleAlert size={16} /><span>{connectionError}</span><button onClick={refreshStatus}>Retry</button></div>}
           {status && (!configured || (available && !searchReady)) && <div className="query-alert" role="status"><CircleAlert size={16} /><span>{status.message}</span><button onClick={refreshStatus}>Refresh</button></div>}
-          {status && !available && <div className="query-alert" role="status"><CircleAlert size={16} /><span>Current reviewed evidence is unavailable. Source verification is needed.</span><button onClick={refreshStatus}>Refresh</button></div>}
+          {status && !available && !liveAvailable && <div className="query-alert" role="status"><CircleAlert size={16} /><span>Current reviewed evidence is unavailable. Source verification is needed.</span><button onClick={refreshStatus}>Refresh</button></div>}
           {error && <div className="query-alert" role="alert"><CircleAlert size={16} /><span>{error}</span></div>}
           {(!searchReady || error || response?.status === "abstained") && fallbackServices.length > 0 && <section aria-label="Official portals" className="query-inspector-section">
             {fallbackServices.map((service) => <div key={service.id}><strong>{service.title}</strong>
@@ -192,11 +210,12 @@ export default function QueryWorkspace({ onOpenSimulation }) {
             </div>)}
             {limits?.length > 0 && <ul className="query-limits">{limits.map((item) => <li key={item}>{item}</li>)}</ul>}
           </section>}
+          {liveAvailable && citizen && <label className="query-composer-note"><input type="checkbox" checked={officialMode || Boolean(officialContext)} disabled={busy || Boolean(officialContext)} onChange={(event) => setOfficialMode(event.target.checked)} /> Search official websites</label>}
           <form className="query-composer" onSubmit={(event) => { event.preventDefault(); send(); }}>
             <textarea rows={2} aria-label="Your question" maxLength={3000} placeholder="Ask about a service, documents, or application route..." value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); send(); } }} disabled={!citizen || busy || !searchReady} />
             {busy ? <button type="button" title="Stop waiting" aria-label="Stop waiting" onClick={() => controller.current?.abort()}><Square size={17} /></button> : <button type="submit" title="Send question" aria-label="Send question" disabled={!citizen || !input.trim() || !searchReady}><Send size={18} /></button>}
           </form>
-          <div className="query-composer-note">Official-source guidance. Verify individual eligibility and submission details with the responsible department.</div>
+          <div className="query-composer-note">{liveAvailable ? "General questions may search public official websites. Keep personal details out of your question." : "Verify individual eligibility and submission details with the responsible department."}</div>
         </div>
         </>}
       </section>
@@ -208,9 +227,9 @@ export default function QueryWorkspace({ onOpenSimulation }) {
             <div className="query-source" key={`${citation.number}-${citation.id}`}>
               <a href={citation.url} target="_blank" rel="noreferrer"><span>[{citation.number}] {citation.title}</span><ArrowUpRight size={15} /></a>
               <small>{citation.publisher}</small>
-              <div className="query-source-meta"><Check size={12} />Verified {new Date(citation.verified_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</div>
+              <div className="query-source-meta"><Check size={12} />{citation.retrieved_at ? "Retrieved" : "Verified"} {new Date(citation.retrieved_at || citation.verified_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</div>
               <p>{citation.section}{citation.page ? ` / Page ${citation.page}` : ""}</p>
-              <details><summary>Source scope<ChevronRight size={13} /></summary><p>{citation.verification_scope}</p><small>{citation.capture_method === "manual_note" ? "Assisted factual research note" : "Source document capture"}</small></details>
+              {citation.retrieved_at ? <small>Live official source</small> : <details><summary>Source scope<ChevronRight size={13} /></summary><p>{citation.verification_scope}</p><small>{citation.capture_method === "manual_note" ? "Assisted factual research note" : "Source document capture"}</small></details>}
             </div>
           ))}
         </section>

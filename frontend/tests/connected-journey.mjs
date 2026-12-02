@@ -268,6 +268,28 @@ try {
     assert.equal(await preparation.getByLabel(/Next step for this certificate/).inputValue(), "Confirm my district checklist");
   }
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
+  await page.unroute("**/query");
+  await page.route("**/query/status", async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...await response.json(), configured: true, live_search_available: true } });
+  });
+  let searchRequest;
+  const official = "https://example.gov.in/public-service";
+  await page.route("**/query", async (route) => {
+    searchRequest = route.request().postDataJSON();
+    await route.fulfill({ json: { source_mode: "live_official", status: "answered", answer: "Public guidance fixture.",
+      answer_blocks: [{ text: "Public guidance fixture.", citation_numbers: [1] }],
+      citations: [{ id: official, number: 1, url: official, title: "Official source fixture", retrieved_at: "2026-12-02T00:00:00Z" }] } });
+  });
+  await page.reload();
+  const searchToggle = page.getByRole("checkbox", { name: "Search official websites" });
+  await searchToggle.check();
+  await page.getByRole("textbox", { name: "Your question" }).fill("Where can I apply for a birth certificate in Delhi?");
+  await page.getByRole("button", { name: "Send question" }).click();
+  const liveAnswer = page.locator(".query-message.assistant").filter({ hasText: "Public guidance fixture." });
+  assert.equal(await liveAnswer.getByRole("link", { name: "Official source fixture" }).getAttribute("href"), official);
+  assert.equal(searchRequest.mode, "official");
+  assert.equal(searchRequest.case_id, null);
   assert.deepEqual(errors, []);
   console.log("Connected journey passed on desktop and mobile with no live model calls.");
 } finally {

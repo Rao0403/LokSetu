@@ -3,10 +3,13 @@
 import os
 from pathlib import Path
 import socket
+import sqlite3
 import subprocess
 import sys
 import tempfile
 import time
+from contextlib import closing
+from datetime import datetime, timezone
 from urllib.error import URLError
 from urllib.request import urlopen
 
@@ -50,6 +53,11 @@ def main():
                     processes.append(subprocess.Popen(command, cwd=ROOT, env=env, stdout=log, stderr=log,
                                                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)))
                 wait_for_server(f"{API_URL}/health", processes)
+                # Exercise the pinned evidence as current only in this disposable smoke database.
+                with closing(sqlite3.connect(env["LOKSETU_DB_PATH"])) as database, database:
+                    database.execute("""UPDATE evidence_source_state
+                        SET payload = json_set(payload, '$.last_success_at', ?)
+                        WHERE json_extract(payload, '$.active_document_id') IS NOT NULL""", (datetime.now(timezone.utc).isoformat(),))
                 wait_for_server(UI_URL, processes)
                 subprocess.run(["node", "frontend/tests/connected-journey.mjs"], cwd=ROOT, env=env, check=True, timeout=120)
             except (RuntimeError, subprocess.SubprocessError):

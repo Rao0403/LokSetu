@@ -32,6 +32,8 @@ The loop is bounded to eight model steps, six tool calls, a token budget and an 
 
 ## OpenAI And Qdrant Configuration
 
+An unbound question in the primary conversation can use live official-source search if the reviewed catalog has no match. Citizens can also select **Search official websites**. Case conversations continue to use reviewed evidence. Live search shows clickable citations and retrieval dates and can run without a ready Qdrant index. It only receives the public question and optional public clarification context. Set `LOKSETU_LIVE_SEARCH=0` to disable hosted search. Hosted search uses the configured Responses model and incurs usage charges.
+
 Install backend requirements and configure `.env` using `.env.example`. Keep the key on the local machine; never commit it or paste it into a browser form.
 
 ```dotenv

@@ -69,6 +69,10 @@ class EmbeddingGateway(Protocol):
     def embed(self, texts: list[str], *, timeout: float) -> EmbeddingBatch: ...
 
 
+OFFICIAL_SEARCH_DOMAINS = ("gov.in", "nic.in")
+OFFICIAL_SEARCH_CALLS = 2
+
+
 class OpenAIGateway:
     def __init__(self, settings: QuerySettings, *, client=None):
         self.settings = settings
@@ -87,6 +91,27 @@ class OpenAIGateway:
     def close(self) -> None:
         if self.owns_client:
             self.client.close()
+
+    def search_official(self, question: str, *, instructions: str, timeout: float) -> ModelReply:
+        from openai import APIError
+
+        try:
+            response = self.client.with_options(timeout=max(0.1, min(timeout, 25)), max_retries=0).responses.create(
+                model=self.settings.model, instructions=instructions, input=question, store=False,
+                tools=[{"type": "web_search", "external_web_access": True, "search_context_size": "low",
+                        "filters": {"allowed_domains": list(OFFICIAL_SEARCH_DOMAINS)},
+                        "user_location": {"type": "approximate", "country": "IN"}}],
+                include=["web_search_call.action.sources"], max_tool_calls=OFFICIAL_SEARCH_CALLS,
+                max_output_tokens=min(self.settings.max_output_tokens, 1200),
+                **({"reasoning": {"effort": "low"}} if self.settings.reasoning_effort else {}),
+            )
+        except APIError as exc:
+            raise ProviderUnavailable("Live official-source search is temporarily unavailable.") from exc
+        output = [item.model_dump(mode="json", exclude_none=True) for item in response.output]
+        usage = response.usage
+        return ModelReply(output=output, input_tokens=usage.input_tokens if usage else 0,
+                          output_tokens=usage.output_tokens if usage else 0,
+                          refused=response.status != "completed")
 
     def respond(self, *, instructions: str, inputs: list[dict[str, Any]], tools: list[dict[str, Any]], schema: dict[str, Any], require_tool: bool, timeout: float, max_output_tokens: int) -> ModelReply:
         from openai import APIError

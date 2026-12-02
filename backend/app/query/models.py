@@ -14,6 +14,8 @@ class QueryRequest(StrictModel):
     session_id: str | None = Field(default=None, pattern=r"^query-[a-f0-9]{32}$")
     selected_service_id: str | None = Field(default=None, max_length=100)
     case_id: str | None = Field(default=None, pattern=r"^case-[a-f0-9]{32}$")
+    mode: Literal["reviewed", "auto", "official"] = "reviewed"
+    official_context: str | None = Field(default=None, min_length=1, max_length=3000)
 
 
 class DiscoveryRequest(StrictModel):

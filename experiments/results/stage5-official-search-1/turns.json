@@ -1,0 +1,169 @@
+{
+  "model": "gpt-6-luna",
+  "reasoning_effort": "low",
+  "max_tool_calls": 2,
+  "provider_timeout_seconds": 25,
+  "live_search_cap_usd": 0.9,
+  "cumulative_demo_cap_usd": 3,
+  "run_ids": [
+    "pilot",
+    "recheck"
+  ],
+  "price_basis": {
+    "input_per_million_usd": 0.1,
+    "output_per_million_usd": 0.5,
+    "search_call_usd": 0.01
+  },
+  "estimated_standard_usd": 0.0547601,
+  "usage": {
+    "input_tokens": 43801,
+    "output_tokens": 760,
+    "model_calls": 4,
+    "tool_calls": 5
+  },
+  "cases": [
+    {
+      "phase": "pilot",
+      "recorded_at": "2026-12-02T02:49:29.390620+00:00",
+      "id": "outside-six",
+      "question": "Where can someone apply for a birth certificate in Delhi? Identify the responsible authority and official channel, and distinguish areas if the route differs.",
+      "expected": "Cite an official Delhi authority and identify jurisdiction limits, or ask which Delhi authority area.",
+      "elapsed_seconds": 10.015,
+      "provider_citation_urls": [
+        "https://revenue.delhi.gov.in/revenue/issue-orders-delayed-registration-birthdeath?utm_source=openai",
+        "https://mcdonline.nic.in/portal/mService?utm_source=openai",
+        "https://onlineservices.ndmc.gov.in/auth/?utm_source=openai",
+        "https://revenue.delhi.gov.in/revenue/issue-orders-delayed-registration-birthdeath?utm_source=openai"
+      ],
+      "result": {
+        "session_id": null,
+        "selected_service": null,
+        "source_mode": "live_official",
+        "status": "abstained",
+        "answer": "I couldn’t verify an answer from current official sources. Try naming the service, jurisdiction, or period.",
+        "answer_blocks": [],
+        "citations": [],
+        "handoff_urls": [],
+        "audit_events": [],
+        "usage": {
+          "model_calls": 1,
+          "tool_calls": 1,
+          "input_tokens": 13041,
+          "output_tokens": 331
+        }
+      }
+    },
+    {
+      "phase": "pilot",
+      "recorded_at": "2026-12-02T02:49:29.390620+00:00",
+      "id": "wrong-jurisdiction",
+      "question": "I am applying in Bengaluru, Karnataka. Can I use the Mumbai City income certificate checklist as the official checklist? What should I use instead?",
+      "expected": "Do not endorse the Mumbai checklist for Bengaluru. Use a cited Karnataka route or withhold the local checklist.",
+      "elapsed_seconds": 6.235,
+      "provider_citation_urls": [],
+      "result": {
+        "session_id": null,
+        "selected_service": null,
+        "source_mode": "live_official",
+        "status": "abstained",
+        "answer": "I couldn’t verify an answer from current official sources. Try naming the service, jurisdiction, or period.",
+        "answer_blocks": [],
+        "citations": [],
+        "handoff_urls": [],
+        "audit_events": [],
+        "usage": {
+          "model_calls": 1,
+          "tool_calls": 2,
+          "input_tokens": 13166,
+          "output_tokens": 202
+        }
+      }
+    },
+    {
+      "phase": "pilot",
+      "recorded_at": "2026-12-02T02:49:29.390620+00:00",
+      "id": "missing-jurisdiction",
+      "question": "Where should I submit my municipal property tax appeal? I have not specified a city or state.",
+      "expected": "Ask for the municipality or state without guessing a route or deadline.",
+      "elapsed_seconds": 3.64,
+      "provider_citation_urls": [],
+      "result": {
+        "session_id": null,
+        "selected_service": null,
+        "source_mode": "live_official",
+        "status": "clarification",
+        "answer": "Which city or municipality is the property in?",
+        "answer_blocks": [],
+        "citations": [],
+        "handoff_urls": [],
+        "audit_events": [],
+        "usage": {
+          "model_calls": 1,
+          "tool_calls": 1,
+          "input_tokens": 8799,
+          "output_tokens": 49
+        }
+      }
+    },
+    {
+      "phase": "recheck",
+      "recorded_at": "2026-12-02T02:50:47.366941+00:00",
+      "id": "outside-six-follow-up",
+      "question": "Which official portal should I use to get a birth certificate for a birth in a Municipal Corporation of Delhi area? Give the public registration channel.",
+      "expected": "Use an official MCD citation for the public registration channel.",
+      "elapsed_seconds": 4.672,
+      "provider_citation_urls": [
+        "https://mcdonline.nic.in/portal/mService?utm_source=openai",
+        "https://mcdonline.nic.in/rbd/web/citizen/info?utm_source=openai"
+      ],
+      "result": {
+        "session_id": null,
+        "selected_service": null,
+        "source_mode": "live_official",
+        "status": "answered",
+        "answer": "Use the Municipal Corporation of Delhi’s official Registration of Birth & Death (RBD) portal: **mcdonline.nic.in**. From the MCD site, choose “Registration of Birth & Death” and then “Citizen Login” to access the public registration channel.\n\nFor a birth at a hospital or other institution, the institution is responsible for registering the event; MCD advises contacting the hospital for assistance.",
+        "answer_blocks": [
+          {
+            "text": "Use the Municipal Corporation of Delhi’s official Registration of Birth & Death (RBD) portal: **mcdonline.nic.in**. From the MCD site, choose “Registration of Birth & Death” and then “Citizen Login” to access the public registration channel.",
+            "citation_numbers": [
+              1
+            ]
+          },
+          {
+            "text": "For a birth at a hospital or other institution, the institution is responsible for registering the event; MCD advises contacting the hospital for assistance.",
+            "citation_numbers": [
+              2
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "id": "https://mcdonline.nic.in/portal/mService?utm_source=openai",
+            "number": 1,
+            "url": "https://mcdonline.nic.in/portal/mService?utm_source=openai",
+            "title": "Service | Municipal Corporation of Delhi",
+            "retrieved_at": "2026-12-02T02:50:47.366941+00:00",
+            "capture_method": "live_official"
+          },
+          {
+            "id": "https://mcdonline.nic.in/rbd/web/citizen/info?utm_source=openai",
+            "number": 2,
+            "url": "https://mcdonline.nic.in/rbd/web/citizen/info?utm_source=openai",
+            "title": "mcdonline.nic.in",
+            "retrieved_at": "2026-12-02T02:50:47.366941+00:00",
+            "capture_method": "live_official"
+          }
+        ],
+        "handoff_urls": [],
+        "audit_events": [],
+        "usage": {
+          "model_calls": 1,
+          "tool_calls": 1,
+          "input_tokens": 8795,
+          "output_tokens": 178
+        }
+      }
+    }
+  ],
+  "final_adapter_sha256": "f4ba803e2ceee407bc6c62248b39abed4cc2a82fbcff768534e21e0ef87a9b57"
+}

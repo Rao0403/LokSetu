@@ -14,6 +14,7 @@ from app.evidence.store import EvidenceStore
 from app.llm.gateway import OpenAIGateway, ProviderUnavailable, QuerySettings
 from app.query.discovery import discover_services
 from app.query.models import DiscoveryRequest, QueryRequest
+from app.query.official import resolve_official
 from app.query.workflow import QueryWorkflow
 from app.retrieval.dense import DenseEvidenceRetriever
 from app.retrieval.evidence import EvidenceCorpus, load_scope
@@ -22,6 +23,10 @@ from app.retrieval.index_state import IndexState
 
 class IndexPending(RuntimeError):
     pass
+
+
+def live_search_enabled() -> bool:
+    return os.getenv("LOKSETU_LIVE_SEARCH", "1") != "0"
 
 
 class QueryRuntime:
@@ -51,6 +56,7 @@ class QueryRuntime:
             message = "OpenAI is configured."
         return {
             "configured": configured, "model": self.settings.model,
+            "live_search_available": configured and live_search_enabled(),
             "embedding_model": self.settings.embedding_model, "retrieval": "qdrant", "index_status": index_status,
             "message": message,
             "services": [{**service.model_dump(), "evidence_count": sum(service.id in hit.service_ids for hit in evidence.values())} for service in self.corpus.services.values()],
@@ -128,6 +134,9 @@ def create_query_router(runtime: QueryRuntime, case_service=None, *, accounts: A
         response.headers["Cache-Control"] = "no-store"
         case_district = None
         owner = accounts.require(http_request) if accounts else None
+        bound = request.case_id or request.session_id or request.selected_service_id
+        if (request.mode == "official" and bound) or (request.official_context and (bound or request.mode != "official")):
+            raise HTTPException(status_code=422, detail="Start an unbound conversation to search live official sources.")
         access = owner or x_case_token
         if request.case_id:
             try:
@@ -148,6 +157,19 @@ def create_query_router(runtime: QueryRuntime, case_service=None, *, accounts: A
             raise HTTPException(status_code=422, detail="Enter a question")
         if request.selected_service_id and request.selected_service_id not in runtime.corpus.services:
             raise HTTPException(status_code=422, detail="Selected service is outside the query journey scope")
+        use_live = request.mode == "official" or (request.mode == "auto" and not bound and live_search_enabled()
+                                                 and not discover_services(request.message, runtime.corpus)["candidates"])
+        if use_live:
+            if not live_search_enabled():
+                raise HTTPException(status_code=503, detail="Live official-source search is disabled. Choose a supported service for reviewed guidance.")
+            result = resolve_official(request.message.strip(), request.official_context,
+                                      lambda *args, **kwargs: runtime.get_gateway().search_official(*args, **kwargs),
+                                      timeout=runtime.settings.timeout_seconds)
+            if result["status"] == "answered":
+                goal = " ".join(filter(None, (request.official_context, request.message)))
+                result["reviewed_services"] = [{"id": item["id"], "title": item["title"]}
+                                               for item in discover_services(goal, runtime.corpus)["candidates"]]
+            return result
         try:
             workflow = runtime.get_workflow()
         except ProviderUnavailable as exc:
