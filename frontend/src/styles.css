@@ -1,9 +1,52 @@
 :root {
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: #1d2528;
-  background: #eef2f0;
+  /* Civic palette: deep navy for trust, saffron as a sparing accent, India green for verified states. */
+  --navy-900: #0f2440;
+  --navy-800: #163459;
+  --primary: #1d4e89;
+  --primary-100: #d6e3f3;
+  --primary-50: #eef4fb;
+  --saffron: #f28c28;
+  --saffron-ink: #a3520a;
+  --ok: #138a4b;
+  --ok-ink: #0d6236;
+  --ok-bg: #e5f5ec;
+  --warn-ink: #7a4a05;
+  --warn-bg: #fff6e8;
+  --warn-line: #f3d6a8;
+  --danger-ink: #9b2c1f;
+  --danger-bg: #fdecea;
+  --danger-line: #f2b8b0;
+  --ink: #18212f;
+  --ink-soft: #364152;
+  --muted: #536073;
+  --placeholder: #6b7789;
+  --line: #dde3ec;
+  --line-strong: #b9c3d1;
+  --canvas: #f5f7fb;
+  --surface: #ffffff;
+  --focus: #1d4e89;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --shadow-sm: 0 1px 2px rgba(15, 36, 64, .06), 0 1px 3px rgba(15, 36, 64, .04);
+
+  font-family: Inter, "Noto Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Nirmala UI", sans-serif;
+  font-size: 16px;
+  color: var(--ink);
+  background: var(--canvas);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* A thin tricolour band marks the page as a public-service tool. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 4px;
+  z-index: 50;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--saffron) 0 33.3%, #ffffff 33.3% 66.6%, var(--ok) 66.6%);
 }
 
 * {
@@ -52,7 +95,7 @@ button {
   height: 42px;
   display: grid;
   place-items: center;
-  background: #10634f;
+  background: var(--primary);
   color: #ffffff;
   font-weight: 800;
   border-radius: 8px;
@@ -100,7 +143,7 @@ h1 {
   width: 100%;
   border: 1px solid #c8d2ce;
   background: #fbfdfc;
-  color: #1d2528;
+  color: var(--ink);
   border-radius: 6px;
   padding: 10px 11px;
   outline: none;
@@ -110,8 +153,8 @@ h1 {
 .field select:focus,
 .composer input:focus,
 .track-row input:focus {
-  border-color: #148267;
-  box-shadow: 0 0 0 3px rgba(20, 130, 103, 0.12);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-100);
 }
 
 .toggle-row {
@@ -202,7 +245,7 @@ h1 {
 
 .message.user {
   align-self: flex-end;
-  background: #184f90;
+  background: var(--navy-800);
   color: #ffffff;
 }
 
@@ -230,9 +273,9 @@ h1 {
 
 .composer button,
 .primary-action {
-  background: #10634f;
+  background: var(--primary);
   color: #ffffff;
-  border-color: #10634f;
+  border-color: var(--primary);
 }
 
 .inspector {
@@ -273,8 +316,8 @@ h1 {
 }
 
 .service-row.active {
-  border-color: #10634f;
-  box-shadow: inset 3px 0 0 #10634f;
+  border-color: var(--primary);
+  box-shadow: inset 3px 0 0 var(--primary);
 }
 
 .service-row span {
@@ -395,12 +438,12 @@ h1 {
 }
 
 .timeline .completed {
-  color: #1d2528;
+  color: var(--ink);
   font-weight: 750;
 }
 
 .timeline .completed span {
-  background: #10634f;
+  background: var(--primary);
 }
 
 .citation-list,
@@ -414,7 +457,7 @@ h1 {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: #184f90;
+  color: var(--navy-800);
   text-decoration: none;
   border-bottom: 1px solid #b8c9df;
   font-size: 0.86rem;
