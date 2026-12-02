@@ -1,0 +1,47 @@
+{
+  "format": 1,
+  "steps": [
+    {
+      "id": "goal",
+      "title": "Save the college funding goal",
+      "detail": "The saved goal connects a guided scholarship case with the fictional Revenue prerequisite.",
+      "observation": "Education waits for the earlier step."
+    },
+    {
+      "id": "revenue",
+      "title": "Authorize the simulated Revenue packet",
+      "detail": "The citizen confirms document fields, shares them with the case, and authorizes the reviewed packet.",
+      "observation": "Awaiting officer review."
+    },
+    {
+      "id": "correction",
+      "title": "Receive an officer correction",
+      "detail": "The simulator requests replacement proof. LokSetu brings the correction into the saved goal.",
+      "observation": "A simulated officer requested replacement income proof."
+    },
+    {
+      "id": "replacement",
+      "title": "Review and approve the replacement packet",
+      "detail": "The citizen shares the replacement and approves the updated packet before it is sent.",
+      "observation": "The application keeps the same simulated reference."
+    },
+    {
+      "id": "certificate",
+      "title": "Save the synthetic certificate",
+      "detail": "The simulated officer approves the replacement. The citizen saves the issued certificate to the private vault.",
+      "observation": "Synthetic certificate for sandbox use only."
+    },
+    {
+      "id": "education",
+      "title": "Reuse confirmed fields in Education",
+      "detail": "The citizen shares the enrolment letter and the confirmed certificate fields, then authorizes Education submission.",
+      "observation": "Awaiting officer review."
+    },
+    {
+      "id": "complete",
+      "title": "Observe simulated Education approval",
+      "detail": "LokSetu reads the simulated approval and updates the goal.",
+      "observation": "Simulated department journey complete."
+    }
+  ]
+}

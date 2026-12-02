@@ -2,7 +2,7 @@ import { LocaleProvider, locales, useLocale } from "./locale.jsx";
 import { ReadAloud, VoiceInput } from "./VoiceControls.jsx";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, BookOpen, Check, ChevronDown, ChevronRight, CircleAlert, FileText, Landmark, Loader2, MessageSquarePlus, Search, Send, ShieldCheck, Square, Workflow } from "lucide-react";
-import { accountSession, queryStatus, resolveQuery, signOut } from "./api.js";
+import { accountSession, demoReadiness, queryStatus, resolveQuery, signOut } from "./api.js";
 import "./query.css";
 import CaseWorkspace from "./CaseWorkspace.jsx";
 import DiscoveryPanel from "./DiscoveryPanel.jsx";
@@ -16,6 +16,28 @@ const prompts = [
   "What are the published conditions for the SC post-matric scholarship?",
   "What do I need to check before registering for PM-KISAN?"
 ];
+
+const localDemo = import.meta.env.VITE_LOCAL_DEMO === "1";
+
+function DemoAvailability() {
+  const [readiness, setReadiness] = useState(null);
+  useEffect(() => {
+    let active = true;
+    const check = () => demoReadiness().then((result) => {
+      if (active) setReadiness(result);
+    }).catch(() => {
+      if (active) setReadiness({ state: "unavailable" });
+    });
+    check();
+    const timer = window.setInterval(check, 10000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, []);
+  if (!readiness || readiness.state === "ready") return null;
+  const message = readiness.sandbox === "unavailable" ? "The simulated departments are unavailable. Saved progress is still available."
+    : readiness.state === "unavailable" ? "The local API is unavailable."
+      : "A background worker needs attention. Check local demo status.";
+  return <div className="query-alert demo-status" role="status"><span>{message}</span><a href="#recorded-replay">Open recorded replay</a></div>;
+}
 
 export default function QueryWorkspace({ onOpenSimulation }) {
   return <LocaleProvider><CitizenWorkspace onOpenSimulation={onOpenSimulation} /></LocaleProvider>;
@@ -160,6 +182,7 @@ function CitizenWorkspace({ onOpenSimulation }) {
           ))}
         </nav>
         <div className="query-sidebar-bottom">
+          <a className="query-subtle" href="#recorded-replay">Recorded replay</a>
           <span className="query-readonly"><ShieldCheck size={15} />{t("Read-only assistance")}</span>
           <button className="query-subtle" onClick={onOpenSimulation} disabled={busy}><Workflow size={16} />{t("Application simulation")}<ArrowUpRight size={14} /></button>
         </div>
@@ -174,6 +197,7 @@ function CitizenWorkspace({ onOpenSimulation }) {
           </select>
           <span className={`query-connection ${searchReady ? "configured" : "pending"}`}><span />{!configured ? t("Setup required") : searchReady ? t("Search ready") : !available ? t("Evidence needs verification") : t("Search unavailable")}</span>
         </header>
+        {localDemo && <DemoAvailability />}
         <nav className="case-tabs" aria-label={t("Workspace")}>
           <button disabled={busy} aria-pressed={page === "query"} onClick={() => setPage("query")}>{t("Questions")}{activeCase ? " · current case" : ""}</button>
           <button disabled={busy || accountLoading || account?.role === "admin"} aria-pressed={page === "case"} onClick={() => setPage(citizen ? "case" : "account")}>{t("My cases")}</button>

@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from typing import Any
 import asyncio
-import logging
 import os
 from pathlib import Path
 from contextlib import asynccontextmanager
@@ -16,13 +15,14 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.catalog import get_catalog
 from app.core.accounts import Accounts, BROWSER_ORIGINS, create_account_router
+from app.core.readiness import WorkerHealth, create_readiness_router, sandbox_health
 from app.db.sqlite import LokSetuStore
 from app.evidence.api import create_evidence_router
 from app.evidence.publication import DEFAULT_PUBLICATION, load_publication, seed_publication
 from app.evidence.registry import DEFAULT_REGISTRY, configured_registry_path, load_registry
 from app.evidence.store import EvidenceStore
 from app.integrations.simulated_government import SimulatedGovernmentAdapter
-from app.integrations.department_client import DepartmentClient
+from app.integrations.department_client import DepartmentClient, SandboxUnavailable
 from app.integrations.department_journey import DepartmentJourney, create_sandbox_router
 from app.integrations.document_vault import DocumentVault, create_vault_router
 from app.orchestrator.workflow import LokSetuWorkflow
@@ -70,16 +70,7 @@ goal_service = GoalService(GoalStore(store), case_service,
                            sandbox=department)
 
 
-async def run_periodically(stop: asyncio.Event, job, label: str) -> None:
-    while not stop.is_set():
-        try:
-            await asyncio.to_thread(job)
-        except Exception as exc:
-            logging.getLogger(__name__).warning("%s failed (%s)", label, type(exc).__name__)
-        try:
-            await asyncio.wait_for(stop.wait(), timeout=30)
-        except asyncio.TimeoutError:
-            pass
+worker_health = WorkerHealth()
 
 
 @asynccontextmanager
@@ -99,14 +90,17 @@ async def lifespan(application: FastAPI):
 
     def refresh_sandbox():
         nonlocal sandbox_cursor
+        if sandbox_health(department) != "ready":
+            raise SandboxUnavailable("Simulated department unavailable.")
         sandbox_cursor = department.sync_batch(sandbox_cursor)
 
-    workers = [asyncio.create_task(run_periodically(stop, refresh_case_notices, "Case notice refresh"))]
-    workers.append(asyncio.create_task(run_periodically(stop, refresh_goals, "Goal task refresh")))
+    jobs = {"case_notices": refresh_case_notices, "goals": refresh_goals}
     if department:
-        workers.append(asyncio.create_task(run_periodically(stop, refresh_sandbox, "Simulated department refresh")))
+        jobs["sandbox"] = refresh_sandbox
     if os.getenv("OPENAI_API_KEY") and os.getenv("LOKSETU_BACKGROUND_INDEX", "1") != "0":
-        workers.append(asyncio.create_task(run_periodically(stop, query_runtime.refresh_index, "Evidence index update")))
+        jobs["evidence_index"] = query_runtime.refresh_index
+    worker_health.workers.clear()
+    workers = [asyncio.create_task(worker_health.run(stop, name, job)) for name, job in jobs.items()]
     try:
         yield
     finally:
@@ -139,6 +133,7 @@ app.include_router(create_voice_router(accounts, query_runtime.get_gateway))
 app.include_router(create_goal_router(goal_service, accounts))
 app.include_router(create_sandbox_router(department, accounts))
 app.include_router(create_vault_router(vault, accounts, department))
+app.include_router(create_readiness_router(store, query_runtime, department, worker_health))
 
 
 @app.get("/health")

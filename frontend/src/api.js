@@ -48,6 +48,7 @@ export function discoverServices(goal, locale = "en") {
 }
 
 export function voiceStatus() { return request("/voice/status"); }
+export function demoReadiness() { return request("/ready", { cache: "no-store" }); }
 export function transcribeRecording(audio, locale, signal) {
   return request(`/voice/transcribe?locale=${encodeURIComponent(locale)}`, {
     method: "POST", body: audio, headers: { "Content-Type": "audio/wav" }, signal,

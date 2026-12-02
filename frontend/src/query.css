@@ -131,3 +131,13 @@
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
+.demo-replay {
+  margin: 2rem auto;
+  max-width: 760px;
+  padding-inline: 1rem;
+}
+
+.demo-replay-steps { padding-inline-start: 1.5rem; }
+.demo-replay-steps li { margin-block: .35rem; }
+.demo-replay-steps [aria-current="step"] { font-weight: 700; }
+.demo-status { margin: .5rem 1rem; }
