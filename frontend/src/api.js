@@ -10,7 +10,7 @@ async function request(path, options = {}) {
     ...options
   });
   if (!response.ok) {
-    if (response.status === 401 && (path === "/query" || path.startsWith("/cases") || path.startsWith("/goals") || path.startsWith("/sandbox") || path.startsWith("/documents"))) {
+    if (response.status === 401 && (path === "/query" || path.startsWith("/assist") || path.startsWith("/cases") || path.startsWith("/goals") || path.startsWith("/sandbox") || path.startsWith("/documents"))) {
       window.dispatchEvent(new Event("loksetu-session-ended"));
     }
     const text = await response.text();
@@ -57,6 +57,10 @@ export function transcribeRecording(audio, locale, signal) {
 
 export function resolveQuery(payload, signal) {
   return request("/query", { method: "POST", body: JSON.stringify(payload), signal });
+}
+
+export function assistantRequest(path, payload, signal) {
+  return request(`/assist${path}`, { signal, ...(payload === undefined ? {} : { method: "POST", body: JSON.stringify(payload) }) });
 }
 
 export function accountSession() { return request("/auth/session"); }

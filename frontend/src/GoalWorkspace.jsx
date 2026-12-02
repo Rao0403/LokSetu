@@ -29,7 +29,7 @@ const updateLabels = {
   blocked: "This option needs a verified official route before it can advance.",
 };
 
-export default function GoalWorkspace({ initialDescription, selectedId, onSelect, onOpenCase, onBusy, liveSearch }) {
+export default function GoalWorkspace({ initialDescription, selectedId, onSelect, onOpenCase, onContinue, onBusy, liveSearch }) {
   const { locale, t } = useLocale();
   const [description, setDescription] = useState(initialDescription);
   const [search, setSearch] = useState(false);
@@ -96,6 +96,7 @@ export default function GoalWorkspace({ initialDescription, selectedId, onSelect
     </div></section>}
     {current && <section className="case-card" aria-label={t("Goal progress")}>
       <h3>{current.description}</h3>
+      <button type="button" disabled={busy} onClick={() => onContinue(current.id)}>{t("Continue in conversation")}</button>
       <p role="status">{t(active ? terminal ? "All planned steps recorded" : t("Goal active") : `Goal ${current.state}`)}</p>
       {simulationComplete && <p>{t("Simulated department journey complete.")}</p>}
       {current.discovery_notice && <p>{current.discovery_notice}</p>}

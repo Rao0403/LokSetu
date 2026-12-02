@@ -22,7 +22,7 @@ export default function FactAssistance({ active, access, busy, perform, onUpdate
       const result = await caseRequest(access, "/fact-assistance/propose", {
         expected_revision: active.revision, field: question.field, reply: reply.trim(), use_model: allowModel,
       });
-      onUpdate(result.case);
+      await onUpdate(result.case);
       setFeedback(result.message || "");
     });
   }
@@ -32,7 +32,7 @@ export default function FactAssistance({ active, access, busy, perform, onUpdate
     if (decision === "correct") {
       data.value = proposal.type === "boolean" ? corrected === "true" : proposal.type === "number" ? Number(corrected) : corrected.trim();
     }
-    perform(async () => { onUpdate(await caseRequest(access, "/fact-assistance/decide", data)); });
+    perform(async () => { await onUpdate(await caseRequest(access, "/fact-assistance/decide", data)); });
   }
 
   if (!question && !proposal) return null;

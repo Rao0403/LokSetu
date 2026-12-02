@@ -2,7 +2,8 @@ import { LocaleProvider, locales, useLocale } from "./locale.jsx";
 import { ReadAloud, VoiceInput } from "./VoiceControls.jsx";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, BookOpen, Check, ChevronDown, ChevronRight, CircleAlert, FileText, Landmark, Loader2, MessageSquarePlus, Search, Send, ShieldCheck, Square, Workflow } from "lucide-react";
-import { accountSession, demoReadiness, queryStatus, resolveQuery, signOut } from "./api.js";
+import { accountSession, assistantRequest, caseRequest, demoReadiness, queryStatus, resolveQuery, signOut } from "./api.js";
+import { NextActionCard, OptionsCard } from "./AssistantCards.jsx";
 import "./query.css";
 import CaseWorkspace from "./CaseWorkspace.jsx";
 import DiscoveryPanel from "./DiscoveryPanel.jsx";
@@ -60,10 +61,16 @@ function CitizenWorkspace({ onOpenSimulation }) {
   const [activeCase, setActiveCase] = useState(null);
   const [goalId, setGoalId] = useState(null);
   const [goalDraft, setGoalDraft] = useState("");
+  const [assistContext, setAssistContext] = useState(null);
+  const [guidance, setGuidance] = useState(null);
+  const [approvedPlans, setApprovedPlans] = useState([]);
+  const [caseSection, setCaseSection] = useState(null);
   const [account, setAccount] = useState(null);
   const [accountLoading, setAccountLoading] = useState(true);
   const controller = useRef(null);
   const bottom = useRef(null);
+  const guidancePath = guidance?.focus_case ? `/cases/${guidance.focus_case}`
+    : guidance?.goal ? `/goals/${guidance.goal.id}` : guidance?.case_id ? `/cases/${guidance.case_id}` : null;
 
   async function refreshStatus() {
     setConnectionError("");
@@ -80,6 +87,30 @@ function CitizenWorkspace({ onOpenSimulation }) {
     return () => { mounted = false; window.removeEventListener("loksetu-session-ended", endSession); };
   }, []);
   useEffect(() => { bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [messages, busy]);
+  useEffect(() => {
+    if (page !== "case" || !caseSection) return;
+    const focusStep = () => {
+      const target = document.getElementById(caseSection);
+      if (!target) return false;
+      target.scrollIntoView({ block: "start" });
+      target.focus({ preventScroll: true });
+      return true;
+    };
+    if (focusStep()) return;
+    const observer = new MutationObserver(() => { if (focusStep()) observer.disconnect(); });
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [caseSection, page, activeCase?.id]);
+  useEffect(() => {
+    if (!guidancePath || busy || page !== "query") return;
+    let current = true;
+    const poll = window.setInterval(() => {
+      if (document.visibilityState === "visible") assistantRequest(guidancePath)
+        .then((result) => { if (current) setGuidance(result); })
+        .catch((err) => { if (current) setError(err.message); });
+    }, 5000);
+    return () => { current = false; window.clearInterval(poll); };
+  }, [guidancePath, busy, page]);
 
   function reset() {
     if (busy) return;
@@ -90,7 +121,7 @@ function CitizenWorkspace({ onOpenSimulation }) {
   function clearCase() {
     setMessages([]); setSessionId(null); setResponse(null); setError(""); setInput(""); setSelected(null);
     setOfficialContext(null); setOfficialMode(false);
-    setActiveCase(null);
+    setActiveCase(null); setAssistContext(null); setGuidance(null); setApprovedPlans([]); setCaseSection(null);
   }
 
   function endSession() {
@@ -107,15 +138,52 @@ function CitizenWorkspace({ onOpenSimulation }) {
     finally { setBusy(false); }
   }
 
-  function openCase(item) {
+  function openCase(item, keepGuidance = false) {
+    if (!keepGuidance) { setGuidance(null); setAssistContext(null); setApprovedPlans([]); setCaseSection(null); }
     setActiveCase(item); setSelected(item.service_id); setSessionId(item.query_session_id);
-    setMessages(item.queries.flatMap((query) => [{ role: "user", text: query.question }, { role: "assistant", text: query.answer, result: query }]));
+    if (!keepGuidance) setMessages(item.queries.flatMap((query) => [{ role: "user", text: query.question }, { role: "assistant", text: query.answer, result: query }]));
     setResponse(null); setError(""); setPage("case");
     setOfficialContext(null); setOfficialMode(false);
   }
 
   function selectService(id) {
     reset(); setSelected(id);
+  }
+
+  async function runAction(action) {
+    if (busy) return;
+    setBusy(true); setError("");
+    try { await action(); }
+    catch (err) { setError(err.message); }
+    finally { setBusy(false); }
+  }
+
+  function continueGuidance(path) {
+    runAction(async () => {
+      const next = await assistantRequest(path);
+      clearCase();
+      setGuidance(next); setPage("query");
+      if (next.goal) setGoalId(next.goal.id);
+    });
+  }
+
+  function approvePlan(id, selectedOptions, simulate) {
+    runAction(async () => {
+      const next = await assistantRequest(`/plans/${id}/approve`, { confirmed: true, selected: selectedOptions, simulate });
+      setApprovedPlans((previous) => [...previous, id]);
+      setGuidance(next);
+      setGoalId(next.goal.id);
+    });
+  }
+
+  function openAction(id, destination) {
+    runAction(async () => {
+      openCase(await caseRequest({ id }), true);
+      const section = { "guided-facts": "guided-facts", "case-facts": "case-facts", assessment: "case-assessment",
+        documents: "case-documents", preparation: "application-preparation", policy: "case-policy", tracking: "case-tracking",
+        simulation: "case-simulation" }[destination];
+      setCaseSection(section || null);
+    });
   }
 
   async function send(text = input) {
@@ -126,6 +194,25 @@ function CitizenWorkspace({ onOpenSimulation }) {
     setBusy(true); setError(""); setInput("");
     setMessages((items) => [...items, { role: "user", text: question }]);
     try {
+      if (!activeCase && !selected && !sessionId && !officialContext) {
+        const assist = await assistantRequest("/turn", {
+          message: question, locale, use_live: Boolean(officialMode && liveAvailable), ...(assistContext || {}),
+        }, abort.signal);
+        setAssistContext(assist.context || null);
+        if (assist.kind !== "question") {
+          if (assist.progress) {
+            setGuidance(assist.progress);
+            if (assist.progress.goal) setGoalId(assist.progress.goal.id);
+          }
+          setMessages((items) => [...items, { role: "assistant", text: assist.message || null,
+            proposal: assist.kind === "options" ? assist : null, cases: assist.cases }]);
+          return;
+        }
+      }
+      if (!searchReady) {
+        setMessages((items) => [...items, { role: "assistant", text: "Reviewed answers are unavailable right now. You can still describe a goal or use the official portal." }]);
+        return;
+      }
       const mode = activeCase || selected || sessionId ? "reviewed" : officialMode || officialContext ? "official" : "auto";
       const result = await resolveQuery({ message: question, session_id: sessionId, selected_service_id: selected,
         case_id: activeCase?.id || null, mode, locale, ...(mode === "official" && officialContext ? { official_context: officialContext } : {}) }, abort.signal);
@@ -215,15 +302,15 @@ function CitizenWorkspace({ onOpenSimulation }) {
           canCreateCase={citizen} onSignIn={() => setPage("account")} /> :
         page === "documents" ? <DocumentsWorkspace onBusy={setBusy} /> :
         page === "goals" ? <GoalWorkspace initialDescription={goalDraft} selectedId={goalId} onSelect={setGoalId} onOpenCase={openCase}
-          onBusy={setBusy} liveSearch={Boolean(status?.live_search_available)} /> :
+          onContinue={(id) => continueGuidance(`/goals/${id}`)} onBusy={setBusy} liveSearch={Boolean(status?.live_search_available)} /> :
         page === "case" ? <CaseWorkspace active={activeCase} access={caseAccess} onOpen={openCase} onUpdate={setActiveCase}
-          onQuery={() => setPage("query")} onBusy={setBusy} onDelete={clearCase} /> : <>
+          onQuery={() => setPage("query")} onGuide={(id) => continueGuidance(`/cases/${id}`)} onBusy={setBusy} onDelete={clearCase} /> : <>
         <div className="query-conversation" aria-live="polite" aria-busy={busy}>
-          {!messages.length && (
+          {!messages.length && !guidance && (
             <div className="query-empty">
               <Landmark size={37} strokeWidth={1.4} />
               <h2>{t("What service do you need?")}</h2>
-              <p>{t("Ask a question or choose a service to see its reviewed guidance.")}</p>
+              <p>{t("Ask a question or describe your situation. LokSetu can help you find options and make a plan.")}</p>
               {!citizen && !accountLoading && <p>{t("Sign in with a citizen account to ask questions.")}</p>}
               <div className="query-suggestions">{prompts.map((prompt) => <button key={prompt} disabled={!citizen || busy || !searchReady} onClick={() => send(prompt)}>{prompt}<ArrowUpRight size={16} /></button>)}</div>
             </div>
@@ -241,8 +328,11 @@ function CitizenWorkspace({ onOpenSimulation }) {
                   return <a href={citation.url} key={number} target="_blank" rel="noreferrer" aria-label={citation.title}>[{number}] </a>;
                 })}</p>
               )) : message.result?.answer_explanation ?
-                <details><summary>{t("Original sourced answer")}</summary><p>{message.text}</p></details> : message.text}</div>
-              {message.role === "assistant" && <ReadAloud text={message.result?.answer_explanation || message.text}
+                <details><summary>{t("Original sourced answer")}</summary><p>{message.text}</p></details> : message.role === "user" || message.result ? message.text : t(message.text)}</div>
+              {message.cases && <div className="case-actions">{message.cases.map((item) => <button type="button" key={item.id} disabled={busy}
+                onClick={() => continueGuidance(`/cases/${item.id}`)}>{t(item.title)} · {item.id.slice(-6)}</button>)}</div>}
+              {message.proposal && <OptionsCard proposal={message.proposal} busy={busy} onApprove={approvePlan} approved={approvedPlans.includes(message.proposal.plan_id)} />}
+              {message.role === "assistant" && message.text && <ReadAloud text={message.result?.answer_explanation || message.text}
                 language={message.result?.answer_explanation || message.result?.source_mode === "live_official" ? message.result.locale || locale : "en"} />}
               {message.result?.reviewed_services?.length > 0 && <div className="case-actions">
                 {message.result.reviewed_services.map((service) => <button key={service.id} disabled={busy} onClick={() => selectService(service.id)}>Open reviewed guidance for {service.title}</button>)}
@@ -250,6 +340,8 @@ function CitizenWorkspace({ onOpenSimulation }) {
               {message.result?.source_mode !== "live_official" && message.result?.citations?.length > 0 && <details className="query-inline-sources"><summary><BookOpen size={14} />{message.result.citations.length} supporting sources<ChevronDown size={14} /></summary>{message.result.citations.map((citation) => <div className="query-inline-source" key={`${citation.number}-${citation.id}`}><a href={citation.url} target="_blank" rel="noreferrer">[{citation.number}] {citation.title}<ArrowUpRight size={13} /></a><blockquote>{citation.supporting_quote}</blockquote><small>{citation.section}{citation.page ? ` / Page ${citation.page}` : ""}</small></div>)}</details>}
             </article>
           ))}
+          {guidance && <NextActionCard progress={guidance} busy={busy} perform={runAction} onOpen={openAction}
+            caseRequest={caseRequest} onUpdate={async () => setGuidance(await assistantRequest(guidancePath))} />}
           {busy && <div className="query-progress"><Loader2 size={16} className="query-spinner" />{t("Checking sources")}</div>}
           <div ref={bottom} />
         </div>
@@ -271,10 +363,10 @@ function CitizenWorkspace({ onOpenSimulation }) {
                 if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing && event.nativeEvent.keyCode !== 229) {
                   event.preventDefault(); send();
                 }
-              }} disabled={!citizen || busy || !searchReady} />
-            {busy ? <button type="button" title={t("Stop waiting")} aria-label={t("Stop waiting")} onClick={() => controller.current?.abort()}><Square size={17} /></button> : <button type="submit" title={t("Send question")} aria-label={t("Send question")} disabled={!citizen || !input.trim() || !searchReady}><Send size={18} /></button>}
+              }} disabled={!citizen || busy} />
+            {busy ? <button type="button" title={t("Stop waiting")} aria-label={t("Stop waiting")} disabled={!controller.current} onClick={() => controller.current?.abort()}><Square size={17} /></button> : <button type="submit" title={t("Send question")} aria-label={t("Send question")} disabled={!citizen || !input.trim()}><Send size={18} /></button>}
           </form>
-          {citizen && <VoiceInput key={locale} disabled={busy || !searchReady} onUse={setInput} />}
+          {citizen && <VoiceInput key={locale} disabled={busy} onUse={setInput} />}
           {citizen && !busy && !activeCase && input.trim() && <button type="button" className="query-subtle" onClick={() => {
             setGoalDraft(input.trim()); setPage("goals");
           }}>{t("Plan this as a goal")}</button>}

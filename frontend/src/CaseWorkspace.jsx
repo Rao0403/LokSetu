@@ -10,7 +10,7 @@ import TrackingPanel from "./TrackingPanel.jsx";
 import CasePrivacyPanel from "./CasePrivacyPanel.jsx";
 import SandboxPanel from "./SandboxPanel.jsx";
 
-export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuery, onBusy, onDelete }) {
+export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuery, onGuide, onBusy, onDelete }) {
   const { t } = useLocale();
   const [saved, setSaved] = useState([]);
   const [legacy, setLegacy] = useState(readCaseAccess);
@@ -99,6 +99,7 @@ export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuer
       <section className="case-card"><div className="case-heading"><h3>{t(active.service_title)}</h3><span>Revision {active.revision}</span></div><p>{active.goal}</p>
         {active.policy_impact.changes.length > 0 && <p><a href="#case-policy">Review policy and evidence changes</a></p>}
         <div className="case-actions"><button disabled={busy} onClick={() => perform(reload)}>{t("Refresh case")}</button><button disabled={busy} onClick={onQuery}>{t("Ask about this service")}</button></div>
+        <button type="button" disabled={busy} onClick={() => onGuide(active.id)}>{t("Continue in conversation")}</button>
         <CasePlan key={`plan-${active.id}`} active={active} access={access} busy={busy} perform={perform}
           modelAvailable={Boolean(meta?.model_planning_available)} />
         <details><summary>All case checks and suggestions</summary><ol>{active.next_actions.map((item) => <li key={item}>{t(item)}</li>)}</ol></details>

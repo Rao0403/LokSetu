@@ -61,7 +61,7 @@ export default function SandboxPanel({ active }) {
   const chosenGrants = required.map((kind) => record.shared_documents.find((item) => item.kind === kind)?.id);
   const reload = async () => setRecord(await sandboxRequest(base));
 
-  return <section className="case-card" aria-label="Simulated department application" aria-busy={busy}>
+  return <section id="case-simulation" tabIndex={-1} className="case-card" aria-label="Simulated department application" aria-busy={busy}>
     <h3>Simulated {revenue ? "Revenue" : "Education"} application</h3>
     <p>Fictional rules and synthetic records. Send only the sample data shown here.</p>
     {error && <p role="alert">{error}</p>}
