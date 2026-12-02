@@ -10,7 +10,7 @@ async function request(path, options = {}) {
     ...options
   });
   if (!response.ok) {
-    if (response.status === 401 && (path === "/query" || path.startsWith("/cases") || path.startsWith("/goals") || path.startsWith("/sandbox"))) {
+    if (response.status === 401 && (path === "/query" || path.startsWith("/cases") || path.startsWith("/goals") || path.startsWith("/sandbox") || path.startsWith("/documents"))) {
       window.dispatchEvent(new Event("loksetu-session-ended"));
     }
     const text = await response.text();
@@ -63,6 +63,10 @@ export function goalRequest(path = "", payload) {
 export function sandboxRequest(path, payload) {
   return request(`/sandbox${path}`, payload === undefined ? {} : { method: "POST", body: JSON.stringify(payload) });
 }
+export function documentRequest(path, payload, method = payload === undefined ? "GET" : "POST") {
+  return request(`/documents${path}`, { method, body: payload === undefined ? undefined : JSON.stringify(payload) });
+}
+export function documentDownloadUrl(id) { return `${API_BASE}/documents/${encodeURIComponent(id)}/download`; }
 export function claimCase(access) {
   return request(`/cases/${encodeURIComponent(access.id)}/claim`, {
     method: "POST", headers: { "Content-Type": "application/json", "X-Case-Token": access.token },

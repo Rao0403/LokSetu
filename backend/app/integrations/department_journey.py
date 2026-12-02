@@ -18,7 +18,8 @@ from app.integrations.department_contract import DEPARTMENTS, MODE, PROVIDER, De
 
 
 class ReviewPacket(RevisionRequest):
-    packet: FictionalPacket
+    packet: FictionalPacket | None = None
+    grants: list[str] = Field(default_factory=list, max_length=2)
 
 
 class DispatchPacket(ReviewDraft):
@@ -26,9 +27,10 @@ class DispatchPacket(ReviewDraft):
 
 
 class DepartmentJourney:
-    def __init__(self, cases, provider, token, clock=time):
+    def __init__(self, cases, provider, token, clock=time, vault=None):
         self.cases, self.database, self.provider = cases, cases.database, provider
         self.token, self.clock = token.encode(), clock
+        self.vault = vault
         with self.database.session() as conn:
             conn.executescript("""
                 CREATE TABLE IF NOT EXISTS sandbox_intents (
@@ -43,6 +45,7 @@ class DepartmentJourney:
                     seq INTEGER PRIMARY KEY, case_id TEXT NOT NULL, payload TEXT NOT NULL
                 );
                 CREATE INDEX IF NOT EXISTS idx_sandbox_observation_case ON sandbox_observations(case_id, seq);
+                CREATE TABLE IF NOT EXISTS sandbox_document_bindings (intent_id TEXT PRIMARY KEY, grants TEXT NOT NULL);
             """)
 
     @staticmethod
@@ -92,9 +95,51 @@ class DepartmentJourney:
                                   (case_id,)).fetchall()
             receipts = conn.execute("SELECT receipt FROM sandbox_intents WHERE case_id = ? AND state = 'accepted' ORDER BY rowid",
                                     (case_id,)).fetchall()
+            shared = self.vault.shared(conn, case_id, owner.id) if self.vault else []
         return {"mode": MODE, "department": DEPARTMENTS[case["service_id"]], "latest": latest,
                 "intent": self._preview(intent) if intent else None, "events": [json.loads(row["payload"]) for row in reversed(events)],
-                "receipts": [json.loads(row["receipt"])["receipt_id"] for row in receipts]}
+                "receipts": [json.loads(row["receipt"])["receipt_id"] for row in receipts],
+                "document_vault": self.vault is not None, "shared_documents": shared}
+
+    def _packet_from_grants(self, conn, owner, case_id, department, grants):
+        shared = {row["id"]: row for row in self.vault.shared(conn, case_id, owner.id)}
+        selected = {shared[key]["purpose"]: shared[key] for key in grants if key in shared}
+        if department == "revenue" and len(grants) == 1 and "income_proof" in selected:
+            return FictionalPacket(income_proof=selected["income_proof"]["kind"] + "_fixture")
+        if department == "education" and len(grants) == 2 and set(selected) == {"enrolment", "revenue_certificate"}:
+            return FictionalPacket(certificate=selected["revenue_certificate"]["reference"], enrolment="college_enrolment_fixture")
+        raise CaseConflict("Share the required confirmed synthetic references with this case first.")
+
+    def _consent_current(self, conn, owner, intent):
+        if not self.vault:
+            return True
+        row = conn.execute("SELECT grants FROM sandbox_document_bindings WHERE intent_id = ?", (intent["id"],)).fetchone()
+        payload = json.loads(intent["payload"])
+        try:
+            return bool(row and self._packet_from_grants(conn, owner, intent["case_id"], payload["department"],
+                                                         json.loads(row["grants"])).model_dump() == payload["packet"])
+        except CaseConflict:
+            return False
+
+    def _check_goal_route(self, conn, owner, case, packet):
+        rows = conn.execute("""SELECT g.payload FROM citizen_goals g
+            WHERE g.owner_id = ? AND json_type(g.payload, '$.sandbox_dependencies') = 'object'
+            AND EXISTS (SELECT 1 FROM json_each(g.payload, '$.tasks') WHERE json_extract(value, '$.kind') = 'open_case'
+                AND json_extract(value, '$.case_id') = ?)""", (owner.id, case["id"]))
+        for row in rows:
+            goal = json.loads(row["payload"])
+            rules = goal["sandbox_dependencies"]
+            service = case["service_id"]
+            if service not in rules and service not in rules.values():
+                continue
+            if goal["state"] != "active":
+                raise CaseConflict("Resume the linked simulated goal before continuing this case.")
+            if service in rules:
+                related_id = next((task["case_id"] for task in goal["tasks"]
+                                   if task["candidate"] == rules[service] and task["kind"] == "open_case"), None)
+                issued = self.latest(conn, related_id) if related_id else None
+                if not issued or issued["status"] != "approved" or issued["certificate"] != packet.certificate:
+                    raise CaseConflict("Share the synthetic certificate issued by the linked Revenue case.")
 
     def review(self, owner, case_id, request):
         with self.database.session() as conn:
@@ -107,9 +152,16 @@ class DepartmentJourney:
             if self.pending(conn, case_id):
                 raise CaseConflict("Check for an existing receipt before reviewing another submission.")
             packet = request.packet
+            if self.vault:
+                if packet is not None:
+                    raise HTTPException(422, "Review the approved synthetic references from your vault.")
+                packet = self._packet_from_grants(conn, owner, case_id, department, request.grants)
+                self._check_goal_route(conn, owner, case, packet)
+            if packet is None:
+                raise HTTPException(422, "Select a fictional packet.")
             if department == "revenue":
                 expected_proof = "replacement_fixture" if latest else "original_fixture"
-                if packet.income_proof != expected_proof or packet.certificate is not None:
+                if packet.income_proof != expected_proof or packet.certificate is not None or packet.enrolment is not None:
                     raise HTTPException(422, "Select the requested fictional Revenue proof.")
             elif packet.income_proof is not None or not packet.certificate:
                 raise HTTPException(422, "Provide a synthetic Revenue certificate for the fictional Education review.")
@@ -122,6 +174,8 @@ class DepartmentJourney:
             conn.execute("UPDATE sandbox_intents SET state = 'superseded' WHERE case_id = ? AND state = 'reviewed'", (case_id,))
             conn.execute("INSERT INTO sandbox_intents VALUES (?, ?, ?, ?, ?, ?, ?, 'reviewed', NULL)",
                          (key, case_id, owner.id, case["revision"], json.dumps(body), digest(body), int(self.clock()) + 300))
+            if self.vault:
+                conn.execute("INSERT INTO sandbox_document_bindings VALUES (?, ?)", (key, json.dumps(request.grants)))
             return self._preview(self._intent(conn, case_id, key))
 
     def _record(self, conn, case_id, event):
@@ -152,6 +206,7 @@ class DepartmentJourney:
         with self.database.session() as conn:
             case = self._case(conn, owner, case_id)
             intent = self._intent(conn, case_id, key)
+            consent_current = self._consent_current(conn, owner, intent)
         if intent["fingerprint"] != request.packet_sha256:
             raise CaseConflict("The approval does not match the reviewed fictional packet.")
         if intent["state"] == "accepted":
@@ -161,7 +216,7 @@ class DepartmentJourney:
                 raise CaseConflict("This command has no uncertain result to reconcile.")
             if self._lookup(case_id, key):
                 return self.view(owner, case_id)
-            if intent["case_revision"] != case["revision"] or intent["expires_at"] <= self.clock():
+            if intent["case_revision"] != case["revision"] or intent["expires_at"] <= self.clock() or not consent_current:
                 closed = self.provider.request("DELETE", f"/commands/{key}")["receipt"]
                 if closed:
                     self._receipt(case_id, key, closed)
@@ -170,13 +225,17 @@ class DepartmentJourney:
                 return self.view(owner, case_id)
         with self.database.session() as conn:
             conn.execute("BEGIN IMMEDIATE")
-            self._case(conn, owner, case_id, request.expected_revision)
+            current_case = self._case(conn, owner, case_id, request.expected_revision)
             intent = self._intent(conn, case_id, key)
             states = {"dispatching", "uncertain"} if retry else {"reviewed"}
             if intent["state"] not in states:
                 raise CaseConflict("Check the saved receipt or review a new fictional packet.")
             if intent["case_revision"] != request.expected_revision or intent["expires_at"] <= self.clock():
                 raise CaseConflict("The simulated authorization expired or the case changed.")
+            if not self._consent_current(conn, owner, intent):
+                raise CaseConflict("Document consent changed. Share the required fields and review a fresh packet.")
+            if self.vault:
+                self._check_goal_route(conn, owner, current_case, FictionalPacket.model_validate(json.loads(intent["payload"])["packet"]))
             conn.execute("UPDATE sandbox_intents SET state = 'dispatching' WHERE id = ?", (key,))
         try:
             receipt = self.provider.request("PUT", f"/commands/{key}", json=json.loads(intent["payload"]))

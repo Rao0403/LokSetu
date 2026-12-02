@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { sandboxRequest } from "./api.js";
+import { documentRequest, sandboxRequest } from "./api.js";
+import { VaultProof } from "./DocumentsWorkspace.jsx";
 
 const stateLabels = {
   submitted: "Awaiting officer review", correction_requested: "Replace the synthetic income proof",
@@ -11,6 +12,7 @@ const proofLabels = { original_fixture: "Original synthetic income proof", repla
 export default function SandboxPanel({ active }) {
   const [record, setRecord] = useState(null);
   const [certificate, setCertificate] = useState("");
+  const [savedCertificate, setSavedCertificate] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const base = `/cases/${active.id}`;
@@ -52,6 +54,10 @@ export default function SandboxPanel({ active }) {
   const revenue = record.department === "revenue";
   const proof = latest ? "replacement_fixture" : "original_fixture";
   const canReview = (!latest || latest.status === "correction_requested") && !uncertain;
+  const proofKind = latest ? "replacement" : "original";
+  const required = revenue ? [proofKind] : ["enrolment", "issued"];
+  const chosenGrants = required.map((kind) => record.shared_documents.find((item) => item.kind === kind)?.id);
+  const reload = async () => setRecord(await sandboxRequest(base));
 
   return <section className="case-card" aria-label="Simulated department application" aria-busy={busy}>
     <h3>Simulated {revenue ? "Revenue" : "Education"} application</h3>
@@ -62,24 +68,36 @@ export default function SandboxPanel({ active }) {
       {latest.status === "rejected" && <p>The fictional review ended without approval.</p>}
       {latest.certificate && <p><strong>Synthetic certificate for sandbox use only</strong> <code>{latest.certificate}</code></p>}
     </div>}
+    {latest?.certificate && record.document_vault && <button disabled={busy} onClick={() => perform(async () => {
+      await documentRequest(`/issued/${active.id}`, {});
+      setSavedCertificate(true);
+    })}>Save synthetic certificate to My documents</button>}
+    {savedCertificate && <p role="status">Saved to My documents.</p>}
     <button disabled={busy} onClick={() => perform(async () => setRecord(await sandboxRequest(base + "/refresh", {})))}>Refresh simulated status</button>
+    {canReview && record.document_vault && required.map((kind, index) => <VaultProof
+      key={kind} caseId={active.id} kind={kind} purpose={revenue ? "income_proof" : index === 0 ? "enrolment" : "revenue_certificate"}
+      busy={busy} perform={perform} onShared={reload} />)}
     {canReview && <form className="case-form" onSubmit={(event) => {
       event.preventDefault();
       const packet = revenue ? { income_proof: proof } : { certificate: certificate.trim() };
       perform(async () => {
-        const preview = await sandboxRequest(base + "/review", { expected_revision: active.revision, packet });
+        const preview = await sandboxRequest(base + "/review", {
+          expected_revision: active.revision, ...(record.document_vault ? { grants: chosenGrants } : { packet }),
+        });
         setRecord({ ...record, intent: preview });
       });
     }}>
-      {revenue ? <p>{proofLabels[proof]}</p> : <label>Synthetic Revenue certificate reference
+      {record.document_vault ? <p>{chosenGrants.every(Boolean) ? "Required synthetic references are shared." : "Confirm and share the required synthetic references to continue."}</p>
+        : revenue ? <p>{proofLabels[proof]}</p> : <label>Synthetic Revenue certificate reference
         <input value={certificate} onChange={(event) => setCertificate(event.target.value)} pattern="SYN-[a-f0-9]{32}" required disabled={busy} />
       </label>}
-      <button disabled={busy}>Review fictional packet</button>
+      <button disabled={busy || (record.document_vault && !chosenGrants.every(Boolean))}>Review fictional packet</button>
     </form>}
     {intent && <div className="case-rule">
       <h4>{uncertain ? "Simulated receipt pending" : "Confirm simulated submission"}</h4>
       <p>{intent.purpose} at {intent.destination} ({intent.department}).</p>
       <p>{intent.packet.income_proof ? proofLabels[intent.packet.income_proof] : intent.packet.certificate}</p>
+      {intent.packet.enrolment && <p>College enrolment fixture included.</p>}
       {intent.application_id && <p>Application {intent.application_id}, revision {intent.application_revision}</p>}
       {uncertain && <p>LokSetu checks for a receipt before repeating the same authorized command.</p>}
       <button disabled={busy} onClick={() => perform(async () => {

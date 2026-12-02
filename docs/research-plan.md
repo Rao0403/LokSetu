@@ -22,6 +22,8 @@ Stage 5.6 checked matched case-led and goal-led fixtures for supported, unsuppor
 
 Stage 5.7 checked simulated approvals, correction, receipt recovery, application events and ownership with the local department sandbox. [Stage 5.7 R9 transaction checks](../experiments/results/stage5-departments-r9/report.md)
 
+The Stage 5 live smoke records the hosted goal planner and synthetic PDF extraction outcomes and usage. [Stage 5 live model validation](../experiments/results/stage5-model-validation-1/report.md)
+
 ## Research Position
 
 The project will make engineering claims only when they are supported by reproducible comparisons. The deterministic v1 workflow is a baseline, not a result to be assumed superior. Each experiment changes one major factor where possible and records the exact data, code, model, prompt, retrieval index, rules, and runtime configuration.

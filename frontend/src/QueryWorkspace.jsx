@@ -6,6 +6,7 @@ import CaseWorkspace from "./CaseWorkspace.jsx";
 import DiscoveryPanel from "./DiscoveryPanel.jsx";
 import AccountPanel from "./AccountPanel.jsx";
 import GoalWorkspace from "./GoalWorkspace.jsx";
+import DocumentsWorkspace from "./DocumentsWorkspace.jsx";
 
 const prompts = [
   "What documents are listed for an income certificate?",
@@ -168,6 +169,8 @@ export default function QueryWorkspace({ onOpenSimulation }) {
           <button disabled={busy || accountLoading || account?.role === "admin"} aria-pressed={page === "goals"} onClick={() => {
             setGoalDraft(""); setPage(citizen ? "goals" : "account");
           }}>My goals</button>
+          <button disabled={busy || accountLoading || account?.role === "admin"} aria-pressed={page === "documents"}
+            onClick={() => setPage(citizen ? "documents" : "account")}>My documents</button>
           <button disabled={busy || accountLoading} aria-pressed={page === "account"} onClick={() => setPage("account")}>{account ? "Account" : "Sign in"}</button>
           {account && <button disabled={busy} onClick={logout}>Sign out</button>}
         </nav>
@@ -175,6 +178,7 @@ export default function QueryWorkspace({ onOpenSimulation }) {
           setAccount(item); setPage(item.role === "citizen" ? "case" : "account");
         }} /> : page === "discovery" ? <DiscoveryPanel onOpenCase={openCase} onAsk={selectService} onBusy={setBusy}
           canCreateCase={citizen} onSignIn={() => setPage("account")} /> :
+        page === "documents" ? <DocumentsWorkspace onBusy={setBusy} /> :
         page === "goals" ? <GoalWorkspace initialDescription={goalDraft} selectedId={goalId} onSelect={setGoalId} onOpenCase={openCase}
           onBusy={setBusy} liveSearch={Boolean(status?.live_search_available)} /> :
         page === "case" ? <CaseWorkspace active={activeCase} access={caseAccess} onOpen={openCase} onUpdate={setActiveCase}

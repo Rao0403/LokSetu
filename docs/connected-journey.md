@@ -172,6 +172,15 @@ Use the same `LOKSETU_SANDBOX_PORT` in the main API if you change the port. Keep
 1. As a citizen, open a Maharashtra income certificate case from a goal. Review the original fictional packet and authorize the simulated submission.
 2. In the officer view, refresh the queue and request replacement proof. The case and active goal show the correction after the next refresh. **Refresh simulated status** checks immediately.
 3. Review and authorize the replacement fictional packet. The officer can approve it and issue a synthetic certificate reference. The corrected submission keeps the same application reference and gets a new receipt.
-4. Open the Maharashtra post-matric scholarship case and enter the synthetic certificate reference to try the Education workflow. The Education sandbox accepts only a Revenue reference issued to the same demo citizen. The requirement is a fictional rule.
+4. Follow the Stage 5.8 checklist below to reuse the synthetic certificate in the Education workflow. The Education sandbox accepts only a Revenue reference issued to the same demo citizen. The requirement is a fictional rule.
 
 In an outage, an uncertain command stays visible. **Check receipt and retry if eligible** first looks for the original receipt. An unexpired approval can retry the same command. If the approval expired or the case changed, reconcile it and review a new packet. The background worker reads receipts and status without sending applications. Case export includes local simulated activity. Deleting a case clears its local sandbox references and observations. The separate sandbox retains only fictional packets and pseudonymous references for its demo queue and receipts.
+
+## Stage 5.8 document vault and correction workflow
+
+1. Save a Maharashtra college funding goal and choose **Add simulated department journey**. The goal adds a Revenue prerequisite if needed and shows the simulated Education task waiting for Revenue issuance.
+2. In the Revenue case, add the original synthetic income proof. Review and confirm its extracted title and reference, then share the selected fields with this case. Review the resulting packet and authorize the simulated submission.
+3. In the officer view, request a correction. The active goal reopens the Revenue preparation task when the observation arrives. Add the replacement income proof, confirm and share it, then review and authorize the corrected packet. Approve it in the officer view.
+4. Save the issued synthetic certificate to **My documents**. Its downloadable PDF bears a **SYNTHETIC - DEMO ONLY** watermark. The Education case can now receive the confirmed certificate fields and synthetic enrolment letter. Review and authorize that packet and approve it in the officer view.
+
+**My documents** keeps saved PDFs and images private to the account. The demo extracts the title and reference of the built-in PDF templates. Other uploads use manual confirmation and remain private. Document revision changes, revoked sharing and deletion invalidate future packet use. Case deletion clears shares to that case. Documents stored separately remain in the vault until their owner deletes them.

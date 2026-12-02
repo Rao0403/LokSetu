@@ -1,0 +1,18 @@
+{"case": "supported", "model": "gpt-6-luna", "outcome": "started"}
+{"case": "supported", "input_tokens": 292, "output_tokens": 168, "standard_rate_usd": 0.0001132, "latency_ms": 4188}
+{"case": "supported", "outcome": "model_assisted", "graph": [{"key": "aid_open", "candidate": "aid", "kind": "open_case", "depends_on": [], "title": "Maharashtra scholarship", "status": "pending", "case_id": null}, {"key": "aid_handoff", "candidate": "aid", "kind": "handoff", "depends_on": [], "title": "Maharashtra scholarship", "status": "pending", "case_id": null}, {"key": "income_open", "candidate": "income", "kind": "open_case", "depends_on": [], "title": "Maharashtra income certificate", "status": "pending", "case_id": null}, {"key": "income_handoff", "candidate": "income", "kind": "handoff", "depends_on": [], "title": "Maharashtra income certificate", "status": "pending", "case_id": null}, {"key": "aid_review", "candidate": "aid", "kind": "review_packet", "depends_on": ["aid_open"], "title": "Maharashtra scholarship", "status": "pending", "case_id": null}, {"key": "income_review", "candidate": "income", "kind": "review_packet", "depends_on": ["income_open"], "title": "Maharashtra income certificate", "status": "pending", "case_id": null}]}
+{"case": "unsupported", "model": "gpt-6-luna", "outcome": "started"}
+{"case": "unsupported", "input_tokens": 251, "output_tokens": 31, "standard_rate_usd": 4.06e-05, "latency_ms": 1016}
+{"case": "unsupported", "outcome": "model_assisted", "graph": [{"key": "verify_guidance", "candidate": "unknown", "kind": "verify", "depends_on": [], "title": "Find applicable official guidance", "status": "pending", "case_id": null}]}
+{"case": "mixed", "model": "gpt-6-luna", "outcome": "started"}
+{"case": "mixed", "input_tokens": 282, "output_tokens": 183, "standard_rate_usd": 0.0001197, "latency_ms": 2000}
+{"case": "mixed", "outcome": "model_assisted", "graph": [{"key": "income_open_case", "candidate": "income", "kind": "open_case", "depends_on": [], "title": "Maharashtra income certificate", "status": "pending", "case_id": null}, {"key": "official_fisheries_handoff", "candidate": "official", "kind": "handoff", "depends_on": [], "title": "Illustrative official fisheries route", "status": "pending", "case_id": null}, {"key": "income_review_packet", "candidate": "income", "kind": "review_packet", "depends_on": ["income_open_case"], "title": "Maharashtra income certificate", "status": "pending", "case_id": null}, {"key": "income_handoff", "candidate": "income", "kind": "handoff", "depends_on": ["income_review_packet"], "title": "Maharashtra income certificate", "status": "pending", "case_id": null}]}
+{"case": "pdf-enrolment", "model": "gpt-6-luna", "outcome": "started"}
+{"case": "pdf-enrolment", "input_tokens": 92, "output_tokens": 50, "standard_rate_usd": 3.42e-05, "latency_ms": 1734}
+{"case": "pdf-enrolment", "outcome": "extracted", "fields": {"title": "Unable to determine", "reference": "Unable to determine"}, "exact_fields": 0}
+{"case": "pdf-original", "model": "gpt-6-luna", "outcome": "started"}
+{"case": "pdf-original", "input_tokens": 92, "output_tokens": 51, "standard_rate_usd": 3.47e-05, "latency_ms": 1391}
+{"case": "pdf-original", "outcome": "extracted", "fields": {"title": "Unable to determine", "reference": "Unable to determine"}, "exact_fields": 0}
+{"case": "pdf-replacement", "model": "gpt-6-luna", "outcome": "started"}
+{"case": "pdf-replacement", "input_tokens": 92, "output_tokens": 58, "standard_rate_usd": 3.82e-05, "latency_ms": 2468}
+{"case": "pdf-replacement", "outcome": "extracted", "fields": {"title": "Unavailable", "reference": "Unavailable"}, "exact_fields": 0}

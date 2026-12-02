@@ -5,6 +5,7 @@ const taskLabels = {
   open_case: "Open a guided case", review_packet: "Review the preparation packet",
   handoff: "Continue with official guidance", verify: "Verify the official route",
   sandbox_tracking: "Follow simulated department application",
+  sandbox_preparation: "Prepare simulated department packet",
 };
 const taskStates = {
   completed: "Completed", handed_off: "Handed off", waiting_for_dependency: "Waiting for an earlier step",
@@ -12,6 +13,8 @@ const taskStates = {
   waiting_for_department: "Awaiting simulated review", correction_required: "Synthetic replacement proof requested",
   sandbox_rejected: "Rejected in simulation", sandbox_case_removed: "Linked case was deleted",
   awaiting_receipt: "Simulated receipt pending", sandbox_review_needed: "Review a new fictional packet",
+  replacement_needed: "Share the requested synthetic replacement",
+  sandbox_documents_needed: "Confirm and share synthetic documents",
 };
 
 const updateLabels = {
@@ -20,6 +23,7 @@ const updateLabels = {
   sandbox_rejected: "The simulated department rejected the application.",
   awaiting_receipt: "Check the case for the simulated receipt before trying again.",
   sandbox_review_needed: "Review a new fictional packet to continue.",
+  replacement_needed: "Confirm and share replacement income proof in the Revenue case.",
   blocked: "This option needs a verified official route before it can advance.",
 };
 
@@ -68,6 +72,8 @@ export default function GoalWorkspace({ initialDescription, selectedId, onSelect
   const current = goal?.id === selectedId ? goal : null;
   const active = current?.state === "active";
   const terminal = current?.tasks.every((task) => ["completed", "handed_off"].includes(task.status));
+  const departmentTasks = current?.tasks.filter((task) => task.kind === "sandbox_tracking") || [];
+  const simulationComplete = current?.sandbox_dependencies && departmentTasks.length > 0 && departmentTasks.every((task) => task.observation?.status === "approved");
 
   return <div className="case-workspace" aria-busy={busy}>
     <header><h2>My goals</h2><p>Save what you want to achieve and follow the options that can help.</p></header>
@@ -87,7 +93,12 @@ export default function GoalWorkspace({ initialDescription, selectedId, onSelect
     {current && <section className="case-card" aria-label="Goal progress">
       <h3>{current.description}</h3>
       <p role="status">{active ? terminal ? "All planned steps recorded" : "Goal active" : `Goal ${current.state}`}</p>
+      {simulationComplete && <p>Simulated department journey complete.</p>}
       {current.discovery_notice && <p>{current.discovery_notice}</p>}
+      {active && !current.sandbox_dependencies && current.sandbox_available &&
+        <button disabled={busy} onClick={() => perform(async () => {
+          setGoal(await goalRequest(`/${current.id}/sandbox`, { expected_revision: current.revision, confirmed: true }));
+        })}>Add simulated department journey</button>}
       {current.tasks.some((task) => updateLabels[task.status] || task.observation?.status === "approved") &&
         <section aria-label="Goal updates" aria-live="polite">
           <h4>Updates</h4>

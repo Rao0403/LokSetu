@@ -25,6 +25,10 @@ def create_goal_router(service, accounts):
     def view(goal_id: str, request: Request):
         return service.refresh(accounts.require(request), goal_id)
 
+    @router.post("/{goal_id}/sandbox")
+    def sandbox(goal_id: str, payload: ReviewDraft, request: Request):
+        return service.enable_sandbox(accounts.require(request), goal_id, payload.expected_revision)
+
     @router.post("/{goal_id}/state")
     def control(goal_id: str, payload: GoalAction, request: Request):
         return service.control(accounts.require(request), goal_id, payload)

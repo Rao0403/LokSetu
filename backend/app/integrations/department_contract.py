@@ -16,6 +16,7 @@ DEPARTMENTS = {"mh-income-certificate": "revenue", "mh-mahadbt-scholarship": "ed
 class FictionalPacket(StrictModel):
     income_proof: Literal["original_fixture", "replacement_fixture"] | None = None
     certificate: str | None = Field(default=None, pattern=r"^SYN-[a-f0-9]{32}$")
+    enrolment: Literal["college_enrolment_fixture"] | None = None
 
 
 class DepartmentCommand(StrictModel):
@@ -31,3 +32,6 @@ class DepartmentCommand(StrictModel):
 class OfficerDecision(StrictModel):
     action: Literal["request_correction", "approve", "reject"]
     expected_revision: int = Field(ge=1)
+
+
+SANDBOX_DEPENDENCIES = {"mh-mahadbt-scholarship": "mh-income-certificate"}

@@ -12,6 +12,8 @@ Stage 5.6 adds account-owned goals and a versioned capability contract at `/goal
 
 Stage 5.7 adds a separate loopback FastAPI process and SQLite database for simulated Revenue and Education. The case API journals approval of the reviewed command before sending it. Transport timeouts leave the command uncertain. Startup and periodic reconciliation look up receipts and import sequenced events without resubmitting. An explicit retry looks up the receipt then uses the same command key if still authorized. An expired or changed command is closed at the provider before a fresh review can proceed. The provider stores each command result and event atomically with its application transition. Active goals project observations from the linked case and surface corrections and status changes.
 
+Stage 5.8 stores private demo documents and revision-scoped sharing grants in the citizen database. The case API derives the sandbox packet from confirmed references and checks that the same grants remain valid at dispatch. An opted-in goal composes the fictional Revenue prerequisite from the sandbox capability, reopens its preparation step after a correction, and checks the linked certificate before Education submission. The local PDF extractor and manual confirmation keep document processing independent of the model provider.
+
 ## Target demo execution
 
 ```text

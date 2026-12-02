@@ -6,7 +6,7 @@ from app.cases.preparation import preparation_view
 from app.cases.store import CaseConflict, CaseNotFound
 from app.core.accounts import Account
 from app.goals.planning import compose
-from app.integrations.department_contract import DEPARTMENTS
+from app.integrations.department_contract import DEPARTMENTS, SANDBOX_DEPENDENCIES
 from app.query.discovery import discover_services
 from app.query.official import official_url, public_question, resolve_official
 from app.query.workflow import redact
@@ -27,6 +27,8 @@ class GoalService:
                     registry[service_id]["simulated_submission"] = True
                     registry[service_id]["tracking"].append("simulated_department")
                     registry[service_id]["sandbox_department"] = department
+                    registry[service_id]["document_reuse"] = self.sandbox.vault is not None
+                    registry[service_id]["sandbox_prerequisite"] = SANDBOX_DEPENDENCIES.get(service_id)
         return registry
 
     def create(self, owner, request):
@@ -106,6 +108,35 @@ class GoalService:
     def refresh(self, owner, goal_id):
         return self.store.mutate(owner, goal_id, lambda conn, goal: self._advance(conn, owner, goal))
 
+    def enable_sandbox(self, owner, goal_id, revision):
+        if not self.sandbox or not self.sandbox.vault:
+            raise CaseConflict("The document-backed sandbox is unavailable.")
+        registry = self.capabilities()
+
+        def apply(conn, goal):
+            if goal["state"] != "active":
+                raise CaseConflict("Resume the goal before adding a simulated journey.")
+            candidates = {item["id"]: item for item in goal["candidates"]}
+            rules = {service: dependency for service, dependency in SANDBOX_DEPENDENCIES.items() if service in candidates}
+            if not rules:
+                raise CaseConflict("There is no cross-department sandbox route for this goal.")
+            for dependency in rules.values():
+                if dependency not in candidates:
+                    scope = self.cases.corpus.services[dependency]
+                    candidate = {"id": dependency, "title": scope.title, "source": "reviewed_catalog",
+                                 "urls": scope.handoff_urls, "capabilities": registry[dependency]}
+                    goal["candidates"].append(candidate)
+                    candidates[dependency] = candidate
+                    tasks, _ = compose(goal["description"], [candidate])
+                    for task in tasks:
+                        task["key"] = f"prerequisite-{dependency}-" + task["key"]
+                        task["depends_on"] = [f"prerequisite-{dependency}-" + key for key in task["depends_on"]]
+                    goal["tasks"].extend(tasks)
+            goal["sandbox_dependencies"] = rules
+            self._advance(conn, owner, goal)
+
+        return self.store.mutate(owner, goal_id, apply, revision=revision, event="sandbox_journey_enabled")
+
     def refresh_active(self, after=0):
         rows = self.store.active(after)
         for row in rows:
@@ -152,7 +183,7 @@ class GoalService:
         cases = {}
         policy = evidence = None
         for task in goal["tasks"]:
-            if task["kind"] == "sandbox_tracking":
+            if task["kind"] in {"sandbox_tracking", "sandbox_preparation"}:
                 continue
             if task["status"] == "handed_off":
                 continue
@@ -177,12 +208,55 @@ class GoalService:
             else:
                 task["status"] = "waiting_for_you"
         if self.sandbox:
+            if self.sandbox.vault:
+                goal["sandbox_available"] = any(candidate["id"] in SANDBOX_DEPENDENCIES for candidate in goal["candidates"])
             for candidate, tracking in simulated_tasks.items():
-                if candidate not in cases:
+                if candidate not in cases and tracking["case_id"]:
                     tracking.update(case_id=None, status="sandbox_case_removed", observation=None)
             for candidate, case in cases.items():
                 if candidate in DEPARTMENTS:
                     self._observe_sandbox(conn, goal, candidate, case["id"], simulated_tasks.get(candidate))
+            if self.sandbox.vault:
+                self._plan_sandbox(conn, owner, goal, cases)
+
+    def _plan_sandbox(self, conn, owner, goal, cases):
+        workflow = goal.get("sandbox_dependencies", {})
+        for service in sorted(set(workflow) | set(workflow.values())):
+            prerequisite = workflow.get(service)
+            case = cases.get(service)
+            preceding_case = cases.get(prerequisite)
+            event = self.sandbox.latest(conn, case["id"]) if case else None
+            previous = self.sandbox.latest(conn, preceding_case["id"]) if preceding_case else None
+            shared = self.sandbox.vault.shared(conn, case["id"], owner.id) if case else []
+            opening = next(item for item in goal["tasks"] if item["candidate"] == service and item["kind"] == "open_case")
+            key = "sandbox-prepare:" + service
+            task = next((item for item in goal["tasks"] if item["key"] == key), None)
+            if task is None:
+                dependencies = [opening["key"]]
+                if prerequisite:
+                    dependencies.append("sandbox:" + prerequisite)
+                task = {"key": key, "kind": "sandbox_preparation", "candidate": service, "title": opening["title"], "depends_on": dependencies}
+                goal["tasks"].append(task)
+            if event and event["status"] in {"submitted", "approved", "rejected"}:
+                status = "completed"
+            elif not case or (prerequisite and (not previous or previous["status"] != "approved")):
+                status = "waiting_for_dependency"
+            elif self.sandbox.pending(conn, case["id"]):
+                status = "awaiting_receipt"
+            else:
+                required = {"enrolment", "issued"} if prerequisite else {"replacement" if event else "original"}
+                available = {item["kind"] for item in shared}
+                if prerequisite:
+                    available = {item["kind"] for item in shared if item["kind"] != "issued" or item["reference"] == previous["certificate"]}
+                status = "sandbox_review_needed" if required <= available else "replacement_needed" if event else "sandbox_documents_needed"
+            task.update(status=status, case_id=case["id"] if case else None)
+            tracking_key = "sandbox:" + service
+            tracking = next((item for item in goal["tasks"] if item["key"] == tracking_key), None)
+            if tracking is None:
+                tracking = {"key": tracking_key, "kind": "sandbox_tracking", "candidate": service, "title": opening["title"],
+                            "status": "waiting_for_dependency", "case_id": None, "observation": None}
+                goal["tasks"].append(tracking)
+            tracking["depends_on"] = [key]
 
     def _observe_sandbox(self, conn, goal, candidate, case_id, task):
         event = self.sandbox.latest(conn, case_id)

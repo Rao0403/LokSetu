@@ -24,6 +24,7 @@ from app.evidence.store import EvidenceStore
 from app.integrations.simulated_government import SimulatedGovernmentAdapter
 from app.integrations.department_client import DepartmentClient
 from app.integrations.department_journey import DepartmentJourney, create_sandbox_router
+from app.integrations.document_vault import DocumentVault, create_vault_router
 from app.orchestrator.workflow import LokSetuWorkflow
 from app.orchestrator.runtime import get_runtime_mode
 from app.schemas.api import ChatRequest, SubmitApplicationRequest
@@ -56,9 +57,11 @@ query_runtime = QueryRuntime(store, evidence_store)
 case_service = CaseService(CaseStore(store), query_runtime.corpus,
                            fact_extractor=openai_fact_extractor(query_runtime.settings) if os.getenv("OPENAI_API_KEY") else None)
 department_token = os.getenv("LOKSETU_SANDBOX_TOKEN", "")
+vault = DocumentVault(case_service.store)
 department = None
 if len(department_token) >= 24:
-    department = DepartmentJourney(case_service.store, DepartmentClient(int(os.getenv("LOKSETU_SANDBOX_PORT", "8011")), department_token), department_token)
+    department = DepartmentJourney(case_service.store, DepartmentClient(int(os.getenv("LOKSETU_SANDBOX_PORT", "8011")), department_token),
+                                   department_token, vault=vault)
 goal_service = GoalService(GoalStore(store), case_service,
                            planner_gateway=query_runtime.get_gateway if os.getenv("OPENAI_API_KEY") else None,
                            official_search=(lambda *args, **kwargs: query_runtime.get_gateway().search_official(*args, **kwargs))
@@ -133,6 +136,7 @@ app.include_router(create_case_router(case_service, planner_gateway=query_runtim
 app.include_router(create_query_router(query_runtime, case_service, accounts=accounts))
 app.include_router(create_goal_router(goal_service, accounts))
 app.include_router(create_sandbox_router(department, accounts))
+app.include_router(create_vault_router(vault, accounts, department))
 
 
 @app.get("/health")

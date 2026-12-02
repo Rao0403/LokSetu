@@ -283,6 +283,10 @@ try {
   await progress.getByRole("button", { name: "Find more options" }).click();
   await progress.getByRole("heading", { name: /PM-KISAN/ }).waitFor();
   if (process.env.LOKSETU_SMOKE_OFFICER_PASSWORD) {
+    await progress.getByLabel("Look for other options").fill("I need help with college fees in Maharashtra");
+    await progress.getByRole("button", { name: "Find more options" }).click();
+    await progress.getByRole("button", { name: "Add simulated department journey" }).click();
+    await progress.getByText("Prepare simulated department packet · Waiting for an earlier step", { exact: true }).waitFor();
     const officerContext = await browser.newContext();
     const officer = await officerContext.newPage();
     officer.on("pageerror", (error) => errors.push(error.message));
@@ -295,11 +299,18 @@ try {
     await queue.waitFor();
     await progress.getByRole("button", { name: "View guided case" }).click();
     const simulation = page.getByRole("region", { name: "Simulated department application" });
+    async function addAndShare(label) {
+      const proof = simulation.locator(".case-rule").filter({ has: page.getByRole("heading", { name: label, exact: true }) });
+      await proof.getByRole("button", { name: `Add ${label.toLowerCase()}` }).click();
+      await proof.getByRole("button", { name: "Confirm document fields" }).click();
+      await proof.getByRole("button", { name: `Share ${label.toLowerCase()} with this case` }).click();
+    }
     async function sendPacket() {
       await simulation.getByRole("button", { name: "Review fictional packet" }).click();
       await simulation.getByRole("button", { name: "Authorize and send simulated packet" }).click();
       await simulation.getByRole("status").getByText(/Awaiting officer review/).waitFor();
     }
+    await addAndShare("Original synthetic income proof");
     await sendPacket();
     await queue.getByRole("button", { name: "Refresh officer queue" }).click();
     await queue.getByRole("button", { name: "Request replacement proof" }).click();
@@ -309,24 +320,32 @@ try {
     await page.getByRole("button", { name: "My goals", exact: true }).click();
     await progress.getByRole("region", { name: "Goal updates" }).getByText(/requested replacement income proof/).waitFor();
     await progress.getByRole("button", { name: "View guided case" }).click();
+    await addAndShare("Replacement synthetic income proof");
     await sendPacket();
     await queue.getByRole("button", { name: "Refresh officer queue" }).click();
     await queue.getByRole("button", { name: "Approve in simulation" }).click();
     await queue.getByText("No simulated applications await review.").waitFor();
     await simulation.getByRole("button", { name: "Refresh simulated status" }).click();
     await simulation.getByText("Synthetic certificate for sandbox use only").waitFor();
-    const certificate = await simulation.locator("code").innerText();
-    await page.getByRole("button", { name: "Find a service", exact: true }).click();
-    await goal.fill("I need help with college fees in Maharashtra");
-    await page.getByRole("button", { name: "Find matching services" }).click();
-    await matches.getByRole("article").filter({ hasText: "Post-Matric Scholarship" }).getByRole("button", { name: "Start case", exact: true }).click();
-    await simulation.getByLabel("Synthetic Revenue certificate reference").fill(certificate);
+    await simulation.getByRole("button", { name: "Save synthetic certificate to My documents" }).click();
+    await simulation.getByText("Saved to My documents.").waitFor();
+    await page.getByRole("button", { name: "My goals", exact: true }).click();
+    const scholarship = progress.locator(".case-rule").filter({ has: page.getByRole("heading", { name: /Post-Matric Scholarship/ }) });
+    await scholarship.getByRole("button", { name: "Create guided case" }).click();
+    await scholarship.getByRole("button", { name: "View guided case" }).click();
+    await addAndShare("Synthetic college enrolment letter");
+    const issued = simulation.locator(".case-rule").filter({ has: page.getByRole("heading", { name: "Synthetic Revenue certificate", exact: true }) });
+    await issued.getByLabel("Saved proof").selectOption({ index: 1 });
+    await issued.getByRole("button", { name: "Confirm document fields" }).click();
+    await issued.getByRole("button", { name: "Share synthetic revenue certificate with this case" }).click();
     await sendPacket();
     await queue.getByRole("button", { name: "Refresh officer queue" }).click();
     await queue.getByRole("button", { name: "Approve in simulation" }).click();
     await queue.getByText("No simulated applications await review.").waitFor();
     await simulation.getByRole("button", { name: "Refresh simulated status" }).click();
     await simulation.getByRole("status").getByText(/Approved in simulation/).waitFor();
+    await page.getByRole("button", { name: "My goals", exact: true }).click();
+    await progress.getByText("Simulated department journey complete.", { exact: true }).waitFor();
     await officerContext.close();
   }
   await page.unroute("**/query");
