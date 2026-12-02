@@ -1,0 +1,67 @@
+{
+  "workflows": {
+    "evidence_snapshot": {
+      "n": 30,
+      "p50_ms": 1.715,
+      "p95_ms": 2.463
+    },
+    "official_adapter_mock": {
+      "n": 30,
+      "p50_ms": 0.017,
+      "p95_ms": 0.026
+    },
+    "discovery": {
+      "n": 30,
+      "p50_ms": 5.15,
+      "p95_ms": 6.157
+    },
+    "goal_construction": {
+      "n": 30,
+      "p50_ms": 19.278,
+      "p95_ms": 20.371
+    },
+    "active_goal_read": {
+      "n": 30,
+      "p50_ms": 7.475,
+      "p95_ms": 9.518
+    },
+    "case_read": {
+      "n": 30,
+      "p50_ms": 10.346,
+      "p95_ms": 14.688
+    },
+    "packet_pdf": {
+      "n": 30,
+      "p50_ms": 22.834,
+      "p95_ms": 27.133
+    },
+    "pdf_extraction": {
+      "n": 30,
+      "p50_ms": 0.513,
+      "p95_ms": 0.778
+    },
+    "multilingual_amount": {
+      "n": 30,
+      "p50_ms": 0.043,
+      "p95_ms": 0.143
+    },
+    "goal_worker_batch": {
+      "n": 10,
+      "p50_ms": 19.505,
+      "p95_ms": 22.403
+    },
+    "image_ocr_cold": {
+      "n": 1,
+      "p50_ms": 2273.872,
+      "p95_ms": 2273.872
+    },
+    "image_ocr_warm": {
+      "n": 10,
+      "p50_ms": 577.761,
+      "p95_ms": 652.253
+    }
+  },
+  "snapshot_python_peak_bytes": 206197,
+  "hosted_calls": 0,
+  "hosted_cost_usd": 0
+}

@@ -1,109 +1,128 @@
 # LokSetu
 
-LokSetu is a text-first, multi-agent prototype for Indian government services and schemes. It helps a citizen describe a need in ordinary language, discover relevant services, check eligibility, prepare a document/form checklist, submit through simulated government adapters, and track application status with an audit trail.
+LokSetu is a multilingual, evidence-grounded AI citizen agent for Indian government services. Describe an objective in ordinary language. LokSetu finds official information, builds a plan around relevant services, coordinates saved cases, and adapts when facts, policy, or application outcomes change. It executes citizen-authorized actions through an independent fictional department sandbox.
 
-The v1 scope covers central Indian services/schemes plus Maharashtra and Karnataka. It uses official public sources for grounded service knowledge and simulated transactional APIs where real government submission/status integrations require credentials, OTP, captcha, or protected access.
+![LokSetu conversation](docs/media/conversation.png)
 
-## V1 Features
+**[Run the flagship demo](docs/local-demo-runbook.md#run-the-flagship)** · **[Open the recorded replay locally](http://127.0.0.1:5173/#recorded-replay)** · **[Architecture](docs/architecture.md)**
 
-- Query resolution for services and schemes using a curated official-source catalog.
-- Framework-neutral multi-agent workflow with explicit routing, discovery, eligibility, form, application, and answer-composition steps.
-- Deterministic eligibility checks and form validation for safety-critical decisions.
-- Simulated application submission and tracking behind a typed adapter interface.
-- Audit events for routing decisions, retrieval, eligibility, validation, submission, and tracking.
-- Qdrant-ready retrieval infrastructure, with local keyword fallback for easy development.
-- React UI for chat, profile input, service candidates, eligibility, documents, form review, status timeline, and audit inspection.
-- Evaluation harness for comparing the multi-agent workflow with simpler baselines.
+| Coverage | What you can do |
+| --- | --- |
+| Broad official-source enquiries and discovery | Ask for cited guidance or discover named schemes, published requirements, unresolved criteria, and official handoff routes. |
+| Six guided journeys | Manage cases for Maharashtra income and caste certificates, the Maharashtra SC/Navbouddha post-matric scholarship, Karnataka income and caste certificates, and PM-KISAN. Reviewed rules and checklists apply within their stated jurisdiction and period. |
+| Simulated cross-department execution | Authorize fictional Revenue and Education packets, follow receipts, and recover from officer corrections. All simulated decisions and certificates are fictional. |
 
-## Target Product And Research Plan
+[Service coverage and applicability](docs/service-coverage.md)
 
-The first screen provides read-only query assistance for income and caste certificates in Maharashtra and Karnataka, the Maharashtra SC/Navbouddha post-matric scholarship, and PM-KISAN. It uses OpenAI Responses function calling, OpenAI embeddings and Qdrant over current approved evidence. Configure `OPENAI_API_KEY` locally using `.env.example`. The deterministic application simulation remains available as a separate view. [Service coverage](docs/service-coverage.md) · [Query setup](docs/query-journey.md)
+## Citizen experience
 
-The **My cases** tab adds a [connected citizen journey](docs/connected-journey.md): persistent confirmed facts and evidence, versioned partial eligibility assessments, district-specific document preparation, linked prerequisite cases, resumable preparation sheets, policy-change impact and provenance-labeled tracking. Case preparation works without an OpenAI key. Official requirements remain subject to the documented evidence limits; real government submission and approved tracking are not configured. Use fictional personal information while testing the prototype.
+The conversation is the starting point for questions, goals, attachments and saved journeys. LokSetu can propose a plan, ask for missing facts, run preliminary eligibility checks, help prepare an application, and show the next action. Separate workspaces let citizens inspect their goals, cases, documents, updates, and authorizations.
 
-V1 is the deterministic control workflow. The target product adds bounded LLM planning, typed tool calling, specialist delegation, live official-source evidence, consented data access, and one provider-approved application or tracking integration. Development and evaluation proceed together: each capability keeps a baseline, an implementation, a reproducible experiment, and an acceptance gate.
+- Reviewed-source RAG and optional live search use official citations. Structured options distinguish guided services from official handoffs.
+- Persistent goals use a service capability registry and a validated dependency graph. Workers observe department events and evidence changes, update progress, and prepare the next permitted action.
+- The private document vault extracts fields from PDF text and local OCR. Citizens review missing values and conflicts, confirm fields, and authorize selective reuse. Preparation PDFs include unresolved requirements and official links.
+- English, Hindi, Marathi, and Kannada support text, mixed-script values and editable speech transcripts. Playback uses the device’s available voices. Verify critical values before using a transcript.
+- Account ownership, scoped consent and payload-bound authorization protect cases and transactions. Citizens can inspect the history and revoke sharing or delete active records.
 
-The frozen control is tagged as `baseline-v1`. Set `LOKSETU_RUNTIME_MODE=deterministic` to select it explicitly; this remains the default until an evaluated candidate is promoted.
+## Architecture
 
-- [Final product specification and current implementation boundary](docs/final-product-spec.md)
-- [Eight-stage implementation and experiment plan](docs/eight-stage-plan.md)
-- [Remaining product work, research preparation and experiments](docs/remaining-work-and-experiments.md)
-- [Original development plan (preserved)](docs/development-plan.md)
-- [Earlier product contract](docs/product-spec.md)
-- [Delivery roadmap](docs/roadmap.md)
-- [Research and experiment plan](docs/research-plan.md)
-- [Official integration strategy](docs/integration-strategy.md)
-- [Architecture decisions](docs/architecture.md)
+~~~mermaid
+flowchart LR
+    UI[Conversation and saved journeys] --> API[FastAPI and account ownership]
+    API --> Discovery[Intent and structured discovery]
+    Discovery --> Evidence[Reviewed evidence and Qdrant]
+    Discovery --> Search[Optional official-source search]
+    Discovery --> Proposal[Structured task proposal]
+    Proposal --> Guard[Capability and dependency validation]
+    Guard --> Goal[Persistent execution engine]
+    API --> Vault[Private vault, PDF text and OCR]
+    Goal --> Cases[Cases, reviewed rules and preparation]
+    Vault --> Cases
+    Cases --> Auth[Consent and payload-bound authorization]
+    Auth --> Sandbox[Independent Revenue and Education sandbox]
+    Sandbox --> Worker[Event and receipt reconciliation]
+    Evidence --> Worker
+    Worker --> Goal
+    Goal --> State[(SQLite)]
+    Cases --> State
+    Vault --> State
+    Worker --> UI
+~~~
 
-## Source Strategy
+AI helps interpret ambiguous goals, propose tasks, and explain evidence. Deterministic components enforce service capabilities, approved prerequisites, fact confirmation, and safe transaction boundaries. Revision checks guard concurrent edits. Idempotent commands and receipt lookup let the system reconcile an uncertain submission. Corrections trigger a revised packet and renewed approval. Evidence publication can invalidate stale guidance and preparation reviews. [Architecture decisions](docs/adr)
 
-The curated v1 catalog references:
+## Flagship demonstration
 
-- myScheme: national scheme discovery and scheme detail pages.
-- National Government Services Portal: searchable service listings.
-- API Setu: government API discovery and integration patterns.
-- DigiLocker and UMANG: document and service ecosystem references.
-- ServicePlus: service delivery, application, and tracking workflow pattern.
-- Maharashtra Aaple Sarkar and MahaDBT: Maharashtra certificates and benefit workflows.
-- Karnataka Seva Sindhu: Karnataka certificate, welfare, and status workflows.
-- data.gov.in: open government datasets and API catalog for research/evaluation support.
+1. Describe an education-funding need in Maharashtra. Review the scholarship option and approve the simulated Revenue prerequisite.
+2. Add and confirm fictional income proof, share the required fields, and authorize the simulated application.
+3. A demo officer requests replacement proof. LokSetu suggests a saved replacement, prepares a new packet after sharing, and waits for renewed authorization.
+4. Revenue approves the correction and issues a watermarked synthetic certificate. LokSetu saves it and advances Education preparation. Share the certificate and enrolment letter, authorize the fictional scholarship packet, and follow the Education outcome.
 
-See [docs/source-registry.md](docs/source-registry.md) for the registry used by v1.
+![Simulated Revenue and Education journey](docs/media/simulated-journey.png)
 
-Section 2 adds a separate [official evidence pipeline](docs/evidence-pipeline.md), with access-policy gates, HTML/PDF parsing, private local/S3 snapshots, freshness checks, review history, and administrative APIs. The [published evidence](data/sources/README.md) contains source-checked factual notes for ten services with explicit capture methods and limitations. It does not replace the frozen catalog. Live PIB fetch attempts were blocked at robots verification; see the [recorded findings](docs/evidence-ingestion-findings.md).
+The recorded replay shows seven captured checkpoints and works without sign-in or API calls. The certificate prerequisite in this demonstration is fictional. Check the applicable academic year, current scholarship checklist and individual eligibility with the official department.
 
-## Repo Layout
+## Run locally
 
-```text
-backend/        FastAPI app, workflow, agents, rules, adapters, tests
-frontend/       React + Vite citizen-facing UI
-data/           Curated service catalog, source registry, evaluation data
-experiments/    Baseline configs and evaluation outputs
-docs/           Architecture, ADRs, and research report
-scripts/        Ingestion, indexing, and evaluation utilities
-```
+Use Python 3.11, Node and npm. On Windows, image and scanned-PDF OCR needs the [Microsoft Visual C++ runtime](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/).
 
-## Local Setup
+~~~powershell
+python -m pip install -r backend/requirements.txt
+npm.cmd ci --prefix frontend
+python scripts/local_demo.py start
+~~~
 
-For the repeatable fictional demo, use the [local demo runbook](docs/local-demo-runbook.md). The launcher starts the two backends and frontend, and the guide covers recorded replay, reset, and restore.
+Open [the app](http://127.0.0.1:5173). The launcher starts the frontend, citizen API and independent department sandbox on ports 5173, 8000 and 8011. Run `python scripts/local_demo.py officer` for local officer credentials and sign in from a separate browser profile.
 
-Python 3.11 is recommended because many AI and vector packages lag the newest Python releases.
+Set `OPENAI_API_KEY` in `.env` and use `python scripts/local_demo.py start --live` for optional hosted assistance, official search and speech. Hosted usage can incur charges. The default local launcher uses no OpenAI calls. With the launcher stopped, run `python scripts/local_demo.py reset` for a fresh fictional generation, or use `python scripts/local_demo.py start --replay-only` to open the recording. Reset preserves old generations and backups.
 
-```powershell
-py -3.11 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r backend\requirements.txt
-docker compose up -d qdrant
-uvicorn app.main:app --reload --app-dir backend
-```
+For separate terminals, set the same `LOKSETU_SANDBOX_TOKEN` (at least 24 characters) and `LOKSETU_SANDBOX_PORT` in both backend terminals. Start the sandbox, API and frontend as follows.
 
-In another shell:
+~~~powershell
+python -m uvicorn app.integrations.department_sandbox:local_department_app --factory --app-dir backend --host 127.0.0.1 --port 8011 --no-access-log
+python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000 --no-access-log
+npm.cmd --prefix frontend run dev -- --host 127.0.0.1 --port 5173
+~~~
 
-```powershell
-cd frontend
-npm.cmd install
-npm.cmd run dev
-```
+For that independent setup, provision an officer with `python scripts/create_local_admin.py demo-officer` using the same citizen database configuration as the API.
 
-PowerShell may block `npm.ps1`; use `npm.cmd` on Windows.
+[Full local setup, recovery and demo steps](docs/local-demo-runbook.md)
 
-## Verification
+## Research and engineering decisions
 
-Backend pure-Python tests:
+| Observation | Product decision |
+| --- | --- |
+| Dense retrieval ranked the expected passage first on 13/13 answerable probes. Qdrant and pgvector agreed on 120 top-three operations. | Retain dense Qdrant with service filtering, evidence applicability and citation checks. [Retrieval and store pilot](experiments/results/stage2-pilot-1/report.md) |
+| Both reviewed-answer prompts passed 10/12 development questions. On the harder planning comparison, AI interpretation plus local planning scored 58/64, fully local scored 50/64, and AI interpretation plus broader AI planning scored 44/64. | Use AI for semantic interpretation and bounded proposals. Execute dependencies and sensitive state changes deterministically. [Prompt comparison](experiments/results/stage2-pilot-1/report.md) · [Harder planning](experiments/results/harder-planning-comparison-1/report.md) |
+| Three paired goal-led and case-led fixtures reached their expected outcomes. Persistent goals coordinated mixed branches and guarded prerequisites. | Preserve direct cases for simpler work and goal orchestration for multi-service objectives. [Goal comparison](experiments/results/stage5-goals-1/report.md) |
+| The recovery checks covered outage, receipt recovery, restart, reset, backup and restore, ownership and deletion. | Keep transactions idempotent and reconcile before retrying uncertain submissions. [Operational results](experiments/results/stage7-local-demo-1/report.md) |
+| Local extraction found 14/14 fields across three independently generated fictional documents. Original speech replay improved from 10/16 to 14/16 with normalization. | Keep OCR local and require review of important extracted or spoken values. The Kannada sample still needed correction. [Document and language refinements](experiments/results/product-refinements-1/report.md) |
+| Local profiling found repeated evidence parsing and unnecessary write locking on unchanged goals. The earlier hosted search took 3.6–10.0 seconds across four pilot turns. | Reuse validated public evidence with freshness checks, keep stable goal reads read-only, and show feedback as soon as a request starts. [Performance measurements](experiments/results/product-polish-1/report.md) · [Hosted pilot](experiments/results/stage5-official-search-1/report.md) |
 
-```powershell
-py -3.11 -m unittest discover -s backend\tests
-```
+The findings come from specific development probes, synthetic fixtures and documented evaluation splits. See each protocol for its sampling and limits. They do not establish population-level performance.
 
-Evaluation harness:
+## Verify and reproduce
 
-```powershell
-py -3.11 scripts\run_eval.py --dataset data\eval\gold_queries.jsonl
-```
+~~~powershell
+python -m pytest -q backend/tests
+npm.cmd --prefix frontend run build
+npm.cmd --prefix frontend exec playwright install chromium
+python scripts/smoke_connected_journey.py
+python scripts/check_demo_recovery.py
+python scripts/run_eval.py --dataset data/eval/core_cases.jsonl --compare-to experiments/results/baseline-v1-core/report.json --fail-on-case-error
+python scripts/profile_product.py
+~~~
 
-## Limitations
+Set `LOKSETU_BROWSER_CHANNEL=msedge` in the environment to use installed Edge. The browser exercise uses disposable databases and mocked or recorded provider responses. The legacy simulation and audit endpoints are excluded from the citizen API. The frozen baseline stays reproducible through `run_eval.py`. [Experiment archive](experiments/README.md)
 
-- V1 does not perform real protected government submissions.
-- Eligibility logic is a demo rule layer over curated records, not legal advice.
-- Multilingual support starts with language detection, multilingual keywords, and response labels; full translation/voice is planned after the text workflow is stable.
-- Official source content should be periodically refreshed before any real deployment.
+| Directory | Contents |
+| --- | --- |
+| `frontend/` | Conversation, managed workspaces, officer UI and recorded replay |
+| `backend/app/` | FastAPI, evidence and retrieval, goals, cases, local OCR and department sandbox |
+| `data/` | Scoped policy, reviewed publications, service catalog and evaluation inputs |
+| `scripts/` and `experiments/` | Local operations, verification tools and experiment results |
+| `docs/` | Runbook, coverage, architecture notes and historical plans |
+
+## Limits
+
+LokSetu is a local demonstration with fictional personal data. Actual departments decide eligibility and acceptance. Real government transactions, production deployment, regional-script and handwriting OCR validation, and participant studies remain future work. Backups retain captured data independently from active case and document deletion.

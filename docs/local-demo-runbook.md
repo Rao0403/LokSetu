@@ -49,6 +49,8 @@ python scripts/local_demo.py status
 
 The status reports local storage, simulated departments, index state, and worker health. The launcher prints the path to `servers.log` and makes up to two restart attempts for a failed backend process while keeping the frontend available. If the simulator is unavailable, the case keeps its last confirmed observation. After it returns, use **Check receipt and retry if eligible** on an uncertain submission. LokSetu looks for the existing receipt before an eligible retry.
 
+In `servers.log`, look for `http` lines to see route-pattern latency and status, `worker` lines to see periodic job duration and outcome, and `provider` lines for hosted text, search and embedding usage. `/ready` reports local storage, index, worker and simulated department state. Hosted configuration in readiness reflects local configuration only. Request body contents and citizen identifiers are excluded from these timing logs.
+
 Use **Recorded replay** or open `http://127.0.0.1:5173/#recorded-replay` to show the seven captured checkpoints. This view has no sign-in requirement, calls no API, and makes no writes. When only the recording is needed, stop the launcher and run the frontend alone.
 
 ```powershell

@@ -1,5 +1,7 @@
 # LokSetu Research Report
 
+The V1 matrix and targets below document the historical baseline. For current product decisions, see the [finished product research summary](../README.md#research-and-engineering-decisions) and [polish measurements](../experiments/results/product-polish-1/report.md).
+
 ## Research Questions
 
 - Does a structured multi-agent workflow improve task completion over a single retrieval-and-answer baseline?
