@@ -1,11 +1,18 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { chromium } from "playwright";
 
 const appUrl = process.env.LOKSETU_BROWSER_URL || "http://127.0.0.1:5173";
 const channel = process.env.LOKSETU_BROWSER_CHANNEL;
 const replayPath = process.env.LOKSETU_REPLAY_RECORD;
+const screenshotDir = process.env.LOKSETU_SCREENSHOT_DIR;
+async function capture(page, filename) {
+  if (!screenshotDir) return;
+  await mkdir(screenshotDir, { recursive: true });
+  await page.screenshot({ path: join(screenshotDir, filename), animations: "disabled" });
+}
 const recording = [];
 const browser = await chromium.launch({
   ...(channel ? { channel } : {}), args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
@@ -382,6 +389,13 @@ try {
     await simulation.getByRole("status").getByText(/Approved in simulation/).waitFor();
     await page.getByRole("button", { name: "My goals", exact: true }).click();
     await progress.getByText("Simulated department journey complete.", { exact: true }).waitFor();
+    if (screenshotDir) {
+      const viewport = page.viewportSize();
+      await page.setViewportSize({ width: 1440, height: 1000 });
+      await progress.scrollIntoViewIfNeeded();
+      await capture(page, "simulated-journey.png");
+      await page.setViewportSize(viewport);
+    }
     recording.push({ id: "complete", title: "Observe simulated Education approval",
       detail: "LokSetu reads the simulated approval and updates the goal.",
       observation: "Simulated department journey complete." });
@@ -475,6 +489,13 @@ try {
   await proposedOptions.getByRole("button", { name: "Approve selected plan" }).click();
   await proposedOptions.getByRole("button", { name: "Plan approved" }).waitFor();
   const nextAction = page.getByRole("region", { name: "Current next step" });
+  if (screenshotDir) {
+    const viewport = page.viewportSize();
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await nextAction.scrollIntoViewIfNeeded();
+    await capture(page, "conversation.png");
+    await page.setViewportSize(viewport);
+  }
   const guidedQuestion = nextAction.getByRole("region", { name: "Guided fact collection" });
   await guidedQuestion.getByRole("textbox").fill("Mumbai City");
   await guidedQuestion.getByRole("button", { name: "Suggest value" }).click();
@@ -485,6 +506,15 @@ try {
   await nextAction.getByRole("heading", { name: "Review the district document checklist", exact: true }).waitFor();
   await nextAction.getByRole("button", { name: "Open this step in the case" }).click();
   await page.locator("#case-documents").and(page.locator(":focus")).waitFor();
+  await page.getByRole("button", { name: "Questions", exact: false }).first().click();
+  await page.getByText("Attach a document", { exact: true }).click();
+  const upload = page.locator(".query-upload");
+  await upload.locator('input[type="file"]').setInputFiles({ name: "fictional.png", mimeType: "image/png",
+    buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMBA3n8H1sAAAAASUVORK5CYII=", "base64") });
+  await upload.getByRole("button", { name: "Store document" }).click();
+  await upload.getByLabel("Document title").fill("Fictional smoke proof");
+  await upload.getByRole("button", { name: "Confirm document fields" }).click();
+  await upload.getByText("Confirmed and saved in My documents.", { exact: true }).waitFor();
   if (replayPath) {
     assert.equal(recording.length, 7);
     await writeFile(replayPath, JSON.stringify({ format: 1, steps: recording }, null, 2) + "\n");

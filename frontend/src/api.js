@@ -24,21 +24,6 @@ async function request(path, options = {}, read = (response) => response.json())
   return read(response);
 }
 
-export function sendChat(payload) {
-  return request("/chat", {
-    method: "POST",
-    body: JSON.stringify(payload)
-  });
-}
-
-export function trackApplication(applicationId) {
-  return request(`/applications/${encodeURIComponent(applicationId)}`);
-}
-
-export function listServices() {
-  return request("/services");
-}
-
 export function queryStatus() {
   return request("/query/status");
 }

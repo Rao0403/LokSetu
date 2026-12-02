@@ -113,9 +113,12 @@ function InlinePreparation({ progress, busy, perform, onUpdate, caseRequest }) {
 
 export function NextActionCard({ progress, busy, perform, onUpdate, onOpen, caseRequest }) {
   const { t } = useLocale();
+  const tracking = progress.goal?.tasks.filter((task) => task.kind === "sandbox_tracking") || [];
+  const certificate = tracking.find((task) => task.observation?.department === "revenue" && task.observation?.status === "approved");
   return <section className="case-card" aria-label="Current next step">
     <p>{progress.goal?.description || t(progress.case_title)}</p>
     <h3>{t(progress.step.title)}</h3>
+    {certificate && <p className="journey-update">{t("Simulated Revenue issued the income certificate. The Education case can use it after you confirm and share it.")}</p>}
     {progress.step.detail && <p>{t(progress.step.detail)}</p>}
     {progress.suggested_documents?.length > 0 && <p>Saved proofs to review: {progress.suggested_documents.map((item) => item.title).join(", ")}</p>}
     {progress.step.destination === "simulation" && <details className="case-rule" key={progress.case_id}>

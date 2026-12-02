@@ -1,15 +1,16 @@
 import { LocaleProvider, locales, useLocale } from "./locale.jsx";
 import { ReadAloud, VoiceInput } from "./VoiceControls.jsx";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, BookOpen, Check, ChevronDown, ChevronRight, CircleAlert, FileText, Landmark, Loader2, MessageSquarePlus, Search, Send, ShieldCheck, Square, Workflow } from "lucide-react";
-import { accountSession, assistantRequest, caseRequest, demoReadiness, queryStatus, resolveQuery, signOut } from "./api.js";
+import { ArrowUpRight, BookOpen, ChevronDown, CircleAlert, FileText, Landmark, Loader2, MessageSquarePlus, Search, Send, ShieldCheck, Square } from "lucide-react";
+import { accountSession, assistantRequest, caseRequest, demoReadiness, documentRequest, queryStatus, resolveQuery, signOut } from "./api.js";
 import { NextActionCard, OptionsCard } from "./AssistantCards.jsx";
+import EvidenceSidebar from "./EvidenceSidebar.jsx";
 import "./query.css";
 import CaseWorkspace from "./CaseWorkspace.jsx";
 import DiscoveryPanel from "./DiscoveryPanel.jsx";
 import AccountPanel from "./AccountPanel.jsx";
 import GoalWorkspace from "./GoalWorkspace.jsx";
-import DocumentsWorkspace from "./DocumentsWorkspace.jsx";
+import DocumentsWorkspace, { ConfirmFields, DocumentUpload } from "./DocumentsWorkspace.jsx";
 
 const prompts = [
   "What documents are listed for an income certificate?",
@@ -40,11 +41,11 @@ function DemoAvailability() {
   return <div className="query-alert demo-status" role="status"><span>{message}</span><a href="#recorded-replay">Open recorded replay</a></div>;
 }
 
-export default function QueryWorkspace({ onOpenSimulation }) {
-  return <LocaleProvider><CitizenWorkspace onOpenSimulation={onOpenSimulation} /></LocaleProvider>;
+export default function QueryWorkspace() {
+  return <LocaleProvider><CitizenWorkspace /></LocaleProvider>;
 }
 
-function CitizenWorkspace({ onOpenSimulation }) {
+function CitizenWorkspace() {
   const { locale, setLocale, t } = useLocale();
   const [status, setStatus] = useState(null);
   const [connectionError, setConnectionError] = useState("");
@@ -56,6 +57,8 @@ function CitizenWorkspace({ onOpenSimulation }) {
   const [officialContext, setOfficialContext] = useState(null);
   const [response, setResponse] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [requestStatus, setRequestStatus] = useState("");
+  const [uploaded, setUploaded] = useState(null);
   const [error, setError] = useState("");
   const [page, setPage] = useState("query");
   const [activeCase, setActiveCase] = useState(null);
@@ -121,7 +124,7 @@ function CitizenWorkspace({ onOpenSimulation }) {
   function clearCase() {
     setMessages([]); setSessionId(null); setResponse(null); setError(""); setInput(""); setSelected(null);
     setOfficialContext(null); setOfficialMode(false);
-    setActiveCase(null); setAssistContext(null); setGuidance(null); setApprovedPlans([]); setCaseSection(null);
+    setActiveCase(null); setAssistContext(null); setGuidance(null); setApprovedPlans([]); setCaseSection(null); setUploaded(null);
   }
 
   function endSession() {
@@ -192,6 +195,7 @@ function CitizenWorkspace({ onOpenSimulation }) {
     const abort = new AbortController();
     controller.current = abort;
     setBusy(true); setError(""); setInput("");
+    setRequestStatus(officialMode || officialContext ? "Checking official websites" : "Finding the right help");
     setMessages((items) => [...items, { role: "user", text: question }]);
     try {
       if (!activeCase && !selected && !sessionId && !officialContext) {
@@ -214,6 +218,7 @@ function CitizenWorkspace({ onOpenSimulation }) {
         return;
       }
       const mode = activeCase || selected || sessionId ? "reviewed" : officialMode || officialContext ? "official" : "auto";
+      setRequestStatus(mode === "official" ? "Checking official websites" : "Checking reviewed evidence");
       const result = await resolveQuery({ message: question, session_id: sessionId, selected_service_id: selected,
         case_id: activeCase?.id || null, mode, locale, ...(mode === "official" && officialContext ? { official_context: officialContext } : {}) }, abort.signal);
       setSessionId(result.session_id); setResponse(result);
@@ -224,7 +229,7 @@ function CitizenWorkspace({ onOpenSimulation }) {
     } catch (err) {
       setError(err.name === "AbortError" ? "Request stopped in this browser. The server may finish the current read-only request." : err.message);
       if (err.name !== "AbortError") refreshStatus();
-    } finally { setBusy(false); controller.current = null; }
+    } finally { setBusy(false); setRequestStatus(""); controller.current = null; }
   }
 
   const configured = Boolean(status?.configured);
@@ -270,8 +275,7 @@ function CitizenWorkspace({ onOpenSimulation }) {
         </nav>
         <div className="query-sidebar-bottom">
           <a className="query-subtle" href="#recorded-replay">Recorded replay</a>
-          <span className="query-readonly"><ShieldCheck size={15} />{t("Read-only assistance")}</span>
-          <button className="query-subtle" onClick={onOpenSimulation} disabled={busy}><Workflow size={16} />{t("Application simulation")}<ArrowUpRight size={14} /></button>
+          <span className="query-readonly"><ShieldCheck size={15} />{t("Official guidance and simulated actions")}</span>
         </div>
       </aside>
 
@@ -342,21 +346,22 @@ function CitizenWorkspace({ onOpenSimulation }) {
           ))}
           {guidance && <NextActionCard progress={guidance} busy={busy} perform={runAction} onOpen={openAction}
             caseRequest={caseRequest} onUpdate={async () => setGuidance(await assistantRequest(guidancePath))} />}
-          {busy && <div className="query-progress"><Loader2 size={16} className="query-spinner" />{t("Checking sources")}</div>}
+          {busy && <div className="query-progress"><Loader2 size={16} className="query-spinner" aria-hidden="true" />{t(requestStatus || "Working on your request")}</div>}
           <div ref={bottom} />
         </div>
+        {citizen && <div className="query-request-status" role="status">{requestStatus && t(requestStatus)}</div>}
         <div className="query-composer-area">
           {connectionError && <div className="query-alert" role="alert"><CircleAlert size={16} /><span>{t(connectionError)}</span><button onClick={refreshStatus}>{t("Retry")}</button></div>}
           {status && (!configured || (available && !searchReady)) && <div className="query-alert" role="status"><CircleAlert size={16} /><span>{t(status.message)}</span><button onClick={refreshStatus}>{t("Refresh")}</button></div>}
           {status && !available && !liveAvailable && <div className="query-alert" role="status"><CircleAlert size={16} /><span>{t("Current reviewed evidence is unavailable. Source verification is needed.")}</span><button onClick={refreshStatus}>{t("Refresh")}</button></div>}
           {error && <div className="query-alert" role="alert"><CircleAlert size={16} /><span>{t(error)}</span></div>}
-          {(!searchReady || error || response?.status === "abstained") && fallbackServices.length > 0 && <section aria-label={t("Official portals")} className="query-inspector-section">
-            {fallbackServices.map((service) => <div key={service.id}><strong>{t(service.title)}</strong>
-              {service.handoff_urls.map((url) => <a className="query-handoff" key={url} href={url} target="_blank" rel="noreferrer">{new URL(url).hostname}<ArrowUpRight size={14} /></a>)}
-            </div>)}
-            {limits?.length > 0 && <ul className="query-limits">{limits.map((item) => <li key={item}>{item}</li>)}</ul>}
-          </section>}
           {liveAvailable && citizen && <label className="query-composer-note"><input type="checkbox" checked={officialMode || Boolean(officialContext)} disabled={busy || Boolean(officialContext)} onChange={(event) => setOfficialMode(event.target.checked)} /> {t("Search official websites")}</label>}
+          {citizen && <details className="query-upload"><summary><FileText size={16} aria-hidden="true" />{t("Attach a document")}</summary>
+            <DocumentUpload busy={busy} perform={runAction} onUploaded={setUploaded} />
+            {uploaded && !uploaded.confirmed && <ConfirmFields key={uploaded.id} document={uploaded} disabled={busy} onConfirm={(payload) =>
+              runAction(async () => setUploaded(await documentRequest(`/${uploaded.id}/confirm`, payload)))} />}
+            {uploaded?.confirmed && <p role="status">{t("Confirmed and saved in My documents.")}</p>}
+          </details>}
           <form className="query-composer" onSubmit={(event) => { event.preventDefault(); send(); }}>
             <textarea rows={2} aria-label={t("Your question")} maxLength={3000} placeholder={t("Ask about a service, documents, or application route...")} value={input}
               onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => {
@@ -375,34 +380,8 @@ function CitizenWorkspace({ onOpenSimulation }) {
         </>}
       </section>
 
-      <aside className="query-evidence-sidebar">
-        <section className="query-inspector-section">
-          <header><BookOpen size={17} /><h2>{t("Evidence")}</h2></header>
-          {!response?.citations?.length ? <p className="query-muted">{t("Sources will appear with your answer.")}</p> : response.citations.map((citation) => (
-            <div className="query-source" key={`${citation.number}-${citation.id}`}>
-              <a href={citation.url} target="_blank" rel="noreferrer"><span>[{citation.number}] {citation.title}</span><ArrowUpRight size={15} /></a>
-              <small>{citation.publisher}</small>
-              <div className="query-source-meta"><Check size={12} />{citation.retrieved_at ? t("Retrieved") : t("Verified")} {new Date(citation.retrieved_at || citation.verified_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</div>
-              <p>{citation.section}{citation.page ? ` / Page ${citation.page}` : ""}</p>
-              {citation.retrieved_at ? <small>Live official source</small> : <details><summary>{t("Source scope")}<ChevronRight size={13} /></summary><p>{citation.verification_scope}</p><small>{citation.capture_method === "manual_note" ? "Assisted factual research note" : "Source document capture"}</small></details>}
-            </div>
-          ))}
-        </section>
-        {limits?.length > 0 && <section className="query-inspector-section"><header><CircleAlert size={17} /><h2>{t("Verification limits")}</h2></header><ul className="query-limits">{limits.map((item) => <li key={item}>{item}</li>)}</ul></section>}
-        <section className="query-inspector-section">
-          <header><Workflow size={17} /><h2>{t("Activity")}</h2></header>
-          {!response?.audit_events?.length ? <p className="query-muted">{t("No activity yet.")}</p> : <ol className="query-activity">{response.audit_events.filter((event) => ["tool_started", "tool_completed", "answer_validated", "dependency_unavailable", "answer_withheld", "completed", "budget_exhausted"].includes(event.event_type)).map((event) => <li key={event.sequence}><span className="query-event-dot" /><div>{activityLabel(event)}<small>{(event.elapsed_ms / 1000).toFixed(1)}s{event.payload.error ? ` / ${event.payload.error}` : ""}</small></div></li>)}</ol>}
-          {response?.usage && <div className="query-usage"><span>{response.usage.model_calls} model calls</span><span>{response.usage.tool_calls} tool calls</span><span>{response.usage.input_tokens + response.usage.output_tokens} model tokens</span></div>}
-        </section>
-        {answerHandoffs?.length > 0 && <section className="query-inspector-section"><header><ArrowUpRight size={17} /><h2>{t("Official portals")}</h2></header>{answerHandoffs.map((url) => <a className="query-handoff" key={url} href={url} target="_blank" rel="noreferrer">{new URL(url).hostname}<ArrowUpRight size={14} /></a>)}</section>}
-      </aside>
+      <EvidenceSidebar response={response} limits={limits} answerHandoffs={answerHandoffs}
+        fallbackServices={!searchReady || error || response?.status === "abstained" ? fallbackServices : []} />
     </main>
   );
-}
-
-function activityLabel(event) {
-  const tools = { search_services: "Service discovery", search_evidence: "Evidence retrieval", read_evidence: "Source review" };
-  if (event.event_type === "tool_started") return `${tools[event.payload.tool] || "Tool"} started`;
-  if (event.event_type === "tool_completed") return `${tools[event.payload.tool] || "Tool"} ${event.payload.error ? "unavailable" : "completed"}`;
-  return { answer_validated: "Citation checks completed", dependency_unavailable: "Provider or retrieval unavailable", answer_withheld: "Unsupported answer withheld", completed: "Request completed", budget_exhausted: "Request budget reached" }[event.event_type] || event.event_type;
 }

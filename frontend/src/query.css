@@ -47,6 +47,18 @@
 .query-inline-source blockquote { margin: 7px 0; font-size: 12px; line-height: 1.8; color: #657178; }
 .query-inline-source small { font-size: 10px; color: #828b90; }
 .query-progress { max-width: 760px; margin: 10px auto 20px; display: flex; align-items: center; gap: 9px; color: #687b73; font-size: 12px; }
+.query-request-status:not(:empty) { padding: 8px 18px; font-size: .875rem; color: #174c43; background: #e7f3ee; }
+.query-upload { padding: .35rem 0 .55rem; font-size: .9rem; color: #28584e; }
+.query-upload > summary { cursor: pointer; display: flex; gap: .55rem; align-items: center; width: fit-content; min-height: 38px; }
+.query-upload[open] { background: #f4f9f6; padding-inline: .85rem; border-radius: 10px; }
+.journey-update { padding: .8rem 1rem; border-inline-start: 3px solid #42836e; background: #eef6f1; border-radius: 6px; color: #23493d; }
+.journey-update progress { accent-color: #17654e; vertical-align: middle; margin-inline-start: .5rem; max-width: 50%; }
+.case-jump { display: flex; flex-wrap: wrap; gap: .55rem; }
+.case-jump a { padding: .45rem .65rem; border: 1px solid #d3e5db; border-radius: 6px; background: #f5f9f7; color: #235c4e; font-size: .875rem; }
+.query-shell :where(button, a, summary, input, textarea, select):focus-visible { outline: 2px solid #276652; outline-offset: 3px; }
+.query-shell .query-muted, .query-shell .query-composer-note, .query-shell .query-source > small { color: #58686d; font-size: .75rem; }
+.query-message.user { border-radius: 16px 16px 4px 16px; background: #eaf3ef; border-color: #d8e9df; }
+.query-message-text { font-size: .95rem; }
 .query-spinner { animation: spin 1s linear infinite; }
 .query-composer-area { flex-shrink: 0; max-height: 54dvh; overflow-y: auto; padding: 12px 30px 20px; border-top: 1px solid #f0f2f3; }
 .query-composer { display: grid; grid-template-columns: minmax(0, 1fr) 40px; align-items: end; gap: 12px; background: #fff; border: 1px solid #cfd9d5; border-radius: 7px; padding: 10px; }

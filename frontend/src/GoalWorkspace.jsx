@@ -75,6 +75,7 @@ export default function GoalWorkspace({ initialDescription, selectedId, onSelect
   const active = current?.state === "active";
   const terminal = current?.tasks.every((task) => ["completed", "handed_off"].includes(task.status));
   const departmentTasks = current?.tasks.filter((task) => task.kind === "sandbox_tracking") || [];
+  const finished = current?.tasks.filter((task) => ["completed", "handed_off"].includes(task.status)).length || 0;
   const simulationComplete = current?.sandbox_dependencies && departmentTasks.length > 0 && departmentTasks.every((task) => task.observation?.status === "approved");
 
   return <div className="case-workspace" aria-busy={busy}>
@@ -97,6 +98,10 @@ export default function GoalWorkspace({ initialDescription, selectedId, onSelect
       <h3>{current.description}</h3>
       <button type="button" disabled={busy} onClick={() => onContinue(current.id)}>{t("Continue in conversation")}</button>
       <p role="status">{t(active ? terminal ? "All planned steps recorded" : t("Goal active") : `Goal ${current.state}`)}</p>
+      <div className="journey-update">
+        <label>{t(simulationComplete ? "Overall goal progress" : "Journey progress")} <progress value={finished} max={current.tasks.length || 1}>{finished} / {current.tasks.length}</progress></label>
+        <p>{t("{done} of {total} current steps recorded", { done: finished, total: current.tasks.length })}</p>
+      </div>
       {simulationComplete && <p>{t("Simulated department journey complete.")}</p>}
       {current.discovery_notice && <p>{current.discovery_notice}</p>}
       {active && !current.sandbox_dependencies && current.sandbox_available &&
@@ -126,6 +131,9 @@ export default function GoalWorkspace({ initialDescription, selectedId, onSelect
         <OfficialOptionDetails option={candidate} />
         <ol>{current.tasks.filter((task) => task.candidate === candidate.id).map((task) => <li key={task.key}>
           <p>{t(taskLabels[task.kind] || task.kind)} · {t(taskStates[task.status] || task.status.replaceAll("_", " "))}</p>
+          {task.status === "waiting_for_dependency" && task.depends_on.map((key) => current.tasks.find((item) => item.key === key))
+            .filter((item) => item && item.candidate !== task.candidate).map((item) =>
+              <small key={item.key}>{t("Waiting for {service}", { service: item.title })}</small>)}
           {task.observation && <p>Simulated reference <code>{task.observation.application_id}</code></p>}
           {task.case_id && task.kind === "open_case" && <button disabled={busy} onClick={() => perform(async () => onOpenCase(await caseRequest({ id: task.case_id })))}>{t("View guided case")}</button>}
           {active && task.status === "waiting_for_you" && <button disabled={busy} onClick={() => perform(async () => {

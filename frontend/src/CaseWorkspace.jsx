@@ -105,6 +105,12 @@ export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuer
         <details><summary>All case checks and suggestions</summary><ol>{active.next_actions.map((item) => <li key={item}>{t(item)}</li>)}</ol></details>
       </section>
       {active.fact_assistance && <FactAssistance key={`facts-${active.id}`} active={active} access={access} busy={busy} perform={perform} onUpdate={onUpdate} />}
+      <nav className="case-jump" aria-label={t("Case sections")}>
+        <a href="#case-facts">{t("Your facts")}</a><a href="#case-documents">{t("Document checklist")}</a>
+        <a href="#case-assessment">{t("Published-condition assessment")}</a>
+        <a href="#application-preparation">{t("Application preparation")}</a>
+        <a href="#case-tracking">{t("Application status and corrections")}</a>
+      </nav>
       <section className="case-card" id="case-facts" tabIndex={-1}><h3>{t("Your facts")}</h3><p>These are your statements, not government-verified records. Unknown or unconfirmed facts remain unresolved.</p>
         <dl className="case-facts">{Object.entries(active.facts).map(([key, fact]) => <div key={key}><dt>{meta?.fact_fields[key]?.label || key}</dt><dd>{String(fact.value)} <small>{fact.confirmed ? "Confirmed by you" : "Unconfirmed"}{fact.collection && " · Guided reply"}</small><button disabled={busy} onClick={() => { setField(key); setValue(String(fact.value)); setConfirmed(fact.confirmed); }}>{t("Edit")}</button></dd></div>)}</dl>
         {meta && <form className="case-form" onSubmit={saveFact}>

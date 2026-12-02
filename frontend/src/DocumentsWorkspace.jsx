@@ -13,7 +13,7 @@ const documentFields = {
   certificate: ["document_date", "issuing_authority", "jurisdiction"],
 };
 
-function ConfirmFields({ document, disabled, onConfirm }) {
+export function ConfirmFields({ document, disabled, onConfirm }) {
   const { t } = useLocale();
   const fields = document.confirmed || document.suggested;
   const extracted = document.analysis?.fields || {};
@@ -39,6 +39,34 @@ function ConfirmFields({ document, disabled, onConfirm }) {
       {extracted[key] && <small>{extracted[key].method === "ocr" ? "Image OCR" : "PDF text"} · page {extracted[key].page} · {extracted[key].original}</small>}
     </label>)}
     <button disabled={disabled}>{t("Confirm document fields")}</button>
+  </form>;
+}
+
+export function DocumentUpload({ busy, perform, onUploaded }) {
+  const { t } = useLocale();
+  const [uploading, setUploading] = useState(false);
+  return <form className="case-form" onSubmit={(event) => {
+    event.preventDefault();
+    if (uploading) return;
+    const form = event.currentTarget;
+    const file = new FormData(form).get("file");
+    setUploading(true);
+    Promise.resolve(perform(async () => {
+      if (!file?.size || file.size > 2_000_000) throw new Error(t("Choose a fictional file up to 2 MB."));
+      const content = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(",", 2)[1]);
+        reader.onerror = () => reject(new Error(t("The file could not be read.")));
+        reader.readAsDataURL(file);
+      });
+      const document = await documentRequest("", { media: file.type, content });
+      form.reset();
+      onUploaded?.(document);
+    })).finally(() => setUploading(false));
+  }}>
+    <label>{t("Upload a fictional PDF or image")}<input name="file" type="file" required accept="application/pdf,image/png,image/jpeg" disabled={busy || uploading} /></label>
+    <button disabled={busy || uploading}>{t("Store document")}</button>
+    {uploading && <p role="status">{t("Reading the document. Scans can take a few seconds.")}</p>}
   </form>;
 }
 
@@ -130,23 +158,7 @@ export default function DocumentsWorkspace({ onBusy }) {
       <h3>Add synthetic documents</h3>
       <div className="case-actions">{Object.entries(documentLabels).filter(([kind]) => kind !== "issued").map(([kind, label]) =>
         <button key={kind} disabled={busy} onClick={() => perform(() => documentRequest(`/samples/${kind}`, {}))}>Add {label.toLowerCase()}</button>)}</div>
-      <form className="case-form" onSubmit={(event) => {
-        event.preventDefault();
-        const form = event.currentTarget;
-        const file = new FormData(form).get("file");
-        if (!file?.size || file.size > 2_000_000) { setError("Choose a fictional file up to 2 MB."); return; }
-        perform(async () => {
-          const reader = new FileReader();
-          const content = await new Promise((resolve, reject) => {
-            reader.onload = () => resolve(reader.result.split(",", 2)[1]);
-            reader.onerror = () => reject(new Error("The file could not be read."));
-            reader.readAsDataURL(file);
-          });
-          await documentRequest("", { media: file.type, content });
-          form.reset();
-        });
-      }}><label>{t("Upload a fictional PDF or image")}<input name="file" type="file" required accept="application/pdf,image/png,image/jpeg" disabled={busy} /></label>
-        <button disabled={busy}>{t("Store document")}</button></form>
+      <DocumentUpload busy={busy} perform={perform} />
     </section>
     {documents.map((item) => <section className="case-card" key={item.id}>
       <h3>{item.confirmed?.title || item.suggested.title || "Uploaded demo file"}</h3>

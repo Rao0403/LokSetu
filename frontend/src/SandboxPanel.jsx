@@ -98,6 +98,7 @@ export default function SandboxPanel({ active }) {
     {intent && <div className="case-rule">
       <h4>{uncertain ? "Simulated receipt pending" : "Confirm simulated submission"}</h4>
       <p>{intent.purpose} at {intent.destination} ({intent.department}).</p>
+      <p className="journey-update">{t("This sends the fictional references below to the simulated department shown here.")}</p>
       <p>{intent.packet.income_proof ? proofLabels[intent.packet.income_proof] : intent.packet.certificate}</p>
       {intent.packet.enrolment && <p>College enrolment fixture included.</p>}
       {intent.application_id && <p>Application {intent.application_id}, revision {intent.application_revision}</p>}
