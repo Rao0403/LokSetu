@@ -107,7 +107,9 @@ class GoalService:
         return self.store.mutate(owner, goal_id, append, revision=request.expected_revision, event="options_updated")
 
     def refresh(self, owner, goal_id):
-        return self.store.mutate(owner, goal_id, lambda conn, goal: self._advance(conn, owner, goal))
+        def advance(conn, goal):
+            self._advance(conn, owner, goal)
+        return self.store.peek(owner, goal_id, advance) or self.store.mutate(owner, goal_id, advance)
 
     def enable_sandbox(self, owner, goal_id, revision):
         if not self.sandbox or not self.sandbox.vault:

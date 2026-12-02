@@ -9,7 +9,7 @@ from app.cases.policy import confirmed
 from app.cases.store import CaseNotFound
 from app.core.accounts import Accounts
 from app.db.sqlite import LokSetuStore
-from app.evidence.registry import load_registry
+from app.evidence.registry import cached_registry_loader, load_registry
 from app.evidence.store import EvidenceStore
 from app.llm.gateway import OpenAIGateway, ProviderUnavailable, QuerySettings
 from app.query.discovery import discover_services
@@ -33,7 +33,7 @@ class QueryRuntime:
     def __init__(self, database: LokSetuStore, evidence: EvidenceStore, *, corpus=None, settings=None):
         self.database = database
         self.settings = settings or QuerySettings.from_environment()
-        self.corpus = corpus or EvidenceCorpus(evidence, load_registry(), load_scope(), registry_loader=load_registry)
+        self.corpus = corpus or EvidenceCorpus(evidence, load_registry(), load_scope(), registry_loader=cached_registry_loader())
         self.index = IndexState(database, self.settings.collection_prefix)
         self.gateway = None
         self.retriever = None

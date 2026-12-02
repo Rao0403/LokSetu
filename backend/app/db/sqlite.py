@@ -21,11 +21,25 @@ class LokSetuStore:
         configured_path = db_path or os.getenv("LOKSETU_DB_PATH")
         self.db_path = Path(configured_path) if configured_path else DEFAULT_DB_PATH
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        self._enable_wal()
         self.init_schema()
 
-    def connect(self) -> sqlite3.Connection:
+    def _enable_wal(self) -> None:
+        # WAL is persistent per database file: readers no longer wait behind writers
+        # (background workers, audit logging), and commits avoid a full journal rewrite.
         connection = sqlite3.connect(self.db_path)
+        try:
+            connection.execute("PRAGMA journal_mode=WAL")
+        except sqlite3.DatabaseError:
+            pass  # Keep the default journal on filesystems without shared-memory support.
+        finally:
+            connection.close()
+
+    def connect(self) -> sqlite3.Connection:
+        connection = sqlite3.connect(self.db_path, timeout=10)
         connection.row_factory = sqlite3.Row
+        # NORMAL is durable across application crashes in WAL mode and skips an fsync per commit.
+        connection.execute("PRAGMA synchronous=NORMAL")
         return connection
 
     @contextmanager
@@ -132,6 +146,19 @@ class LokSetuStore:
         with self.session() as connection:
             self._insert_query_record(connection, "query_turns (session_id, user_text, assistant_text)",
                                       (session_id, message, answer), case_id)
+
+    def log_query_batch(self, session_id: str, events: list[tuple[str, dict[str, Any], str]],
+                        turn: tuple[str, str] | None = None, *, case_id: str | None = None) -> None:
+        """Write a request's audit events and conversation turn in one transaction."""
+        if not events and turn is None:
+            return
+        with self.session() as connection:
+            for event_type, payload, created_at in events:
+                self._insert_query_record(connection, "audit_events (session_id, event_type, payload_json, created_at)",
+                                          (session_id, event_type, json.dumps(payload, ensure_ascii=False), created_at), case_id)
+            if turn is not None:
+                self._insert_query_record(connection, "query_turns (session_id, user_text, assistant_text)",
+                                          (session_id, *turn), case_id)
 
     @staticmethod
     def _insert_query_record(connection, target, values, case_id):

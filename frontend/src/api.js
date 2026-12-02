@@ -1,13 +1,16 @@
 const API_BASE = import.meta.env.VITE_API_BASE_URL || `${window.location.protocol}//${window.location.hostname}:8000`;
 
 async function request(path, options = {}) {
+  // Only label JSON bodies: a GET without custom headers is a "simple" cross-origin request,
+  // so the browser skips the CORS preflight round trip.
+  const jsonBody = typeof options.body === "string";
   const response = await fetch(`${API_BASE}${path}`, {
     credentials: "include",
+    ...options,
     headers: {
-      "Content-Type": "application/json",
+      ...(jsonBody ? { "Content-Type": "application/json" } : {}),
       ...(options.headers || {})
-    },
-    ...options
+    }
   });
   if (!response.ok) {
     if (response.status === 401 && (path === "/query" || path.startsWith("/assist") || path.startsWith("/cases") || path.startsWith("/goals") || path.startsWith("/sandbox") || path.startsWith("/documents"))) {

@@ -34,6 +34,7 @@ export default function SandboxPanel({ active }) {
     if (!hasRecord || busy) return;
     let mounted = true;
     const timer = window.setInterval(() => {
+      if (document.visibilityState !== "visible") return;
       sandboxRequest(base).then((result) => {
         if (mounted) setRecord(result);
       }).catch((err) => { if (mounted) setError(err.message); });

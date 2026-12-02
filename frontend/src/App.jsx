@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import {
   CheckCircle2,
   ClipboardList,
@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { listServices, sendChat, trackApplication } from "./api.js";
 import QueryWorkspace from "./QueryWorkspace.jsx";
-import DemoReplay from "./DemoReplay.jsx";
+const DemoReplay = lazy(() => import("./DemoReplay.jsx"));
 
 const emptyProfile = {
   full_name: "Fictional Demo Applicant",
@@ -47,7 +47,7 @@ function App() {
     window.addEventListener("hashchange", update);
     return () => window.removeEventListener("hashchange", update);
   }, []);
-  if (recorded) return <DemoReplay />;
+  if (recorded) return <Suspense fallback={null}><DemoReplay /></Suspense>;
   return view === "query" ? <QueryWorkspace onOpenSimulation={() => setView("simulation")} /> : <LegacyWorkbench onOpenQueries={() => setView("query")} />;
 }
 

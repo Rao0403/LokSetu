@@ -98,6 +98,8 @@ class EvidenceCorpus:
         self.sources = {source.id: source for source in registry.sources}
         self.registry_loader = registry_loader
         self.clock = clock
+        # (key, hits, valid_until, registry, computed_at); see snapshot().
+        self._snapshot_cache = None
         for service in services:
             if any(source_id not in self.sources or service.id not in self.sources[source_id].service_ids for source_id in service.source_ids):
                 raise ValueError("Query scope references an unregistered service/source relationship")
@@ -110,9 +112,17 @@ class EvidenceCorpus:
         registry = self.registry_loader() if self.registry_loader else self.registry
         sources = {source.id: source for source in registry.sources}
         timestamp = self.clock()
+        services_key = tuple((service.id, tuple(service.source_ids)) for service in self.services.values())
+        valid_until = datetime.max.replace(tzinfo=timestamp.tzinfo)
         # Read publication state, documents and chunks from one consistent SQLite snapshot.
         with self.store.database.session() as connection:
             connection.execute("BEGIN")
+            # Reuse the previous result while evidence rows, registry and scope are unchanged and no
+            # included passage has aged out (or a future-dated one become current) since it was built.
+            key = (self.store.data_version(connection), id(registry), services_key)
+            cached = self._snapshot_cache
+            if cached and cached[0] == key and cached[3] is registry and cached[4] <= timestamp < cached[2]:
+                return dict(cached[1])
             rows = connection.execute("""
                 SELECT d.payload AS document_payload, s.payload AS state_payload, c.payload AS chunk_payload
                 FROM evidence_source_state s
@@ -128,8 +138,14 @@ class EvidenceCorpus:
                 if source is None or source.id not in allowed or not document_matches_source(document, source):
                     continue
                 verified = datetime.fromisoformat(state["last_success_at"])
-                if verified.tzinfo is None or not timedelta(0) <= timestamp - verified <= timedelta(hours=source.refresh_hours):
+                if verified.tzinfo is None:
                     continue
+                if timestamp < verified:
+                    valid_until = min(valid_until, verified)
+                    continue
+                if timestamp - verified > timedelta(hours=source.refresh_hours):
+                    continue
+                valid_until = min(valid_until, verified + timedelta(hours=source.refresh_hours))
                 if state.get("error") or state.get("active_document_id") != state.get("latest_document_id"):
                     continue
                 if document.review_status != ReviewStatus.APPROVED or not (source.reuse_allowed if document.capture_method == "http" else source.factual_notes_allowed):
@@ -153,7 +169,9 @@ class EvidenceCorpus:
                         verification_scope=document.verification_scope, language=chunk.language,
                         state=document.state, jurisdiction=document.jurisdiction,
                     )
-        return hits
+        if key[0] >= 0:
+            self._snapshot_cache = (key, hits, valid_until, registry, timestamp)
+        return dict(hits)
 
     @staticmethod
     def fingerprint(hits: dict[str, EvidenceHit], model: str, dimensions: int) -> str:

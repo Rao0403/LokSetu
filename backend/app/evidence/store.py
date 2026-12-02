@@ -62,7 +62,35 @@ class EvidenceStore:
                 CREATE TABLE IF NOT EXISTS evidence_host_requests (
                     host TEXT PRIMARY KEY, next_allowed_at REAL NOT NULL, interval_seconds REAL NOT NULL
                 );
+                -- Bumped by triggers on every evidence write so readers can cache published snapshots.
+                CREATE TABLE IF NOT EXISTS evidence_data_version (
+                    id INTEGER PRIMARY KEY CHECK (id = 1), version INTEGER NOT NULL
+                );
+                INSERT OR IGNORE INTO evidence_data_version VALUES (1, 0);
+                CREATE TRIGGER IF NOT EXISTS evidence_documents_version_i AFTER INSERT ON evidence_documents
+                BEGIN UPDATE evidence_data_version SET version = version + 1 WHERE id = 1; END;
+                CREATE TRIGGER IF NOT EXISTS evidence_documents_version_u AFTER UPDATE ON evidence_documents
+                BEGIN UPDATE evidence_data_version SET version = version + 1 WHERE id = 1; END;
+                CREATE TRIGGER IF NOT EXISTS evidence_documents_version_d AFTER DELETE ON evidence_documents
+                BEGIN UPDATE evidence_data_version SET version = version + 1 WHERE id = 1; END;
+                CREATE TRIGGER IF NOT EXISTS evidence_chunks_version_i AFTER INSERT ON evidence_chunks
+                BEGIN UPDATE evidence_data_version SET version = version + 1 WHERE id = 1; END;
+                CREATE TRIGGER IF NOT EXISTS evidence_chunks_version_u AFTER UPDATE ON evidence_chunks
+                BEGIN UPDATE evidence_data_version SET version = version + 1 WHERE id = 1; END;
+                CREATE TRIGGER IF NOT EXISTS evidence_chunks_version_d AFTER DELETE ON evidence_chunks
+                BEGIN UPDATE evidence_data_version SET version = version + 1 WHERE id = 1; END;
+                CREATE TRIGGER IF NOT EXISTS evidence_source_state_version_i AFTER INSERT ON evidence_source_state
+                BEGIN UPDATE evidence_data_version SET version = version + 1 WHERE id = 1; END;
+                CREATE TRIGGER IF NOT EXISTS evidence_source_state_version_u AFTER UPDATE ON evidence_source_state
+                BEGIN UPDATE evidence_data_version SET version = version + 1 WHERE id = 1; END;
+                CREATE TRIGGER IF NOT EXISTS evidence_source_state_version_d AFTER DELETE ON evidence_source_state
+                BEGIN UPDATE evidence_data_version SET version = version + 1 WHERE id = 1; END;
             """)
+
+    @staticmethod
+    def data_version(connection) -> int:
+        row = connection.execute("SELECT version FROM evidence_data_version WHERE id = 1").fetchone()
+        return row[0] if row else -1
 
     def state(self, source_id: str) -> dict[str, Any]:
         with self.database.session() as connection:

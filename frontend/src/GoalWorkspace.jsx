@@ -50,7 +50,7 @@ export default function GoalWorkspace({ initialDescription, selectedId, onSelect
       if (active) setGoal(record);
     }).catch((err) => { if (active) setError(err.message); });
     refresh();
-    const timer = window.setInterval(refresh, 5000);
+    const timer = window.setInterval(() => { if (document.visibilityState === "visible") refresh(); }, 5000);
     return () => { active = false; window.clearInterval(timer); };
   }, [selectedId, busy]);
 

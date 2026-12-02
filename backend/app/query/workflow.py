@@ -11,7 +11,7 @@ from pydantic import ValidationError
 from app.core.districts import CHECKLIST_SOURCES, DISTRICT_DOCUMENT_SECTIONS, question_district
 from app.core.locales import LANGUAGES, ascii_digits, localize, search_text
 from app.core.text import normalize_text
-from app.db.sqlite import LokSetuStore
+from app.db.sqlite import LokSetuStore, utc_now
 from app.llm.gateway import ModelGateway, ModelProtocolError, ProviderUnavailable, QuerySettings
 from app.query.models import AgentAnswer, QueryRequest
 from app.query.localized_answer import explain
@@ -103,9 +103,19 @@ class QueryWorkflow:
         )]
 
     def run(self, request: QueryRequest, *, case_district: str | None = None) -> dict[str, Any]:
+        session_id = request.session_id or "query-" + uuid4().hex
+        pending: list[tuple[str, dict[str, Any], str]] = []
+        turn: list[tuple[str, str]] = []
+        try:
+            return self._run(request, session_id, pending, turn, case_district=case_district)
+        finally:
+            # One transaction per request instead of one commit per audit event.
+            self.database.log_query_batch(session_id, pending, turn[0] if turn else None, case_id=request.case_id)
+
+    def _run(self, request: QueryRequest, session_id: str, pending: list, turn: list, *,
+             case_district: str | None = None) -> dict[str, Any]:
         started = time.monotonic()
         deadline = started + self.settings.timeout_seconds
-        session_id = request.session_id or "query-" + uuid4().hex
         request_id = uuid4().hex
         tools = QueryTools(self.corpus, self.retriever, request.selected_service_id,
                            deadline=deadline, max_calls=self.settings.max_tool_calls)
@@ -115,7 +125,7 @@ class QueryWorkflow:
         def event(event_type: str, **payload):
             record = {"sequence": len(events) + 1, "event_type": event_type, "elapsed_ms": round((time.monotonic() - started) * 1000, 2), "payload": {"request_id": request_id, **payload}}
             events.append(record)
-            self.database.log_audit(session_id, "query_" + event_type, record["payload"], case_id=request.case_id)
+            pending.append(("query_" + event_type, record["payload"], utc_now()))
 
         message = redact(request.message.strip())
         routing_text = search_text(message)
@@ -316,7 +326,7 @@ class QueryWorkflow:
                         usage["output_tokens"] += reply.output_tokens
             event("localized_explanation", locale=request.locale, available=bool(translation))
         event("completed", status=answer.status, latency_ms=round((time.monotonic() - started) * 1000, 2))
-        self.database.log_query_turn(session_id, message, text, case_id=request.case_id)
+        turn.append((message, text))
         service = self.corpus.services.get(answer.service_id or "")
         return {"session_id": session_id, "request_id": request_id, "runtime_mode": "openai_tools",
                 "status": answer.status, "answer": text, "answer_explanation": translation, "locale": request.locale,

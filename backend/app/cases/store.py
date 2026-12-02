@@ -92,8 +92,13 @@ class CaseStore:
         return [{**dict(row), "notice": json.loads(row["notice"]) if row["notice"] else None} for row in rows]
 
     def reconcile_notices(self, inspector, *, owner: Account | None = None, after: int = 0, limit: int = 50) -> int:
+        # Check in a read transaction first; take the write lock only when a notice actually changes.
+        cursor = self._reconcile_notices(inspector, owner, after, limit, write=False)
+        return cursor if cursor is not None else self._reconcile_notices(inspector, owner, after, limit, write=True)
+
+    def _reconcile_notices(self, inspector, owner, after, limit, *, write):
         with self.database.session() as connection:
-            connection.execute("BEGIN IMMEDIATE")
+            connection.execute("BEGIN IMMEDIATE" if write else "BEGIN")
             if owner:
                 rows = connection.execute("SELECT rowid, payload FROM citizen_cases WHERE owner_id = ? ORDER BY rowid", (owner.id,)).fetchall()
             else:
@@ -110,6 +115,8 @@ class CaseStore:
                     notice["detected_at"] = previous["detected_at"]
                 if not invalidate and notice == previous:
                     continue
+                if not write:
+                    return None
                 case["case_notice"] = notice
                 if invalidate:
                     case["draft"].update(reviewed_revision=None, review_sha256=None)

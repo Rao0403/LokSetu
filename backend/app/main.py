@@ -19,7 +19,8 @@ from app.core.readiness import WorkerHealth, create_readiness_router, sandbox_he
 from app.db.sqlite import LokSetuStore
 from app.evidence.api import create_evidence_router
 from app.evidence.publication import DEFAULT_PUBLICATION, load_publication, seed_publication
-from app.evidence.registry import DEFAULT_REGISTRY, configured_registry_path, load_registry
+from app.evidence.registry import DEFAULT_REGISTRY, cached_file_loader, configured_registry_path, load_registry
+from app.cases.policy import POLICY_PATH, load_policy
 from app.evidence.store import EvidenceStore
 from app.integrations.simulated_government import SimulatedGovernmentAdapter
 from app.integrations.department_client import DepartmentClient, SandboxUnavailable
@@ -56,7 +57,7 @@ workflow = LokSetuWorkflow(
     runtime_mode=runtime_mode,
 )
 query_runtime = QueryRuntime(store, evidence_store)
-case_service = CaseService(CaseStore(store), query_runtime.corpus,
+case_service = CaseService(CaseStore(store), query_runtime.corpus, policy_loader=cached_file_loader(load_policy, lambda: POLICY_PATH),
                            fact_extractor=openai_fact_extractor(query_runtime.settings) if os.getenv("OPENAI_API_KEY") else None)
 department_token = os.getenv("LOKSETU_SANDBOX_TOKEN", "")
 vault = DocumentVault(case_service.store)
@@ -124,6 +125,7 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    max_age=7200,  # Let browsers reuse CORS preflight results (Chromium caps this at two hours).
 )
 app.include_router(create_evidence_router(evidence_store, accounts=accounts))
 app.include_router(create_account_router(accounts))

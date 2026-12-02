@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { messages } from "./localeMessages.js";
 
 export const locales = { en: "English", hi: "हिन्दी", mr: "मराठी", kn: "ಕನ್ನಡ" };
@@ -14,12 +14,14 @@ export function LocaleProvider({ children }) {
     document.documentElement.lang = locale;
     window.localStorage.setItem("loksetu-language", locale);
   }, [locale]);
-  const translate = (text, values = {}) => {
+  const translate = useCallback((text, values = {}) => {
     if (typeof text !== "string") return text;
     const label = (locale !== "en" && messages[text]?.[locale]) || text;
     return label.replace(/\{(\w+)\}/g, (match, name) => values[name] ?? match);
-  };
-  return <LocaleContext.Provider value={{ locale, setLocale, t: translate }}>{children}</LocaleContext.Provider>;
+  }, [locale]);
+  // A stable context value stops every useLocale() consumer re-rendering on unrelated parent renders.
+  const value = useMemo(() => ({ locale, setLocale, t: translate }), [locale, translate]);
+  return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
 }
 
 export function useLocale() { return useContext(LocaleContext); }

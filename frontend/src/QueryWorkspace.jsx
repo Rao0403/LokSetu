@@ -1,15 +1,17 @@
 import { LocaleProvider, locales, useLocale } from "./locale.jsx";
 import { ReadAloud, VoiceInput } from "./VoiceControls.jsx";
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, BookOpen, Check, ChevronDown, ChevronRight, CircleAlert, FileText, Landmark, Loader2, MessageSquarePlus, Search, Send, ShieldCheck, Square, Workflow } from "lucide-react";
 import { accountSession, assistantRequest, caseRequest, demoReadiness, queryStatus, resolveQuery, signOut } from "./api.js";
 import { NextActionCard, OptionsCard } from "./AssistantCards.jsx";
 import "./query.css";
-import CaseWorkspace from "./CaseWorkspace.jsx";
 import DiscoveryPanel from "./DiscoveryPanel.jsx";
 import AccountPanel from "./AccountPanel.jsx";
-import GoalWorkspace from "./GoalWorkspace.jsx";
-import DocumentsWorkspace from "./DocumentsWorkspace.jsx";
+
+// Workspaces behind sign-in load on first visit instead of in the initial bundle.
+const CaseWorkspace = lazy(() => import("./CaseWorkspace.jsx"));
+const GoalWorkspace = lazy(() => import("./GoalWorkspace.jsx"));
+const DocumentsWorkspace = lazy(() => import("./DocumentsWorkspace.jsx"));
 
 const prompts = [
   "What documents are listed for an income certificate?",
@@ -24,7 +26,7 @@ function DemoAvailability() {
   const [readiness, setReadiness] = useState(null);
   useEffect(() => {
     let active = true;
-    const check = () => demoReadiness().then((result) => {
+    const check = () => document.visibilityState === "visible" && demoReadiness().then((result) => {
       if (active) setReadiness(result);
     }).catch(() => {
       if (active) setReadiness({ state: "unavailable" });
@@ -296,6 +298,7 @@ function CitizenWorkspace({ onOpenSimulation }) {
           <button disabled={busy || accountLoading} aria-pressed={page === "account"} onClick={() => setPage("account")}>{account ? t("Account") : t("Sign in")}</button>
           {account && <button disabled={busy} onClick={logout}>{t("Sign out")}</button>}
         </nav>
+        <Suspense fallback={<div className="query-progress" role="status"><Loader2 size={16} className="query-spinner" />{t("Loading")}</div>}>
         {page === "account" ? <AccountPanel account={account} onBusy={setBusy} onAuthenticated={(item) => {
           setAccount(item); setPage(item.role === "citizen" ? "case" : "account");
         }} /> : page === "discovery" ? <DiscoveryPanel onOpenCase={openCase} onAsk={selectService} onBusy={setBusy}
@@ -372,7 +375,7 @@ function CitizenWorkspace({ onOpenSimulation }) {
           }}>{t("Plan this as a goal")}</button>}
           <div className="query-composer-note">{liveAvailable ? "General questions may search public official websites. Keep personal details out of your question." : "Verify individual eligibility and submission details with the responsible department."}</div>
         </div>
-        </>}
+        </>}</Suspense>
       </section>
 
       <aside className="query-evidence-sidebar">

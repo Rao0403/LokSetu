@@ -55,6 +55,17 @@ class GoalStore:
             return [dict(row) for row in conn.execute("""SELECT rowid, id, owner_id FROM citizen_goals
                 WHERE state = 'active' AND rowid > ? ORDER BY rowid LIMIT 50""", (after,))]
 
+    def peek(self, owner, goal_id, apply):
+        """Apply in a read transaction. Return the goal when nothing changed, otherwise None.
+
+        Polled views use this so an unchanged goal never takes SQLite's write lock."""
+        with self.database.session() as conn:
+            conn.execute("BEGIN")
+            goal = self._read(conn, owner, goal_id)
+            previous = json.dumps(goal, ensure_ascii=False)
+            apply(conn, goal)
+            return goal if previous == json.dumps(goal, ensure_ascii=False) else None
+
     def mutate(self, owner, goal_id, apply, *, revision=None, event=None):
         with self.database.session() as conn:
             conn.execute("BEGIN IMMEDIATE")
