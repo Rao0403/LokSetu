@@ -4,7 +4,8 @@
   "review_scope": "Assisted review of published partial conditions. Scholarship year-specific rules and complete PM-KISAN exclusions require official verification.",
   "assessment_scopes": {
     "mh-mahadbt-scholarship": {"jurisdiction": "Maharashtra", "academic_year_bases": {}},
-    "central-pm-kisan": {"jurisdiction": "India", "academic_year_bases": {}, "scheme_period_basis": "pm_kisan_period", "scheme_period": "2026-27 to 2030-31"}
+    "central-pm-kisan": {"jurisdiction": "India", "academic_year_bases": {}, "scheme_period_basis": "pm_kisan_period", "scheme_period": "2026-27 to 2030-31"},
+    "ka-gruha-lakshmi": {"jurisdiction": "Karnataka", "academic_year_bases": {}}
   },
   "bases": {
     "tumakuru_income_documents": {"source_id": "tumakuru-income", "section": "Tumakuru document examples", "text_sha256": "e6f7dd294b5f538d62377b8ecb07f414845499aa599e9481ae2df85a0687a645"},
@@ -19,7 +20,11 @@
     "mumbai_documents": {"source_id": "mumbai-income", "section": "Mumbai City document guidance", "text_sha256": "c75451ef33232a903cae12cc6ff2260f21b04c8771d0a7381a68c1008284ebc4"},
     "legacy_scholarship_documents": {"source_id": "mahadbt-sc-legacy", "section": "Legacy scholarship document guidance", "text_sha256": "e9ef3a209b95985666b7e2179592fa7d4165c7827dcbd39ae790c9a8b0262a43"},
     "legacy_scholarship_limits": {"source_id": "mahadbt-sc-legacy", "section": "Legacy checklist limits", "text_sha256": "4ff6e5a59317ed0f9acc665d9a496857f2ec0430c4729db3b30c60b7dcfd4853"},
-    "scholarship_route": {"source_id": "mahadbt-year-notice", "section": "Academic-year application route", "text_sha256": "a969abe6afa20ef9440b321897765467a8f80bbb4585a6336d90cfa085e47436"}
+    "scholarship_route": {"source_id": "mahadbt-year-notice", "section": "Academic-year application route", "text_sha256": "a969abe6afa20ef9440b321897765467a8f80bbb4585a6336d90cfa085e47436"},
+    "pmjay_coverage": {"source_id": "pib-pmjay", "section": "Coverage and verification", "text_sha256": "3bbe05c704c20ad15d5870fcd0e33555acadb78791ab14adca4645c09b6099a2"},
+    "pmayg_scope": {"source_id": "pib-pmayg", "section": "Historical Cabinet decision", "text_sha256": "8316ccfae7ac916b50f421620b187474ed54cd9ec6d8d8f00693c912ec1790ab"},
+    "nsp_pm_usp": {"source_id": "pib-pm-usp", "section": "Specific scholarship identity", "text_sha256": "64e96a4db2556598a2bc459bfdaa3dff56cec4baa8af51401ad4b4d2ea7a84a0"},
+    "ka_gruha_lakshmi_scope": {"source_id": "chamarajanagar-gruha-lakshmi", "section": "Benefit summary and limitations", "text_sha256": "d56094b6892486d0a275a89c8352d13a699e3b10e369b4d8926e46da6ff65037"}
   },
   "eligibility": {
     "mh-mahadbt-scholarship": [
@@ -31,6 +36,12 @@
     "mh-income-certificate": [],
     "central-pm-kisan": [
       {"id": "cultivable_land", "field": "family_holds_cultivable_land", "operator": "equals", "expected": true, "basis": "pm_kisan_land", "explanation": "The published summary describes support for landholding farmer families with cultivable land."}
+    ],
+    "central-pmjay": [],
+    "central-pmayg": [],
+    "central-national-scholarship-portal": [],
+    "ka-gruha-lakshmi": [
+      {"id": "state", "field": "resident_state", "operator": "in", "expected": ["Karnataka"], "basis": "ka_gruha_lakshmi_scope", "explanation": "Gruha Lakshmi is a Government of Karnataka household assistance scheme."}
     ]
   }
 }

@@ -19,6 +19,10 @@ LEGACY_DOCUMENTS = {
 }
 PM_KISAN = "central-pm-kisan"
 CASTE_CERTIFICATE = "mh-caste-certificate"
+PMJAY = "central-pmjay"
+PMAYG = "central-pmayg"
+NSP = "central-national-scholarship-portal"
+GRUHA_LAKSHMI = "ka-gruha-lakshmi"
 PM_KISAN_CHECKS = {
     "pm_kisan_land_linked": "Land records linked on PM-KISAN",
     "pm_kisan_bank_linked": "Bank account linked to Aadhaar",
@@ -32,6 +36,7 @@ DOCUMENTS = {**LEGACY_DOCUMENTS, **PM_KISAN_CHECKS,
     "salary_slip": "Salary slip", "income_bank_statement": "Bank statement for income evidence",
     "ration_card": "Ration card", "driving_licence": "Driving licence",
     "voter_list_entry": "Voter list entry", "ka_caste_self_declaration": "Self-declaration for the caste certificate",
+    "bank_passbook_copy": "Aadhaar-linked bank passbook",
 }
 
 
@@ -75,6 +80,24 @@ TUMAKURU_GROUPS = {
         group("declaration", "Self-declaration", ["ka_caste_self_declaration"], "tumakuru_caste_documents"),
     ],
 }
+EXPANDED_SERVICE_GROUPS = {
+    PMJAY: [
+        group("identity", "Identity or Aadhaar-linked proof for NHA beneficiary check", ["identity_proof", "ration_card"], "pmjay_coverage"),
+    ],
+    PMAYG: [
+        group("identity", "Identity and rural residence proof for Gram Panchayat check", ["identity_proof", "ration_card", "residence_evidence"], "pmayg_scope"),
+        group("bank", "Aadhaar-linked bank passbook for housing instalments", ["bank_passbook_copy"], "pmayg_scope"),
+    ],
+    NSP: [
+        group("income", "Family income certificate for scholarship verification", ["tahsildar_income_certificate", "income_evidence"], "nsp_pm_usp"),
+        group("academic", "Latest examination marksheet", ["latest_marksheet", "ssc_hsc_marksheet"], "nsp_pm_usp"),
+        group("bank", "Student bank account passbook", ["bank_passbook_copy"], "nsp_pm_usp"),
+    ],
+    GRUHA_LAKSHMI: [
+        group("ration", "Ration card listing woman head of household", ["ration_card"], "ka_gruha_lakshmi_scope"),
+        group("bank", "Aadhaar-linked bank passbook for DBT", ["bank_passbook_copy"], "ka_gruha_lakshmi_scope"),
+    ],
+}
 
 
 def service_groups(service_id):
@@ -86,6 +109,8 @@ def service_groups(service_id):
         return PM_KISAN_GROUPS
     if service_id == CASTE_CERTIFICATE:
         return CASTE_GROUPS
+    if service_id in EXPANDED_SERVICE_GROUPS:
+        return EXPANDED_SERVICE_GROUPS[service_id]
     return TUMAKURU_GROUPS.get(service_id, [])
 
 
@@ -118,6 +143,14 @@ def applicable_groups(case):
         return PM_KISAN_GROUPS, "Published PM-KISAN verification steps for benefit release."
     if case["service_id"] == "mh-mahadbt-scholarship":
         return SCHOLARSHIP, "Legacy scholarship guidance; current-year requirements are unverified."
+    if case["service_id"] in EXPANDED_SERVICE_GROUPS:
+        scopes = {
+            PMJAY: "Beneficiary inclusion must be verified on the official NHA PM-JAY portal.",
+            PMAYG: "Awaas+ / SECC beneficiary status and current phase continuation require official verification.",
+            NSP: "NSP hosts multiple central and state schemes; confirm scheme-specific documents on scholarships.gov.in.",
+            GRUHA_LAKSHMI: "Confirm ration-card head-of-household and DBT bank seeding on Karnataka Seva Sindhu.",
+        }
+        return EXPANDED_SERVICE_GROUPS[case["service_id"]], scopes[case["service_id"]]
     saved_district = confirmed(case, "district")
     district = district_name(saved_district)
     if case["service_id"] in KARNATAKA_DOCUMENT_SOURCES:

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from app.cases.policy import digest
-from app.cases.readiness import CASTE_CERTIFICATE, PM_KISAN, readiness_fingerprint, service_policy_fingerprint
+from app.cases.readiness import CASTE_CERTIFICATE, GRUHA_LAKSHMI, NSP, PMAYG, PMJAY, PM_KISAN, readiness_fingerprint, service_policy_fingerprint
 from app.core.districts import KARNATAKA_DOCUMENT_SOURCES
 
 
@@ -33,6 +33,18 @@ def form_fields(service_id):
     if service_id in KARNATAKA_DOCUMENT_SOURCES:
         return [{"id": "document_preparation_step", "label": "Next step for this certificate", "required": True, "max_length": 80,
                  "options": ["Confirm my district checklist", "Ask the local AJSK office about my documents", "Review the official application"]}]
+    if service_id == PMJAY:
+        return [{"id": "beneficiary_check_step", "label": "PM-JAY verification step to prepare", "required": True, "max_length": 80,
+                 "options": ["Check family eligibility on NHA portal", "Check senior-citizen (70+) Vaya Vandana card", "Locate an empanelled hospital"]}]
+    if service_id == PMAYG:
+        return [{"id": "housing_check_step", "label": "PMAY-G verification step to prepare", "required": True, "max_length": 80,
+                 "options": ["Check Awaas+ / SECC beneficiary list", "Confirm rural household details with Gram Panchayat", "Verify Aadhaar-linked bank account"]}]
+    if service_id == NSP:
+        return [{"id": "nsp_preparation_step", "label": "NSP preparation step", "required": True, "max_length": 80,
+                 "options": ["Generate OTR on National Scholarship Portal", "Check PM-USP / central scheme eligibility", "Verify institute registration and marksheet"]}]
+    if service_id == GRUHA_LAKSHMI:
+        return [{"id": "gruha_lakshmi_step", "label": "Gruha Lakshmi preparation step", "required": True, "max_length": 80,
+                 "options": ["Confirm woman head on ration card", "Verify Aadhaar-seeded bank account", "Check status or apply via Seva Sindhu / Grama One"]}]
     return COMMON_FIELDS + (SCHOLARSHIP_FIELDS if service_id == SCHOLARSHIP else [])
 
 
@@ -102,6 +114,18 @@ def preparation_handoff(service_id, urls, applicability, readiness_scope):
     elif service_id in KARNATAKA_DOCUMENT_SOURCES:
         instructions = "Use Nadakacheri or your local Atalji Janasnehi Kendra to confirm the documents and application process for your district."
         links = [{"url": url, "label": "Open the official Nadakacheri portal"} for url in urls]
+    elif service_id == PMJAY:
+        instructions = "Check family or 70+ senior-citizen beneficiary status directly on the National Health Authority PM-JAY portal."
+        links = [{"url": url, "label": "Open official PM-JAY portal" if "pmjay.gov.in" in url else "Check beneficiary status on NHA"} for url in urls]
+    elif service_id == PMAYG:
+        instructions = "Verify Awaas+ / SECC inclusion and current rural housing guidelines through the official PMAY-G portal or Gram Panchayat."
+        links = [{"url": url, "label": "Open the official PMAY-G portal"} for url in urls]
+    elif service_id == NSP:
+        instructions = "Complete One-Time Registration (OTR) and verify scheme deadlines directly on the National Scholarship Portal."
+        links = [{"url": url, "label": "Open National Scholarship Portal"} for url in urls]
+    elif service_id == GRUHA_LAKSHMI:
+        instructions = "Use Karnataka Seva Sindhu or your nearest Grama One / Bangalore One / Karnataka One centre to confirm eligibility and submit."
+        links = [{"url": url, "label": "Open Karnataka Seva Sindhu"} for url in urls]
     else:
         verified_url = (applicability or {}).get("handoff_url")
         if verified_url:

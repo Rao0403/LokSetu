@@ -38,9 +38,40 @@ RESUME_TERMS = re.compile(
     r"|माझे.{0,50}प्रकरण.{0,30}(?:उघडा|सुरू)|मेरा.{0,50}मामला.{0,30}खोलें|ನನ್ನ.{0,50}ಪ್ರಕರಣ.{0,30}ತೆರೆಯಿರಿ"
 )
 FIELD_QUESTIONS = {
-    "need": "What would make the biggest difference right now, such as college fees, household income, or another need?",
+    "need": "What would make the biggest difference right now, such as college fees, healthcare, housing, or another need?",
     "state": "Which state or union territory would you apply in?",
 }
+
+OFFLINE_SITUATION_CLUSTERS = (
+    (
+        ("hospital", "medical treatment", "surgery", "senior citizen health", "health insurance", "अस्पताल", "इलाज", "रुग्णालय", "ಆಸ್ಪತ್ರೆ", "ಚಿಕಿತ್ಸೆ"),
+        "ayushman bharat health cover",
+    ),
+    (
+        ("build house", "building a house", "village house", "kutcha house", "katcha house", "housing help", "घर बनाना", "घरकुल", "ಮನೆ ನಿರ್ಮಾಣ"),
+        "rural housing pm awas gramin",
+    ),
+    (
+        ("starting college", "college admission", "university admission", "higher education", "कॉलेज प्रवेश", "महाविद्यालय प्रवेश", "ಕಾಲೇಜು ಪ್ರವೇಶ"),
+        "college fees income certificate",
+    ),
+    (
+        ("woman head", "women monthly", "household allowance", "महिला सहायता", "महिला मदत", "ಮಹಿಳಾ ಸಹಾಯ"),
+        "gruha lakshmi woman head of household",
+    ),
+    (
+        ("crop support", "farmer help", "farming expenses", "किसान सहायता", "शेतकरी मदत", "ರೈತ ಸಹಾಯ"),
+        "pm kisan farmer income support",
+    ),
+)
+
+
+def _offline_situation_terms(normalized: str) -> str:
+    padded = f" {normalized} "
+    for triggers, terms in OFFLINE_SITUATION_CLUSTERS:
+        if any(f" {trigger} " in padded or trigger in normalized for trigger in triggers):
+            return terms
+    return ""
 
 
 class Turn(StrictModel):
@@ -113,6 +144,9 @@ class ConversationAssistant:
                         return result
             except (ProviderUnavailable, ModelProtocolError, ValidationError):
                 pass
+        situation = _offline_situation_terms(normalized)
+        if situation:
+            return Interpretation(intent="goal", public_terms=situation)
         return Interpretation(intent="goal" if GOAL_TERMS.search(normalized) else "question", public_terms="")
 
     @staticmethod
@@ -141,8 +175,13 @@ class ConversationAssistant:
         if region and not JURISDICTION.search(search_text(lookup)):
             lookup = f"{lookup} {region[0]}"
         candidates = self.goals._catalog_candidates(objective)
-        if not candidates and intention.public_terms:
-            candidates = self.goals._catalog_candidates(lookup)
+        if intention.public_terms:
+            seen = {item["id"] for item in candidates}
+            for item in self.goals._catalog_candidates(lookup):
+                if item["id"] not in seen:
+                    candidates.append(item)
+                    seen.add(item["id"])
+            candidates = candidates[:4]
         if not candidates and not request.awaiting and len(search_text(objective).split()) <= 7 and not region:
             return self._clarify(objective, "need")
         district = question_district(search_text(objective), None)

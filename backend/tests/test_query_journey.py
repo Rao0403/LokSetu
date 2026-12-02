@@ -711,7 +711,8 @@ class QueryApiTests(QueryFixture):
             self.assertFalse(status.json()["configured"])
             self.assertEqual({service["id"] for service in status.json()["services"]},
                              {"mh-income-certificate", "mh-mahadbt-scholarship", "central-pm-kisan", "mh-caste-certificate",
-                              "ka-income-certificate", "ka-caste-certificate"})
+                              "ka-income-certificate", "ka-caste-certificate", "central-pmjay", "central-pmayg",
+                              "central-national-scholarship-portal", "ka-gruha-lakshmi"})
             response = client.post("/query", json={"message": "Income certificate"})
             self.assertEqual(response.status_code, 503)
             self.assertEqual(response.json()["detail"]["code"], "setup_required")

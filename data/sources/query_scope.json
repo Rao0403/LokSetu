@@ -152,6 +152,74 @@
       "supported_topics": ["Revenue Department and AJSK route", "Tumakuru document examples"],
       "limitations": ["Only Tumakuru document examples are reviewed. The local office determines the certificate category, applicable proofs and eligibility.", "The combined caste-and-income certificate is a separate service. The signed-in form, fees and timelines require official verification."],
       "handoff_urls": ["https://nadakacheri.karnataka.gov.in/ajsk"]
+    },
+    {
+      "id": "central-pmjay",
+      "title": "Ayushman Bharat PM-JAY Health Cover",
+      "state": "India",
+      "discovery": {
+        "department": "National Health Authority, Government of India",
+        "phrases": ["pmjay", "pm jay", "pm-jay", "ayushman bharat", "ayushman card", "health cover", "hospital insurance", "cashless hospital", "senior citizen health cover", "medical insurance", "आयुष्मान भारत", "आरोग्य विमा", "ಆಯುಷ್ಮಾನ್ ಭಾರತ್"],
+        "reason": "Your goal mentions Ayushman Bharat PM-JAY or hospital health coverage.",
+        "source_id": "pib-pmjay",
+        "section": "Coverage and verification"
+      },
+      "aliases": ["pmjay", "pm jay", "ayushman bharat", "ayushman card", "health cover", "hospital insurance"],
+      "source_ids": ["pib-pmjay"],
+      "supported_topics": ["Coverage scope", "Senior citizen expansion", "Official beneficiary verification"],
+      "limitations": ["Individual family or senior-citizen inclusion must be verified through official NHA beneficiary systems.", "Empanelled hospitals, package rates and state-specific co-branded cards require official confirmation."],
+      "handoff_urls": ["https://pmjay.gov.in/", "https://beneficiary.nha.gov.in/"]
+    },
+    {
+      "id": "central-pmayg",
+      "title": "Pradhan Mantri Awaas Yojana - Gramin",
+      "state": "India",
+      "discovery": {
+        "department": "Ministry of Rural Development, Government of India",
+        "phrases": ["pmayg", "pmay g", "pmay-g", "pm awas gramin", "rural housing", "pucca house", "house construction assistance", "awaas plus", "आवास योजना ग्रामीण", "घरकुल योजना", "ಗ್ರಾಮೀಣ ವಸತಿ ಯೋಜನೆ"],
+        "reason": "Your goal mentions PMAY-G or rural housing assistance.",
+        "source_id": "pib-pmayg",
+        "section": "Historical Cabinet decision"
+      },
+      "aliases": ["pmayg", "pmay g", "pm awas gramin", "rural housing", "awaas plus"],
+      "source_ids": ["pib-pmayg"],
+      "supported_topics": ["Rural housing scope", "Assistance amounts", "Awaas+ and SECC verification"],
+      "limitations": ["Continuation beyond March 2026 and current state beneficiary lists require official verification.", "Beneficiary selection happens through Awaas+ / SECC lists and local Gram Panchayat verification."],
+      "handoff_urls": ["https://pmayg.nic.in/"]
+    },
+    {
+      "id": "central-national-scholarship-portal",
+      "title": "National Scholarship Portal Scholarships",
+      "state": "India",
+      "discovery": {
+        "department": "Department of Higher Education / MeitY, Government of India",
+        "phrases": ["national scholarship portal", "nsp scholarship", "central sector scholarship", "pm usp", "pm-usp", "csss scholarship", "central scholarship", "राष्ट्रीय छात्रवृत्ति पोर्टल", "राष्ट्रीय शिष्यवृत्ती", "ರಾಷ್ಟ್ರೀಯ ವಿದ್ಯಾರ್ಥಿವೇತನ"],
+        "reason": "Your goal mentions the National Scholarship Portal or PM-USP central scholarship.",
+        "source_id": "pib-pm-usp",
+        "section": "Specific scholarship identity"
+      },
+      "aliases": ["national scholarship portal", "nsp", "pm usp", "csss", "central scholarship"],
+      "source_ids": ["pib-pm-usp"],
+      "supported_topics": ["PM-USP CSSS identity", "Higher education portal scope", "Official scheme selection"],
+      "limitations": ["NSP hosts many central and state schemes; only PM-USP CSSS identity is summarized here.", "Award rates, cut-off marks, deadlines and complete document lists require verification on NSP."],
+      "handoff_urls": ["https://scholarships.gov.in/"]
+    },
+    {
+      "id": "ka-gruha-lakshmi",
+      "title": "Karnataka Gruha Lakshmi",
+      "state": "Karnataka",
+      "discovery": {
+        "department": "Department of Women and Child Development, Government of Karnataka",
+        "phrases": ["gruha lakshmi", "gruhalakshmi", "women household assistance", "woman head of household", "monthly household allowance", "गृह लक्ष्मी", "ಗೃಹ ಲಕ್ಷ್ಮಿ"],
+        "reason": "Your goal mentions Karnataka Gruha Lakshmi household assistance for women heads of family.",
+        "source_id": "chamarajanagar-gruha-lakshmi",
+        "section": "Benefit summary and limitations"
+      },
+      "aliases": ["gruha lakshmi", "gruhalakshmi", "woman head of household", "karnataka women benefit"],
+      "source_ids": ["chamarajanagar-gruha-lakshmi"],
+      "supported_topics": ["Monthly assistance summary", "Women and Child Development route", "Ration card and bank linking checks"],
+      "limitations": ["Current detailed exclusion criteria, tax/GST checks and application windows require official Seva Sindhu verification.", "Ration-card head-of-family designation must be confirmed with the department."],
+      "handoff_urls": ["https://sevasindhu.karnataka.gov.in/"]
     }
   ]
 }

@@ -67,7 +67,7 @@ def task_for(goal, kind):
 def test_catalog_and_unknown_goal_have_distinct_capabilities(workspace):
     client, _, _ = workspace
     caps = {item["service_id"]: item for item in client.get("/goals/capabilities").json()["services"]}
-    assert len(caps) == 6
+    assert len(caps) == 10
     assert caps["mh-mahadbt-scholarship"]["reviewed_eligibility"]
     assert not caps["mh-income-certificate"]["reviewed_eligibility"]
     assert not any(item["simulated_submission"] for item in caps.values())
