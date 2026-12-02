@@ -1,16 +1,17 @@
-import { useLocale } from "./locale.jsx";
+import { regional, useLocale } from "./locale.jsx";
 import { useEffect, useState } from "react";
 import { caseRequest } from "./api.js";
 import { VoiceInput } from "./VoiceControls.jsx";
 
 export default function FactAssistance({ active, access, busy, perform, onUpdate }) {
-  const { t } = useLocale();
-  const { question, proposal, model_available: modelAvailable } = active.fact_assistance;
+  const { t, locale } = useLocale();
+  const { question, proposal, reuse, model_available: modelAvailable } = active.fact_assistance;
   const [reply, setReply] = useState("");
   const [allowModel, setAllowModel] = useState(false);
   const [editing, setEditing] = useState(false);
   const [corrected, setCorrected] = useState("");
   const [feedback, setFeedback] = useState("");
+  const [skipReuse, setSkipReuse] = useState(null);
 
   useEffect(() => {
     setReply(""); setAllowModel(false); setEditing(false); setFeedback("");
@@ -37,11 +38,28 @@ export default function FactAssistance({ active, access, busy, perform, onUpdate
 
   if (!question && !proposal) return null;
   const display = proposal?.type === "boolean" ? t(proposal.value ? "Yes" : "No") : proposal?.value;
+  const offerReuse = reuse && skipReuse !== reuse.id;
 
   return <section className="case-card" id="guided-facts" tabIndex={-1} aria-label="Guided fact collection">
     <h3>{t("Answer a question about your case")}</h3>
-    {question && <form className="case-form" onSubmit={suggest}>
+    {question && offerReuse && <div className="case-rule">
+      <p>{t(question.question)}</p>
+      <p><strong>{t(reuse.value)}</strong></p>
+      <p>{t("Confirmed in {service} on {date}.", { service: t(reuse.source_service),
+        date: new Date(reuse.source_confirmed_at).toLocaleDateString(regional[locale]) })}</p>
+      <p>{t("Use this detail if it applies to the applicant in this case.")}</p>
+      <div className="case-actions">
+        <button type="button" disabled={busy} onClick={() => perform(async () => {
+          await onUpdate(await caseRequest(access, "/fact-assistance/reuse", {
+            expected_revision: active.revision, suggestion_id: reuse.id, confirmed: true,
+          }));
+        })}>{t("Use this detail")}</button>
+        <button type="button" disabled={busy} onClick={() => setSkipReuse(reuse.id)}>{t("Enter a different answer")}</button>
+      </div>
+    </div>}
+    {question && !offerReuse && <form className="case-form" onSubmit={suggest}>
       <label>{t(question.question)}<textarea required rows={2} maxLength={400} disabled={busy} value={reply}
+        autoFocus={Boolean(reuse && skipReuse === reuse.id)}
         placeholder="Use fictional details while testing" onChange={(event) => { setReply(event.target.value); setFeedback(""); }} /></label>
       {modelAvailable && <label className="case-check"><input type="checkbox" checked={allowModel} disabled={busy}
         onChange={(event) => setAllowModel(event.target.checked)} />Use OpenAI to interpret this reply if needed</label>}

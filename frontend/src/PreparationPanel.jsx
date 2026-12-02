@@ -36,7 +36,8 @@ export default function PreparationPanel({ active, access, busy, perform, onUpda
     {preparation.case_fields.length > 0 && <dl className="case-facts">
       {preparation.case_fields.map((field) => <div key={field.id}><dt>{t(field.label)}</dt><dd>
         {field.value ?? t("Awaiting your confirmation")}
-        {field.value !== null && <small>{preparation.field_provenance[field.id].collection ? "Confirmed guided reply" : "Confirmed case fact"}</small>}
+        {field.value !== null && <small>{t(preparation.field_provenance[field.id].collection === "confirmed_reuse" ? "Confirmed from an earlier case"
+          : preparation.field_provenance[field.id].collection ? "Confirmed guided reply" : "Confirmed case fact")}</small>}
         <a href="#case-facts">{field.value === null ? "Confirm in Your facts" : "Update in Your facts"}</a>
       </dd></div>)}
     </dl>}

@@ -110,6 +110,10 @@ class ReviewDraft(RevisionRequest):
         return value
 
 
+class ReuseFact(ReviewDraft):
+    suggestion_id: str = Field(pattern=r"^[a-f0-9]{64}$")
+
+
 class ReviewPreparation(ReviewDraft):
     expected_input_sha256: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
 

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from app.cases.models import (
     ApprovedTrackingAction, DocumentUpdate, DraftUpdate, FactDecision, FactProposalRequest, FactUpdate,
-    ReportStatus, ReviewPolicy, ReviewPreparation, RevisionRequest, SimulatedTrackingAction, StrictModel,
+    ReportStatus, ReuseFact, ReviewPolicy, ReviewPreparation, RevisionRequest, SimulatedTrackingAction, StrictModel,
 )
 from app.cases.policy import confirmed
 from app.cases.service import CaseService
@@ -26,6 +26,7 @@ def case_tools(service: CaseService, case_id: str, token: CaseAccess, *, deadlin
         "update_fact": Tool(FactUpdate, lambda args, _: service.update_fact(case_id, token, args), "case_write"),
         "propose_fact": Tool(FactProposalRequest, lambda args, _: service.propose_fact(case_id, token, args), "case_write"),
         "decide_fact": Tool(FactDecision, lambda args, _: service.decide_fact(case_id, token, args), "case_write"),
+        "reuse_fact": Tool(ReuseFact, lambda args, _: service.reuse_fact(case_id, token, args), "case_write"),
         "save_assessment": Tool(RevisionRequest, lambda args, _: service.save_assessment(case_id, token, args.expected_revision), "case_write"),
         "report_document": Tool(DocumentUpdate, lambda args, _: service.update_document(case_id, token, args), "case_write"),
         "link_income_certificate": Tool(RevisionRequest, lambda args, _: service.create_prerequisite(case_id, token, args.expected_revision), "case_write"),

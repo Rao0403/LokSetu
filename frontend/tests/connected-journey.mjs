@@ -272,7 +272,13 @@ try {
     await matches.getByRole("heading", { name: `Karnataka ${kind} Certificate`, exact: true }).waitFor();
     await matches.getByRole("button", { name: "Start case", exact: true }).click();
     await preparation.getByRole("link", { name: "Open the official Nadakacheri portal" }).waitFor();
-    await confirmFact("district", "Tumakuru");
+    if (kind === "Income") {
+      await confirmFact("district", "Tumakuru");
+    } else {
+      await guided.getByText(/Confirmed in Karnataka Income Certificate/).waitFor();
+      await mutate("Use this detail");
+      await preparation.getByText("Confirmed from an earlier case", { exact: true }).waitFor();
+    }
     await page.getByText(/Selected examples from the Tumakuru district page/).first().waitFor();
     await preparation.getByLabel(/Next step for this certificate/).selectOption("Confirm my district checklist");
     await mutate("Save progress / corrections");
@@ -515,6 +521,16 @@ try {
   await upload.getByLabel("Document title").fill("Fictional smoke proof");
   await upload.getByRole("button", { name: "Confirm document fields" }).click();
   await upload.getByText("Confirmed and saved in My documents.", { exact: true }).waitFor();
+  await page.getByRole("button", { name: "New conversation" }).click();
+  await describe("I need an income certificate in Karnataka");
+  await proposedOptions.getByRole("checkbox", { name: "Karnataka Income Certificate" }).and(page.locator(":checked")).waitFor();
+  await proposedOptions.getByRole("button", { name: "Approve selected plan" }).click();
+  await guidedQuestion.getByRole("button", { name: "Enter a different answer" }).click();
+  await guidedQuestion.getByRole("textbox").fill("Mysuru");
+  await guidedQuestion.getByRole("button", { name: "Suggest value" }).click();
+  await guidedQuestion.getByRole("button", { name: "Confirm value", exact: true }).click();
+  await nextAction.getByRole("button", { name: "Open this step in the case" }).click();
+  await page.locator("#case-facts").getByText("Mysuru", { exact: false }).first().waitFor();
   if (replayPath) {
     assert.equal(recording.length, 7);
     await writeFile(replayPath, JSON.stringify({ format: 1, steps: recording }, null, 2) + "\n");

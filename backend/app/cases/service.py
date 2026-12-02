@@ -1,23 +1,29 @@
 from __future__ import annotations
 
+import json
 from uuid import uuid4
 
 from pydantic import ValidationError
 
 from app.cases.fact_assistance import FactExtractor, local_fact, next_fact_question
 from app.cases.impact import assess_impact, capture_policy
-from app.cases.models import CreateCase, DocumentUpdate, DraftUpdate, FactDecision, FactProposalRequest, FactUpdate, RefreshTracking, ReportStatus, TrackingAuthorizationRequest, TrackingConsentRequest
-from app.cases.policy import assess_eligibility, load_policy
+from app.cases.models import CreateCase, DocumentUpdate, DraftUpdate, FactDecision, FactProposalRequest, FactUpdate, RefreshTracking, ReportStatus, ReuseFact, TrackingAuthorizationRequest, TrackingConsentRequest
+from app.cases.policy import assess_eligibility, digest, load_policy
 from app.cases.preparation import preparation_handoff, preparation_view, validate_changes
 from app.cases.readiness import DOCUMENTS, assess_readiness
 from app.cases.store import CaseAccess, CaseConflict, CaseStore
 from app.cases.tracking import ProviderStatus, SimulatedCaseTracking, TrackingUnavailable, UnavailableGovernmentTracking, append_observation, status_actions, tracking_view
 from app.cases.tracking_authority import PURPOSE, SCOPE, TrackingAuthority
 from app.core.accounts import Account
+from app.core.districts import DISTRICTS, KARNATAKA_DISTRICTS, district_name
+from app.core.locales import search_text
 from app.db.sqlite import utc_now
 from app.llm.gateway import ProviderUnavailable
 from app.query.workflow import redact
 from app.retrieval.evidence import EvidenceCorpus
+
+
+REUSABLE_DISTRICTS = {"Maharashtra": DISTRICTS, "Karnataka": KARNATAKA_DISTRICTS}
 
 
 class CaseService:
@@ -110,8 +116,13 @@ class CaseService:
             if tracking["approved_api_available"]:
                 tracking["approved_request"] = {"destination": self.approved_tracking.provider_name, "purpose": PURPOSE,
                                                 "scope": SCOPE, "service_id": case["service_id"]}
+        question = None if pending else next_fact_question(case, policy)
+        reuse = None
+        if question and question["field"] in {"resident_state", "district"} and isinstance(token, Account) and token.role == "citizen":
+            with self.store.database.session() as conn:
+                reuse = self._location_suggestion(conn, token, case, question["field"])
         return {**public_case, "evidence": evidence, "service_title": service.title, "eligibility": eligibility, "readiness": readiness, "preparation": preparation,
-                "fact_assistance": {"question": None if pending else next_fact_question(case, policy), "proposal": pending,
+                "fact_assistance": {"question": question, "proposal": pending, **({"reuse": reuse} if reuse else {}),
                                     "model_available": self.fact_extractor is not None},
                 "policy_impact": impact, "tracking_view": tracking,
                 "events": self.store.events(case["id"], token) if token else [],
@@ -304,6 +315,55 @@ class CaseService:
         def change(case):
             self._apply_fact(case, request)
         return self.view(self.store.mutate(case_id, token, request.expected_revision, "fact_updated", change, {"field": request.field}), token)
+
+    def _location_suggestion(self, conn, owner, case, field):
+        destination = self.corpus.services[case["service_id"]]
+        districts = REUSABLE_DISTRICTS.get(destination.state)
+        if districts is None:
+            return None
+        suggestion = None
+        for row in self.store.confirmed_fact_sources(conn, owner, case["id"], field):
+            source = self.corpus.services.get(row["service_id"])
+            if not source or source.state != destination.state:
+                continue
+            fact = json.loads(row["fact"])
+            raw = fact.get("value")
+            if not isinstance(raw, str) or not fact.get("updated_at"):
+                return None
+            if field == "district":
+                value = district_name(search_text(raw))
+                if value not in districts:
+                    return None
+            else:
+                if search_text(raw) != search_text(destination.state):
+                    return None
+                value = destination.state
+            if suggestion and suggestion["value"] != value:
+                return None
+            if suggestion is None:
+                suggestion = {"id": digest([case["id"], row["id"], field, fact]), "field": field, "value": value,
+                              "source_service_id": source.id, "source_service": source.title, "source_confirmed_at": fact["updated_at"]}
+        return suggestion
+
+    def reuse_fact(self, case_id: str, owner: Account, request: ReuseFact) -> dict:
+        policy = self.policy_loader()
+        details = {}
+        with self.store.database.session() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+
+            def apply(case):
+                question = next_fact_question(case, policy) if not case.get("pending_fact") else None
+                field = (question or {}).get("field")
+                suggestion = self._location_suggestion(conn, owner, case, field) if field in {"resident_state", "district"} else None
+                if not suggestion or suggestion["id"] != request.suggestion_id:
+                    raise CaseConflict("The saved detail changed. Refresh the case before using it.")
+                self._apply_fact(case, FactUpdate(expected_revision=request.expected_revision, field=field,
+                                                 value=suggestion["value"], confirmed=True), collection="confirmed_reuse")
+                details.update(field=field, source_service_id=suggestion["source_service_id"], source_confirmed_at=suggestion["source_confirmed_at"])
+                case["facts"][field]["reused_from"] = {key: details[key] for key in ("source_service_id", "source_confirmed_at")}
+
+            stored = self.store.mutate_in(conn, case_id, owner, request.expected_revision, "fact_reused", apply, details)
+        return self.view(stored, owner)
 
     def propose_fact(self, case_id: str, token: CaseAccess, request: FactProposalRequest) -> dict:
         case = self.store.get(case_id, token)

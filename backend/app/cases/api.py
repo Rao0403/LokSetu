@@ -7,6 +7,7 @@ from fastapi.routing import APIRoute
 from pydantic import BaseModel
 
 from app.cases.models import FACT_FIELDS, CreateCase, DocumentUpdate, DraftUpdate, FactDecision, FactProposalRequest, FactUpdate, RefreshTracking, ReportStatus, ReviewDraft, ReviewPolicy, ReviewPreparation, RevisionRequest, TrackingAuthorizationRequest, TrackingConsentRequest
+from app.cases.models import ReuseFact
 from app.cases.tracking import TrackingUnavailable
 from app.cases.tracking_authority import TrackingPermissionDenied
 from app.cases.service import CaseService
@@ -63,6 +64,10 @@ def create_case_router(service: CaseService, *, planner_gateway=None, accounts: 
         return service.create(request, access if isinstance(access, Account) else None)
 
     if accounts:
+        @router.post("/{case_id}/fact-assistance/reuse")
+        def reuse(case_id: str, payload: ReuseFact, request: Request):
+            return execute("reuse_fact", case_id, accounts.require(request), payload)
+
         @router.get("")
         def list_cases(request: Request):
             owner = accounts.require(request)

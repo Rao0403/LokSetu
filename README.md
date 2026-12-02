@@ -20,6 +20,7 @@ The conversation is the starting point for questions, goals, attachments and sav
 
 - Reviewed-source RAG and optional live search use official citations. Structured options distinguish guided services from official handoffs.
 - Persistent goals use a service capability registry and a validated dependency graph. Workers observe department events and evidence changes, update progress, and prepare the next permitted action.
+- Guided cases can offer a state of residence or application district already confirmed in another case in the same jurisdiction. The citizen chooses whether to confirm it again or enter a different answer.
 - The private document vault extracts fields from PDF text and local OCR. Citizens review missing values and conflicts, confirm fields, and authorize selective reuse. Preparation PDFs include unresolved requirements and official links.
 - English, Hindi, Marathi, and Kannada support text, mixed-script values and editable speech transcripts. Playback uses the device’s available voices. Verify critical values before using a transcript.
 - Account ownership, scoped consent and payload-bound authorization protect cases and transactions. Citizens can inspect the history and revoke sharing or delete active records.

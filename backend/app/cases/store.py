@@ -146,16 +146,27 @@ class CaseStore:
     def mutate(self, case_id: str, token: CaseAccess, expected_revision: int | None, kind: str, change, details=None) -> dict:
         with self.database.session() as connection:
             connection.execute("BEGIN IMMEDIATE")
-            case = self._read(connection, case_id, token)
-            if expected_revision is not None and expected_revision != case["revision"]:
-                raise CaseConflict("This case changed. Refresh it before saving again.")
-            change(case)
-            case["revision"] += 1
-            case["updated_at"] = utc_now()
-            connection.execute("UPDATE citizen_cases SET revision = ?, payload = ? WHERE id = ?",
-                               (case["revision"], json.dumps(case, ensure_ascii=False), case_id))
-            self._event(connection, case, kind, details or {})
-            return case
+            return self.mutate_in(connection, case_id, token, expected_revision, kind, change, details)
+
+    def mutate_in(self, connection, case_id, token, expected_revision, kind, change, details=None):
+        case = self._read(connection, case_id, token)
+        if expected_revision is not None and expected_revision != case["revision"]:
+            raise CaseConflict("This case changed. Refresh it before saving again.")
+        change(case)
+        case["revision"] += 1
+        case["updated_at"] = utc_now()
+        connection.execute("UPDATE citizen_cases SET revision = ?, payload = ? WHERE id = ?",
+                           (case["revision"], json.dumps(case, ensure_ascii=False), case_id))
+        self._event(connection, case, kind, details or {})
+        return case
+
+    @staticmethod
+    def confirmed_fact_sources(connection, owner, target_id, field):
+        return connection.execute("""SELECT id, json_extract(payload, '$.service_id') AS service_id,
+                   json_extract(payload, ?) AS fact FROM citizen_cases
+                   WHERE owner_id = ? AND id != ? AND json_type(payload, ?) = 'true'
+                   ORDER BY json_extract(payload, ?) DESC, rowid DESC""",
+                   (f"$.facts.{field}", owner.id, target_id, f"$.facts.{field}.confirmed", f"$.facts.{field}.updated_at"))
 
     @staticmethod
     def _event(connection, case, kind, details):
