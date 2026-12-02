@@ -268,6 +268,20 @@ try {
     assert.equal(await preparation.getByLabel(/Next step for this certificate/).inputValue(), "Confirm my district checklist");
   }
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
+  await page.getByRole("button", { name: "My goals", exact: true }).click();
+  await page.getByLabel("What is your goal?").fill("I need an income certificate in Maharashtra");
+  await page.getByRole("button", { name: "Save goal" }).click();
+  const progress = page.getByRole("region", { name: "Goal progress" });
+  await progress.getByRole("button", { name: "Create guided case" }).click();
+  await progress.getByRole("button", { name: "View guided case" }).click();
+  await page.getByRole("button", { name: "My goals", exact: true }).click();
+  await progress.getByRole("button", { name: "Pause goal" }).click();
+  await progress.getByText("Goal paused", { exact: true }).waitFor();
+  await progress.getByRole("button", { name: "Resume goal" }).click();
+  await progress.getByText("Goal active", { exact: true }).waitFor();
+  await progress.getByLabel("Look for other options").fill("How do I apply for PM-KISAN?");
+  await progress.getByRole("button", { name: "Find more options" }).click();
+  await progress.getByRole("heading", { name: /PM-KISAN/ }).waitFor();
   await page.unroute("**/query");
   await page.route("**/query/status", async (route) => {
     const response = await route.fetch();

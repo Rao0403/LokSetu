@@ -152,3 +152,9 @@ The local pilot retains saved cases until their owners delete them. Keep downloa
 When an approved read-only provider is configured, **Application status and corrections** shows the destination, purpose, scope, service and exact application reference before sending a status lookup. The citizen grants 30 minutes of data-access consent and separately authorizes one specific lookup. The authorization is tied to the case revision, provider and reviewed reference, expires within five minutes and is consumed before dispatch. Changing the case or request requires fresh review. A failed lookup takes a new authorization to try again. Consent can be revoked from its case history.
 
 The pilot currently has no government provider credentials. Status entered by the citizen, local simulation and approved-provider observations remain separate in the case. The approved path is verified locally with a fictional adapter, including changed references, changed provider identity, expiration, revocation and a provider outage.
+
+## Stage 5.6 citizen goals
+
+Open **My goals** while signed in, or use **Plan this as a goal** from a conversation draft. Save the outcome you want and review the suggested steps. You can add to an existing goal with **Find more options**. When live official search is available, use public wording and leave out personal details.
+
+Confirm **Create guided case** to start a supported service. Reviewing its preparation sheet advances the related goal task. Broader options show any available official sources and can be recorded as handoffs. Use **Goal activity** to see transitions and **Pause goal**, **Resume goal** or **Cancel goal** to control progression. Saved goals and linked cases can be reopened by their owner.

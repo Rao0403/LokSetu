@@ -8,6 +8,8 @@ The React workspace calls the FastAPI backend. Six services use account-owned SQ
 
 The original `/chat` workflow, catalog, deterministic rules and simulated adapter are the frozen research control. The current single-case supervisor and specialist functions are reusable components for the goal workflow.
 
+Stage 5.6 adds account-owned goals and a versioned capability contract at `/goals/capabilities`. The goal service builds and validates a task graph from the reviewed catalog and optional official-source results. Case creation and its goal transition commit together in SQLite. The executor reconciles saved case reviews and current evidence on goal reads and in a background worker at startup and every 30 seconds. It records task transitions with revision checks and suspends progress for paused or cancelled goals. Live findings supply official guidance and handoff tasks.
+
 ## Target demo execution
 
 ```text

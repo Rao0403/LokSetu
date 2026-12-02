@@ -46,6 +46,10 @@ class CaseStore:
             connection.execute("CREATE INDEX IF NOT EXISTS idx_case_owner ON citizen_cases(owner_id)")
 
     def create(self, service_id: str, goal: str, policy_baseline=None, owner: Account | None = None) -> tuple[dict, str | None]:
+        with self.database.session() as connection:
+            return self.create_in(connection, service_id, goal, policy_baseline, owner)
+
+    def create_in(self, connection, service_id: str, goal: str, policy_baseline=None, owner: Account | None = None) -> tuple[dict, str | None]:
         token = None if owner else secrets.token_urlsafe(32)
         now = utc_now()
         case = {"id": "case-" + uuid4().hex, "service_id": service_id, "goal": goal,
@@ -54,10 +58,9 @@ class CaseStore:
                 "evidence": [], "queries": [], "documents": {}, "links": [],
                 "draft": None, "assessments": [], "policy_baseline": policy_baseline,
                 "tracking": [], "impact_reviews": []}
-        with self.database.session() as connection:
-            connection.execute("INSERT INTO citizen_cases(id, token_hash, revision, payload, owner_id) VALUES (?, ?, ?, ?, ?)",
-                               (case["id"], self._hash(token) if token else "", 1, json.dumps(case), owner.id if owner else None))
-            self._event(connection, case, "created", {})
+        connection.execute("INSERT INTO citizen_cases(id, token_hash, revision, payload, owner_id) VALUES (?, ?, ?, ?, ?)",
+                           (case["id"], self._hash(token) if token else "", 1, json.dumps(case), owner.id if owner else None))
+        self._event(connection, case, "created", {})
         return case, token
 
     @staticmethod

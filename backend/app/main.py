@@ -30,6 +30,9 @@ from app.cases.api import create_case_router
 from app.cases.fact_assistance import openai_fact_extractor
 from app.cases.service import CaseService
 from app.cases.store import CaseStore
+from app.goals.api import create_goal_router
+from app.goals.service import GoalService
+from app.goals.store import GoalStore
 
 
 catalog = get_catalog()
@@ -50,6 +53,10 @@ workflow = LokSetuWorkflow(
 query_runtime = QueryRuntime(store, evidence_store)
 case_service = CaseService(CaseStore(store), query_runtime.corpus,
                            fact_extractor=openai_fact_extractor(query_runtime.settings) if os.getenv("OPENAI_API_KEY") else None)
+goal_service = GoalService(GoalStore(store), case_service,
+                           planner_gateway=query_runtime.get_gateway if os.getenv("OPENAI_API_KEY") else None,
+                           official_search=(lambda *args, **kwargs: query_runtime.get_gateway().search_official(*args, **kwargs))
+                           if os.getenv("OPENAI_API_KEY") and os.getenv("LOKSETU_LIVE_SEARCH", "1") != "0" else None)
 
 
 async def run_periodically(stop: asyncio.Event, job, label: str) -> None:
@@ -68,12 +75,18 @@ async def run_periodically(stop: asyncio.Event, job, label: str) -> None:
 async def lifespan(application: FastAPI):
     stop = asyncio.Event()
     case_cursor = 0
+    goal_cursor = 0
 
     def refresh_case_notices():
         nonlocal case_cursor
         case_cursor = case_service.refresh_notices(after=case_cursor)
 
+    def refresh_goals():
+        nonlocal goal_cursor
+        goal_cursor = goal_service.refresh_active(after=goal_cursor)
+
     workers = [asyncio.create_task(run_periodically(stop, refresh_case_notices, "Case notice refresh"))]
+    workers.append(asyncio.create_task(run_periodically(stop, refresh_goals, "Goal task refresh")))
     if os.getenv("OPENAI_API_KEY") and os.getenv("LOKSETU_BACKGROUND_INDEX", "1") != "0":
         workers.append(asyncio.create_task(run_periodically(stop, query_runtime.refresh_index, "Evidence index update")))
     try:
@@ -102,6 +115,7 @@ app.include_router(create_account_router(accounts))
 app.include_router(create_case_router(case_service, planner_gateway=query_runtime.get_gateway if os.getenv("OPENAI_API_KEY") else None,
                                     accounts=accounts))
 app.include_router(create_query_router(query_runtime, case_service, accounts=accounts))
+app.include_router(create_goal_router(goal_service, accounts))
 
 
 @app.get("/health")

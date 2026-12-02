@@ -18,6 +18,8 @@ Freeze evidence, task definitions, provider settings and grading expectations be
 
 Stage 5.5 used a live development smoke and a citation-format recheck. The cases and paid usage are recorded separately from locked acceptance. [Stage 5.5 search pilot](../experiments/results/stage5-official-search-1/report.md)
 
+Stage 5.6 checked matched case-led and goal-led fixtures for supported, unsupported and mixed objectives. [Stage 5.6 goal workflow comparison](../experiments/results/stage5-goals-1/report.md)
+
 ## Research Position
 
 The project will make engineering claims only when they are supported by reproducible comparisons. The deterministic v1 workflow is a baseline, not a result to be assumed superior. Each experiment changes one major factor where possible and records the exact data, code, model, prompt, retrieval index, rules, and runtime configuration.

@@ -1,0 +1,166 @@
+from __future__ import annotations
+
+from app.cases.capabilities import service_capabilities
+from app.cases.impact import capture_policy
+from app.cases.preparation import preparation_view
+from app.cases.store import CaseConflict, CaseNotFound
+from app.core.accounts import Account
+from app.goals.planning import compose
+from app.query.discovery import discover_services
+from app.query.official import official_url, public_question, resolve_official
+from app.query.workflow import redact
+
+
+class GoalService:
+    def __init__(self, store, cases, *, planner_gateway=None, official_search=None):
+        self.store, self.cases = store, cases
+        self.planner_gateway, self.official_search = planner_gateway, official_search
+
+    def capabilities(self):
+        policy, evidence = self.cases.policy_loader(), self.cases.corpus.snapshot()
+        return {scope.id: service_capabilities(scope, policy, evidence) for scope in self.cases.corpus.services.values()}
+
+    def create(self, owner, request):
+        description = redact(request.description.strip())
+        if not description:
+            raise ValueError("Describe what you want to achieve.")
+        candidates = self._catalog_candidates(description)
+        notice = None
+        if request.search_official:
+            if self.official_search:
+                live, notice = self._live_candidates(request.description.strip(), candidates)
+                candidates.extend(live)
+            else:
+                notice = "Live official search is unavailable. Reviewed options are still available."
+        if not candidates:
+            candidates = [{"id": "unverified", "title": "Find applicable official guidance", "source": "unverified",
+                           "urls": [], "capabilities": {}}]
+        gateway = self.planner_gateway if request.search_official and public_question(request.description) else None
+        tasks, mode = compose(description, candidates, gateway)
+        goal = self.store.create(owner, description, candidates, tasks, mode, notice)
+        return self.refresh(owner, goal["id"])
+
+    def _catalog_candidates(self, question):
+        capabilities = self.capabilities()
+        return [{"id": item["id"], "title": item["title"], "source": "reviewed_catalog", "urls": item["portal_urls"],
+                 "capabilities": capabilities[item["id"]]}
+                for item in discover_services(question, self.cases.corpus)["candidates"]]
+
+    def _live_candidates(self, question, existing):
+        result = resolve_official(question, None, self.official_search, timeout=22)
+        if result["status"] != "answered":
+            return [], result["answer"]
+        known = {url for candidate in existing for url in candidate["urls"]}
+        candidates = []
+        for source in result["citations"]:
+            if len(candidates) == 3:
+                break
+            if official_url(source["url"]) and source["url"] not in known:
+                known.add(source["url"])
+                candidates.append({"id": f"source-{len(existing) + len(candidates)}", "title": source["title"], "source": "live_official",
+                                   "urls": [source["url"]], "retrieved_at": source["retrieved_at"],
+                                   "guidance": [block["text"] for block in result["answer_blocks"]
+                                                if block["citation_numbers"] == [source["number"]]],
+                                   "capabilities": {"official_handoff": True}})
+        return candidates, None
+
+    def research(self, owner, goal_id, request):
+        before = self.refresh(owner, goal_id)
+        if before["state"] != "active" or before["revision"] != request.expected_revision:
+            raise CaseConflict("Resume or refresh the goal before looking for new options.")
+        if not request.question.strip() or not public_question(request.question):
+            raise ValueError("Use a public question without personal identifiers or links.")
+        existing = [candidate for candidate in before["candidates"] if candidate["id"] != "unverified"]
+        known_ids = {candidate["id"] for candidate in existing}
+        additions = [candidate for candidate in self._catalog_candidates(request.question) if candidate["id"] not in known_ids]
+        notice = None
+        if self.official_search and len(existing) + len(additions) < 6:
+            live, notice = self._live_candidates(request.question, existing + additions)
+            additions.extend(live)
+        additions = additions[:max(0, 6 - len(existing))]
+
+        def append(conn, goal):
+            goal["discovery_notice"] = notice or (None if additions else "No new official options were found for this question.")
+            if additions:
+                goal["candidates"] = existing + additions
+                goal["tasks"] = [task for task in goal["tasks"] if task["candidate"] != "unverified"]
+                tasks, _ = compose(request.question, additions)
+                prefix = f"r{goal['revision']}-"
+                for task in tasks:
+                    task["key"] = prefix + task["key"]
+                    task["depends_on"] = [prefix + key for key in task["depends_on"]]
+                goal["tasks"].extend(tasks)
+                self._advance(conn, owner, goal)
+
+        return self.store.mutate(owner, goal_id, append, revision=request.expected_revision, event="options_updated")
+
+    def refresh(self, owner, goal_id):
+        return self.store.mutate(owner, goal_id, lambda conn, goal: self._advance(conn, owner, goal))
+
+    def refresh_active(self, after=0):
+        rows = self.store.active(after)
+        for row in rows:
+            self.refresh(Account(row["owner_id"], "", "citizen"), row["id"])
+        return rows[-1]["rowid"] if len(rows) == 50 else 0
+
+    def control(self, owner, goal_id, request):
+        def apply(conn, goal):
+            transitions = {("active", "pause"): "paused", ("paused", "resume"): "active",
+                           ("active", "cancel"): "cancelled", ("paused", "cancel"): "cancelled"}
+            state = transitions.get((goal["state"], request.action))
+            if state is None:
+                raise CaseConflict("This goal cannot make that transition.")
+            goal["state"] = state
+            self._advance(conn, owner, goal)
+
+        return self.store.mutate(owner, goal_id, apply, revision=request.expected_revision, event=f"goal_{request.action}")
+
+    def finish_task(self, owner, goal_id, task_key, revision):
+        def apply(conn, goal):
+            self._advance(conn, owner, goal)
+            task = next((item for item in goal["tasks"] if item["key"] == task_key), None)
+            if task is None:
+                raise CaseNotFound("Task not found")
+            if goal["state"] != "active" or task["status"] != "waiting_for_you" or task["kind"] not in {"open_case", "handoff"}:
+                raise CaseConflict("This task is not ready for confirmation.")
+            if task["kind"] == "open_case":
+                scope = self.cases.corpus.services.get(task["candidate"])
+                if scope is None:
+                    raise CaseConflict("This service is no longer available for a guided case.")
+                baseline = capture_policy({"service_id": scope.id}, self.cases.policy_loader(), self.cases.corpus.snapshot())
+                case, _ = self.cases.store.create_in(conn, scope.id, goal["description"], baseline, owner)
+                task["case_id"] = case["id"]
+            task["status"] = "handed_off" if task["kind"] == "handoff" else "completed"
+            self._advance(conn, owner, goal)
+
+        return self.store.mutate(owner, goal_id, apply, revision=revision, event=f"confirmed:{task_key}")
+
+    def _advance(self, conn, owner, goal):
+        if goal["state"] != "active":
+            return
+        tasks = {task["key"]: task for task in goal["tasks"]}
+        cases = {}
+        policy = evidence = None
+        for task in goal["tasks"]:
+            if task["status"] == "handed_off":
+                continue
+            if task["kind"] == "open_case" and task["case_id"]:
+                try:
+                    cases[task["candidate"]] = self.cases.store._read(conn, task["case_id"], owner)
+                    continue
+                except CaseNotFound:
+                    task["case_id"] = None
+            if task["kind"] == "review_packet":
+                linked_case = cases.get(task["candidate"])
+                task["case_id"] = linked_case["id"] if linked_case else None
+            if any(tasks[key]["status"] not in {"completed", "handed_off"} for key in task["depends_on"]):
+                task["status"] = "waiting_for_dependency"
+            elif task["kind"] == "review_packet":
+                case = cases[task["candidate"]]
+                if policy is None:
+                    policy, evidence = self.cases.policy_loader(), self.cases.corpus.snapshot()
+                task["status"] = "completed" if preparation_view(case, policy, evidence)["review_valid"] else "waiting_for_case"
+            elif task["kind"] == "verify":
+                task["status"] = "blocked"
+            else:
+                task["status"] = "waiting_for_you"

@@ -5,6 +5,7 @@ import "./query.css";
 import CaseWorkspace from "./CaseWorkspace.jsx";
 import DiscoveryPanel from "./DiscoveryPanel.jsx";
 import AccountPanel from "./AccountPanel.jsx";
+import GoalWorkspace from "./GoalWorkspace.jsx";
 
 const prompts = [
   "What documents are listed for an income certificate?",
@@ -27,6 +28,8 @@ export default function QueryWorkspace({ onOpenSimulation }) {
   const [error, setError] = useState("");
   const [page, setPage] = useState("query");
   const [activeCase, setActiveCase] = useState(null);
+  const [goalId, setGoalId] = useState(null);
+  const [goalDraft, setGoalDraft] = useState("");
   const [account, setAccount] = useState(null);
   const [accountLoading, setAccountLoading] = useState(true);
   const controller = useRef(null);
@@ -63,6 +66,7 @@ export default function QueryWorkspace({ onOpenSimulation }) {
   function endSession() {
     setAccount(null);
     clearCase();
+    setGoalId(null); setGoalDraft("");
     setPage("account");
   }
 
@@ -161,6 +165,9 @@ export default function QueryWorkspace({ onOpenSimulation }) {
         <nav className="case-tabs" aria-label="Workspace">
           <button disabled={busy} aria-pressed={page === "query"} onClick={() => setPage("query")}>Questions{activeCase ? " · current case" : ""}</button>
           <button disabled={busy || accountLoading || account?.role === "admin"} aria-pressed={page === "case"} onClick={() => setPage(citizen ? "case" : "account")}>My cases</button>
+          <button disabled={busy || accountLoading || account?.role === "admin"} aria-pressed={page === "goals"} onClick={() => {
+            setGoalDraft(""); setPage(citizen ? "goals" : "account");
+          }}>My goals</button>
           <button disabled={busy || accountLoading} aria-pressed={page === "account"} onClick={() => setPage("account")}>{account ? "Account" : "Sign in"}</button>
           {account && <button disabled={busy} onClick={logout}>Sign out</button>}
         </nav>
@@ -168,6 +175,8 @@ export default function QueryWorkspace({ onOpenSimulation }) {
           setAccount(item); setPage(item.role === "citizen" ? "case" : "account");
         }} /> : page === "discovery" ? <DiscoveryPanel onOpenCase={openCase} onAsk={selectService} onBusy={setBusy}
           canCreateCase={citizen} onSignIn={() => setPage("account")} /> :
+        page === "goals" ? <GoalWorkspace initialDescription={goalDraft} selectedId={goalId} onSelect={setGoalId} onOpenCase={openCase}
+          onBusy={setBusy} liveSearch={Boolean(status?.live_search_available)} /> :
         page === "case" ? <CaseWorkspace active={activeCase} access={caseAccess} onOpen={openCase} onUpdate={setActiveCase}
           onQuery={() => setPage("query")} onBusy={setBusy} onDelete={clearCase} /> : <>
         <div className="query-conversation" aria-live="polite" aria-busy={busy}>
@@ -215,6 +224,9 @@ export default function QueryWorkspace({ onOpenSimulation }) {
             <textarea rows={2} aria-label="Your question" maxLength={3000} placeholder="Ask about a service, documents, or application route..." value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); send(); } }} disabled={!citizen || busy || !searchReady} />
             {busy ? <button type="button" title="Stop waiting" aria-label="Stop waiting" onClick={() => controller.current?.abort()}><Square size={17} /></button> : <button type="submit" title="Send question" aria-label="Send question" disabled={!citizen || !input.trim() || !searchReady}><Send size={18} /></button>}
           </form>
+          {citizen && !busy && !activeCase && input.trim() && <button type="button" className="query-subtle" onClick={() => {
+            setGoalDraft(input.trim()); setPage("goals");
+          }}>Plan this as a goal</button>}
           <div className="query-composer-note">{liveAvailable ? "General questions may search public official websites. Keep personal details out of your question." : "Verify individual eligibility and submission details with the responsible department."}</div>
         </div>
         </>}
