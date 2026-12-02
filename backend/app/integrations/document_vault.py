@@ -83,7 +83,7 @@ class Confirmation(ReviewDraft):
 
 class UseDocument(ReviewDraft):
     case_id: str = Field(pattern=r"^case-[a-f0-9]{32}$")
-    purpose: Literal["income_proof", "enrolment", "revenue_certificate"]
+    purpose: Literal["income_proof", "enrolment", "revenue_certificate", "case_autofill"]
 
 
 class DocumentVault:
@@ -171,29 +171,36 @@ class DocumentVault:
             return self._public(self._document(conn, owner, document_id))
 
     def grant(self, owner, document_id, request):
+        from app.cases.autofill import apply_document_to_case
+
         with self.database.session() as conn:
             conn.execute("BEGIN IMMEDIATE")
             row = self._document(conn, owner, document_id)
             case = self.cases._read(conn, request.case_id, owner)
-            expected = {"income_proof": ("revenue", {"original", "replacement"}),
-                        "enrolment": ("education", {"enrolment"}), "revenue_certificate": ("education", {"issued"})}
-            department, kinds = expected[request.purpose]
-            if DEPARTMENTS.get(case["service_id"]) != department or row["kind"] not in kinds:
-                raise HTTPException(422, "This synthetic template does not match the selected case purpose.")
-            confirmed_data = json.loads(row["confirmed"]) if row["confirmed"] else None
-            suggested_data = json.loads(row["suggested"])
-            if (row["revision"] != request.expected_revision or not confirmed_data
-                    or confirmed_data.get("title") != suggested_data.get("title")
-                    or confirmed_data.get("reference") != suggested_data.get("reference")):
-                raise HTTPException(409, "Confirm the unchanged synthetic reference before sharing it.")
+            if row["revision"] != request.expected_revision or not row["confirmed"]:
+                raise HTTPException(409, "Confirm the current document fields before sharing.")
+            confirmed_data = json.loads(row["confirmed"])
+            if request.purpose != "case_autofill":
+                expected = {"income_proof": ("revenue", {"original", "replacement"}),
+                            "enrolment": ("education", {"enrolment"}), "revenue_certificate": ("education", {"issued"})}
+                department, kinds = expected[request.purpose]
+                if DEPARTMENTS.get(case["service_id"]) != department or row["kind"] not in kinds:
+                    raise HTTPException(422, "This synthetic template does not match the selected case purpose.")
+                suggested_data = json.loads(row["suggested"])
+                if (confirmed_data.get("title") != suggested_data.get("title")
+                        or confirmed_data.get("reference") != suggested_data.get("reference")):
+                    raise HTTPException(409, "Confirm the unchanged synthetic reference before sharing it.")
             existing = conn.execute("""SELECT id FROM vault_consents WHERE document_id = ? AND case_id = ? AND revision = ?
                 AND purpose = ? AND revoked = 0""", (document_id, case["id"], row["revision"], request.purpose)).fetchone()
             if existing:
                 return {"id": existing["id"]}
-            grant = "grant-" + uuid4().hex
+            grant_id = "grant-" + uuid4().hex
             conn.execute("INSERT INTO vault_consents VALUES (?, ?, ?, ?, ?, ?, 0)",
-                         (grant, document_id, case["id"], row["revision"], request.purpose, utc_now()))
-            return {"id": grant}
+                         (grant_id, document_id, case["id"], row["revision"], request.purpose, utc_now()))
+            applied = None
+            if request.purpose == "case_autofill":
+                applied = apply_document_to_case(conn, case, row, confirmed_data, grant_id)
+            return {"id": grant_id, **({"applied": applied} if applied is not None else {})}
 
     @staticmethod
     def shared(conn, case_id, case_owner_id):
@@ -254,20 +261,40 @@ def create_vault_router(vault, accounts, sandbox):
 
     @router.delete("/{document_id}/consents/{grant_id}")
     def revoke(document_id: str, grant_id: str, request: Request):
+        from app.cases.autofill import revoke_document_from_case
+
         owner = accounts.require(request)
         with vault.database.session() as conn:
+            conn.execute("BEGIN IMMEDIATE")
             vault._document(conn, owner, document_id)
-            if not conn.execute("UPDATE vault_consents SET revoked = 1 WHERE id = ? AND document_id = ?", (grant_id, document_id)).rowcount:
+            consent = conn.execute(
+                "SELECT case_id, purpose FROM vault_consents WHERE id = ? AND document_id = ? AND revoked = 0",
+                (grant_id, document_id),
+            ).fetchone()
+            if consent is None:
                 raise HTTPException(404, "Document consent not found.")
+            conn.execute("UPDATE vault_consents SET revoked = 1 WHERE id = ? AND document_id = ?", (grant_id, document_id))
+            if consent["purpose"] == "case_autofill":
+                case = vault.cases._read(conn, consent["case_id"], owner)
+                revoke_document_from_case(conn, case, grant_id)
         return {"revoked": True}
 
     @router.delete("/{document_id}")
     def remove(document_id: str, request: Request):
+        from app.cases.autofill import revoke_document_from_case
+
         owner = accounts.require(request)
         with vault.database.session() as conn:
             conn.execute("PRAGMA secure_delete = ON")
             conn.execute("BEGIN IMMEDIATE")
             vault._document(conn, owner, document_id)
+            active = conn.execute(
+                "SELECT id, case_id FROM vault_consents WHERE document_id = ? AND purpose = 'case_autofill' AND revoked = 0",
+                (document_id,),
+            ).fetchall()
+            for grant_row in active:
+                case = vault.cases._read(conn, grant_row["case_id"], owner)
+                revoke_document_from_case(conn, case, grant_row["id"])
             conn.execute("DELETE FROM vault_consents WHERE document_id = ?", (document_id,))
             conn.execute("DELETE FROM vault_documents WHERE id = ?", (document_id,))
         return {"deleted": True}

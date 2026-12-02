@@ -1,6 +1,6 @@
 import { useLocale } from "./locale.jsx";
 import { useEffect, useState } from "react";
-import { caseMeta, caseRequest, claimCase, createCase, listCases } from "./api.js";
+import { caseMeta, caseRequest, claimCase, createCase, documentRequest, listCases } from "./api.js";
 import { forgetCaseAccess, readCaseAccess } from "./caseAccess.js";
 import "./case.css";
 import FactAssistance from "./FactAssistance.jsx";
@@ -23,9 +23,12 @@ export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuer
   const [value, setValue] = useState("");
   const [confirmed, setConfirmed] = useState(false);
   const [noticeCaseId, setNoticeCaseId] = useState(null);
+  const [vaultDocs, setVaultDocs] = useState([]);
+  const [vaultDocId, setVaultDocId] = useState("");
   useEffect(() => {
     caseMeta().then(setMeta).catch((err) => setError(err.message));
     refreshList().catch((err) => setError(err.message));
+    documentRequest("").then((result) => setVaultDocs((result.documents || []).filter((doc) => doc.confirmed))).catch(() => setVaultDocs([]));
   }, []);
   useEffect(() => { setValue(""); setConfirmed(false); }, [active?.id]);
   useEffect(() => {
@@ -106,7 +109,7 @@ export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuer
       </section>
       {active.fact_assistance && <FactAssistance key={`facts-${active.id}`} active={active} access={access} busy={busy} perform={perform} onUpdate={onUpdate} />}
       <section className="case-card" id="case-facts" tabIndex={-1}><h3>{t("Your facts")}</h3><p>These are your statements, not government-verified records. Unknown or unconfirmed facts remain unresolved.</p>
-        <dl className="case-facts">{Object.entries(active.facts).map(([key, fact]) => <div key={key}><dt>{meta?.fact_fields[key]?.label || key}</dt><dd>{String(fact.value)} <small>{fact.confirmed ? "Confirmed by you" : "Unconfirmed"}{fact.collection && " · Guided reply"}</small><button disabled={busy} onClick={() => { setField(key); setValue(String(fact.value)); setConfirmed(fact.confirmed); }}>{t("Edit")}</button></dd></div>)}</dl>
+        <dl className="case-facts">{Object.entries(active.facts).map(([key, fact]) => <div key={key}><dt>{meta?.fact_fields[key]?.label || key}</dt><dd>{String(fact.value)} <small>{fact.origin === "digilocker_sandbox_verified" ? `Auto-filled from DigiLocker Sandbox (${fact.document_reference || "verified"})` : fact.document_reference ? `Auto-filled from Vault (${fact.document_reference})` : fact.confirmed ? "Confirmed by you" : "Unconfirmed"}{fact.collection && " · Guided reply"}</small><button disabled={busy} onClick={() => { setField(key); setValue(String(fact.value)); setConfirmed(fact.confirmed); }}>{t("Edit")}</button></dd></div>)}</dl>
         {meta && <form className="case-form" onSubmit={saveFact}>
           <label>{t("Fact")}<select aria-label={t("Fact")} value={field} onChange={(event) => { setField(event.target.value); setValue(""); setConfirmed(false); }}>{Object.entries(meta.fact_fields).map(([key, spec]) => <option key={key} value={key}>{spec.label}</option>)}</select></label>
           <label>{t("Value")}{meta.fact_fields[field].type === "boolean" ? <select aria-label={t("Value")} value={value} onChange={(event) => setValue(event.target.value)}><option value="">Unknown / remove</option><option value="true">{t("Yes")}</option><option value="false">{t("No")}</option></select> : <input aria-label={t("Value")} type={meta.fact_fields[field].type === "number" ? "number" : "text"} min="0" step="any" maxLength={100} value={value} onChange={(event) => setValue(event.target.value)} placeholder="Leave empty to remove" />}</label>
@@ -116,6 +119,21 @@ export default function CaseWorkspace({ active, access, onOpen, onUpdate, onQuer
       </section>
       <section className="case-card"><h3>{t("Evidence attached to this case")}</h3>{!active.evidence.length && <p>Ask a question within this case to attach cited evidence.</p>}{active.evidence.map((item) => <p key={item.id}><a href={item.url} target="_blank" rel="noreferrer">{item.title}</a> · {item.current ? "Current reviewed evidence" : "Needs re-verification"}</p>)}</section>
       <section className="case-card" id="case-documents" tabIndex={-1}><h3>{t("Documents and preparation readiness")}</h3><strong>{active.readiness.status.replaceAll("_", " ")}</strong><p>{active.readiness.scope}</p><p>{active.readiness.limitation}</p>
+        {vaultDocs.length > 0 && <div className="case-rule">
+          <h4>Reuse verified proof from My Documents / DigiLocker</h4>
+          <div className="case-actions">
+            <select aria-label="Confirmed vault document" disabled={busy} value={vaultDocId} onChange={(event) => setVaultDocId(event.target.value)}>
+              <option value="">Choose a confirmed document to auto-fill...</option>
+              {vaultDocs.map((doc) => <option key={doc.id} value={doc.id}>{doc.confirmed.title} ({doc.confirmed.reference})</option>)}
+            </select>
+            <button type="button" disabled={busy || !vaultDocId} onClick={() => perform(async () => {
+              const doc = vaultDocs.find((item) => item.id === vaultDocId);
+              if (!doc) return;
+              await documentRequest(`/${doc.id}/consents`, { case_id: active.id, purpose: "case_autofill", expected_revision: doc.revision, confirmed: true });
+              await reload();
+            })}>Apply to this case</button>
+          </div>
+        </div>}
         <p>These are preparation checks, not clearance for government submission. Choose alternatives suitable for your circumstances.</p>
         {active.readiness.requirements.some((item) => item.scope === "legacy_reference") && <h4>Legacy scholarship checklist for reference</h4>}
         {active.readiness.requirements.map((item) => <div className="case-rule" key={item.id}><h4>{item.label} · {item.status.replaceAll("_", " ")}</h4>

@@ -157,6 +157,9 @@ class CaseService:
             if previous["version"]:
                 history = (history + [{"version": previous["version"], "fields": previous["fields"], "updated_at": previous["updated_at"]}])[-20:]
             fields = {**previous["fields"], **{key: value.strip() for key, value in request.fields.items()}}
+            if "draft_sources" in case:
+                for key in request.fields:
+                    case["draft_sources"].pop(key, None)
             case["draft"] = {"fields": fields, "version": previous["version"] + 1, "history": history,
                 "updated_at": utc_now(), "status": "editing", "reviewed_revision": None, "review_sha256": None}
         return self.view(self.store.mutate(case_id, token, request.expected_revision, "draft_saved", change, {"fields": sorted(request.fields)}), token)

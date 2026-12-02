@@ -1,6 +1,6 @@
 import { useLocale } from "./locale.jsx";
 import { useEffect, useState } from "react";
-import { digilockerRequest, documentDownloadUrl, documentRequest } from "./api.js";
+import { digilockerRequest, documentDownloadUrl, documentRequest, listCases } from "./api.js";
 
 export const documentLabels = {
   enrolment: "Synthetic college enrolment letter", original: "Original synthetic income proof",
@@ -106,10 +106,13 @@ export default function DocumentsWorkspace({ onBusy }) {
   const [dlStatus, setDlStatus] = useState(null);
   const [dlSelected, setDlSelected] = useState([]);
   const [dlConsent, setDlConsent] = useState(null);
+  const [cases, setCases] = useState([]);
+  const [shareTarget, setShareTarget] = useState({});
   const load = () => documentRequest("").then((result) => setDocuments(result.documents));
   useEffect(() => {
     load().catch((err) => setError(err.message));
     digilockerRequest("/status").then(setDlStatus).catch(() => setDlStatus(null));
+    listCases().then((result) => setCases(result.cases || [])).catch(() => setCases([]));
   }, []);
   async function perform(action) {
     setBusy(true); onBusy(true); setError("");
@@ -178,6 +181,15 @@ export default function DocumentsWorkspace({ onBusy }) {
       <h3>{item.confirmed?.title || item.suggested.title || "Uploaded demo file"}</h3>
       <p>{item.provenance === "simulated_provider" ? "Issued by simulated Revenue" : item.provenance === "digilocker_sandbox_verified" ? "Imported via DigiLocker Demo Sandbox (Synthetic)" : item.provenance === "synthetic_template" ? "Extracted from a synthetic template" : "Uploaded file · manual review required"}</p>
       {item.confirmed && <p>Citizen-confirmed reference {item.confirmed.reference}</p>}
+      {item.confirmed && cases.length > 0 && <div className="case-actions">
+        <select aria-label="Target case for auto-fill" disabled={busy} value={shareTarget[item.id] || ""} onChange={(event) => setShareTarget({ ...shareTarget, [item.id]: event.target.value })}>
+          <option value="">Share &amp; auto-fill a saved case...</option>
+          {cases.map((c) => <option key={c.id} value={c.id}>{c.title} ({c.id.slice(-6)})</option>)}
+        </select>
+        <button type="button" disabled={busy || !shareTarget[item.id]} onClick={() => perform(() => documentRequest(`/${item.id}/consents`, {
+          case_id: shareTarget[item.id], purpose: "case_autofill", expected_revision: item.revision, confirmed: true,
+        }))}>Share &amp; auto-fill case</button>
+      </div>}
       <div className="vault-split">
         {previewId === item.id ? <DocumentPreview document={item} /> : <div className="case-actions">
           <button type="button" disabled={busy} onClick={() => setPreviewId(item.id)}>Preview side-by-side</button>

@@ -64,14 +64,18 @@ def preparation_view(case, policy, current):
     values = draft.get("fields", {})
     fields = form_fields(case["service_id"])
     missing = [field["id"] for field in fields if field["required"] and not values.get(field["id"], "").strip()]
-    provenance = {key: {"origin": "preparation_entry"} for key in values if values[key]}
+    draft_sources = case.get("draft_sources") or {}
+    provenance = {key: (draft_sources[key] if key in draft_sources else {"origin": "preparation_entry"})
+                  for key in values if values[key]}
     case_fields = []
     for key, label in case_fields_for(case["service_id"]):
         fact = case["facts"].get(key) or {}
         confirmed = fact.get("confirmed")
         case_fields.append({"id": key, "label": label, "value": fact["value"] if confirmed else None})
         if confirmed:
-            provenance[key] = {"origin": "confirmed_case_fact", "collection": fact.get("collection"),
+            provenance[key] = {"origin": fact["origin"] if fact.get("grant_id") else "confirmed_case_fact",
+                               "collection": fact.get("collection"),
+                               "document_reference": fact.get("document_reference"),
                                "confirmed_at": fact["updated_at"]}
     input_hash = preparation_input(case, policy, current)
     review_hash = draft.get("review_sha256")

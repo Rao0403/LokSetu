@@ -8,6 +8,10 @@ from pypdf import PdfReader
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from test_department_sandbox import department
+from test_document_vault import with_vault
+from test_goals import workspace
+
 from app.core.accounts import Accounts, Credentials
 from app.db.sqlite import LokSetuStore
 from app.integrations.digilocker import (
@@ -124,3 +128,73 @@ def test_digilocker_consent_pull_isolation_expiry_and_deduplication(tmp_path):
     consent3 = alice.post("/integrations/digilocker/consents", json={"doctypes": ["caste_certificate"], "confirmed": True}).json()
     clock[0] += 700
     assert alice.post("/integrations/digilocker/pull", json={"consent_id": consent3["consent_id"], "confirmed": True}).status_code == 409
+
+
+def test_digilocker_cross_case_autofill_and_revocation(department):
+    with_vault(department)
+    client, goals, _, _, _, _ = department
+    db = goals.store.database
+    provider = DemoDigiLockerProvider(db)
+    client.app.include_router(create_digilocker_router(provider, DocumentVault(goals.cases.store), Accounts(db)))
+
+    consent = client.post("/integrations/digilocker/consents", json={"doctypes": ["income_certificate"], "confirmed": True}).json()
+    pulled = client.post(
+        "/integrations/digilocker/pull",
+        json={"consent_id": consent["consent_id"], "uris": ["in.maharashtra.revenue-INCER-2026-0042"], "confirmed": True},
+    ).json()
+    doc = pulled["imported"][0]
+    confirmed = client.post(
+        f"/documents/{doc['id']}/confirm",
+        json={"expected_revision": 1, "confirmed": True, **doc["suggested"]},
+    ).json()
+    assert confirmed["revision"] == 2
+
+    income_case = client.post("/cases", json={"service_id": "mh-income-certificate", "goal": "Get income proof"}).json()["case"]
+    scholarship_case = client.post("/cases", json={"service_id": "mh-mahadbt-scholarship", "goal": "Fund college"}).json()["case"]
+
+    g1 = client.post(
+        f"/documents/{doc['id']}/consents",
+        json={"case_id": income_case["id"], "purpose": "case_autofill", "expected_revision": 2, "confirmed": True},
+    )
+    assert g1.status_code == 200, g1.text
+    g2 = client.post(
+        f"/documents/{doc['id']}/consents",
+        json={"case_id": scholarship_case["id"], "purpose": "case_autofill", "expected_revision": 2, "confirmed": True},
+    )
+    assert g2.status_code == 200, g2.text
+
+    c1 = client.get(f"/cases/{income_case['id']}").json()
+    assert c1["facts"]["district"]["value"] == "Satara"
+    assert c1["facts"]["district"]["origin"] == "digilocker_sandbox_verified"
+    assert c1["facts"]["parent_guardian_annual_income"]["value"] == 180000
+    assert c1["preparation"]["values"]["applicant_name"] == "Asha Demo"
+    assert c1["preparation"]["field_provenance"]["applicant_name"]["origin"] == "digilocker_sandbox_verified"
+    income_req = next(req for req in c1["readiness"]["requirements"] if req["id"] == "income")
+    assert income_req["status"] == "reported_available"
+
+    c2 = client.get(f"/cases/{scholarship_case['id']}").json()
+    assert c2["facts"]["resident_state"]["value"] == "Maharashtra"
+    assert c2["facts"]["parent_guardian_annual_income"]["value"] == 180000
+    assert c2["preparation"]["values"]["applicant_name"] == "Asha Demo"
+    tahsildar_req = next(req for req in c2["readiness"]["requirements"] if req["id"] == "tahsildar_income_certificate")
+    assert tahsildar_req["status"] == "reported_available"
+
+    # Manual draft edit updates provenance to preparation_entry and is preserved on consent revocation.
+    edited = client.put(
+        f"/cases/{scholarship_case['id']}/draft",
+        json={"expected_revision": c2["revision"], "fields": {"applicant_name": "Asha Manual"}},
+    ).json()
+    assert edited["preparation"]["field_provenance"]["applicant_name"]["origin"] == "preparation_entry"
+
+    # Revoking income case consent clears auto-filled facts, checklist link, and draft field.
+    assert client.delete(f"/documents/{doc['id']}/consents/{g1.json()['id']}").status_code == 200
+    c1_after = client.get(f"/cases/{income_case['id']}").json()
+    assert "district" not in c1_after["facts"]
+    assert "applicant_name" not in c1_after["preparation"]["values"]
+    assert c1_after["documents"] == {}
+
+    # Revoking scholarship case consent clears auto-filled facts/docs, while keeping manually edited applicant_name.
+    assert client.delete(f"/documents/{doc['id']}/consents/{g2.json()['id']}").status_code == 200
+    c2_after = client.get(f"/cases/{scholarship_case['id']}").json()
+    assert "resident_state" not in c2_after["facts"]
+    assert c2_after["preparation"]["values"]["applicant_name"] == "Asha Manual"
