@@ -10,6 +10,7 @@ from pydantic import ValidationError
 
 from app.core.districts import CHECKLIST_SOURCES, DISTRICT_DOCUMENT_SECTIONS, question_district
 from app.core.locales import LANGUAGES, ascii_digits, localize, search_text
+from app.core.critical_values import period
 from app.core.text import normalize_text
 from app.db.sqlite import LokSetuStore
 from app.llm.gateway import ModelGateway, ModelProtocolError, ProviderUnavailable, QuerySettings
@@ -76,9 +77,11 @@ def redact(text: str) -> str:
 
 
 def academic_year(message: str) -> str | None:
-    years = {f"{start}-{end}" for start, end in ACADEMIC_YEAR.findall(ascii_digits(message))
-             if (int(start) + 1) % 100 == int(end)}
-    return next(iter(years)) if len(years) == 1 else None
+    if ACADEMIC_YEAR.search(ascii_digits(message)):
+        return period(message)
+    if re.search(r"academic year|शैक्षणिक वर्ष|ಶೈಕ್ಷಣಿಕ ವರ್ಷ|हजार|ಸಾವಿರ|thousand", message, re.I):
+        return period(message)
+    return None
 
 
 class QueryWorkflow:

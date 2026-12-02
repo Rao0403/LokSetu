@@ -167,9 +167,9 @@ function CitizenWorkspace({ onOpenSimulation }) {
     });
   }
 
-  function approvePlan(id, selectedOptions, simulate) {
+  function approvePlan(id, selectedOptions, simulate, reuseRevenue) {
     runAction(async () => {
-      const next = await assistantRequest(`/plans/${id}/approve`, { confirmed: true, selected: selectedOptions, simulate });
+      const next = await assistantRequest(`/plans/${id}/approve`, { confirmed: true, selected: selectedOptions, simulate, reuse_revenue: reuseRevenue });
       setApprovedPlans((previous) => [...previous, id]);
       setGuidance(next);
       setGoalId(next.goal.id);

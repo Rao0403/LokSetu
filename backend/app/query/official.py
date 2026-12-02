@@ -41,7 +41,7 @@ def official_url(url) -> bool:
         return False
 
 
-def resolve_official(question: str, context: str | None, search, *, timeout: float, locale: Locale = "en") -> dict:
+def resolve_official(question: str, context: str | None, search, *, timeout: float, locale: Locale = "en", discover: bool = False) -> dict:
     result = {"session_id": None, "selected_service": None, "source_mode": "live_official",
               "locale": locale,
               "status": "abstained", "answer": "I couldn’t verify an answer from current official sources. Try naming the service, jurisdiction, or period.",
@@ -51,6 +51,14 @@ def resolve_official(question: str, context: str | None, search, *, timeout: flo
         return {**result, "answer": localize("Remove personal identifiers or links, then ask a general question about the service.", locale)}
     try:
         instructions = INSTRUCTIONS
+        if discover:
+            instructions += ("\nFor discovery, replace the one-claim-per-paragraph format with structured options. "
+                             "Rank at most three actual named services by relevance. Use one cited paragraph "
+                             "per service and begin each paragraph SERVICE: name. Use the same paragraph to add available "
+                             "fields separated by | with English labels AUTHORITY, JURISDICTION, PURPOSE, RELEVANCE, "
+                             "CONDITIONS, MISSING, DOCUMENTS and ROUTE. For ROUTE use plain guidance, no URL. "
+                             "Omit unsupported fields. Use the official service name. Do not treat a webpage as a service. "
+                             "Cite every service paragraph with the native citations that support the fields.")
         if locale != "en":
             instructions += f"\nWrite the prose in {LANGUAGES[locale]}. Preserve names, numbers, dates, identifiers and URLs verbatim. Keep the status line in English."
         reply = search(json.dumps({"question": question, "earlier_public_question": context}, ensure_ascii=False),

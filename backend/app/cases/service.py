@@ -179,13 +179,16 @@ class CaseService:
             case["draft"]["status"] = "editing" if resume else "paused"
         return self.view(self.store.mutate(case_id, token, revision, "draft_resumed" if resume else "draft_paused", change), token)
 
-    def preparation_packet(self, case_id: str, token: CaseAccess) -> dict:
+    def preparation_packet(self, case_id: str, token: CaseAccess, *, allow_draft=False) -> dict:
         case = self.get(case_id, token)
         preparation = case["preparation"]
-        if not preparation["review_valid"]:
+        if not preparation["review_valid"] and not allow_draft:
             raise CaseConflict("Review the current preparation sheet before downloading it. Facts, documents or policy may have changed.")
-        return {"kind": "citizen_reviewed_preparation_only", "case_id": case_id, "case_revision": case["revision"],
+        kind = "citizen_reviewed_preparation_only" if preparation["review_valid"] else "working_preparation_draft"
+        return {"kind": kind, "case_id": case_id, "case_revision": case["revision"],
                 "service": case["service_title"], "prepared_at": utc_now(), "fields": preparation["values"],
+                "objective": case["goal"], "review_valid": preparation["review_valid"],
+                "missing_fields": preparation["missing_fields"], "next_actions": case["next_actions"],
                 "sheet_version": preparation["version"],
                 "confirmed_case_fields": [field for field in preparation["case_fields"] if field["value"] is not None],
                 "field_provenance": preparation["field_provenance"], "handoff": preparation["handoff"],

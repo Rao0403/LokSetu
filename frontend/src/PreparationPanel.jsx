@@ -1,6 +1,6 @@
 import { useLocale } from "./locale.jsx";
 import { useEffect, useState } from "react";
-import { caseRequest, downloadJson } from "./api.js";
+import { casePacketPdf, caseRequest, documentRequest, downloadFile, downloadJson } from "./api.js";
 
 export default function PreparationPanel({ active, access, busy, perform, onUpdate }) {
   const { t } = useLocale();
@@ -8,6 +8,7 @@ export default function PreparationPanel({ active, access, busy, perform, onUpda
   const [fields, setFields] = useState(preparation.values);
   const [confirmed, setConfirmed] = useState(false);
   const [dirty, setDirty] = useState(false);
+  const [shared, setShared] = useState(null);
   useEffect(() => { setFields(preparation.values); setDirty(false); }, [active.draft?.version]);
   useEffect(() => { setConfirmed(false); }, [preparation.input_sha256, preparation.status]);
   const paused = preparation.status === "paused";
@@ -55,6 +56,19 @@ export default function PreparationPanel({ active, access, busy, perform, onUpda
       })}
       <button disabled={busy || paused || !dirty}>{t("Save progress / corrections")}</button>
     </form>
+    <button type="button" disabled={busy} onClick={() => perform(async () => setShared(await documentRequest(`/for-case/${active.id}`)))}>
+      Check shared document fields
+    </button>
+    {shared?.conflicts.map((item, index) => <p role="alert" key={index}>{item.field.replaceAll("_", " ")} differs between your document and this case. {item.reason}</p>)}
+    {shared && !shared.conflicts.length && !Object.keys(shared.draft_suggestions).length && <p>No shared fields are available to fill this draft.</p>}
+    {shared && preparation.fields.some((field) => !fields[field.id] && shared.draft_suggestions[field.id]) && <button type="button" disabled={busy || paused}
+      onClick={() => perform(async () => {
+        const fresh = await documentRequest(`/for-case/${active.id}`);
+        setShared(fresh);
+        const entries = preparation.fields.filter((field) => !fields[field.id] && fresh.draft_suggestions[field.id])
+          .map((field) => [field.id, fresh.draft_suggestions[field.id]]);
+        if (entries.length) { setFields({ ...fields, ...Object.fromEntries(entries) }); setDirty(true); setConfirmed(false); }
+      })}>Fill empty draft fields from shared documents</button>}
     {missing.length > 0 && <p>{t("Needed for review: {fields}. You can save an incomplete draft.", { fields: missing.map((spec) => t(spec.label)).join(", ") })}</p>}
     {active.draft && <div className="case-actions"><button disabled={busy || dirty} onClick={() => perform(async () => onUpdate(await caseRequest(access, `/draft/${paused ? "resume" : "pause"}`, { expected_revision: active.revision })))}>{paused ? t("Resume preparation") : t("Pause preparation")}</button></div>}
     <h4>{t("Review and download")}</h4>
@@ -67,6 +81,9 @@ export default function PreparationPanel({ active, access, busy, perform, onUpda
     <div className="case-actions"><button disabled={!canReview || !confirmed} onClick={review}>{t("Confirm review")}</button><button disabled={busy || dirty || !preparation.review_valid} onClick={() => perform(download)}>{t("Download preparation sheet")}</button></div>
     {preparation.review_valid ? <p>Your review matches the saved facts, documents and evidence.</p> : preparation.status === "reviewed" && <p>The saved review is out of date. Review again after checking the changes.</p>}
     {active.draft?.history.length > 0 && <details><summary>Saved correction history</summary>{active.draft.history.map((item) => <div key={item.version}><h4>Draft {item.version}</h4><dl>{Object.entries(item.fields).map(([key, value]) => <div key={key}><dt>{preparation.fields.find((spec) => spec.id === key)?.label || key}</dt><dd>{value || "Not provided"}</dd></div>)}</dl></div>)}</details>}
+    <button type="button" disabled={busy || dirty} onClick={() => perform(async () => {
+      downloadFile(await casePacketPdf(access), `LokSetu-${active.id.slice(-6)}-preparation.pdf`);
+    })}>Download preparation PDF</button>
     <h4>{t("Continue on an official portal")}</h4><p>{preparation.handoff.instructions}</p>
     <p>Enter the application yourself on the official portal. Opening the link leaves your saved preparation in LokSetu.</p>
     {preparation.handoff.links.map(({ url, label }) => <p key={url}><a href={url} target="_blank" rel="noreferrer">{label}</a></p>)}

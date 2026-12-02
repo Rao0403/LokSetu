@@ -39,6 +39,9 @@ export function VoiceInput({ disabled, onUse, maxLength = 3000 }) {
   const [phase, setPhase] = useState("idle");
   const [recording, setRecording] = useState(null);
   const [transcript, setTranscript] = useState("");
+  const [original, setOriginal] = useState("");
+  const [critical, setCritical] = useState([]);
+  const [reviewed, setReviewed] = useState(false);
   const [uncertain, setUncertain] = useState(false);
   const [error, setError] = useState("");
   const active = useRef(null);
@@ -95,6 +98,7 @@ export function VoiceInput({ disabled, onUse, maxLength = 3000 }) {
     release(active.current); active.current = null;
     request.current?.abort();
     setPhase("idle"); setRecording(null); setTranscript(""); setError("");
+    setOriginal(""); setCritical([]); setReviewed(false);
   }
 
   async function submit() {
@@ -104,6 +108,7 @@ export function VoiceInput({ disabled, onUse, maxLength = 3000 }) {
     try {
       const result = await transcribeRecording(recording, locale, controller.signal);
       if (controller.signal.aborted) return;
+      setOriginal(result.text); setCritical(result.critical_values || []); setReviewed(false);
       setTranscript(result.text); setUncertain(result.uncertain); setPhase("review"); setRecording(null);
     } catch (err) {
       if (!controller.signal.aborted) {
@@ -128,10 +133,21 @@ export function VoiceInput({ disabled, onUse, maxLength = 3000 }) {
     </>}
     {phase === "review" && <>
       <label>{t("Review transcript")}<textarea aria-label={t("Review transcript")} autoFocus rows={3} maxLength={maxLength} value={transcript}
-        onChange={(event) => setTranscript(event.target.value)} /></label>
+        onChange={(event) => { setTranscript(event.target.value); setReviewed(false); }} /></label>
+      {transcript !== original && <details><summary>Original transcript</summary><p>{original}</p></details>}
+      {critical.length > 0 && <div className="case-rule">
+        <p>Check the values heard in the recording before continuing.</p>
+        <ul>{critical.map((item, index) => <li key={index}>
+          {item.field}: {item.value ?? "Could not resolve. Type the intended value."}<small> · {item.original}</small>
+        </li>)}</ul>
+        <label className="case-check"><input type="checkbox" checked={reviewed} onChange={(event) => setReviewed(event.target.checked)} />
+          I checked the names, dates, years and amounts in my text.
+        </label>
+      </div>}
       {uncertain && <p role="status">{t("The transcript may be incomplete. Edit it or type your question.")}</p>}
       <p>{t("Review names, dates, amounts and identifiers before continuing.")}</p>
-      <button type="button" disabled={disabled || !transcript.trim() || transcript.length > maxLength} onClick={() => { onUse(transcript); reset(); }}>{t("Use reviewed transcript")}</button>
+      <button type="button" disabled={disabled || !transcript.trim() || transcript.length > maxLength || (critical.length > 0 && !reviewed)}
+        onClick={() => { onUse(transcript); reset(); }}>{t("Use reviewed transcript")}</button>
       <button type="button" onClick={reset}>{t("Cancel transcript")}</button>
     </>}
     {error && <p role="alert">{t(error)}</p>}

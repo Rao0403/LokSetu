@@ -12,7 +12,7 @@ from pydantic import Field
 from app.cases.api import CaseRoute
 from app.cases.models import ReviewDraft, RevisionRequest
 from app.cases.policy import digest
-from app.cases.store import CaseConflict
+from app.cases.store import CaseConflict, CaseNotFound
 from app.integrations.department_client import SandboxUnavailable
 from app.integrations.department_contract import DEPARTMENTS, MODE, PROVIDER, DepartmentCommand, FictionalPacket, OfficerDecision
 
@@ -157,6 +157,13 @@ class DepartmentJourney:
                     raise HTTPException(422, "Review the approved synthetic references from your vault.")
                 packet = self._packet_from_grants(conn, owner, case_id, department, request.grants)
                 self._check_goal_route(conn, owner, case, packet)
+                binding = conn.execute("""SELECT i.* FROM sandbox_intents i JOIN sandbox_document_bindings b ON b.intent_id = i.id
+                    WHERE i.case_id = ? AND i.case_revision = ? AND i.state = 'reviewed' AND i.expires_at > ? AND b.grants = ?""",
+                    (case_id, case["revision"], int(self.clock()), json.dumps(request.grants))).fetchone()
+                if binding:
+                    saved = json.loads(binding["payload"])
+                    if saved["application_revision"] == (latest["revision"] if latest else 0):
+                        return self._preview(binding)
             if packet is None:
                 raise HTTPException(422, "Select a fictional packet.")
             if department == "revenue":
@@ -177,6 +184,24 @@ class DepartmentJourney:
             if self.vault:
                 conn.execute("INSERT INTO sandbox_document_bindings VALUES (?, ?)", (key, json.dumps(request.grants)))
             return self._preview(self._intent(conn, case_id, key))
+
+    def prepare_ready(self, owner, case_id, *, certificate=None):
+        """Stage a review from existing grants. Dispatch still needs payload-bound citizen approval."""
+        try:
+            with self.database.session() as conn:
+                case = self._case(conn, owner, case_id)
+                latest = self.latest(conn, case_id)
+                if self.pending(conn, case_id) or latest and latest["status"] != "correction_requested":
+                    return
+                desired = ("replacement" if latest else "original",) if DEPARTMENTS[case["service_id"]] == "revenue" else ("enrolment", "issued")
+                grants = self.vault.shared(conn, case_id, owner.id)
+                selected = [next((grant["id"] for grant in grants if grant["kind"] == kind
+                                  and (kind != "issued" or grant["reference"] == certificate)), None) for kind in desired]
+            if all(selected):
+                self.review(owner, case_id, ReviewPacket(expected_revision=case["revision"], grants=selected))
+        except (CaseConflict, CaseNotFound, HTTPException):
+            # The case, consent or parent goal may have changed since work became ready.
+            return
 
     def _record(self, conn, case_id, event):
         conn.execute("INSERT OR IGNORE INTO sandbox_observations VALUES (?, ?, ?)",

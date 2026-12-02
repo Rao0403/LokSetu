@@ -146,6 +146,9 @@ try {
   assert.equal(packet.field_provenance.applicant_name.origin, "preparation_entry");
   assert.equal(packet.confirmed_case_fields[0].value, "2026-27");
   assert.equal(packet.handoff.kind, "official_portal_handoff");
+  const [preparationPdf] = await Promise.all([page.waitForEvent("download"),
+    preparation.getByRole("button", { name: "Download preparation PDF" }).click()]);
+  assert.equal((await readFile(await preparationPdf.path())).subarray(0, 5).toString(), "%PDF-");
 
   await confirmFact("parent_guardian_annual_income", "250001");
   await page.getByText("conditions not met", { exact: true }).waitFor();
@@ -337,13 +340,19 @@ try {
     recording.push({ id: "correction", title: "Receive an officer correction",
       detail: "The simulator requests replacement proof. LokSetu brings the correction into the saved goal.",
       observation: "A simulated officer requested replacement income proof." });
-    await revenueGoal.getByRole("button", { name: "View guided case" }).click();
+    await progress.getByRole("button", { name: "Continue in conversation" }).click();
+    await page.getByText("Review the simulated application here", { exact: true }).click();
     await addAndShare("Replacement synthetic income proof");
-    await sendPacket();
+    const authorizeReplacement = simulation.getByRole("button", { name: "Authorize and send simulated packet" });
+    await authorizeReplacement.waitFor({ timeout: 15000 });
+    await authorizeReplacement.click();
+    await simulation.getByRole("status").getByText(/Awaiting officer review/).waitFor();
     assert.match(await simulation.getByRole("status").innerText(), new RegExp(firstReference));
     recording.push({ id: "replacement", title: "Review and approve the replacement packet",
       detail: "The citizen shares the replacement and approves the updated packet before it is sent.",
       observation: "The application keeps the same simulated reference." });
+    await page.getByRole("button", { name: "My goals", exact: true }).click();
+    await revenueGoal.getByRole("button", { name: "View guided case" }).click();
     await queue.getByRole("button", { name: "Refresh officer queue" }).click();
     await queue.getByRole("button", { name: "Approve in simulation" }).click();
     await queue.getByText("No simulated applications await review.").waitFor();
@@ -412,7 +421,9 @@ try {
     micRequests++;
     assert.equal(route.request().headers()["content-type"], "audio/wav");
     assert.equal(route.request().postDataBuffer().subarray(0, 4).toString(), "RIFF");
-    return route.fulfill({ json: { text: "मला 2025-26 साठी माहिती हवी आहे", needs_review: true, uncertain: true, detected_languages: [] } });
+    const text = "मला 2025-26 साठी माहिती हवी आहे";
+    return route.fulfill({ json: { text, needs_review: true, uncertain: true, detected_languages: [],
+      critical_values: [{ field: "year", original: text, value: "2025-26" }] } });
   });
   await page.getByRole("combobox", { name: "ಭಾಷೆ", exact: true }).selectOption("mr");
   await page.reload();
@@ -428,6 +439,10 @@ try {
   await page.getByText("लिप्यंतर अपूर्ण असू शकते. ते बदला किंवा प्रश्न टाइप करा.").waitFor();
   const reviewed = "मला Anika Rao, 2026-27 आणि ₹125,000 यांसाठी माहिती हवी आहे";
   await page.getByRole("textbox", { name: "लिप्यंतर तपासा", exact: true }).fill(reviewed);
+  assert.equal(await page.getByRole("button", { name: "तपासलेले लिप्यंतर वापरा" }).isDisabled(), true);
+  await page.getByText("Original transcript", { exact: true }).click();
+  assert.equal(await page.getByText("मला 2025-26 साठी माहिती हवी आहे", { exact: true }).last().isVisible(), true);
+  await page.getByLabel("I checked the names, dates, years and amounts in my text.").check();
   await page.getByRole("button", { name: "तपासलेले लिप्यंतर वापरा" }).click();
   const composer = page.getByRole("textbox", { name: "तुमचा प्रश्न" });
   assert.equal(await composer.inputValue(), reviewed);

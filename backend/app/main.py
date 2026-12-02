@@ -68,7 +68,7 @@ goal_service = GoalService(GoalStore(store), case_service,
                            planner_gateway=query_runtime.get_gateway if os.getenv("OPENAI_API_KEY") else None,
                            official_search=(lambda *args, **kwargs: query_runtime.get_gateway().search_official(*args, **kwargs))
                            if os.getenv("OPENAI_API_KEY") and os.getenv("LOKSETU_LIVE_SEARCH", "1") != "0" else None,
-                           sandbox=department)
+                           sandbox=department, vault=vault)
 
 
 worker_health = WorkerHealth()

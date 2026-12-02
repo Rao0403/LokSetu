@@ -78,7 +78,10 @@ def test_audio_contract_and_no_automatic_action(workspace, monkeypatch):
     assert provider.audio.transcriptions.create.call_count == 0
     result = client.post(url, content=audio, headers=headers)
     assert result.status_code == 200
-    assert result.json() == {"text": "Anika Rao 2026-27 ₹125,000", "detected_languages": [], "needs_review": True, "uncertain": True}
+    transcript = result.json()
+    assert transcript["text"] == "Anika Rao 2026-27 ₹125,000"
+    assert transcript["detected_languages"] == [] and transcript["needs_review"] and transcript["uncertain"]
+    assert [(item["field"], item["value"]) for item in transcript["critical_values"]] == [("year", "2026-27"), ("amount", 125000)]
     assert result.headers["cache-control"] == "no-store"
     assert provider.audio.transcriptions.create.call_args.kwargs["model"] == "gpt-transcribe"
     assert client.get("/cases").json()["cases"] == [] and client.get("/goals").json()["goals"] == []

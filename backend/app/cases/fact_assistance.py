@@ -10,9 +10,9 @@ from app.cases.models import FACT_FIELDS, FactValue, StrictModel
 from app.cases.policy import confirmed
 from app.core.districts import KARNATAKA_DOCUMENT_SOURCES, district_name
 from app.core.locales import ascii_digits, search_text
+from app.core.critical_values import critical_values, money, period
 from app.core.text import normalize_text
 from app.llm.gateway import ModelGateway, ModelProtocolError, OpenAIGateway, ProviderUnavailable
-from app.query.workflow import ACADEMIC_YEAR, academic_year
 
 
 SCHOLARSHIP = "mh-mahadbt-scholarship"
@@ -37,7 +37,6 @@ REPLY_PREFIX = {
     "district": re.compile(r"^(?:my district is|i will apply in|i am applying in) "),
     "category": re.compile(r"^(?:my category is|i belong to) "),
 }
-AMOUNT = re.compile(r"(?:₹\s*|(?:inr|rs\.?)\s*)?(\d+|\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})*,\d{3})(?:\.(\d{1,2}))?", re.I)
 
 
 def next_fact_question(case, policy) -> dict | None:
@@ -65,20 +64,22 @@ def local_fact(field: str, reply: str) -> FactValue | None:
             return True
         if normalized in {"no", "false", "नाही", "नहीं", "ಇಲ್ಲ"}:
             return False
-    elif field == "academic_year" and ACADEMIC_YEAR.fullmatch(text.rstrip(".")):
-        return academic_year(text)
+    elif field == "academic_year":
+        return period(text) or transcript_value(text, "year")
     elif field == "parent_guardian_annual_income":
         amount_text = re.sub(r"^(?:my |our )?(?:(?:parent|guardian)(?:['’]s)? |family )?annual income is\s+", "", text, flags=re.I)
-        amount = AMOUNT.fullmatch(re.sub(r"\s+per year$", "", amount_text.rstrip("."), flags=re.I))
-        if amount:
-            whole, fraction = amount.groups()
-            if len(whole.replace(",", "")) <= 10:
-                return float(whole.replace(",", "") + "." + fraction) if fraction else int(whole.replace(",", ""))
+        amount = money(amount_text)
+        return amount if amount is not None else transcript_value(text, "amount")
     prefix = REPLY_PREFIX.get(field)
     value = prefix.sub("", normalized) if prefix else normalized
     if field == "district":
         return district_name(search_text(value))
     return SHORT_TEXT.get(field, {}).get(search_text(value))
+
+
+def transcript_value(text, field):
+    values = [item["value"] for item in critical_values(text) if item["field"] == field]
+    return values[0] if len(values) == 1 else None
 
 
 class ModelFact(StrictModel):

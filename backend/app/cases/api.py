@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from time import monotonic
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Request
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 from fastapi.routing import APIRoute
 from pydantic import BaseModel
 
@@ -10,6 +10,7 @@ from app.cases.models import FACT_FIELDS, CreateCase, DocumentUpdate, DraftUpdat
 from app.cases.tracking import TrackingUnavailable
 from app.cases.tracking_authority import TrackingPermissionDenied
 from app.cases.service import CaseService
+from app.cases.packet_pdf import preparation_pdf
 from app.cases.store import CaseAccess, CaseConflict, CaseNotFound
 from app.cases.tools import case_tools
 from app.core.tool_executor import ToolRejected
@@ -153,6 +154,13 @@ def create_case_router(service: CaseService, *, planner_gateway=None, accounts: 
     @router.get("/{case_id}/packet")
     def packet(case_id: str, access: CaseAccess = Depends(case_access)):
         return execute("read_preparation_packet", case_id, access)
+
+    @router.get("/{case_id}/packet.pdf")
+    def packet_pdf(case_id: str, access: CaseAccess = Depends(case_access)):
+        content = preparation_pdf(service.preparation_packet(case_id, access, allow_draft=True))
+        return Response(content, media_type="application/pdf",
+                        headers={"Content-Disposition": 'attachment; filename="loksetu-preparation.pdf"',
+                                 "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"})
 
     @router.post("/{case_id}/policy/review")
     def policy_review(case_id: str, request: ReviewPolicy, access: CaseAccess = Depends(case_access)):

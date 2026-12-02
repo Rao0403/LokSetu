@@ -1,6 +1,6 @@
 const API_BASE = import.meta.env.VITE_API_BASE_URL || `${window.location.protocol}//${window.location.hostname}:8000`;
 
-async function request(path, options = {}) {
+async function request(path, options = {}, read = (response) => response.json()) {
   const response = await fetch(`${API_BASE}${path}`, {
     credentials: "include",
     headers: {
@@ -21,7 +21,7 @@ async function request(path, options = {}) {
     } catch { /* Keep the server's plain-text error when it is not JSON. */ }
     throw new Error(message || `Request failed with ${response.status}`);
   }
-  return response.json();
+  return read(response);
 }
 
 export function sendChat(payload) {
@@ -92,8 +92,17 @@ export function caseRequest(access, action = "", payload, method = "POST") {
   });
 }
 
+export function casePacketPdf(access) {
+  return request(`/cases/${encodeURIComponent(access.id)}/packet.pdf`,
+    access.token ? { headers: { "X-Case-Token": access.token } } : {}, (response) => response.blob());
+}
+
 export function downloadJson(value, filename) {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(value, null, 2)], { type: "application/json" }));
+  downloadFile(new Blob([JSON.stringify(value, null, 2)], { type: "application/json" }), filename);
+}
+
+export function downloadFile(blob, filename) {
+  const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
   link.download = filename;

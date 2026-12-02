@@ -13,7 +13,8 @@ from app.cases.api import CaseRoute
 from app.cases.store import CaseConflict, CaseNotFound
 from app.core.districts import question_district
 from app.core.locales import Locale, search_text
-from app.goals.planning import compose
+from app.goals.planning import compose, validate_plan
+from app.goals.models import GoalPlan
 from app.llm.gateway import ModelProtocolError, ProviderUnavailable
 from app.orchestrator.case_supervisor import plan_case
 from app.query.discovery import JURISDICTIONS
@@ -46,7 +47,7 @@ FIELD_QUESTIONS = {
 class Turn(StrictModel):
     message: str = Field(min_length=1, max_length=3000)
     objective: str | None = Field(default=None, min_length=1, max_length=400)
-    awaiting: Literal["need", "state"] | None = None
+    awaiting: Literal["need", "state", "official_requirement"] | None = None
     locale: Locale = "en"
     use_live: bool = False
 
@@ -66,6 +67,7 @@ class Approval(StrictModel):
     confirmed: Literal[True]
     selected: list[str] = Field(min_length=1, max_length=6)
     simulate: bool = False
+    reuse_revenue: bool = False
 
     @field_validator("confirmed", mode="before")
     @classmethod
@@ -76,7 +78,7 @@ class Approval(StrictModel):
 
     @model_validator(mode="after")
     def checked(self):
-        if len(set(self.selected)) != len(self.selected):
+        if len(set(self.selected)) != len(self.selected) or self.reuse_revenue and not self.simulate:
             raise ValueError("Explicitly approve distinct displayed options.")
         return self
 
@@ -116,8 +118,9 @@ class ConversationAssistant:
         return Interpretation(intent="goal" if GOAL_TERMS.search(normalized) else "question", public_terms="")
 
     @staticmethod
-    def _clarify(objective, field):
-        return {"kind": "clarification", "message": FIELD_QUESTIONS[field], "context": {"objective": objective, "awaiting": field}}
+    def _clarify(objective, field, message=None):
+        return {"kind": "clarification", "message": message or FIELD_QUESTIONS[field],
+                "context": {"objective": objective, "awaiting": field}}
 
     def turn(self, owner, request):
         message = request.message.strip()
@@ -150,12 +153,18 @@ class ConversationAssistant:
             return self._clarify(objective, "state")
         notice = None
         if request.use_live and self.goals.official_search and public_question(message) and public_question(objective):
-            live, notice = self.goals._live_candidates(lookup, candidates, request.locale)
+            live, notice, status = self.goals._live_candidates(lookup, candidates, request.locale)
+            if not candidates and status == "clarification":
+                return self._clarify(objective, "official_requirement", notice)
             candidates.extend(live)
         if not candidates:
             return {"kind": "no_options", "message": notice or "I couldn't verify a suitable option yet. Add the service or scheme name, or allow live official search and try again."}
         draft = "plan-" + uuid4().hex
-        packet = {"objective": objective, "candidates": candidates, "notice": notice}
+        gateway = self.goals.planner_gateway if request.use_live and public_question(message) and public_question(objective) else None
+        tasks, mode = compose(objective, candidates, gateway)
+        reuse = self.goals.reusable_revenue(owner) if any(item["capabilities"].get("sandbox_prerequisite") for item in candidates) else None
+        packet = {"objective": objective, "candidates": candidates, "notice": notice, "tasks": tasks, "planning_mode": mode,
+                  "reusable_revenue": reuse}
         with self.goals.store.database.session() as conn:
             now = int(time())
             conn.execute("DELETE FROM conversation_plans WHERE owner_id = ? AND goal_id IS NULL AND expires_at <= ?", (owner.id, now))
@@ -177,6 +186,8 @@ class ConversationAssistant:
 
     def approve(self, owner, draft, request):
         decision = {"selected": sorted(request.selected), "simulate": request.simulate}
+        if request.reuse_revenue:
+            decision["reuse_revenue"] = True
         with self.goals.store.database.session() as conn:
             conn.execute("BEGIN IMMEDIATE")
             row = conn.execute("SELECT * FROM conversation_plans WHERE id = ? AND owner_id = ?", (draft, owner.id)).fetchone()
@@ -196,9 +207,27 @@ class ConversationAssistant:
             if any(item["source"] == "reviewed_catalog" and item["capabilities"] != registry.get(item["id"]) for item in selected):
                 raise CaseConflict("Service coverage changed. Ask for a fresh proposal before approving.")
             tasks, mode = compose(packet["objective"], selected)
+            if packet.get("planning_mode") == "model_assisted":
+                chosen = [task for task in packet["tasks"] if task["candidate"] in decision["selected"]]
+                keys = {task["key"] for task in chosen}
+                try:
+                    projected = GoalPlan.model_validate({"tasks": [
+                        {**{field: task[field] for field in ("key", "candidate", "kind")},
+                         "depends_on": [key for key in task["depends_on"] if key in keys]} for task in chosen]})
+                    tasks, mode = validate_plan(projected, selected), "model_assisted"
+                except (ValueError, ValidationError):
+                    pass
             goal = self.goals.store.create_in(conn, owner, packet["objective"], selected, tasks, mode, packet["notice"])
             if decision["simulate"]:
                 self.goals.add_sandbox(goal, registry)
+            if request.reuse_revenue:
+                reusable = packet.get("reusable_revenue")
+                if not reusable or self.goals.reusable_revenue(owner, conn=conn) != reusable:
+                    raise CaseConflict("The saved synthetic certificate changed. Review a new plan.")
+                prerequisite = goal["sandbox_dependencies"].values()
+                for task in goal["tasks"]:
+                    if task["kind"] == "open_case" and task["candidate"] in prerequisite:
+                        task.update(case_id=reusable["case_id"], status="completed")
             self.goals._advance(conn, owner, goal)
             approved = []
             for task in goal["tasks"]:
@@ -244,8 +273,13 @@ class ConversationAssistant:
                     "sandbox_rejected": "Review the simulated rejection",
                     "waiting_for_department": "The simulated department is reviewing your application.",
                 }
+                document_task = next((task for task in tasks if task["kind"] == "sandbox_preparation"
+                                      and task["case_id"] == priority["case_id"]), {})
+                case = self.cases.get(priority["case_id"], owner)
                 return {"goal": goal, "focus_case": forced_case, "case_id": priority["case_id"],
-                        "step": {"title": actions[priority["status"]], "destination": "simulation"}}
+                        "service_id": case["service_id"], "revision": case["revision"],
+                        "step": {"title": actions[priority["status"]], "destination": "simulation"},
+                        "suggested_documents": document_task.get("suggested_documents", [])}
             completed_simulation = goal.get("sandbox_dependencies") and all(
                 task.get("observation") and task["observation"]["status"] == "approved"
                 for task in tasks if task["kind"] == "sandbox_tracking")

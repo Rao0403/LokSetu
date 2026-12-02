@@ -9,6 +9,7 @@ from openai import APIError
 from starlette.concurrency import run_in_threadpool
 
 from app.core.locales import Locale
+from app.core.critical_values import critical_values
 from app.llm.gateway import ProviderUnavailable
 
 
@@ -43,8 +44,10 @@ def transcribe(client, audio: bytes, locale: Locale):
         raise ProviderUnavailable("Voice transcription is temporarily unavailable. You can continue by typing.") from None
     text = result.text.strip()
     detected = [item["code"] for item in (getattr(result, "languages", None) or []) if isinstance(item, dict) and "code" in item]
+    values = critical_values(text[:3000])
     return {"text": text[:3000], "detected_languages": detected,
-            "needs_review": True, "uncertain": not text or not detected or len(text) > 3000}
+            "needs_review": True, "uncertain": not text or not detected or len(text) > 3000 or any(item["value"] is None for item in values),
+            "critical_values": values}
 
 
 def voice_enabled():

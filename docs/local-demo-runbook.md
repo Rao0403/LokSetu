@@ -18,16 +18,28 @@ The demo stores its two SQLite databases, private documents, and operator creden
 
 Live public search and microphone transcription require an OpenAI key and an explicit `python scripts/local_demo.py start --live`. That mode can incur API charges. The status check reports hosted configuration and index state without calling the model.
 
+Document extraction runs locally. On Windows, image and scanned-PDF OCR requires the Microsoft Visual C++ v14 Redistributable for the architecture of the backend Python installation. Searchable PDFs use their text layer and manual document review is available. [ONNX Runtime prerequisites](https://onnxruntime.ai/docs/install/) · [Microsoft runtime downloads](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/)
+
 ## Run the flagship
 
 1. Save a college funding goal in Maharashtra. Add the simulated department journey and open the Revenue case.
 2. Add, confirm, and share the original synthetic proof. Review and authorize the packet.
 3. In the officer queue, request a replacement. Return to the citizen case or goal and check the correction notice.
 4. Confirm and share the replacement, review it, and authorize the corrected simulated submission. The officer then approves it.
-5. Save the watermarked certificate. In the Education case, share its confirmed fields and the enrolment letter. Authorize the simulated packet and approve it in the officer view.
+5. LokSetu saves the watermarked certificate to **My documents** when it observes Revenue approval. In the Education case, confirm and share the certificate and the enrolment letter. LokSetu prepares the simulated packet. Review and authorize it, then approve it in the officer view.
 6. Reopen the saved goal to inspect the recorded approvals and completed simulated journey.
 
 [Detailed citizen walkthrough](connected-journey.md)
+
+## Try the refined features
+
+- In **My documents**, upload a fictional enrolment letter, income statement, or certificate as a PDF, PNG, or JPEG. Review the suggested fields. Use **Compare this document with a case** to see conflicts and approve the fields you want to share. In the case’s **Application preparation** section, check the shared fields and fill empty draft fields.
+- In conversation, describe what you want to achieve. With live official search enabled, options can include named schemes outside the reviewed catalog and their cited requirements. A supported case checks reviewed rules locally after you confirm the relevant facts.
+- After approving a simulated plan, open **Review the simulated application here** to share documents, review a prepared packet and authorize it from the conversation. If you already have a confirmed synthetic Revenue certificate, the proposal can offer to reuse its completed case.
+- Download a private PDF from **Application preparation**. It includes the current case information, outstanding requirements, cited evidence and handoff routes. It carries a working-draft label until the current preparation is reviewed.
+- Review a voice transcript before putting it into the composer. LokSetu shows interpreted amounts, dates and years it could identify. If the value is unclear, type it before continuing.
+
+[Refinement validation results](../experiments/results/product-refinements-1/report.md)
 
 ## Check status or show the recording
 

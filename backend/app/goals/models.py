@@ -14,7 +14,8 @@ class GoalRequest(StrictModel):
     locale: Locale = "en"
 
 
-TaskKind = Literal["open_case", "review_packet", "handoff", "verify"]
+TaskKind = Literal["open_case", "review_packet", "handoff", "verify", "clarify_information", "research_requirement",
+                   "check_requirements", "confirm_documents", "check_eligibility", "prepare_application", "verify_prerequisite"]
 
 
 class TaskProposal(StrictModel):
@@ -25,7 +26,7 @@ class TaskProposal(StrictModel):
 
 
 class GoalPlan(StrictModel):
-    tasks: list[TaskProposal] = Field(min_length=1, max_length=18)
+    tasks: list[TaskProposal] = Field(min_length=1, max_length=48)
 
 
 class GoalAction(RevisionRequest):

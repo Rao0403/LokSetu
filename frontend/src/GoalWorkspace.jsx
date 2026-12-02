@@ -2,13 +2,7 @@ import { useLocale } from "./locale.jsx";
 import { VoiceInput } from "./VoiceControls.jsx";
 import { useEffect, useState } from "react";
 import { caseRequest, goalRequest } from "./api.js";
-
-const taskLabels = {
-  open_case: "Open a guided case", review_packet: "Review the preparation packet",
-  handoff: "Continue with official guidance", verify: "Verify the official route",
-  sandbox_tracking: "Follow simulated department application",
-  sandbox_preparation: "Prepare simulated department packet",
-};
+import { OfficialOptionDetails, taskLabels } from "./AssistantCards.jsx";
 const taskStates = {
   completed: "Completed", handed_off: "Handed off", waiting_for_dependency: "Waiting for an earlier step",
   waiting_for_you: "Ready for you", waiting_for_case: "Waiting for case review", blocked: "Needs verification",
@@ -17,6 +11,9 @@ const taskStates = {
   awaiting_receipt: "Simulated receipt pending", sandbox_review_needed: "Review a new fictional packet",
   replacement_needed: "Share the requested synthetic replacement",
   sandbox_documents_needed: "Confirm and share synthetic documents",
+  waiting_for_information: "Needs your information", needs_official_verification: "Needs official verification",
+  waiting_for_document_review: "Needs document review", waiting_for_preparation: "Missing preparation details",
+  document_conflict: "Resolve conflicting document information",
 };
 
 const updateLabels = {
@@ -27,6 +24,8 @@ const updateLabels = {
   sandbox_review_needed: "Review a new fictional packet to continue.",
   replacement_needed: "Confirm and share replacement income proof in the Revenue case.",
   blocked: "This option needs a verified official route before it can advance.",
+  needs_official_verification: "A requirement or evidence change needs review.",
+  document_conflict: "A shared document and the saved case record differ. Review them before using the shared fields.",
 };
 
 export default function GoalWorkspace({ initialDescription, selectedId, onSelect, onOpenCase, onContinue, onBusy, liveSearch }) {
@@ -123,11 +122,10 @@ export default function GoalWorkspace({ initialDescription, selectedId, onSelect
       {current.candidates.map((candidate) => <div className="case-rule" key={candidate.id}>
         <h4>{t(candidate.title)}</h4>
         <p>{t(candidate.source === "reviewed_catalog" ? t("Reviewed service") : candidate.source === "live_official" ? t("Live official guidance") : t("Official guidance still needed"))}</p>
-        {candidate.guidance?.map((text, index) => <p key={index}>{text}</p>)}
         {candidate.retrieved_at && <p>Source checked {new Date(candidate.retrieved_at).toLocaleDateString()}</p>}
-        {candidate.urls.map((url) => <p key={url}><a href={url} rel="noreferrer" target="_blank">{new URL(url).hostname}</a></p>)}
+        <OfficialOptionDetails option={candidate} />
         <ol>{current.tasks.filter((task) => task.candidate === candidate.id).map((task) => <li key={task.key}>
-          <p>{t(taskLabels[task.kind])} · {t(taskStates[task.status])}</p>
+          <p>{t(taskLabels[task.kind] || task.kind)} · {t(taskStates[task.status] || task.status.replaceAll("_", " "))}</p>
           {task.observation && <p>Simulated reference <code>{task.observation.application_id}</code></p>}
           {task.case_id && task.kind === "open_case" && <button disabled={busy} onClick={() => perform(async () => onOpenCase(await caseRequest({ id: task.case_id })))}>{t("View guided case")}</button>}
           {active && task.status === "waiting_for_you" && <button disabled={busy} onClick={() => perform(async () => {

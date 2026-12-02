@@ -1,22 +1,26 @@
 from __future__ import annotations
 
 from app.cases.capabilities import service_capabilities
-from app.cases.impact import capture_policy
+from app.cases.fact_assistance import next_fact_question
+from app.cases.impact import assess_impact, capture_policy
+from app.cases.policy import assess_eligibility
 from app.cases.preparation import preparation_view
+from app.cases.readiness import assess_readiness
 from app.cases.store import CaseConflict, CaseNotFound
 from app.core.accounts import Account
-from app.goals.planning import compose
+from app.goals.planning import CASE_WORK, compose
+from app.goals.live_discovery import official_candidates
 from app.integrations.department_contract import DEPARTMENTS, SANDBOX_DEPENDENCIES
 from app.query.discovery import discover_services
-from app.query.official import official_url, public_question, resolve_official
+from app.query.official import public_question, resolve_official
 from app.query.workflow import redact
 
 
 class GoalService:
-    def __init__(self, store, cases, *, planner_gateway=None, official_search=None, sandbox=None):
+    def __init__(self, store, cases, *, planner_gateway=None, official_search=None, sandbox=None, vault=None):
         self.store, self.cases = store, cases
         self.planner_gateway, self.official_search = planner_gateway, official_search
-        self.sandbox = sandbox
+        self.sandbox, self.vault = sandbox, vault
 
     def capabilities(self):
         policy, evidence = self.cases.policy_loader(), self.cases.corpus.snapshot()
@@ -39,7 +43,7 @@ class GoalService:
         notice = None
         if request.search_official:
             if self.official_search:
-                live, notice = self._live_candidates(request.description.strip(), candidates, request.locale)
+                live, notice, _ = self._live_candidates(request.description.strip(), candidates, request.locale)
                 candidates.extend(live)
             else:
                 notice = "Live official search is unavailable. Reviewed options are still available."
@@ -55,26 +59,15 @@ class GoalService:
         capabilities = self.capabilities()
         return [{"id": item["id"], "title": item["title"], "source": "reviewed_catalog", "urls": item["portal_urls"],
                  "reason": item["reason"], "state": item["state"], "evidence": item["evidence"],
+                 "match_status": "preliminary_catalog_match",
                  "capabilities": capabilities[item["id"]]}
                 for item in discover_services(question, self.cases.corpus)["candidates"]]
 
     def _live_candidates(self, question, existing, locale):
-        result = resolve_official(question, None, self.official_search, timeout=22, locale=locale)
+        result = resolve_official(question, None, self.official_search, timeout=22, locale=locale, discover=True)
         if result["status"] != "answered":
-            return [], result["answer"]
-        known = {url for candidate in existing for url in candidate["urls"]}
-        candidates = []
-        for source in result["citations"]:
-            if len(candidates) == 3:
-                break
-            if official_url(source["url"]) and source["url"] not in known:
-                known.add(source["url"])
-                candidates.append({"id": f"source-{len(existing) + len(candidates)}", "title": source["title"], "source": "live_official",
-                                   "urls": [source["url"]], "retrieved_at": source["retrieved_at"],
-                                   "guidance": [block["text"] for block in result["answer_blocks"]
-                                                if block["citation_numbers"] == [source["number"]]],
-                                   "capabilities": {"official_handoff": True}})
-        return candidates, None
+            return [], result["answer"], result["status"]
+        return official_candidates(result, existing), None, result["status"]
 
     def research(self, owner, goal_id, request):
         before = self.refresh(owner, goal_id)
@@ -87,7 +80,7 @@ class GoalService:
         additions = [candidate for candidate in self._catalog_candidates(request.question) if candidate["id"] not in known_ids]
         notice = None
         if self.official_search and len(existing) + len(additions) < 6:
-            live, notice = self._live_candidates(request.question, existing + additions, request.locale)
+            live, notice, _ = self._live_candidates(request.question, existing + additions, request.locale)
             additions.extend(live)
         additions = additions[:max(0, 6 - len(existing))]
 
@@ -107,7 +100,39 @@ class GoalService:
         return self.store.mutate(owner, goal_id, append, revision=request.expected_revision, event="options_updated")
 
     def refresh(self, owner, goal_id):
-        return self.store.mutate(owner, goal_id, lambda conn, goal: self._advance(conn, owner, goal))
+        goal = self.store.mutate(owner, goal_id, lambda conn, goal: self._advance(conn, owner, goal))
+        if self.sandbox and self.sandbox.vault and goal["state"] == "active" and goal.get("sandbox_dependencies"):
+            for task in goal["tasks"]:
+                event = task.get("observation")
+                if event and event.get("department") == "revenue" and event["status"] == "approved" and event.get("certificate"):
+                    self.sandbox.vault.keep_certificate(owner, event, automatic=True)
+                if task["kind"] == "sandbox_preparation" and task["status"] == "sandbox_review_needed":
+                    prerequisite = goal["sandbox_dependencies"].get(task["candidate"])
+                    issued = next((item["observation"].get("certificate") for item in goal["tasks"]
+                                   if item["kind"] == "sandbox_tracking" and item["candidate"] == prerequisite
+                                   and (item.get("observation") or {}).get("status") == "approved"), None)
+                    self.sandbox.prepare_ready(owner, task["case_id"], certificate=issued)
+        return goal
+
+    def reusable_revenue(self, owner, *, conn=None):
+        if not self.sandbox or not self.sandbox.vault:
+            return None
+        if conn is None:
+            with self.store.database.session() as connection:
+                return self.reusable_revenue(owner, conn=connection)
+        rows = conn.execute("""SELECT DISTINCT s.case_id FROM sandbox_observations s JOIN citizen_cases c ON c.id=s.case_id
+            WHERE c.owner_id=? AND json_extract(s.payload, '$.department')='revenue'
+            AND json_extract(s.payload, '$.status')='approved' ORDER BY s.seq DESC""", (owner.id,))
+        for row in rows:
+            event = self.sandbox.latest(conn, row["case_id"])
+            if not event or event["status"] != "approved":
+                continue
+            recorded = conn.execute("""SELECT 1 FROM vault_documents WHERE owner_id=? AND kind='issued'
+                AND provenance='simulated_provider' AND json_extract(confirmed, '$.reference')=?""",
+                (owner.id, event["certificate"])).fetchone()
+            if recorded:
+                return {"case_id": row["case_id"], "reference": event["certificate"]}
+        return None
 
     def enable_sandbox(self, owner, goal_id, revision):
         if not self.sandbox or not self.sandbox.vault:
@@ -188,6 +213,7 @@ class GoalService:
         simulated_tasks = {task["candidate"]: task for task in tasks.values() if task["kind"] == "sandbox_tracking"}
         cases = {}
         policy = evidence = None
+        work = {}
         for task in goal["tasks"]:
             if task["kind"] in {"sandbox_tracking", "sandbox_preparation"}:
                 continue
@@ -195,7 +221,12 @@ class GoalService:
                 continue
             if task["kind"] == "open_case" and task["case_id"]:
                 try:
-                    cases[task["candidate"]] = self.cases.store._read(conn, task["case_id"], owner)
+                    case = self.cases.store._read(conn, task["case_id"], owner)
+                    cases[task["candidate"]] = case
+                    if policy is None:
+                        policy, evidence = self.cases.policy_loader(), self.cases.corpus.snapshot()
+                    material = self.vault.case_material(owner, case["id"], conn=conn, case=case) if self.vault else {}
+                    work[task["candidate"]] = self.case_work(case, policy, evidence, material)
                     continue
                 except CaseNotFound:
                     task["case_id"] = None
@@ -211,8 +242,19 @@ class GoalService:
                 task["status"] = "completed" if preparation_view(case, policy, evidence)["review_valid"] else "waiting_for_case"
             elif task["kind"] == "verify":
                 task["status"] = "blocked"
+            elif task["kind"] in CASE_WORK:
+                case = cases[task["candidate"]]
+                task.update(case_id=case["id"], status=work[task["candidate"]].get(task["kind"], "completed"))
             else:
                 task["status"] = "waiting_for_you"
+        existing = {(task["candidate"], task["kind"]): task for task in goal["tasks"]}
+        for candidate, steps in work.items():
+            opening = existing[candidate, "open_case"]
+            for kind, status in steps.items():
+                if (candidate, kind) not in existing and status != "completed":
+                    goal["tasks"].append({"key": kind + ":" + candidate, "candidate": candidate, "kind": kind,
+                                          "title": opening["title"], "case_id": opening["case_id"],
+                                          "depends_on": [opening["key"]], "status": status})
         if self.sandbox:
             if self.sandbox.vault:
                 goal["sandbox_available"] = any(candidate["id"] in SANDBOX_DEPENDENCIES for candidate in goal["candidates"])
@@ -225,6 +267,31 @@ class GoalService:
             if self.sandbox.vault:
                 self._plan_sandbox(conn, owner, goal, cases)
 
+    @staticmethod
+    def case_work(case, policy, evidence, material):
+        readiness = assess_readiness(case, policy, evidence)
+        prep = preparation_view(case, policy, evidence)
+        eligibility = assess_eligibility(case, policy, evidence)
+        question = next_fact_question(case, policy)
+        impact = assess_impact(case, policy, evidence)
+        result = {
+            "clarify_information": "waiting_for_information" if question or case.get("pending_fact") else "completed",
+            "research_requirement": "needs_official_verification" if impact["changes"] or impact["unresolved_bases"]
+              or any("not established" in item for item in readiness["blockers"])
+              or any(item["status"] == "needs_evidence_review" for item in readiness["requirements"]) else "completed",
+            "confirm_documents": "waiting_for_document_review" if any(item["status"] == "missing" for item in readiness["requirements"]) else "completed",
+            "check_requirements": "waiting_for_information" if any(item["status"] == "condition_unknown" for item in readiness["requirements"]) else "completed",
+            "prepare_application": "waiting_for_preparation" if prep["missing_fields"] else "completed",
+        }
+        if eligibility["checks"]:
+            result["check_eligibility"] = "waiting_for_information" if eligibility["missing_fields"] else (
+                "needs_official_verification" if eligibility["comparison_status"] == "official_verification_required" else "completed")
+        if readiness["dependencies"]:
+            result["verify_prerequisite"] = "waiting_for_document_review" if all(item["status"] == "reported_available" for item in readiness["dependencies"]) else "needs_official_verification"
+        if material.get("conflicts"):
+            result["confirm_documents"] = "document_conflict"
+        return result
+
     def _plan_sandbox(self, conn, owner, goal, cases):
         workflow = goal.get("sandbox_dependencies", {})
         for service in sorted(set(workflow) | set(workflow.values())):
@@ -234,6 +301,7 @@ class GoalService:
             event = self.sandbox.latest(conn, case["id"]) if case else None
             previous = self.sandbox.latest(conn, preceding_case["id"]) if preceding_case else None
             shared = self.sandbox.vault.shared(conn, case["id"], owner.id) if case else []
+            required = {"enrolment", "issued"} if prerequisite else {"replacement" if event else "original"}
             opening = next(item for item in goal["tasks"] if item["candidate"] == service and item["kind"] == "open_case")
             key = "sandbox-prepare:" + service
             task = next((item for item in goal["tasks"] if item["key"] == key), None)
@@ -249,13 +317,18 @@ class GoalService:
                 status = "waiting_for_dependency"
             elif self.sandbox.pending(conn, case["id"]):
                 status = "awaiting_receipt"
+            elif event and event.get("reason") != "replace_income_proof":
+                status = "needs_official_verification"
             else:
-                required = {"enrolment", "issued"} if prerequisite else {"replacement" if event else "original"}
                 available = {item["kind"] for item in shared}
                 if prerequisite:
                     available = {item["kind"] for item in shared if item["kind"] != "issued" or item["reference"] == previous["certificate"]}
                 status = "sandbox_review_needed" if required <= available else "replacement_needed" if event else "sandbox_documents_needed"
-            task.update(status=status, case_id=case["id"] if case else None)
+            suggestions = []
+            if status in {"replacement_needed", "sandbox_documents_needed"}:
+                suggestions = self.sandbox.vault.suggested_proofs(conn, owner.id, required - available,
+                                                               previous.get("certificate") if previous else None)
+            task.update(status=status, case_id=case["id"] if case else None, suggested_documents=suggestions)
             tracking_key = "sandbox:" + service
             tracking = next((item for item in goal["tasks"] if item["key"] == tracking_key), None)
             if tracking is None:
@@ -278,4 +351,5 @@ class GoalService:
             goal["tasks"].append(task)
         status = {"submitted": "waiting_for_department", "correction_requested": "correction_required",
                   "approved": "completed", "rejected": "sandbox_rejected"}
-        task.update(case_id=case_id, status="awaiting_receipt" if pending else status[event["status"]], observation=event)
+        state = "awaiting_receipt" if pending else status.get(event["status"], "needs_official_verification")
+        task.update(case_id=case_id, status=state, observation=event)
