@@ -119,3 +119,34 @@ def test_goal_adds_prerequisite_and_reopens_revenue_task_on_correction(departmen
     sandbox.sync_batch(0)
     issued = client.post("/documents/issued/" + base.rsplit("/", 1)[1])
     assert issued.status_code == 200 and issued.json()["provenance"] == "simulated_provider"
+
+
+def test_structured_attributes_and_inline_preview(department):
+    with_vault(department)
+    client, _, _, _, _, _ = department
+    png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMBA3n8H1sAAAAASUVORK5CYII="
+    doc = client.post("/documents", json={"media": "image/png", "content": png}).json()
+    inline = client.get(f"/documents/{doc['id']}/download?inline=true")
+    assert inline.status_code == 200
+    assert inline.headers["content-disposition"].startswith("inline;")
+    confirmed = client.post(
+        f"/documents/{doc['id']}/confirm",
+        json={
+            "expected_revision": 1,
+            "confirmed": True,
+            "title": "Satara Income Certificate",
+            "reference": "INC-2026-0042",
+            "attributes": {
+                "document_type": "income_certificate",
+                "holder_name": "Asha Demo",
+                "state": "Maharashtra",
+                "district": "Satara",
+                "annual_income_inr": 180000,
+                "issue_date": "2026-10-15",
+                "issuing_authority": "Tahsildar Satara",
+            },
+        },
+    )
+    assert confirmed.status_code == 200, confirmed.text
+    assert confirmed.json()["confirmed"]["attributes"]["district"] == "Satara"
+    assert confirmed.json()["confirmed"]["attributes"]["annual_income_inr"] == 180000

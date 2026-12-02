@@ -7,16 +7,60 @@ export const documentLabels = {
   replacement: "Replacement synthetic income proof", issued: "Synthetic Revenue certificate",
 };
 
+const documentTypes = [
+  ["", "Select type (optional)"],
+  ["income_certificate", "Income certificate"],
+  ["caste_certificate", "Caste certificate"],
+  ["domicile_certificate", "Domicile certificate"],
+  ["enrolment_letter", "College enrolment / bonafide"],
+  ["ration_card", "Ration card"],
+  ["identity_proof", "Identity proof"],
+  ["other", "Other document"],
+];
+
+function DocumentPreview({ document }) {
+  const src = documentDownloadUrl(document.id, true);
+  if (document.media === "application/pdf") {
+    return <div className="vault-preview"><iframe title={document.confirmed?.title || document.suggested?.title || "PDF preview"} src={src} /></div>;
+  }
+  return <div className="vault-preview"><img src={src} alt={document.confirmed?.title || document.suggested?.title || "Document preview"} /></div>;
+}
+
 function ConfirmFields({ document, disabled, onConfirm }) {
   const { t } = useLocale();
   const fields = document.confirmed || document.suggested;
+  const attrs = fields.attributes || {};
   return <form className="case-form" onSubmit={(event) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    onConfirm({ expected_revision: document.revision, confirmed: true, title: form.get("title"), reference: form.get("reference") });
+    const rawIncome = String(form.get("annual_income_inr") || "").trim();
+    const parsedAttrs = {};
+    for (const key of ["document_type", "holder_name", "state", "district", "category", "academic_year", "issue_date", "issuing_authority"]) {
+      const value = String(form.get(key) || "").trim();
+      if (value) parsedAttrs[key] = value;
+    }
+    if (rawIncome !== "") parsedAttrs.annual_income_inr = Number(rawIncome);
+    const payload = { expected_revision: document.revision, confirmed: true, title: form.get("title"), reference: form.get("reference") };
+    if (Object.keys(parsedAttrs).length > 0) payload.attributes = parsedAttrs;
+    onConfirm(payload);
   }}>
     <label>{t("Document title")}<input name="title" defaultValue={fields.title || ""} maxLength={100} required disabled={disabled} /></label>
     <label>{t("Document reference")}<input name="reference" defaultValue={fields.reference || ""} maxLength={80} required disabled={disabled} /></label>
+    <details><summary>Structured fields for cross-case auto-fill</summary>
+      <div className="vault-attr-grid">
+        <label>Document type<select name="document_type" defaultValue={attrs.document_type || ""} disabled={disabled}>
+          {documentTypes.map(([val, label]) => <option key={val} value={val}>{label}</option>)}
+        </select></label>
+        <label>Holder name<input name="holder_name" defaultValue={attrs.holder_name || ""} maxLength={120} disabled={disabled} /></label>
+        <label>State<input name="state" defaultValue={attrs.state || ""} maxLength={80} disabled={disabled} /></label>
+        <label>District<input name="district" defaultValue={attrs.district || ""} maxLength={80} disabled={disabled} /></label>
+        <label>Annual income (INR)<input name="annual_income_inr" type="number" min="0" defaultValue={attrs.annual_income_inr ?? ""} disabled={disabled} /></label>
+        <label>Category<input name="category" defaultValue={attrs.category || ""} maxLength={40} disabled={disabled} /></label>
+        <label>Academic year<input name="academic_year" placeholder="2026-27" defaultValue={attrs.academic_year || ""} maxLength={7} disabled={disabled} /></label>
+        <label>Issue date<input name="issue_date" placeholder="YYYY-MM-DD" defaultValue={attrs.issue_date || ""} maxLength={10} disabled={disabled} /></label>
+        <label>Issuing authority<input name="issuing_authority" defaultValue={attrs.issuing_authority || ""} maxLength={160} disabled={disabled} /></label>
+      </div>
+    </details>
     <button disabled={disabled}>{t("Confirm document fields")}</button>
   </form>;
 }
@@ -58,6 +102,7 @@ export default function DocumentsWorkspace({ onBusy }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [remove, setRemove] = useState(null);
+  const [previewId, setPreviewId] = useState(null);
   const load = () => documentRequest("").then((result) => setDocuments(result.documents));
   useEffect(() => { load().catch((err) => setError(err.message)); }, []);
   async function perform(action) {
@@ -96,7 +141,12 @@ export default function DocumentsWorkspace({ onBusy }) {
       <h3>{item.confirmed?.title || item.suggested.title || "Uploaded demo file"}</h3>
       <p>{item.provenance === "simulated_provider" ? "Issued by simulated Revenue" : item.provenance === "synthetic_template" ? "Extracted from a synthetic template" : "Uploaded file · manual review required"}</p>
       {item.confirmed && <p>Citizen-confirmed reference {item.confirmed.reference}</p>}
-      <ConfirmFields key={item.revision} document={item} disabled={busy} onConfirm={(payload) => perform(() => documentRequest(`/${item.id}/confirm`, payload))} />
+      <div className="vault-split">
+        {previewId === item.id ? <DocumentPreview document={item} /> : <div className="case-actions">
+          <button type="button" disabled={busy} onClick={() => setPreviewId(item.id)}>Preview side-by-side</button>
+        </div>}
+        <ConfirmFields key={`${item.id}-${item.revision}`} document={item} disabled={busy} onConfirm={(payload) => perform(() => documentRequest(`/${item.id}/confirm`, payload))} />
+      </div>
       {item.consents.filter((grant) => !grant.revoked && grant.revision === item.revision).map((grant) =>
         <p key={grant.id}>{grant.purpose.replaceAll("_", " ")} shared with case {grant.case_id.slice(-8)}{" "}
           <button disabled={busy} onClick={() => perform(() => documentRequest(`/${item.id}/consents/${grant.id}`, undefined, "DELETE"))}>{t("Revoke sharing")}</button></p>)}

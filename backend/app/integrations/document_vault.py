@@ -6,8 +6,8 @@ import json
 from uuid import uuid4
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException, Request, Response
-from pydantic import Field
+from fastapi import APIRouter, HTTPException, Query, Request, Response
+from pydantic import Field, field_validator
 from pypdf import PdfReader, PdfWriter
 from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 
@@ -44,9 +44,41 @@ class Upload(StrictModel):
     media: Literal["application/pdf", "image/png", "image/jpeg"]
 
 
+DocumentType = Literal[
+    "income_certificate",
+    "caste_certificate",
+    "domicile_certificate",
+    "enrolment_letter",
+    "ration_card",
+    "identity_proof",
+    "other",
+]
+
+
+class DocumentAttributes(StrictModel):
+    document_type: DocumentType | None = None
+    holder_name: str | None = Field(default=None, min_length=1, max_length=120)
+    state: str | None = Field(default=None, min_length=1, max_length=80)
+    district: str | None = Field(default=None, min_length=1, max_length=80)
+    annual_income_inr: int | None = Field(default=None, ge=0, le=1_000_000_000)
+    category: str | None = Field(default=None, min_length=1, max_length=40)
+    academic_year: str | None = Field(default=None, pattern=r"^20\d{2}-\d{2}$")
+    issue_date: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+    issuing_authority: str | None = Field(default=None, min_length=1, max_length=160)
+
+    @field_validator("holder_name", "state", "district", "category", "issuing_authority", mode="before")
+    @classmethod
+    def strip_optional_text(cls, value):
+        if isinstance(value, str):
+            trimmed = value.strip()
+            return trimmed or None
+        return value
+
+
 class Confirmation(ReviewDraft):
     title: str = Field(min_length=1, max_length=100)
     reference: str = Field(min_length=1, max_length=80)
+    attributes: DocumentAttributes | None = None
 
 
 class UseDocument(ReviewDraft):
@@ -90,7 +122,7 @@ class DocumentVault:
                 "SELECT id, case_id, purpose, revision, created_at, revoked FROM vault_consents WHERE document_id = ?", (row["id"],))]}
                 for row in documents]
 
-    def add(self, owner, media, content, *, kind=None, provenance="uploaded_synthetic_unverified"):
+    def add(self, owner, media, content, *, kind=None, provenance="uploaded_synthetic_unverified", suggested=None):
         signatures = {"application/pdf": b"%PDF-", "image/png": b"\x89PNG\r\n\x1a\n", "image/jpeg": b"\xff\xd8\xff"}
         if len(content) > 2_000_000 or not content.startswith(signatures[media]):
             raise HTTPException(422, "Choose a PDF, PNG or JPEG matching its file type, up to 2 MB.")
@@ -98,28 +130,28 @@ class DocumentVault:
             kind = next((key for key, fields in FIXTURES.items() if synthetic_pdf(*fields) == content), None)
             if kind:
                 provenance = "synthetic_template"
-        suggested = {}
-        if media == "application/pdf":
+        extracted = dict(suggested) if suggested else {}
+        if media == "application/pdf" and not extracted:
             try:
                 # Only the generated demo templates are parsed. Other uploads remain private and require manual entry.
                 if provenance != "uploaded_synthetic_unverified":
                     lines = (PdfReader(io.BytesIO(content)).pages[0].extract_text() or "").splitlines()
                     if len(lines) == 3 and lines[0] == "SYNTHETIC - DEMO ONLY" and lines[2].startswith("Reference: "):
-                        suggested = {"title": lines[1], "reference": lines[2][11:]}
+                        extracted = {"title": lines[1], "reference": lines[2][11:]}
             except (ValueError, IndexError):
-                suggested = {}
+                extracted = {}
         document_id = "doc-" + uuid4().hex
         with self.database.session() as conn:
             conn.execute("BEGIN IMMEDIATE")
             if kind == "issued":
                 existing = conn.execute("""SELECT * FROM vault_documents WHERE owner_id = ? AND kind = 'issued'
-                    AND json_extract(suggested, '$.reference') = ?""", (owner.id, suggested.get("reference"))).fetchone()
+                    AND json_extract(suggested, '$.reference') = ?""", (owner.id, extracted.get("reference"))).fetchone()
                 if existing:
                     return self._public(existing)
             if conn.execute("SELECT COUNT(*) FROM vault_documents WHERE owner_id = ?", (owner.id,)).fetchone()[0] >= 20:
                 raise HTTPException(409, "Remove a document before adding another.")
             conn.execute("INSERT INTO vault_documents VALUES (?, ?, 1, ?, ?, ?, ?, ?, NULL)",
-                         (document_id, owner.id, media, content, kind, provenance, json.dumps(suggested)))
+                         (document_id, owner.id, media, content, kind, provenance, json.dumps(extracted)))
             return self._public(self._document(conn, owner, document_id))
 
     def confirm(self, owner, document_id, request):
@@ -131,6 +163,10 @@ class DocumentVault:
             fields = {"title": request.title.strip(), "reference": request.reference.strip()}
             if not all(fields.values()):
                 raise HTTPException(422, "Enter both document fields.")
+            if request.attributes:
+                attrs = request.attributes.model_dump(exclude_none=True)
+                if attrs:
+                    fields["attributes"] = attrs
             conn.execute("UPDATE vault_documents SET confirmed = ?, revision = revision + 1 WHERE id = ?", (json.dumps(fields), document_id))
             return self._public(self._document(conn, owner, document_id))
 
@@ -144,7 +180,11 @@ class DocumentVault:
             department, kinds = expected[request.purpose]
             if DEPARTMENTS.get(case["service_id"]) != department or row["kind"] not in kinds:
                 raise HTTPException(422, "This synthetic template does not match the selected case purpose.")
-            if row["revision"] != request.expected_revision or not row["confirmed"] or json.loads(row["confirmed"]) != json.loads(row["suggested"]):
+            confirmed_data = json.loads(row["confirmed"]) if row["confirmed"] else None
+            suggested_data = json.loads(row["suggested"])
+            if (row["revision"] != request.expected_revision or not confirmed_data
+                    or confirmed_data.get("title") != suggested_data.get("title")
+                    or confirmed_data.get("reference") != suggested_data.get("reference")):
                 raise HTTPException(409, "Confirm the unchanged synthetic reference before sharing it.")
             existing = conn.execute("""SELECT id FROM vault_consents WHERE document_id = ? AND case_id = ? AND revision = ?
                 AND purpose = ? AND revoked = 0""", (document_id, case["id"], row["revision"], request.purpose)).fetchone()
@@ -195,13 +235,14 @@ def create_vault_router(vault, accounts, sandbox):
                          kind="issued", provenance="simulated_provider")
 
     @router.get("/{document_id}/download")
-    def download(document_id: str, request: Request):
+    def download(document_id: str, request: Request, inline: bool = Query(default=False)):
         owner = accounts.require(request)
         with vault.database.session() as conn:
             row = vault._document(conn, owner, document_id)
         extension = {"application/pdf": "pdf", "image/png": "png", "image/jpeg": "jpg"}[row["media"]]
+        disposition = "inline" if inline else "attachment"
         return Response(row["content"], media_type=row["media"], headers={"X-Content-Type-Options": "nosniff",
-                         "Content-Disposition": f'attachment; filename="demo-document.{extension}"'})
+                         "Content-Disposition": f'{disposition}; filename="demo-document.{extension}"'})
 
     @router.post("/{document_id}/confirm")
     def confirm(document_id: str, payload: Confirmation, request: Request):
