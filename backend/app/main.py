@@ -35,6 +35,7 @@ from app.cases.fact_assistance import openai_fact_extractor
 from app.cases.service import CaseService
 from app.cases.store import CaseStore
 from app.goals.api import create_goal_router
+from app.goals.assistance import ConversationAssistant, create_assistance_router
 from app.goals.service import GoalService
 from app.goals.store import GoalStore
 
@@ -131,6 +132,7 @@ app.include_router(create_case_router(case_service, planner_gateway=query_runtim
 app.include_router(create_query_router(query_runtime, case_service, accounts=accounts))
 app.include_router(create_voice_router(accounts, query_runtime.get_gateway))
 app.include_router(create_goal_router(goal_service, accounts))
+app.include_router(create_assistance_router(ConversationAssistant(goal_service, goal_service.planner_gateway), accounts))
 app.include_router(create_sandbox_router(department, accounts))
 app.include_router(create_vault_router(vault, accounts, department))
 app.include_router(create_readiness_router(store, query_runtime, department, worker_health))

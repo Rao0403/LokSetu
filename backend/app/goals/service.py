@@ -54,6 +54,7 @@ class GoalService:
     def _catalog_candidates(self, question):
         capabilities = self.capabilities()
         return [{"id": item["id"], "title": item["title"], "source": "reviewed_catalog", "urls": item["portal_urls"],
+                 "reason": item["reason"], "state": item["state"], "evidence": item["evidence"],
                  "capabilities": capabilities[item["id"]]}
                 for item in discover_services(question, self.cases.corpus)["candidates"]]
 
@@ -111,31 +112,33 @@ class GoalService:
     def enable_sandbox(self, owner, goal_id, revision):
         if not self.sandbox or not self.sandbox.vault:
             raise CaseConflict("The document-backed sandbox is unavailable.")
-        registry = self.capabilities()
-
         def apply(conn, goal):
             if goal["state"] != "active":
                 raise CaseConflict("Resume the goal before adding a simulated journey.")
-            candidates = {item["id"]: item for item in goal["candidates"]}
-            rules = {service: dependency for service, dependency in SANDBOX_DEPENDENCIES.items() if service in candidates}
-            if not rules:
-                raise CaseConflict("There is no cross-department sandbox route for this goal.")
-            for dependency in rules.values():
-                if dependency not in candidates:
-                    scope = self.cases.corpus.services[dependency]
-                    candidate = {"id": dependency, "title": scope.title, "source": "reviewed_catalog",
-                                 "urls": scope.handoff_urls, "capabilities": registry[dependency]}
-                    goal["candidates"].append(candidate)
-                    candidates[dependency] = candidate
-                    tasks, _ = compose(goal["description"], [candidate])
-                    for task in tasks:
-                        task["key"] = f"prerequisite-{dependency}-" + task["key"]
-                        task["depends_on"] = [f"prerequisite-{dependency}-" + key for key in task["depends_on"]]
-                    goal["tasks"].extend(tasks)
-            goal["sandbox_dependencies"] = rules
+            self.add_sandbox(goal, self.capabilities())
             self._advance(conn, owner, goal)
 
         return self.store.mutate(owner, goal_id, apply, revision=revision, event="sandbox_journey_enabled")
+
+    def add_sandbox(self, goal, registry):
+        if not self.sandbox or not self.sandbox.vault:
+            raise CaseConflict("The document-backed sandbox is unavailable.")
+        candidates = {item["id"]: item for item in goal["candidates"]}
+        rules = {service: dependency for service, dependency in SANDBOX_DEPENDENCIES.items() if service in candidates}
+        if not rules:
+            raise CaseConflict("There is no cross-department sandbox route for this goal.")
+        for dependency in sorted(set(rules.values()) - candidates.keys()):
+            scope = self.cases.corpus.services[dependency]
+            candidate = {"id": dependency, "title": scope.title, "source": "reviewed_catalog",
+                         "urls": scope.handoff_urls, "capabilities": registry[dependency]}
+            goal["candidates"].append(candidate)
+            tasks, _ = compose(goal["description"], [candidate])
+            prefix = f"prerequisite-{dependency}-"
+            for task in tasks:
+                task["key"] = prefix + task["key"]
+                task["depends_on"] = [prefix + key for key in task["depends_on"]]
+            goal["tasks"].extend(tasks)
+        goal["sandbox_dependencies"] = rules
 
     def refresh_active(self, after=0):
         rows = self.store.active(after)
@@ -164,16 +167,19 @@ class GoalService:
             if goal["state"] != "active" or task["status"] != "waiting_for_you" or task["kind"] not in {"open_case", "handoff"}:
                 raise CaseConflict("This task is not ready for confirmation.")
             if task["kind"] == "open_case":
-                scope = self.cases.corpus.services.get(task["candidate"])
-                if scope is None:
-                    raise CaseConflict("This service is no longer available for a guided case.")
-                baseline = capture_policy({"service_id": scope.id}, self.cases.policy_loader(), self.cases.corpus.snapshot())
-                case, _ = self.cases.store.create_in(conn, scope.id, goal["description"], baseline, owner)
-                task["case_id"] = case["id"]
+                self.open_approved_case(conn, owner, goal, task)
             task["status"] = "handed_off" if task["kind"] == "handoff" else "completed"
             self._advance(conn, owner, goal)
 
         return self.store.mutate(owner, goal_id, apply, revision=revision, event=f"confirmed:{task_key}")
+
+    def open_approved_case(self, conn, owner, goal, task):
+        scope = self.cases.corpus.services.get(task["candidate"])
+        if scope is None:
+            raise CaseConflict("This service is no longer available for a guided case.")
+        baseline = capture_policy({"service_id": scope.id}, self.cases.policy_loader(), self.cases.corpus.snapshot())
+        case, _ = self.cases.store.create_in(conn, scope.id, goal["description"], baseline, owner)
+        task.update(case_id=case["id"], status="completed")
 
     def _advance(self, conn, owner, goal):
         if goal["state"] != "active":

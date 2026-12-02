@@ -19,13 +19,23 @@ class GoalStore:
             """)
 
     def create(self, owner, description, candidates, tasks, mode, notice):
+        with self.database.session() as conn:
+            return self.create_in(conn, owner, description, candidates, tasks, mode, notice)
+
+    def create_in(self, conn, owner, description, candidates, tasks, mode, notice):
         goal = {"id": "goal-" + uuid4().hex, "description": description, "state": "active", "revision": 1,
                 "updated_at": utc_now(), "candidates": candidates, "tasks": tasks, "planning_mode": mode,
                 "discovery_notice": notice, "events": []}
-        with self.database.session() as conn:
-            conn.execute("INSERT INTO citizen_goals VALUES (?, ?, 'active', ?)",
-                         (goal["id"], owner.id, json.dumps(goal, ensure_ascii=False)))
+        self.write_in(conn, owner, goal, initial=True)
         return goal
+
+    def write_in(self, conn, owner, goal, *, initial=False):
+        payload = json.dumps(goal, ensure_ascii=False)
+        if initial:
+            conn.execute("INSERT INTO citizen_goals VALUES (?, ?, ?, ?)", (goal["id"], owner.id, goal["state"], payload))
+        else:
+            conn.execute("UPDATE citizen_goals SET state = ?, payload = ? WHERE id = ? AND owner_id = ?",
+                         (goal["state"], payload, goal["id"], owner.id))
 
     @staticmethod
     def _read(conn, owner, goal_id):
@@ -62,6 +72,5 @@ class GoalStore:
                        if task["status"] != old_states.get(task["key"])]
             goal["events"] = (goal["events"] + [{"kind": event or "tasks_updated", "at": goal["updated_at"],
                                                    "revision": goal["revision"], "changes": changes}])[-100:]
-            conn.execute("UPDATE citizen_goals SET state = ?, payload = ? WHERE id = ? AND owner_id = ?",
-                         (goal["state"], json.dumps(goal, ensure_ascii=False), goal_id, owner.id))
+            self.write_in(conn, owner, goal)
             return goal
