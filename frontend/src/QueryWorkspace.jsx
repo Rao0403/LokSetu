@@ -94,14 +94,14 @@ function CitizenWorkspace() {
     if (page !== "case" || !caseSection) return;
     const focusStep = () => {
       const target = document.getElementById(caseSection);
-      if (!target) return false;
+      if (!target || target.closest("[hidden]")) return false;
       target.scrollIntoView({ block: "start" });
       target.focus({ preventScroll: true });
       return true;
     };
     if (focusStep()) return;
     const observer = new MutationObserver(() => { if (focusStep()) observer.disconnect(); });
-    observer.observe(document.body, { childList: true, subtree: true });
+    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
     return () => observer.disconnect();
   }, [caseSection, page, activeCase?.id]);
   useEffect(() => {
@@ -257,7 +257,7 @@ function CitizenWorkspace() {
   const limits = response?.limitations?.length ? response.limitations : selectedService?.limitations;
 
   return (
-    <main className="query-shell">
+    <main className={`query-shell${page === "case" && activeCase ? " query-shell-case" : ""}`}>
       <aside className="query-sidebar">
         <a className="query-brand" href="#" onClick={(event) => { event.preventDefault(); reset(); }}>
           <Landmark size={29} strokeWidth={1.6} />
@@ -307,8 +307,9 @@ function CitizenWorkspace() {
         page === "documents" ? <DocumentsWorkspace onBusy={setBusy} /> :
         page === "goals" ? <GoalWorkspace initialDescription={goalDraft} selectedId={goalId} onSelect={setGoalId} onOpenCase={openCase}
           onContinue={(id) => continueGuidance(`/goals/${id}`)} onBusy={setBusy} liveSearch={Boolean(status?.live_search_available)} /> :
-        page === "case" ? <CaseWorkspace active={activeCase} access={caseAccess} onOpen={openCase} onUpdate={setActiveCase}
-          onQuery={() => setPage("query")} onGuide={(id) => continueGuidance(`/cases/${id}`)} onBusy={setBusy} onDelete={clearCase} /> : <>
+        page === "case" ? <CaseWorkspace active={activeCase} access={caseAccess} requestedSection={caseSection} onOpen={openCase} onUpdate={setActiveCase}
+          onQuery={() => setPage("query")} onGuide={(id) => continueGuidance(`/cases/${id}`)} onGoal={(id) => continueGuidance(`/goals/${id}`)}
+          onBusy={setBusy} onDelete={clearCase} /> : <>
         <div className="query-conversation" aria-live="polite" aria-busy={busy}>
           {!messages.length && !guidance && (
             <div className="query-empty">
@@ -380,8 +381,8 @@ function CitizenWorkspace() {
         </>}
       </section>
 
-      <EvidenceSidebar response={response} limits={limits} answerHandoffs={answerHandoffs}
-        fallbackServices={!searchReady || error || response?.status === "abstained" ? fallbackServices : []} />
+      {!(page === "case" && activeCase) && <EvidenceSidebar response={response} limits={limits} answerHandoffs={answerHandoffs}
+        fallbackServices={!searchReady || error || response?.status === "abstained" ? fallbackServices : []} />}
     </main>
   );
 }

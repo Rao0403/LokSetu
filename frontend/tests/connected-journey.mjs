@@ -21,6 +21,7 @@ const browser = await chromium.launch({
 try {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, acceptDownloads: true });
   const page = await context.newPage();
+  page.setDefaultTimeout(15000);
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.route("**/query", (route) => {
@@ -58,11 +59,32 @@ try {
   const revision = page.locator(".case-heading span");
   await revision.filter({ hasText: "Revision 1" }).waitFor();
 
+  const caseStep = page.getByRole("region", { name: "Current case step" });
+  const picker = page.locator(".case-picker");
+  async function showDetails() {
+    const details = page.getByRole("button", { name: "Case details", exact: true });
+    if (await details.getAttribute("aria-expanded") === "false") await details.click();
+  }
+  async function section(name) {
+    await showDetails();
+    await page.getByRole("navigation", { name: "Case sections" }).getByRole("link", { name, exact: true }).click();
+  }
+  async function selectSaved(pattern) {
+    await picker.waitFor();
+    const toggle = picker.getByRole("button", { name: "Switch case", exact: true });
+    if (await toggle.count() && await toggle.getAttribute("aria-expanded") === "false") await toggle.click();
+    await picker.getByRole("button", { name: pattern }).click();
+  }
+  async function showPlanner() {
+    await showDetails();
+    const summary = page.getByText("More guidance options", { exact: true });
+    if (await summary.locator("..").getAttribute("open") === null) await summary.click();
+  }
   async function nextStep(title, label, target) {
+    await showPlanner();
     await page.getByRole("button", { name: "Get next step" }).click();
-    await page.getByText(title, { exact: true }).waitFor();
-    assert.equal(await page.getByRole("link", { name: label }).getAttribute("href"), target);
-    await page.locator(target).waitFor();
+    await page.locator(".case-plan").getByText(title, { exact: true }).waitFor();
+    assert.equal(await page.getByRole("link", { name: label, exact: true }).getAttribute("href"), target);
   }
 
   async function mutate(button) {
@@ -72,6 +94,7 @@ try {
   }
 
   async function confirmFact(field, value) {
+    await section("Your facts");
     await page.getByLabel("Fact", { exact: true }).selectOption(field);
     const input = page.getByLabel("Value", { exact: true });
     if (["studying_above_class_10", "minor_applicant", "medical_purpose"].includes(field)) await input.selectOption(value);
@@ -81,15 +104,19 @@ try {
   }
 
   const guided = page.getByRole("region", { name: "Guided fact collection" });
+  await caseStep.getByRole("heading", { name: "Answer the next case question" }).waitFor();
+  assert.equal(await page.locator("#case-documents").isVisible(), false);
+  assert.equal(await page.locator("#application-preparation").isVisible(), false);
   await nextStep("Answer the next case question", "Open guided questions", "#guided-facts");
   assert.equal(await page.getByLabel("What would you like to focus on?").count(), 0);
   await page.getByText("How this step was chosen", { exact: true }).click();
   await page.getByText("Specialist check (facts) · completed", { exact: true }).waitFor();
   await page.getByRole("link", { name: "Open guided questions" }).click();
-  assert.equal(await page.evaluate(() => document.activeElement.id), "guided-facts");
+  await page.waitForFunction(() => document.activeElement.id === "guided-facts");
+  await page.getByRole("button", { name: "Back to next step" }).click();
   await guided.getByLabel("Which state do you live in?").fill("I live in Karnataka");
   await mutate("Suggest value");
-  await page.getByText("Answer the next case question", { exact: true }).waitFor({ state: "hidden" });
+  await caseStep.getByRole("heading", { name: "Review the suggested answer" }).waitFor();
   await nextStep("Review the suggested answer", "Open guided questions", "#guided-facts");
   await guided.getByText(/Karnataka.*Awaiting your confirmation/).waitFor();
   await guided.getByRole("button", { name: "Correct suggestion" }).click();
@@ -101,27 +128,34 @@ try {
     category: "SC", studying_above_class_10: "true",
     parent_guardian_annual_income: "200000",
   })) await confirmFact(field, value);
+  await page.getByRole("button", { name: "Back to next step" }).click();
   await guided.getByLabel(/Which academic year/).fill("2026-27");
   await mutate("Suggest value");
   await mutate("Confirm value");
 
   const preparation = page.getByRole("region", { name: "Application preparation" });
+  await caseStep.getByRole("heading", { name: "Fill in your preparation sheet" }).waitFor();
+  await section("Published-condition assessment");
   await page.getByText("published conditions met", { exact: true }).waitFor();
   await page.getByText("official verification required", { exact: true }).waitFor();
   await page.getByRole("link", { name: "Check this academic year on MahaDBT 2.0" }).waitFor();
+  await section("Application preparation");
   await preparation.getByText("Confirmed guided reply", { exact: true }).waitFor();
   await preparation.getByRole("link", { name: "Open MahaDBT 2.0 for 2026–27" }).waitFor();
+  await section("Document checklist");
   await mutate("Create linked income-certificate case");
-  await page.getByRole("button", { name: /^Case 2.*Income Certificate/ }).waitFor();
   await page.getByRole("button", { name: "Open linked income-certificate case" }).click();
   await page.locator(".case-heading h3").filter({ hasText: /^Maharashtra Income Certificate$/ }).waitFor();
+  await section("Application preparation");
   await preparation.getByText("Awaiting your confirmation", { exact: false }).waitFor();
   await preparation.getByRole("link", { name: "View income-certificate service on Aaple Sarkar" }).waitFor();
   await confirmFact("district", "Satara");
+  await section("Application preparation");
   await preparation.getByText("Confirmed case fact", { exact: true }).waitFor();
-  await page.getByRole("button", { name: /^Case 1.*Post-Matric Scholarship/ }).click();
+  await selectSaved(/^Case 1.*Post-Matric Scholarship/);
   await page.locator(".case-heading h3").filter({ hasText: /Post-Matric Scholarship/ }).waitFor();
   await page.locator('.case-workspace[aria-busy="false"]').waitFor();
+  await section("Application preparation");
   assert.equal(await preparation.count(), 1);
   for (const [label, value] of [
     [/^Applicant name/, "Test Citizen"], [/^Correspondence address/, "Fictional test address"],
@@ -136,10 +170,19 @@ try {
     await page.getByText("Your review matches the saved facts, documents and evidence.").waitFor();
   }
 
+  await section("Document checklist");
+  assert.equal(await preparation.isVisible(), false);
+  await section("Application preparation");
+  assert.equal(await preparation.getByLabel(/^Applicant name/).inputValue(), "Test Citizen");
+  await page.route("**/cases/*/draft", (route) => route.fulfill({ status: 503, json: { detail: "Temporary save failure for smoke test" } }), { times: 1 });
+  await preparation.getByRole("button", { name: "Save progress / corrections" }).click();
+  await page.getByRole("alert").filter({ hasText: "Temporary save failure for smoke test" }).waitFor();
+  assert.equal(await preparation.getByLabel(/^Applicant name/).inputValue(), "Test Citizen");
   await mutate("Save progress / corrections");
   await preparation.getByText("Saved from your entry on this sheet", { exact: true }).first().waitFor();
   await review();
   await nextStep("Verify the requirements for your academic year", "Open application preparation", "#application-preparation");
+  await section("Application preparation");
   await mutate("Pause preparation");
   assert.equal(await downloadButton.isDisabled(), true);
   await mutate("Resume preparation");
@@ -158,8 +201,11 @@ try {
   assert.equal((await readFile(await preparationPdf.path())).subarray(0, 5).toString(), "%PDF-");
 
   await confirmFact("parent_guardian_annual_income", "250001");
+  await section("Published-condition assessment");
   await page.getByText("conditions not met", { exact: true }).waitFor();
+  await section("Application preparation");
   assert.equal(await downloadButton.isDisabled(), true);
+  await section("Application status and corrections");
   await page.getByLabel(/^Application reference/).fill("TEST-SMOKE-REF");
   await page.getByLabel("Status", { exact: true }).selectOption("correction_required");
   await page.getByLabel("When did you observe this?").fill("2026-01-02T18:00");
@@ -183,20 +229,24 @@ try {
   });
   await page.reload();
   await page.getByRole("button", { name: "My cases", exact: true }).click();
-  await page.getByRole("button", { name: /^Case 1/ }).click();
-  await page.getByRole("heading", { name: "Application preparation" }).waitFor();
+  await selectSaved(/^Case 1/);
+  await caseStep.getByRole("heading", { name: "Review the correction request" }).waitFor();
+  assert.equal(await page.locator("#application-preparation").isVisible(), false);
+  await showPlanner();
   await page.getByLabel("What would you like to focus on?").selectOption("preparation");
   await page.getByRole("button", { name: "Get next step", exact: true }).click();
-  await page.getByText("Review the correction request", { exact: true }).waitFor();
+  await page.locator(".case-plan").getByText("Review the correction request", { exact: true }).waitFor();
   assert.equal(modelFocus, "preparation");
   assert.equal(await page.getByRole("button", { name: "Choose a step with OpenAI" }).count(), 0);
   await page.getByText("How this step was chosen", { exact: true }).click();
   await page.getByText("Model choice · skipped", { exact: true }).waitFor();
+  await section("Application preparation");
   assert.equal(await page.getByLabel(/^Applicant name/).inputValue(), "Test Citizen");
-  await page.getByRole("button", { name: /^Case 2/ }).click();
+  await selectSaved(/^Case 2/);
   await page.locator(".case-heading h3").filter({ hasText: /^Maharashtra Income Certificate$/ }).waitFor();
   await confirmFact("minor_applicant", "false");
   await confirmFact("medical_purpose", "false");
+  await showPlanner();
   await page.getByLabel("What would you like to focus on?").selectOption("documents");
   await nextStep("Review the district document checklist", "Open the document checklist", "#case-documents");
   await page.getByText("Showing the local recommendation.", { exact: true }).waitFor();
@@ -209,7 +259,8 @@ try {
   await page.getByLabel("Password", { exact: true }).fill("fictional-smoke-passphrase");
   await page.getByRole("region", { name: "Sign in to LokSetu" }).getByRole("button", { name: "Sign in", exact: true }).click();
   await page.getByRole("button", { name: /^Case 1/ }).waitFor();
-  await page.getByRole("button", { name: /^Case 2/ }).click();
+  await selectSaved(/^Case 2/);
+  await section("Case data and privacy");
   await page.getByText("Export or delete this case", { exact: true }).click();
   const [exported] = await Promise.all([
     page.waitForEvent("download"), page.getByRole("button", { name: "Export case data" }).click(),
@@ -220,8 +271,10 @@ try {
   assert.equal(await page.getByRole("button", { name: "Delete case", exact: true }).isDisabled(), true);
   await page.getByLabel("I confirm permanent deletion of this case.").check();
   await page.getByRole("button", { name: "Delete case", exact: true }).click();
-  await page.getByRole("button", { name: /^Case 2/ }).waitFor({ state: "hidden" });
-  await page.getByRole("button", { name: /^Case 1/ }).click();
+  await picker.getByRole("heading", { name: "Resume a case" }).waitFor();
+  await picker.getByRole("button", { name: /^Case 2/ }).waitFor({ state: "hidden" });
+  await selectSaved(/^Case 1/);
+  await section("Document checklist");
   await page.getByRole("button", { name: "Create linked income-certificate case" }).waitFor();
   if (process.env.LOKSETU_SMOKE_PYTHON) {
     execFileSync(process.env.LOKSETU_SMOKE_PYTHON, ["-c", [
@@ -229,14 +282,18 @@ try {
       "from app.evidence.store import EvidenceStore",
       "EvidenceStore(LokSetuStore()).record_check('mahadbt-year-notice', error='Synthetic smoke withdrawal')",
     ].join("\n")]);
+    await showDetails();
     await page.getByRole("button", { name: "Refresh case", exact: true }).click();
+    const toggle = picker.getByRole("button", { name: "Switch case", exact: true });
+    if (await toggle.getAttribute("aria-expanded") === "false") await toggle.click();
     const notice = page.getByRole("button", { name: /^Case 1.*Review update/ });
     await notice.click();
-    await page.waitForFunction(() => document.activeElement.id === "case-policy");
+    await page.locator("#case-policy").waitFor();
     await page.locator("#case-policy").getByText(/evidence unavailable/).waitFor();
     await mutate("Acknowledge these updates");
     await notice.waitFor({ state: "hidden" });
     await page.locator("#case-policy").getByText("evidence gaps", { exact: true }).waitFor();
+    await section("Application preparation");
     assert.equal(await downloadButton.isDisabled(), true);
   }
   await page.getByRole("button", { name: "Find a service", exact: true }).click();
@@ -244,26 +301,32 @@ try {
   await page.getByRole("button", { name: "Find matching services" }).click();
   await matches.getByRole("heading", { name: "PM-KISAN Income Support", exact: true }).waitFor();
   await matches.getByRole("button", { name: "Start case", exact: true }).click();
-  await page.getByRole("link", { name: "Open the official PM-KISAN portal" }).waitFor();
+  await section("Application preparation");
+  await preparation.getByRole("link", { name: "Open the official PM-KISAN portal" }).waitFor();
   await preparation.getByLabel(/Registration or verification step to check/).selectOption("Complete e-KYC");
   await mutate("Save progress / corrections");
   await review();
-  await page.getByRole("button", { name: /^Case .*PM-KISAN/ }).click();
+  await selectSaved(/^Case .*PM-KISAN/);
+  await section("Application preparation");
   assert.equal(await preparation.getByLabel(/Registration or verification step to check/).inputValue(), "Complete e-KYC");
   await page.getByRole("button", { name: "Find a service", exact: true }).click();
   await goal.fill("I need a caste certificate in Maharashtra");
   await page.getByRole("button", { name: "Find matching services" }).click();
   await matches.getByRole("heading", { name: "Maharashtra Caste Certificate", exact: true }).waitFor();
   await matches.getByRole("button", { name: "Start case", exact: true }).click();
+  await section("Application preparation");
   await preparation.getByRole("link", { name: "Open the caste certificate service on Aaple Sarkar" }).waitFor();
+  await section("Document checklist");
   const schoolRecord = page.getByRole("checkbox", { name: /School leaving certificate/ });
   await schoolRecord.click();
   await schoolRecord.and(page.locator(":checked")).waitFor();
+  await section("Application preparation");
   await preparation.getByLabel(/Next step for this certificate/).selectOption("Compare proofs with the portal");
   await mutate("Save progress / corrections");
   await review();
   await mutate("Pause preparation");
-  await page.getByRole("button", { name: /^Case .*Maharashtra Caste Certificate/ }).click();
+  await selectSaved(/^Case .*Maharashtra Caste Certificate/);
+  await section("Application preparation");
   await page.getByText("Preparation paused.", { exact: true }).waitFor();
   for (const kind of ["Income", "Caste"]) {
     await page.getByRole("button", { name: "Find a service", exact: true }).click();
@@ -271,20 +334,23 @@ try {
     await page.getByRole("button", { name: "Find matching services" }).click();
     await matches.getByRole("heading", { name: `Karnataka ${kind} Certificate`, exact: true }).waitFor();
     await matches.getByRole("button", { name: "Start case", exact: true }).click();
-    await preparation.getByRole("link", { name: "Open the official Nadakacheri portal" }).waitFor();
+    await caseStep.getByRole("heading", { name: "Answer the next case question" }).waitFor();
     if (kind === "Income") {
       await confirmFact("district", "Tumakuru");
     } else {
       await guided.getByText(/Confirmed in Karnataka Income Certificate/).waitFor();
       await mutate("Use this detail");
+      await section("Application preparation");
       await preparation.getByText("Confirmed from an earlier case", { exact: true }).waitFor();
     }
-    await page.getByText(/Selected examples from the Tumakuru district page/).first().waitFor();
+    await section("Document checklist");
+    await page.locator("#case-documents").getByText(/Selected examples from the Tumakuru district page/).first().waitFor();
+    await section("Application preparation");
     await preparation.getByLabel(/Next step for this certificate/).selectOption("Confirm my district checklist");
     await mutate("Save progress / corrections");
     await review();
-    const saved = page.getByRole("button", { name: new RegExp(`^Case .*Karnataka ${kind} Certificate`) });
-    await saved.click();
+    await selectSaved(new RegExp(`^Case .*Karnataka ${kind} Certificate`));
+    await section("Application preparation");
     assert.equal(await preparation.getByLabel(/Next step for this certificate/).inputValue(), "Confirm my district checklist");
   }
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
@@ -370,6 +436,7 @@ try {
     await queue.getByRole("button", { name: "Approve in simulation" }).click();
     await queue.getByText("No simulated applications await review.").waitFor();
     await simulation.getByRole("button", { name: "Refresh simulated status" }).click();
+    await section("Simulated department application");
     await simulation.getByText("Synthetic certificate for sandbox use only").waitFor();
     await simulation.getByRole("button", { name: "Save synthetic certificate to My documents" }).click();
     await simulation.getByText("Saved to My documents.").waitFor();
@@ -530,6 +597,7 @@ try {
   await guidedQuestion.getByRole("button", { name: "Suggest value" }).click();
   await guidedQuestion.getByRole("button", { name: "Confirm value", exact: true }).click();
   await nextAction.getByRole("button", { name: "Open this step in the case" }).click();
+  await section("Your facts");
   await page.locator("#case-facts").getByText("Mysuru", { exact: false }).first().waitFor();
   if (replayPath) {
     assert.equal(recording.length, 7);

@@ -1,7 +1,7 @@
 import { useLocale } from "./locale.jsx";
 import { useEffect, useState } from "react";
 import { documentRequest, sandboxRequest } from "./api.js";
-import { VaultProof } from "./DocumentsWorkspace.jsx";
+import { documentLabels, VaultProof } from "./DocumentsWorkspace.jsx";
 
 const stateLabels = {
   submitted: "Awaiting officer review", correction_requested: "Replace the synthetic income proof",
@@ -10,7 +10,7 @@ const stateLabels = {
 
 const proofLabels = { original_fixture: "Original synthetic income proof", replacement_fixture: "Replacement synthetic income proof" };
 
-export default function SandboxPanel({ active }) {
+export default function SandboxPanel({ active, visible = true }) {
   const { t } = useLocale();
   const [record, setRecord] = useState(null);
   const [certificate, setCertificate] = useState("");
@@ -20,18 +20,20 @@ export default function SandboxPanel({ active }) {
   const base = `/cases/${active.id}`;
 
   useEffect(() => {
+    if (!visible) return;
     let mounted = true;
     sandboxRequest("/status").then((status) => {
       if (status.services.includes(active.service_id)) return sandboxRequest(base);
+      if (mounted) setError("The simulated department is unavailable for this case.");
       return null;
     }).then((result) => {
       if (mounted && result) setRecord(result);
     }).catch((err) => { if (mounted) setError(err.message); });
     return () => { mounted = false; };
-  }, [active.service_id, base]);
+  }, [active.service_id, base, visible]);
   const hasRecord = record !== null;
   useEffect(() => {
-    if (!hasRecord || busy) return;
+    if (!visible || !hasRecord || busy) return;
     let mounted = true;
     const timer = window.setInterval(() => {
       sandboxRequest(base).then((result) => {
@@ -39,9 +41,9 @@ export default function SandboxPanel({ active }) {
       }).catch((err) => { if (mounted) setError(err.message); });
     }, 5000);
     return () => { mounted = false; window.clearInterval(timer); };
-  }, [base, busy, hasRecord]);
+  }, [base, busy, hasRecord, visible]);
 
-  if (!record) return error ? <p role="alert">{error}</p> : null;
+  if (!record) return visible ? <p role={error ? "alert" : "status"}>{error || t("Checking simulated application…")}</p> : null;
 
   async function perform(action) {
     setBusy(true); setError("");
@@ -59,6 +61,7 @@ export default function SandboxPanel({ active }) {
   const proofKind = latest ? "replacement" : "original";
   const required = revenue ? [proofKind] : ["enrolment", "issued"];
   const chosenGrants = required.map((kind) => record.shared_documents.find((item) => item.kind === kind)?.id);
+  const missingIndex = chosenGrants.findIndex((grant) => !grant);
   const reload = async () => setRecord(await sandboxRequest(base));
 
   return <section id="case-simulation" tabIndex={-1} className="case-card" aria-label="Simulated department application" aria-busy={busy}>
@@ -76,10 +79,14 @@ export default function SandboxPanel({ active }) {
     })}>Save synthetic certificate to My documents</button>}
     {savedCertificate && <p role="status">Saved to My documents.</p>}
     <button disabled={busy} onClick={() => perform(async () => setRecord(await sandboxRequest(base + "/refresh", {})))}>{t("Refresh simulated status")}</button>
-    {canReview && record.document_vault && required.map((kind, index) => <VaultProof
-      key={kind} caseId={active.id} kind={kind} purpose={revenue ? "income_proof" : index === 0 ? "enrolment" : "revenue_certificate"}
-      busy={busy} perform={perform} onShared={reload} />)}
-    {canReview && <form className="case-form" onSubmit={(event) => {
+    {canReview && record.document_vault && required.map((kind, index) => {
+      const proofCard = <VaultProof caseId={active.id} kind={kind} purpose={revenue ? "income_proof" : index === 0 ? "enrolment" : "revenue_certificate"}
+        busy={busy} perform={perform} onShared={reload} />;
+      return chosenGrants[index] ? <details className="case-shared-proof" key={kind}>
+        <summary>{t("Shared document · {document}", { document: t(documentLabels[kind]) })}</summary>{proofCard}
+      </details> : index === missingIndex ? <div key={kind}>{proofCard}</div> : null;
+    })}
+    {canReview && (!record.document_vault || missingIndex === -1) && <form className="case-form" onSubmit={(event) => {
       event.preventDefault();
       const packet = revenue ? { income_proof: proof } : { certificate: certificate.trim() };
       perform(async () => {
@@ -89,7 +96,7 @@ export default function SandboxPanel({ active }) {
         setRecord({ ...record, intent: preview });
       });
     }}>
-      {record.document_vault ? <p>{chosenGrants.every(Boolean) ? "Required synthetic references are shared." : "Confirm and share the required synthetic references to continue."}</p>
+      {record.document_vault ? <p>{t("Required synthetic references are shared. Review the packet before sending it.")}</p>
         : revenue ? <p>{proofLabels[proof]}</p> : <label>Synthetic Revenue certificate reference
         <input value={certificate} onChange={(event) => setCertificate(event.target.value)} pattern="SYN-[a-f0-9]{32}" required disabled={busy} />
       </label>}

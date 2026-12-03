@@ -27,4 +27,18 @@
 .case-tabs { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 20px; border-bottom: 1px solid #edf0f1; }
 .case-tabs button { border: 1px solid #d5e1da; background: #fff; color: #245b49; border-radius: 4px; padding: 7px 14px; font-size: 12px; }
 .case-tabs button[aria-pressed=true] { background: #e4eee9; }
+.case-focused { background: #f6f9f7; }
+.case-focused > * { max-width: 720px; margin-inline: auto; }
+.case-focused .case-picker { padding-block: 12px; }
+.case-focused .case-picker > button, .case-shared-proof > summary { min-height: 30px; font-weight: 600; }
+.case-current { background: #fff; }
+.case-current h3 { font-size: 1.05rem; }
+.case-current .case-actions:last-child { margin-bottom: 0; }
+.case-next { margin-bottom: 14px; padding: 0 4px; }
+.case-next h4 { font-size: 1.15rem; line-height: 1.4; color: #1c4638; margin: 0 0 5px; }
+.case-next .case-saved { color: #23614c; font-weight: 600; }
+.case-step-links { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 8px; }
+.case-shared-proof { margin-block: 8px; padding: 8px 12px; border-radius: 6px; background: #eef6f1; }
+.case-focused [hidden] { display: none !important; }
+@media (min-width: 1151px) { .query-shell.query-shell-case { grid-template-columns: 244px minmax(0, 1fr); } }
 @media (max-width: 720px) { .case-workspace { padding: 16px; } .case-card { padding: 13px; } .case-heading { display: block; } }

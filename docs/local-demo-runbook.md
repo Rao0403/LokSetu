@@ -33,6 +33,7 @@ Document extraction runs locally. On Windows, image and scanned-PDF OCR requires
 
 ## Try the refined features
 
+- Open a saved case in **My cases**. The page shows the recommended action first. Use **Case details** to open a different section, **Back to next step** to resume guidance, or **Switch case** to open another case. In the simulated journey, share the requested proof and look for the packet review before authorizing submission.
 - To try saved-detail reuse, confirm Tumakuru as the application district in a Karnataka Income Certificate case. Open a Karnataka Caste Certificate case and choose **Use this detail**, or choose **Enter a different answer**. The saved value shows its source service and confirmation date.
 - In **My documents**, upload a fictional enrolment letter, income statement, or certificate as a PDF, PNG, or JPEG. Review the suggested fields. Use **Compare this document with a case** to see conflicts and approve the fields you want to share. In the case’s **Application preparation** section, check the shared fields and fill empty draft fields.
 - In conversation, describe what you want to achieve. With live official search enabled, options can include named schemes outside the reviewed catalog and their cited requirements. A supported case checks reviewed rules locally after you confirm the relevant facts.
